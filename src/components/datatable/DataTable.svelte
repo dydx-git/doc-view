@@ -22,7 +22,7 @@
   export let sortable = true;
   export let sortColumn = -1;
   export let sortIndex = -1;
-  export let sortType = "asc";
+  export let sortType = "desc";
 
   export let currentPerPage = 10;
   export let perPageOptions = [];
@@ -70,7 +70,7 @@
       sortType = "asc";
       sortColumn = index;
     }
-    (sortType = sortType), (sortColumn = sortColumn);
+    (sortType = "desc"), (sortColumn = sortColumn);
   }
 
   export function setPerPageOptions() {
@@ -111,7 +111,7 @@
 
   onMount(() => {
     setPerPageOptions();
-    getPaged({ rows });
+    sort(0);
   });
 
   function getPagedLocal(props, pred) {
@@ -296,7 +296,7 @@
                   on:click="{() => sort(x)}"
                   class="{sortable ? 'sorting ' : ''}
                   {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
-                  {column.numeric ? ' numeric' : ''} px-5 py-3 border-b-2
+                  {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
                   border-gray-200 bg-gray-100 text-left text-xs font-semibold
                   text-gray-600 uppercase tracking-wider"
                   style="width: {column.width ? column.width : 'auto'}"
@@ -315,7 +315,8 @@
               >
                 {#each columns as column, x}
                   <td
-                    class="px-2 py-1 border-b border-gray-200 bg-white text-sm"
+                    class="px-2 py-1 border-b {column.numeric ? 'hidden numeric' : ''}
+                    border-gray-200 bg-white text-sm"
                   >
                     <p class="text-gray-900 whitespace-no-wrap">
                       {#if column.html}

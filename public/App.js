@@ -1,6 +1,9 @@
 'use strict';
 
 function noop() { }
+function is_promise(value) {
+    return value && typeof value === 'object' && typeof value.then === 'function';
+}
 function run(fn) {
     return fn();
 }
@@ -1244,9 +1247,9 @@ const Paginate = create_ssr_component(($$result, $$props, $$bindings, $$slots) =
 	if ($$props.nextPage === void 0 && $$bindings.nextPage && nextPage !== void 0) $$bindings.nextPage(nextPage);
 	pages = getPages(pageCount, selected);
 
-	return `<div${add_attribute("class", containerClass, 0)}><button class="${escape(prevClass) + "\n    " + escape(firstPageSelected(selected) ? disabledClass : "")}">Prev
+	return `<div${add_attribute("class", containerClass, 0)}><button class="${escape(prevClass) + "\r\n    " + escape(firstPageSelected(selected) ? disabledClass : "")}">Prev
   </button>
-  <button class="${escape(nextClass) + "\n    " + escape(lastPageSelected(selected, pageCount)
+  <button class="${escape(nextClass) + "\r\n    " + escape(lastPageSelected(selected, pageCount)
 	? disabledClass
 	: "")}">Next
   </button></div>`;
@@ -2538,6 +2541,7 @@ var createDraft = immer.createDraft.bind(immer);
  */
 
 var finishDraft = immer.finishDraft.bind(immer);
+//# sourceMappingURL=immer.module.js.map
 
 function immerStore(value) {
 	const { set, update, subscribe } = writable(value);
@@ -2578,7 +2582,7 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 	let { sortable = true } = $$props;
 	let { sortColumn = -1 } = $$props;
 	let { sortIndex = -1 } = $$props;
-	let { sortType = "asc" } = $$props;
+	let { sortType = "desc" } = $$props;
 	let { currentPerPage = 10 } = $$props;
 	let { perPageOptions = [] } = $$props;
 	let { currentPage = 1 } = $$props;
@@ -2625,7 +2629,7 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 			sortColumn = index;
 		}
 
-		(sortType = sortType, sortColumn = sortColumn);
+		(sortType = "desc", sortColumn = sortColumn);
 	}
 
 	function setPerPageOptions() {
@@ -2678,7 +2682,7 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 
 	onMount(() => {
 		setPerPageOptions();
-		getPaged$1({ rows });
+		sort(0);
 	});
 
 	function getPagedLocal(props, pred) {
@@ -2833,23 +2837,23 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 
 		$$rendered = `
 <div class="${"container mx-auto px-4 sm:px-8"}"><div class="${"py-8"}"><div><h2 class="${"text-2xl font-semibold leading-tight"}">${escape(title)}</h2></div>
-    <div class="${"my-2 flex sm:flex-row flex-col"}"><div class="${"flex flex-row mb-1 sm:mb-0"}"><div class="${"relative"}"><select class="${"appearance-none h-10 rounded-l border-none block\n            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2\n            px-4 pr-8 leading-tight focus:outline-none focus:bg-white\n            focus:border-gray-500"}"${add_attribute("value", currentPerPage, 1)}>${each(perPageOptions, (option, x) => `<option${add_attribute("value", option, 0)}>${escape(option === -1 ? "All" : option)}</option>`)}</select></div></div>
-      <div class="${"block relative"}"><span class="${"h-full absolute inset-y-0 left-0 flex items-center pl-2"}"><svg viewBox="${"0 0 24 24"}" class="${"h-4 w-4 fill-current text-gray-500"}"><path d="${"M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"}"></path></svg></span>
-        <input placeholder="${"Search"}" type="${"search"}" id="${"search-input"}" class="${"appearance-none rounded-r rounded-l sm:rounded-l-none border\n          border-gray-400 border-dashed block pl-8 pr-6 py-2 h-10 w-full\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none"}"${add_attribute("this", searchInputRef, 1)}${add_attribute("value", searchInput, 1)}></div>
-      <div class="${"flex ml-auto"}"><button class="${"text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\n          font-semibold py-2 px-4 rounded"}">Add new design
+    <div class="${"my-2 flex sm:flex-row flex-col"}"><div class="${"flex flex-row mb-1 sm:mb-0"}"><div class="${"relative"}"><select class="${"appearance-none h-10 rounded-l border-none block\r\n            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2\r\n            px-4 pr-8 leading-tight focus:outline-none focus:bg-white\r\n            focus:border-gray-500"}"${add_attribute("value", currentPerPage, 1)}>${each(perPageOptions, (option, x) => `<option${add_attribute("value", option, 0)}>${escape(option === -1 ? "All" : option)}</option>`)}</select></div></div>
+      <div class="${"block relative"}"><span class="${"h-full absolute inset-y-0 left-0 flex items-center pl-2"}"><svg viewBox="${"0 0 24 24"}" class="${"h-4 w-4 fill-current text-gray-500"}"><path d="${"M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"}"></path></svg></span>
+        <input placeholder="${"Search"}" type="${"search"}" id="${"search-input"}" class="${"appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-6 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none"}"${add_attribute("this", searchInputRef, 1)}${add_attribute("value", searchInput, 1)}></div>
+      <div class="${"flex ml-auto"}"><button class="${"text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold py-2 px-4 rounded"}">Add new design
         </button></div></div>
 
-    <div class="${"-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto"}"><div class="${"inline-block min-w-full shadow rounded-lg overflow-hidden"}"><table class="${"min-w-full leading-normal"}"><thead><tr>${each(columns, (column, x) => `<th class="${escape(sortable ? "sorting " : "") + "\n                  " + escape(sortColumn === x
+    <div class="${"-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto"}"><div class="${"inline-block min-w-full shadow rounded-lg overflow-hidden"}"><table class="${"min-w-full leading-normal"}"><thead><tr>${each(columns, (column, x) => `<th class="${escape(sortable ? "sorting " : "") + "\r\n                  " + escape(sortColumn === x
 		? sortType === "desc" ? "sorting-desc" : "sorting-asc"
-		: "") + "\n                  " + escape(column.numeric ? " numeric" : "") + " px-5 py-3 border-b-2\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\n                  text-gray-600 uppercase tracking-wider"}" style="${"width: " + escape(column.width ? column.width : "auto")}">${escape(column.label)}
+		: "") + "\r\n                  " + escape(column.numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"}" style="${"width: " + escape(column.width ? column.width : "auto")}">${escape(column.label)}
                 </th>`)}</tr></thead>
 
-          <tbody>${each($paginated.paginatedRows, (row, y) => `<tr${add_attribute("class", clickable ? "clickable" : "", 0)}>${each(columns, (column, x) => `<td class="${"px-2 py-1 border-b border-gray-200 bg-white text-sm"}"><p class="${"text-gray-900 whitespace-no-wrap"}">${column.html
+          <tbody>${each($paginated.paginatedRows, (row, y) => `<tr${add_attribute("class", clickable ? "clickable" : "", 0)}>${each(columns, (column, x) => `<td class="${"px-2 py-1 border-b " + escape(column.numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm"}"><p class="${"text-gray-900 whitespace-no-wrap"}">${column.html
 		? `${collect(row, column.field)}`
 		: `${escape(collect(row, column.field))}`}</p>
                   </td>`)}
               </tr>`)}</tbody></table>
-        <div class="${"px-5 py-5 bg-white border-t flex flex-col xs:flex-row\n          items-center xs:justify-between "}"><span class="${"text-xs xs:text-sm text-gray-900"}">Showing ${escape((currentPage - 1) * currentPerPage
+        <div class="${"px-5 py-5 bg-white border-t flex flex-col xs:flex-row\r\n          items-center xs:justify-between "}"><span class="${"text-xs xs:text-sm text-gray-900"}">Showing ${escape((currentPage - 1) * currentPerPage
 		? (currentPage - 1) * currentPerPage
 		: 1)}
             to ${escape(Math.min(rowCount, currentPerPage * currentPage))} of ${escape(rowCount)}
@@ -2861,8 +2865,8 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 				marginPages: "2",
 				pageRange: "4",
 				containerClass: "inline-flex mt-2 xs:mt-0",
-				prevClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n              font-semibold py-2 px-4 rounded-l",
-				nextClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n              font-semibold py-2 px-4 rounded-r",
+				prevClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n              font-semibold py-2 px-4 rounded-l",
+				nextClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n              font-semibold py-2 px-4 rounded-r",
 				pageCount,
 				selected
 			},
@@ -2877,9 +2881,9 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 				}
 			},
 			{
-				default: () => `<button class="${"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n                font-semibold py-2 px-4 rounded-l"}">Prev
+				default: () => `<button class="${"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-l"}">Prev
               </button>
-              <button class="${"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n                font-semibold py-2 px-4 rounded-r"}">Next
+              <button class="${"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-r"}">Next
               </button>`
 			}
 		)}</div></div></div></div></div></div>
@@ -2893,211 +2897,100 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 	return $$rendered;
 });
 
-var data = [
-  {
-    id: 1,
-    fname: "Gale",
-    lname: "Mcmyne",
-    age: 16,
-    state: "RI",
-  },
-  {
-    id: 2,
-    fname: "Tighe",
-    lname: "Walls",
-    age: 43,
-    state: "AL",
-  },
-  {
-    id: 3,
-    fname: "Anuj",
-    lname: "Wittcop",
-    age: 16,
-    state: "MO",
-  },
-  {
-    id: 4,
-    fname: "Elisha",
-    lname: "Mahan",
-    age: 28,
-    state: "MA",
-  },
-  {
-    id: 5,
-    fname: "Sutman",
-    lname: "Kiab",
-    age: 18,
-    state: "ME",
-  },
-  {
-    id: 6,
-    fname: "Wazir",
-    lname: "Odonoghue",
-    age: 27,
-    state: "ND",
-  },
-  {
-    id: 7,
-    fname: "Renardo",
-    lname: "Schuessler",
-    age: 5,
-    state: "OK",
-  },
-  {
-    id: 8,
-    fname: "Colleen",
-    lname: "Schotuen",
-    age: 33,
-    state: "DE",
-  },
-  {
-    id: 9,
-    fname: "Natalia",
-    lname: "Sacks",
-    age: 24,
-    state: "FL",
-  },
-  {
-    id: 10,
-    fname: "Kamaniee",
-    lname: "Knaus",
-    age: 11,
-    state: "ID",
-  },
-  {
-    id: 11,
-    fname: "Deena",
-    lname: "Downing",
-    age: 39,
-    state: "NM",
-  },
-  {
-    id: 12,
-    fname: "Gueorgui",
-    lname: "Downing",
-    age: 22,
-    state: "LA",
-  },
-  {
-    id: 13,
-    fname: "Toya",
-    lname: "Wallace",
-    age: 19,
-    state: "MD",
-  },
-  {
-    id: 14,
-    fname: "Deborah",
-    lname: "Morrison",
-    age: 14,
-    state: "VT",
-  },
-  {
-    id: 15,
-    fname: "Nerissa",
-    lname: "Wade",
-    age: 7,
-    state: "DE",
-  },
-  {
-    id: 16,
-    fname: "Glenn",
-    lname: "Bommi",
-    age: 8,
-    state: "MO",
-  },
-  {
-    id: 17,
-    fname: "Kate",
-    lname: "Azcunaga",
-    age: 25,
-    state: "ME",
-  },
-  {
-    id: 18,
-    fname: "Jesse",
-    lname: "Ingham",
-    age: 50,
-    state: "OK",
-  },
-  {
-    id: 19,
-    fname: "Gateri",
-    lname: "Sergent",
-    age: 50,
-    state: "MA",
-  },
-  {
-    id: 20,
-    fname: "Marian",
-    lname: "Malmfeldt",
-    age: 50,
-    state: "DC",
-  },
-  {
-    id: 21,
-    fname: "Marian A",
-    lname: "Malmfeldt",
-    age: 51,
-    state: "DC",
-  },
-];
-
 /* src\routes\Orders.svelte generated by Svelte v3.23.0 */
 
 const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
+	const fetchOrders = (async () => {
+		const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
+		return response;
+	})();
+	let orderName;
 
 	let columndata = [
 		// Array of objects
 		{
+			label: "Serial", // Column name
+			field: "serial", // Field name from row
+			numeric: true, // Affects sorting
+			html: false, // Escapes output if false.
+			
+		},
+		{
 			label: "First Name", // Column name
-			field: "fname", // Field name from row
+			field: "name", // Field name from row
 			numeric: false, // Affects sorting
 			html: false, // Escapes output if false.
 			
 		},
 		{
 			label: "Last Name",
-			field: "lname",
+			field: "price",
 			numeric: false,
 			html: false
 		},
 		{
 			label: "Age",
-			field: "age",
+			field: "clientname",
 			numeric: true,
 			html: false
 		},
 		{
 			label: "State",
-			field: "state",
+			field: "date",
+			numeric: false,
+			html: false
+		},
+		{
+			label: "Status",
+			field: "stat",
 			numeric: false,
 			html: false
 		},
 		{
 			label: "Action",
 			field(data) {
-				return "<div class=\"py-2\">" + "<Button name=\"editOrderBtn\" class=\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded\" name=\"edit_button\">Show dialog</Button>" + "</div>";
+				return "<div class=\"py-2\">" + "<Button name=\"editOrderBtn\" class=\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded\" name=\"edit_button\">Edit</Button>" + "</div>";
 			},
 			numeric: false,
 			html: true
 		}
 	];
 
-	return `${validate_component(Tailwindcss, "Tailwindcss").$$render($$result, {}, {}, {})}
+	let $$settled;
+	let $$rendered;
 
-${ `<div>${validate_component(DataTable, "Datatable").$$render(
-			$$result,
-			{
-				rows: data,
-				title: "Orders",
-				columns: columndata,
-				process: "local"
-			},
-			{},
-			{}
-		)}</div>`
-	}`;
+	do {
+		$$settled = true;
+
+		$$rendered = `${validate_component(Tailwindcss, "Tailwindcss").$$render($$result, {}, {}, {})}
+
+${(function (__value) {
+			if (is_promise(__value)) return `
+  <h1>...waiting</h1>
+`;
+
+			return (function (data) {
+				return `
+  ${ `<div>${validate_component(DataTable, "Datatable").$$render(
+						$$result,
+						{
+							rows: data,
+							title: "Orders",
+							columns: columndata,
+							process: "local"
+						},
+						{},
+						{}
+					)}</div>`
+				}
+`;
+			})(__value);
+		})(fetchOrders)}
+
+<p>${escape(orderName)}</p>`;
+	} while (!$$settled);
+
+	return $$rendered;
 });
 
 /* src\App.svelte generated by Svelte v3.23.0 */

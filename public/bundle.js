@@ -11,6 +11,9 @@
             tar[k] = src[k];
         return tar;
     }
+    function is_promise(value) {
+        return value && typeof value === 'object' && typeof value.then === 'function';
+    }
     function run(fn) {
         return fn();
     }
@@ -672,6 +675,72 @@
                 running_program = pending_program = null;
             }
         };
+    }
+
+    function handle_promise(promise, info) {
+        const token = info.token = {};
+        function update(type, index, key, value) {
+            if (info.token !== token)
+                return;
+            info.resolved = value;
+            let child_ctx = info.ctx;
+            if (key !== undefined) {
+                child_ctx = child_ctx.slice();
+                child_ctx[key] = value;
+            }
+            const block = type && (info.current = type)(child_ctx);
+            let needs_flush = false;
+            if (info.block) {
+                if (info.blocks) {
+                    info.blocks.forEach((block, i) => {
+                        if (i !== index && block) {
+                            group_outros();
+                            transition_out(block, 1, 1, () => {
+                                info.blocks[i] = null;
+                            });
+                            check_outros();
+                        }
+                    });
+                }
+                else {
+                    info.block.d(1);
+                }
+                block.c();
+                transition_in(block, 1);
+                block.m(info.mount(), info.anchor);
+                needs_flush = true;
+            }
+            info.block = block;
+            if (info.blocks)
+                info.blocks[index] = block;
+            if (needs_flush) {
+                flush();
+            }
+        }
+        if (is_promise(promise)) {
+            const current_component = get_current_component();
+            promise.then(value => {
+                set_current_component(current_component);
+                update(info.then, 1, info.value, value);
+                set_current_component(null);
+            }, error => {
+                set_current_component(current_component);
+                update(info.catch, 2, info.error, error);
+                set_current_component(null);
+            });
+            // if we previously had a then/catch block, destroy it
+            if (info.current !== info.pending) {
+                update(info.pending, 0);
+                return true;
+            }
+        }
+        else {
+            if (info.current !== info.then) {
+                update(info.then, 1, info.value, promise);
+                return true;
+            }
+            info.resolved = promise;
+        }
     }
     function outro_and_destroy_block(block, lookup) {
         transition_out(block, 1, 1, () => {
@@ -2922,11 +2991,11 @@
     			this.h();
     		},
     		h() {
-    			attr(button0, "class", button0_class_value = "" + (/*prevClass*/ ctx[3] + "\n    " + (firstPageSelected(/*selected*/ ctx[0])
+    			attr(button0, "class", button0_class_value = "" + (/*prevClass*/ ctx[3] + "\r\n    " + (firstPageSelected(/*selected*/ ctx[0])
     			? /*disabledClass*/ ctx[4]
     			: "")));
 
-    			attr(button1, "class", button1_class_value = "" + (/*nextClass*/ ctx[5] + "\n    " + (lastPageSelected(/*selected*/ ctx[0], /*pageCount*/ ctx[1])
+    			attr(button1, "class", button1_class_value = "" + (/*nextClass*/ ctx[5] + "\r\n    " + (lastPageSelected(/*selected*/ ctx[0], /*pageCount*/ ctx[1])
     			? /*disabledClass*/ ctx[4]
     			: "")));
 
@@ -2950,13 +3019,13 @@
     			}
     		},
     		p(ctx, [dirty]) {
-    			if (dirty & /*prevClass, selected, disabledClass*/ 25 && button0_class_value !== (button0_class_value = "" + (/*prevClass*/ ctx[3] + "\n    " + (firstPageSelected(/*selected*/ ctx[0])
+    			if (dirty & /*prevClass, selected, disabledClass*/ 25 && button0_class_value !== (button0_class_value = "" + (/*prevClass*/ ctx[3] + "\r\n    " + (firstPageSelected(/*selected*/ ctx[0])
     			? /*disabledClass*/ ctx[4]
     			: "")))) {
     				attr(button0, "class", button0_class_value);
     			}
 
-    			if (dirty & /*nextClass, selected, pageCount, disabledClass*/ 51 && button1_class_value !== (button1_class_value = "" + (/*nextClass*/ ctx[5] + "\n    " + (lastPageSelected(/*selected*/ ctx[0], /*pageCount*/ ctx[1])
+    			if (dirty & /*nextClass, selected, pageCount, disabledClass*/ 51 && button1_class_value !== (button1_class_value = "" + (/*nextClass*/ ctx[5] + "\r\n    " + (lastPageSelected(/*selected*/ ctx[0], /*pageCount*/ ctx[1])
     			? /*disabledClass*/ ctx[4]
     			: "")))) {
     				attr(button1, "class", button1_class_value);
@@ -4469,6 +4538,7 @@
      */
 
     var finishDraft = immer.finishDraft.bind(immer);
+    //# sourceMappingURL=immer.module.js.map
 
     function immerStore(value) {
     	const { set, update, subscribe } = writable(value);
@@ -4583,11 +4653,11 @@
     			this.h();
     		},
     		h() {
-    			attr(th, "class", th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
+    			attr(th, "class", th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
     			? /*sortType*/ ctx[4] === "desc"
     				? "sorting-desc"
     				: "sorting-asc"
-    			: "") + "\n                  " + (/*column*/ ctx[57].numeric ? " numeric" : "") + " px-5 py-3 border-b-2\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\n                  text-gray-600 uppercase tracking-wider"));
+    			: "") + "\r\n                  " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"));
 
     			set_style(th, "width", /*column*/ ctx[57].width
     			? /*column*/ ctx[57].width
@@ -4607,11 +4677,11 @@
     			ctx = new_ctx;
     			if (dirty[0] & /*columns*/ 8192 && t0_value !== (t0_value = /*column*/ ctx[57].label + "")) set_data(t0, t0_value);
 
-    			if (dirty[0] & /*sortable, sortColumn, sortType, columns*/ 8220 && th_class_value !== (th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
+    			if (dirty[0] & /*sortable, sortColumn, sortType, columns*/ 8220 && th_class_value !== (th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
     			? /*sortType*/ ctx[4] === "desc"
     				? "sorting-desc"
     				: "sorting-asc"
-    			: "") + "\n                  " + (/*column*/ ctx[57].numeric ? " numeric" : "") + " px-5 py-3 border-b-2\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\n                  text-gray-600 uppercase tracking-wider"))) {
+    			: "") + "\r\n                  " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"))) {
     				attr(th, "class", th_class_value);
     			}
 
@@ -4629,7 +4699,7 @@
     	};
     }
 
-    // (323:22) {:else}
+    // (324:22) {:else}
     function create_else_block$1(ctx) {
     	let t_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "";
     	let t;
@@ -4653,7 +4723,7 @@
     	};
     }
 
-    // (321:22) {#if column.html}
+    // (322:22) {#if column.html}
     function create_if_block$1(ctx) {
     	let html_tag;
     	let raw_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "";
@@ -4684,6 +4754,7 @@
     function create_each_block_1(ctx) {
     	let td;
     	let p;
+    	let td_class_value;
 
     	function select_block_type(ctx, dirty) {
     		if (/*column*/ ctx[57].html) return create_if_block$1;
@@ -4712,7 +4783,7 @@
     		},
     		h() {
     			attr(p, "class", "text-gray-900 whitespace-no-wrap");
-    			attr(td, "class", "px-2 py-1 border-b border-gray-200 bg-white text-sm");
+    			attr(td, "class", td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm");
     		},
     		m(target, anchor) {
     			insert(target, td, anchor);
@@ -4730,6 +4801,10 @@
     					if_block.c();
     					if_block.m(p, null);
     				}
+    			}
+
+    			if (dirty[0] & /*columns*/ 8192 && td_class_value !== (td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm")) {
+    				attr(td, "class", td_class_value);
     			}
     		},
     		d(detaching) {
@@ -4800,7 +4875,7 @@
     		p(new_ctx, dirty) {
     			ctx = new_ctx;
 
-    			if (dirty[0] & /*$paginated, columns*/ 139264) {
+    			if (dirty[0] & /*columns, $paginated*/ 139264) {
     				each_value_1 = /*columns*/ ctx[13];
     				let i;
 
@@ -4836,7 +4911,7 @@
     	};
     }
 
-    // (341:12) <Paginate               bind:pageCount               marginPages="2"               pageRange="4"               bind:selected               containerClass="inline-flex mt-2 xs:mt-0"               prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800               font-semibold py-2 px-4 rounded-l"               nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800               font-semibold py-2 px-4 rounded-r"             >
+    // (342:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r"              >
     function create_default_slot$2(ctx) {
     	let button0;
     	let t0;
@@ -4866,8 +4941,8 @@
     			this.h();
     		},
     		h() {
-    			attr(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n                font-semibold py-2 px-4 rounded-l");
-    			attr(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n                font-semibold py-2 px-4 rounded-r");
+    			attr(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-l");
+    			attr(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-r");
     		},
     		m(target, anchor) {
     			insert(target, button0, anchor);
@@ -4970,8 +5045,8 @@
     		marginPages: "2",
     		pageRange: "4",
     		containerClass: "inline-flex mt-2 xs:mt-0",
-    		prevClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n              font-semibold py-2 px-4 rounded-l",
-    		nextClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\n              font-semibold py-2 px-4 rounded-r",
+    		prevClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n              font-semibold py-2 px-4 rounded-l",
+    		nextClass: "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n              font-semibold py-2 px-4 rounded-r",
     		$$slots: { default: [create_default_slot$2] },
     		$$scope: { ctx }
     	};
@@ -5039,11 +5114,11 @@
     			span1 = element("span");
     			t9 = text("Showing ");
     			t10 = text(t10_value);
-    			t11 = text("\n            to ");
+    			t11 = text("\r\n            to ");
     			t12 = text(t12_value);
     			t13 = text(" of ");
     			t14 = text(/*rowCount*/ ctx[8]);
-    			t15 = text("\n            entries");
+    			t15 = text("\r\n            entries");
     			t16 = space();
     			div6 = element("div");
     			create_component(paginate_1.$$.fragment);
@@ -5143,11 +5218,11 @@
     			var span1_nodes = children(span1);
     			t9 = claim_text(span1_nodes, "Showing ");
     			t10 = claim_text(span1_nodes, t10_value);
-    			t11 = claim_text(span1_nodes, "\n            to ");
+    			t11 = claim_text(span1_nodes, "\r\n            to ");
     			t12 = claim_text(span1_nodes, t12_value);
     			t13 = claim_text(span1_nodes, " of ");
     			t14 = claim_text(span1_nodes, /*rowCount*/ ctx[8]);
-    			t15 = claim_text(span1_nodes, "\n            entries");
+    			t15 = claim_text(span1_nodes, "\r\n            entries");
     			span1_nodes.forEach(detach);
     			t16 = claim_space(div7_nodes);
     			div6 = claim_element(div7_nodes, "DIV", { class: true });
@@ -5163,26 +5238,26 @@
     		},
     		h() {
     			attr(h2, "class", "text-2xl font-semibold leading-tight");
-    			attr(select, "class", "appearance-none h-10 rounded-l border-none block\n            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2\n            px-4 pr-8 leading-tight focus:outline-none focus:bg-white\n            focus:border-gray-500");
+    			attr(select, "class", "appearance-none h-10 rounded-l border-none block\r\n            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2\r\n            px-4 pr-8 leading-tight focus:outline-none focus:bg-white\r\n            focus:border-gray-500");
     			if (/*currentPerPage*/ ctx[5] === void 0) add_render_callback(() => /*select_change_handler*/ ctx[47].call(select));
     			attr(div1, "class", "relative");
     			attr(div2, "class", "flex flex-row mb-1 sm:mb-0");
-    			attr(path, "d", "M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z");
+    			attr(path, "d", "M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z");
     			attr(svg, "viewBox", "0 0 24 24");
     			attr(svg, "class", "h-4 w-4 fill-current text-gray-500");
     			attr(span0, "class", "h-full absolute inset-y-0 left-0 flex items-center pl-2");
     			attr(input, "placeholder", "Search");
     			attr(input, "type", "search");
     			attr(input, "id", "search-input");
-    			attr(input, "class", "appearance-none rounded-r rounded-l sm:rounded-l-none border\n          border-gray-400 border-dashed block pl-8 pr-6 py-2 h-10 w-full\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none");
+    			attr(input, "class", "appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-6 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none");
     			attr(div3, "class", "block relative");
-    			attr(button, "class", "text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\n          font-semibold py-2 px-4 rounded");
+    			attr(button, "class", "text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold py-2 px-4 rounded");
     			attr(div4, "class", "flex ml-auto");
     			attr(div5, "class", "my-2 flex sm:flex-row flex-col");
     			attr(table, "class", "min-w-full leading-normal");
     			attr(span1, "class", "text-xs xs:text-sm text-gray-900");
     			attr(div6, "class", "inline-flex mt-2 xs:mt-0");
-    			attr(div7, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row\n          items-center xs:justify-between ");
+    			attr(div7, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row\r\n          items-center xs:justify-between ");
     			attr(div8, "class", "inline-block min-w-full shadow rounded-lg overflow-hidden");
     			attr(div9, "class", "-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto");
     			attr(div10, "class", "py-8");
@@ -5416,7 +5491,7 @@
     	let { sortable = true } = $$props;
     	let { sortColumn = -1 } = $$props;
     	let { sortIndex = -1 } = $$props;
-    	let { sortType = "asc" } = $$props;
+    	let { sortType = "desc" } = $$props;
     	let { currentPerPage = 10 } = $$props;
     	let { perPageOptions = [] } = $$props;
     	let { currentPage = 1 } = $$props;
@@ -5463,7 +5538,7 @@
     			$$invalidate(3, sortColumn = index);
     		}
 
-    		($$invalidate(4, sortType), $$invalidate(3, sortColumn));
+    		($$invalidate(4, sortType = "desc"), $$invalidate(3, sortColumn));
     	}
 
     	function setPerPageOptions() {
@@ -5516,7 +5591,7 @@
 
     	onMount(() => {
     		setPerPageOptions();
-    		getPaged$1({ rows });
+    		sort(0);
     	});
 
     	function getPagedLocal(props, pred) {
@@ -5825,156 +5900,6 @@
     		return this.$$.ctx[16];
     	}
     }
-
-    var data = [
-      {
-        id: 1,
-        fname: "Gale",
-        lname: "Mcmyne",
-        age: 16,
-        state: "RI",
-      },
-      {
-        id: 2,
-        fname: "Tighe",
-        lname: "Walls",
-        age: 43,
-        state: "AL",
-      },
-      {
-        id: 3,
-        fname: "Anuj",
-        lname: "Wittcop",
-        age: 16,
-        state: "MO",
-      },
-      {
-        id: 4,
-        fname: "Elisha",
-        lname: "Mahan",
-        age: 28,
-        state: "MA",
-      },
-      {
-        id: 5,
-        fname: "Sutman",
-        lname: "Kiab",
-        age: 18,
-        state: "ME",
-      },
-      {
-        id: 6,
-        fname: "Wazir",
-        lname: "Odonoghue",
-        age: 27,
-        state: "ND",
-      },
-      {
-        id: 7,
-        fname: "Renardo",
-        lname: "Schuessler",
-        age: 5,
-        state: "OK",
-      },
-      {
-        id: 8,
-        fname: "Colleen",
-        lname: "Schotuen",
-        age: 33,
-        state: "DE",
-      },
-      {
-        id: 9,
-        fname: "Natalia",
-        lname: "Sacks",
-        age: 24,
-        state: "FL",
-      },
-      {
-        id: 10,
-        fname: "Kamaniee",
-        lname: "Knaus",
-        age: 11,
-        state: "ID",
-      },
-      {
-        id: 11,
-        fname: "Deena",
-        lname: "Downing",
-        age: 39,
-        state: "NM",
-      },
-      {
-        id: 12,
-        fname: "Gueorgui",
-        lname: "Downing",
-        age: 22,
-        state: "LA",
-      },
-      {
-        id: 13,
-        fname: "Toya",
-        lname: "Wallace",
-        age: 19,
-        state: "MD",
-      },
-      {
-        id: 14,
-        fname: "Deborah",
-        lname: "Morrison",
-        age: 14,
-        state: "VT",
-      },
-      {
-        id: 15,
-        fname: "Nerissa",
-        lname: "Wade",
-        age: 7,
-        state: "DE",
-      },
-      {
-        id: 16,
-        fname: "Glenn",
-        lname: "Bommi",
-        age: 8,
-        state: "MO",
-      },
-      {
-        id: 17,
-        fname: "Kate",
-        lname: "Azcunaga",
-        age: 25,
-        state: "ME",
-      },
-      {
-        id: 18,
-        fname: "Jesse",
-        lname: "Ingham",
-        age: 50,
-        state: "OK",
-      },
-      {
-        id: 19,
-        fname: "Gateri",
-        lname: "Sergent",
-        age: 50,
-        state: "MA",
-      },
-      {
-        id: 20,
-        fname: "Marian",
-        lname: "Malmfeldt",
-        age: 50,
-        state: "DC",
-      },
-      {
-        id: 21,
-        fname: "Marian A",
-        lname: "Malmfeldt",
-        age: 51,
-        state: "DC",
-      },
-    ];
 
     /* node_modules\svelte-select\src\Item.svelte generated by Svelte v3.23.0 */
 
@@ -10547,19 +10472,162 @@
 
     /* src\routes\Orders.svelte generated by Svelte v3.23.0 */
 
+    function create_catch_block(ctx) {
+    	let t_value = console.log(/*error*/ ctx[18]) + "";
+    	let t;
+
+    	return {
+    		c() {
+    			t = text(t_value);
+    		},
+    		l(nodes) {
+    			t = claim_text(nodes, t_value);
+    		},
+    		m(target, anchor) {
+    			insert(target, t, anchor);
+    		},
+    		p: noop,
+    		i: noop,
+    		o: noop,
+    		d(detaching) {
+    			if (detaching) detach(t);
+    		}
+    	};
+    }
+
+    // (128:0) {:then data}
+    function create_then_block(ctx) {
+    	let current_block_type_index;
+    	let if_block;
+    	let if_block_anchor;
+    	let current;
+    	const if_block_creators = [create_if_block$6, create_else_block$4];
+    	const if_blocks = [];
+
+    	function select_block_type(ctx, dirty) {
+    		if (!/*showEditForm*/ ctx[0]) return 0;
+    		return 1;
+    	}
+
+    	current_block_type_index = select_block_type(ctx);
+    	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
+
+    	return {
+    		c() {
+    			if_block.c();
+    			if_block_anchor = empty();
+    		},
+    		l(nodes) {
+    			if_block.l(nodes);
+    			if_block_anchor = empty();
+    		},
+    		m(target, anchor) {
+    			if_blocks[current_block_type_index].m(target, anchor);
+    			insert(target, if_block_anchor, anchor);
+    			current = true;
+    		},
+    		p(ctx, dirty) {
+    			let previous_block_index = current_block_type_index;
+    			current_block_type_index = select_block_type(ctx);
+
+    			if (current_block_type_index === previous_block_index) {
+    				if_blocks[current_block_type_index].p(ctx, dirty);
+    			} else {
+    				group_outros();
+
+    				transition_out(if_blocks[previous_block_index], 1, 1, () => {
+    					if_blocks[previous_block_index] = null;
+    				});
+
+    				check_outros();
+    				if_block = if_blocks[current_block_type_index];
+
+    				if (!if_block) {
+    					if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
+    					if_block.c();
+    				}
+
+    				transition_in(if_block, 1);
+    				if_block.m(if_block_anchor.parentNode, if_block_anchor);
+    			}
+    		},
+    		i(local) {
+    			if (current) return;
+    			transition_in(if_block);
+    			current = true;
+    		},
+    		o(local) {
+    			transition_out(if_block);
+    			current = false;
+    		},
+    		d(detaching) {
+    			if_blocks[current_block_type_index].d(detaching);
+    			if (detaching) detach(if_block_anchor);
+    		}
+    	};
+    }
+
+    // (139:2) {:else}
     function create_else_block$4(ctx) {
     	let div;
+    	let updating_orderName;
+    	let updating_price;
+    	let updating_selectedClient;
+    	let updating_selectedVendor;
+    	let updating_rush;
     	let current;
 
-    	const form = new OrderEditForm({
-    			props: {
-    				cancel: /*cancel*/ ctx[5],
-    				orderName: /*orderName*/ ctx[1],
-    				price: /*price*/ ctx[2],
-    				selectedClient: /*selectedClient*/ ctx[3],
-    				selectedVendor: /*selectedVendor*/ ctx[4]
-    			}
-    		});
+    	function form_orderName_binding(value) {
+    		/*form_orderName_binding*/ ctx[12].call(null, value);
+    	}
+
+    	function form_price_binding(value) {
+    		/*form_price_binding*/ ctx[13].call(null, value);
+    	}
+
+    	function form_selectedClient_binding(value) {
+    		/*form_selectedClient_binding*/ ctx[14].call(null, value);
+    	}
+
+    	function form_selectedVendor_binding(value) {
+    		/*form_selectedVendor_binding*/ ctx[15].call(null, value);
+    	}
+
+    	function form_rush_binding(value) {
+    		/*form_rush_binding*/ ctx[16].call(null, value);
+    	}
+
+    	let form_props = {
+    		cancel: /*cancel*/ ctx[8],
+    		submit: /*submit*/ ctx[7]
+    	};
+
+    	if (/*orderName*/ ctx[1] !== void 0) {
+    		form_props.orderName = /*orderName*/ ctx[1];
+    	}
+
+    	if (/*price*/ ctx[2] !== void 0) {
+    		form_props.price = /*price*/ ctx[2];
+    	}
+
+    	if (/*selectedClient*/ ctx[3] !== void 0) {
+    		form_props.selectedClient = /*selectedClient*/ ctx[3];
+    	}
+
+    	if (/*selectedVendor*/ ctx[4] !== void 0) {
+    		form_props.selectedVendor = /*selectedVendor*/ ctx[4];
+    	}
+
+    	if (/*rush*/ ctx[5] !== void 0) {
+    		form_props.rush = /*rush*/ ctx[5];
+    	}
+
+    	const form = new OrderEditForm({ props: form_props });
+    	binding_callbacks.push(() => bind(form, "orderName", form_orderName_binding));
+    	binding_callbacks.push(() => bind(form, "price", form_price_binding));
+    	binding_callbacks.push(() => bind(form, "selectedClient", form_selectedClient_binding));
+    	binding_callbacks.push(() => bind(form, "selectedVendor", form_selectedVendor_binding));
+    	binding_callbacks.push(() => bind(form, "rush", form_rush_binding));
 
     	return {
     		c() {
@@ -10579,10 +10647,37 @@
     		},
     		p(ctx, dirty) {
     			const form_changes = {};
-    			if (dirty & /*orderName*/ 2) form_changes.orderName = /*orderName*/ ctx[1];
-    			if (dirty & /*price*/ 4) form_changes.price = /*price*/ ctx[2];
-    			if (dirty & /*selectedClient*/ 8) form_changes.selectedClient = /*selectedClient*/ ctx[3];
-    			if (dirty & /*selectedVendor*/ 16) form_changes.selectedVendor = /*selectedVendor*/ ctx[4];
+
+    			if (!updating_orderName && dirty & /*orderName*/ 2) {
+    				updating_orderName = true;
+    				form_changes.orderName = /*orderName*/ ctx[1];
+    				add_flush_callback(() => updating_orderName = false);
+    			}
+
+    			if (!updating_price && dirty & /*price*/ 4) {
+    				updating_price = true;
+    				form_changes.price = /*price*/ ctx[2];
+    				add_flush_callback(() => updating_price = false);
+    			}
+
+    			if (!updating_selectedClient && dirty & /*selectedClient*/ 8) {
+    				updating_selectedClient = true;
+    				form_changes.selectedClient = /*selectedClient*/ ctx[3];
+    				add_flush_callback(() => updating_selectedClient = false);
+    			}
+
+    			if (!updating_selectedVendor && dirty & /*selectedVendor*/ 16) {
+    				updating_selectedVendor = true;
+    				form_changes.selectedVendor = /*selectedVendor*/ ctx[4];
+    				add_flush_callback(() => updating_selectedVendor = false);
+    			}
+
+    			if (!updating_rush && dirty & /*rush*/ 32) {
+    				updating_rush = true;
+    				form_changes.rush = /*rush*/ ctx[5];
+    				add_flush_callback(() => updating_rush = false);
+    			}
+
     			form.$set(form_changes);
     		},
     		i(local) {
@@ -10601,7 +10696,7 @@
     	};
     }
 
-    // (74:0) {#if !showEditForm}
+    // (129:2) {#if !showEditForm}
     function create_if_block$6(ctx) {
     	let div;
     	let div_transition;
@@ -10609,14 +10704,14 @@
 
     	const datatable = new DataTable({
     			props: {
-    				rows: data,
+    				rows: /*data*/ ctx[17],
     				title: "Orders",
-    				columns: /*columndata*/ ctx[7],
+    				columns: /*columndata*/ ctx[10],
     				process: "local"
     			}
     		});
 
-    	datatable.$on("row-click", /*handleRowClick*/ ctx[6]);
+    	datatable.$on("row-click", /*handleRowClick*/ ctx[9]);
 
     	return {
     		c() {
@@ -10660,95 +10755,169 @@
     	};
     }
 
-    function create_fragment$h(ctx) {
+    // (126:20)     <h1>...waiting</h1>  {:then data}
+    function create_pending_block(ctx) {
+    	let h1;
     	let t;
-    	let current_block_type_index;
-    	let if_block;
-    	let if_block_anchor;
+
+    	return {
+    		c() {
+    			h1 = element("h1");
+    			t = text("...waiting");
+    		},
+    		l(nodes) {
+    			h1 = claim_element(nodes, "H1", {});
+    			var h1_nodes = children(h1);
+    			t = claim_text(h1_nodes, "...waiting");
+    			h1_nodes.forEach(detach);
+    		},
+    		m(target, anchor) {
+    			insert(target, h1, anchor);
+    			append(h1, t);
+    		},
+    		p: noop,
+    		i: noop,
+    		o: noop,
+    		d(detaching) {
+    			if (detaching) detach(h1);
+    		}
+    	};
+    }
+
+    function create_fragment$h(ctx) {
+    	let t0;
+    	let promise;
+    	let t1;
+    	let p;
+    	let t2;
     	let current;
     	const tailwindcss = new Tailwindcss({});
-    	const if_block_creators = [create_if_block$6, create_else_block$4];
-    	const if_blocks = [];
 
-    	function select_block_type(ctx, dirty) {
-    		if (!/*showEditForm*/ ctx[0]) return 0;
-    		return 1;
-    	}
+    	let info = {
+    		ctx,
+    		current: null,
+    		token: null,
+    		pending: create_pending_block,
+    		then: create_then_block,
+    		catch: create_catch_block,
+    		value: 17,
+    		error: 18,
+    		blocks: [,,,]
+    	};
 
-    	current_block_type_index = select_block_type(ctx);
-    	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
+    	handle_promise(promise = /*fetchOrders*/ ctx[6], info);
 
     	return {
     		c() {
     			create_component(tailwindcss.$$.fragment);
-    			t = space();
-    			if_block.c();
-    			if_block_anchor = empty();
+    			t0 = space();
+    			info.block.c();
+    			t1 = space();
+    			p = element("p");
+    			t2 = text(/*orderName*/ ctx[1]);
     		},
     		l(nodes) {
     			claim_component(tailwindcss.$$.fragment, nodes);
-    			t = claim_space(nodes);
-    			if_block.l(nodes);
-    			if_block_anchor = empty();
+    			t0 = claim_space(nodes);
+    			info.block.l(nodes);
+    			t1 = claim_space(nodes);
+    			p = claim_element(nodes, "P", {});
+    			var p_nodes = children(p);
+    			t2 = claim_text(p_nodes, /*orderName*/ ctx[1]);
+    			p_nodes.forEach(detach);
     		},
     		m(target, anchor) {
     			mount_component(tailwindcss, target, anchor);
-    			insert(target, t, anchor);
-    			if_blocks[current_block_type_index].m(target, anchor);
-    			insert(target, if_block_anchor, anchor);
+    			insert(target, t0, anchor);
+    			info.block.m(target, info.anchor = anchor);
+    			info.mount = () => t1.parentNode;
+    			info.anchor = t1;
+    			insert(target, t1, anchor);
+    			insert(target, p, anchor);
+    			append(p, t2);
     			current = true;
     		},
-    		p(ctx, [dirty]) {
-    			let previous_block_index = current_block_type_index;
-    			current_block_type_index = select_block_type(ctx);
+    		p(new_ctx, [dirty]) {
+    			ctx = new_ctx;
 
-    			if (current_block_type_index === previous_block_index) {
-    				if_blocks[current_block_type_index].p(ctx, dirty);
-    			} else {
-    				group_outros();
-
-    				transition_out(if_blocks[previous_block_index], 1, 1, () => {
-    					if_blocks[previous_block_index] = null;
-    				});
-
-    				check_outros();
-    				if_block = if_blocks[current_block_type_index];
-
-    				if (!if_block) {
-    					if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
-    					if_block.c();
-    				}
-
-    				transition_in(if_block, 1);
-    				if_block.m(if_block_anchor.parentNode, if_block_anchor);
+    			{
+    				const child_ctx = ctx.slice();
+    				child_ctx[17] = info.resolved;
+    				info.block.p(child_ctx, dirty);
     			}
+
+    			if (!current || dirty & /*orderName*/ 2) set_data(t2, /*orderName*/ ctx[1]);
     		},
     		i(local) {
     			if (current) return;
     			transition_in(tailwindcss.$$.fragment, local);
-    			transition_in(if_block);
+    			transition_in(info.block);
     			current = true;
     		},
     		o(local) {
     			transition_out(tailwindcss.$$.fragment, local);
-    			transition_out(if_block);
+
+    			for (let i = 0; i < 3; i += 1) {
+    				const block = info.blocks[i];
+    				transition_out(block);
+    			}
+
     			current = false;
     		},
     		d(detaching) {
     			destroy_component(tailwindcss, detaching);
-    			if (detaching) detach(t);
-    			if_blocks[current_block_type_index].d(detaching);
-    			if (detaching) detach(if_block_anchor);
+    			if (detaching) detach(t0);
+    			info.block.d(detaching);
+    			info.token = null;
+    			info = null;
+    			if (detaching) detach(t1);
+    			if (detaching) detach(p);
     		}
     	};
     }
 
     function instance$e($$self, $$props, $$invalidate) {
+    	const fetchOrders = (async () => {
+    		const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
+    		return response;
+    	})();
+
+    	const handleKeydown = e => {
+    		console.log(e.key);
+
+    		if (e.keyCode === "27") {
+    			console.log("escape was called");
+    			searchInputRef.focus();
+    			searchInput = "";
+    		}
+    	};
+
+    	let submit = () => {
+    		let body = {
+    			name: orderName,
+    			price,
+    			clientid: selectedClient.value,
+    			vendorid: selectedVendor.value,
+    			rush
+    		};
+
+    		(async () => {
+    			const response = await fetch("http://localhost/doc-api/order/create", {
+    				method: "POST",
+    				headers: {
+    					"Content-Type": "application/x-www-form-urlencoded"
+    				},
+    				body: JSON.stringify(body)
+    			});
+    		})();
+    	};
+
     	let showEditForm = false;
     	let orderName;
     	let price;
     	let selectedClient;
     	let selectedVendor;
+    	let rush;
     	let cancel = () => $$invalidate(0, showEditForm = false);
 
     	const handleRowClick = e => {
@@ -10757,15 +10926,13 @@
     			$$invalidate(2, price = e.detail.row.price);
 
     			$$invalidate(3, selectedClient = {
-    				value: "chocolate",
-    				label: "🍫 Chocolate",
-    				group: "Sweet"
+    				value: e.detail.row.clientid,
+    				label: e.detail.row.clientname
     			});
 
     			$$invalidate(4, selectedVendor = {
-    				value: "cake",
-    				label: "🎂 Cake",
-    				group: "Sweet"
+    				value: e.detail.row.vendorid,
+    				label: e.detail.row.vendorname
     			});
 
     			$$invalidate(0, showEditForm = true);
@@ -10775,39 +10942,77 @@
     	let columndata = [
     		// Array of objects
     		{
+    			label: "Serial", // Column name
+    			field: "serial", // Field name from row
+    			numeric: true, // Affects sorting
+    			html: false, // Escapes output if false.
+    			
+    		},
+    		{
     			label: "First Name", // Column name
-    			field: "fname", // Field name from row
+    			field: "name", // Field name from row
     			numeric: false, // Affects sorting
     			html: false, // Escapes output if false.
     			
     		},
     		{
     			label: "Last Name",
-    			field: "lname",
+    			field: "price",
     			numeric: false,
     			html: false
     		},
     		{
     			label: "Age",
-    			field: "age",
+    			field: "clientname",
     			numeric: true,
     			html: false
     		},
     		{
     			label: "State",
-    			field: "state",
+    			field: "date",
+    			numeric: false,
+    			html: false
+    		},
+    		{
+    			label: "Status",
+    			field: "stat",
     			numeric: false,
     			html: false
     		},
     		{
     			label: "Action",
     			field(data) {
-    				return "<div class=\"py-2\">" + "<Button name=\"editOrderBtn\" class=\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded\" name=\"edit_button\">Show dialog</Button>" + "</div>";
+    				return "<div class=\"py-2\">" + "<Button name=\"editOrderBtn\" class=\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded\" name=\"edit_button\">Edit</Button>" + "</div>";
     			},
     			numeric: false,
     			html: true
     		}
     	];
+
+    	function form_orderName_binding(value) {
+    		orderName = value;
+    		$$invalidate(1, orderName);
+    	}
+
+    	function form_price_binding(value) {
+    		price = value;
+    		$$invalidate(2, price);
+    	}
+
+    	function form_selectedClient_binding(value) {
+    		selectedClient = value;
+    		$$invalidate(3, selectedClient);
+    	}
+
+    	function form_selectedVendor_binding(value) {
+    		selectedVendor = value;
+    		$$invalidate(4, selectedVendor);
+    	}
+
+    	function form_rush_binding(value) {
+    		rush = value;
+    		$$invalidate(5, rush);
+    	}
 
     	return [
     		showEditForm,
@@ -10815,9 +11020,18 @@
     		price,
     		selectedClient,
     		selectedVendor,
+    		rush,
+    		fetchOrders,
+    		submit,
     		cancel,
     		handleRowClick,
-    		columndata
+    		columndata,
+    		handleKeydown,
+    		form_orderName_binding,
+    		form_price_binding,
+    		form_selectedClient_binding,
+    		form_selectedVendor_binding,
+    		form_rush_binding
     	];
     }
 
