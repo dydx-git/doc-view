@@ -11,7 +11,10 @@
     return (async () => {
       const response = await fetch("http://localhost/doc-api/order/read")
         .then(response => response.json())
-        .then(json => json);
+        .then(json => json)
+        .catch(error => {
+          return error;
+        });
       ordersData = response;
       return ordersData;
     })();

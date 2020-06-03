@@ -12,8 +12,6 @@
   export let title = "";
   export let customButtons = [];
   export let clickable = true;
-  export let columnToCustomize;
-  export let customizedTargetColor;
   export let printable = true;
   export let exportable = true;
   export let searchable = true;
@@ -21,8 +19,8 @@
   export let searchInputRef = null;
   export let searchInput = "";
 
-  export let customizedTargetColor;
   export let columnToCustomize;
+  export let customizedTargetColor;
 
   export let sortable = true;
   export let sortColumn = -1;
