@@ -1310,9 +1310,9 @@ function dig(obj, selector) {
     var result = obj;
     const splitter = selector.split('.');
 
-    for (let i = 0; i < splitter.length; i++){
+    for (let i = 0; i < splitter.length; i++) {
         if (result == undefined)
-            return undefined;                
+            return undefined;
         result = result[splitter[i]];
     }
 
@@ -1320,12 +1320,18 @@ function dig(obj, selector) {
 }
 
 function collect(obj, field) {
-    if (typeof(field) === 'function')
+    if (typeof (field) === 'function')
         return field(obj);
-    else if (typeof(field) === 'string')
+    else if (typeof (field) === 'string')
         return dig(obj, field);
     else
         return undefined;
+}
+
+function extractContent(htmlString) {
+    var span = document.createElement('span');
+    span.innerHTML = htmlString;
+    return span.textContent || span.innerText;
 }
 
 function getPaged(props, pred, paginated) {
@@ -2573,6 +2579,8 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 	let { title = "" } = $$props;
 	let { customButtons = [] } = $$props;
 	let { clickable = true } = $$props;
+	let { columnToCustomize } = $$props;
+	let { customizedTargetColor } = $$props;
 	let { printable = true } = $$props;
 	let { exportable = true } = $$props;
 	let { searchable = true } = $$props;
@@ -2766,6 +2774,8 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 	if ($$props.title === void 0 && $$bindings.title && title !== void 0) $$bindings.title(title);
 	if ($$props.customButtons === void 0 && $$bindings.customButtons && customButtons !== void 0) $$bindings.customButtons(customButtons);
 	if ($$props.clickable === void 0 && $$bindings.clickable && clickable !== void 0) $$bindings.clickable(clickable);
+	if ($$props.columnToCustomize === void 0 && $$bindings.columnToCustomize && columnToCustomize !== void 0) $$bindings.columnToCustomize(columnToCustomize);
+	if ($$props.customizedTargetColor === void 0 && $$bindings.customizedTargetColor && customizedTargetColor !== void 0) $$bindings.customizedTargetColor(customizedTargetColor);
 	if ($$props.printable === void 0 && $$bindings.printable && printable !== void 0) $$bindings.printable(printable);
 	if ($$props.exportable === void 0 && $$bindings.exportable && exportable !== void 0) $$bindings.exportable(exportable);
 	if ($$props.searchable === void 0 && $$bindings.searchable && searchable !== void 0) $$bindings.searchable(searchable);
@@ -2837,9 +2847,9 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 
 		$$rendered = `
 <div class="${"container mx-auto px-4 sm:px-8"}"><div class="${"py-8"}"><div><h2 class="${"text-2xl font-semibold leading-tight"}">${escape(title)}</h2></div>
-    <div class="${"my-2 flex sm:flex-row flex-col"}"><div class="${"flex flex-row mb-1 sm:mb-0"}"><div class="${"relative"}"><select class="${"appearance-none h-10 rounded-l border-none block\r\n            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2\r\n            px-4 pr-8 leading-tight focus:outline-none focus:bg-white\r\n            focus:border-gray-500"}"${add_attribute("value", currentPerPage, 1)}>${each(perPageOptions, (option, x) => `<option${add_attribute("value", option, 0)}>${escape(option === -1 ? "All" : option)}</option>`)}</select></div></div>
+    <div class="${"my-2 flex sm:flex-row flex-col"}"><div class="${"flex flex-row mb-1 sm:mb-0"}"><div class="${"relative"}"><select class="${"h-10 rounded-l border block w-full bg-white border-gray-400\r\n            border-dotted text-gray-700 py-2 px-2 leading-tight\r\n            focus:outline-none focus:bg-white focus:border-gray-500"}"${add_attribute("value", currentPerPage, 1)}>${each(perPageOptions, (option, x) => `<option${add_attribute("value", option, 0)}>${escape(option === -1 ? "All" : option)}</option>`)}</select></div></div>
       <div class="${"block relative"}"><span class="${"h-full absolute inset-y-0 left-0 flex items-center pl-2"}"><svg viewBox="${"0 0 24 24"}" class="${"h-4 w-4 fill-current text-gray-500"}"><path d="${"M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"}"></path></svg></span>
-        <input placeholder="${"Search"}" type="${"search"}" id="${"search-input"}" class="${"appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-6 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none"}"${add_attribute("this", searchInputRef, 1)}${add_attribute("value", searchInput, 1)}></div>
+        <input placeholder="${"Search"}" type="${"search"}" id="${"search-input"}" class="${"appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none"}"${add_attribute("this", searchInputRef, 1)}${add_attribute("value", searchInput, 1)}></div>
       <div class="${"flex ml-auto"}"><button class="${"text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold py-2 px-4 rounded"}">Add new design
         </button></div></div>
 
@@ -2847,10 +2857,18 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 		? sortType === "desc" ? "sorting-desc" : "sorting-asc"
 		: "") + "\r\n                  " + escape(column.numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"}" style="${"width: " + escape(column.width ? column.width : "auto")}">${escape(column.label)}
                 </th>`)}</tr></thead>
-
-          <tbody>${each($paginated.paginatedRows, (row, y) => `<tr${add_attribute("class", clickable ? "clickable" : "", 0)}>${each(columns, (column, x) => `<td class="${"px-2 py-1 border-b " + escape(column.numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm"}"><p class="${"text-gray-900 whitespace-no-wrap"}">${column.html
-		? `${collect(row, column.field)}`
-		: `${escape(collect(row, column.field))}`}</p>
+          <tbody>${each($paginated.paginatedRows, (row, y) => `<tr${add_attribute("class", clickable ? "clickable" : "", 0)}>${each(columns, (column, x) => `<td class="${"px-2 py-1 border-b " + escape(column.numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm"}">${columnToCustomize && String(column.field).includes(columnToCustomize)
+		? `${customizedTargetColor
+			? `<span class="${"relative inline-block px-3 py-1 font-semibold\r\n                          text-" + escape(collect(customizedTargetColor, extractContent(collect(row, column.field)))) + "-900\r\n                          leading-tight"}"><span aria-hidden class="${"absolute inset-0 bg-" + escape(collect(customizedTargetColor, extractContent(collect(row, column.field)))) + "-200\r\n                            opacity-50 rounded-full"}"></span>
+                          <span class="${"relative"}">${column.html
+				? `${collect(row, column.field)}`
+				: `${escape(collect(row, column.field))}`}</span>
+                        </span>`
+			: ``}`
+		: `<p class="${"text-gray-900 whitespace-no-wrap"}">${column.html
+			? `${collect(row, column.field)}`
+			: `${escape(collect(row, column.field))}`}
+                      </p>`}
                   </td>`)}
               </tr>`)}</tbody></table>
         <div class="${"px-5 py-5 bg-white border-t flex flex-col xs:flex-row\r\n          items-center xs:justify-between "}"><span class="${"text-xs xs:text-sm text-gray-900"}">Showing ${escape((currentPage - 1) * currentPerPage
@@ -2898,13 +2916,17 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 });
 
 /* src\routes\Orders.svelte generated by Svelte v3.23.0 */
+let sortable = true;
 
 const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
-	const fetchOrders = (async () => {
-		const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
-		return response;
-	})();
-	let orderName;
+	const getData = () => {
+		return (async () => {
+			const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
+			return response;
+		})();
+	};
+
+	let fetchOrders = getData();
 
 	let columndata = [
 		// Array of objects
@@ -2931,7 +2953,13 @@ const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
 		{
 			label: "Age",
 			field: "clientname",
-			numeric: true,
+			numeric: false,
+			html: false
+		},
+		{
+			label: "Age",
+			field: "vendorname",
+			numeric: false,
 			html: false
 		},
 		{
@@ -2942,9 +2970,11 @@ const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
 		},
 		{
 			label: "Status",
-			field: "stat",
+			field(data) {
+				return "<button name=\"statusChangeBtn\" class=\"outline-none\">" + data.stat + "</button>";
+			},
 			numeric: false,
-			html: false
+			html: true
 		},
 		{
 			label: "Action",
@@ -2977,7 +3007,14 @@ ${(function (__value) {
 							rows: data,
 							title: "Orders",
 							columns: columndata,
-							process: "local"
+							process: "local",
+							sortable,
+							columnToCustomize: "stat",
+							customizedTargetColor: {
+								Pending: "orange",
+								Done: "green",
+								Overdue: "red"
+							}
 						},
 						{},
 						{}
@@ -2987,7 +3024,7 @@ ${(function (__value) {
 			})(__value);
 		})(fetchOrders)}
 
-<p>${escape(orderName)}</p>`;
+`;
 	} while (!$$settled);
 
 	return $$rendered;

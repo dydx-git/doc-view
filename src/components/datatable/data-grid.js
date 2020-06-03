@@ -2,9 +2,9 @@ function dig(obj, selector) {
     var result = obj;
     const splitter = selector.split('.');
 
-    for (let i = 0; i < splitter.length; i++){
+    for (let i = 0; i < splitter.length; i++) {
         if (result == undefined)
-            return undefined;                
+            return undefined;
         result = result[splitter[i]];
     }
 
@@ -12,13 +12,19 @@ function dig(obj, selector) {
 }
 
 export function collect(obj, field) {
-    if (typeof(field) === 'function')
+    if (typeof (field) === 'function')
         return field(obj);
-    else if (typeof(field) === 'string')
+    else if (typeof (field) === 'string')
         return dig(obj, field);
     else
         return undefined;
 }
+
+export function extractContent(htmlString) {
+    var span = document.createElement('span');
+    span.innerHTML = htmlString;
+    return span.textContent || span.innerText;
+};
 
 export function exportExcel(columns, rows, title) {
     const mimeType = 'data:application/vnd.ms-excel';
@@ -30,9 +36,9 @@ export function exportExcel(columns, rows, title) {
     var dummy = document.createElement('a');
     dummy.href = mimeType + ', ' + html;
     dummy.download = documentPrefix
-        + '-' + d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate()
+        + '-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()
         + '-' + d.getHours() + '-' + d.getMinutes() + '-' + d.getSeconds()
-        +'.xls';
+        + '.xls';
     dummy.click();
 }
 
@@ -50,20 +56,20 @@ function renderTable(columns, rows) {
     for (let i = 0; i < columns.length; i++) {
         const column = columns[i];
         table += '<th>';
-        table += 	column.label;
+        table += column.label;
         table += '</th>';
     }
     table += '</tr>';
 
     table += '</thead><tbody>';
-    
+
     for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
         table += '<tr>';
         for (let j = 0; j < columns.length; j++) {
             const column = columns[j];
             table += '<td>';
-            table +=	collect(row, column.field);
+            table += collect(row, column.field);
             table += '</td>';
         }
         table += '</tr>';

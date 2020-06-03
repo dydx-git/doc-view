@@ -21,6 +21,7 @@ export default [
       svelte({
         hydratable: true,
         preprocess: sveltePreprocess({ postcss: true }),
+        dev: isDev,
         css: (css) => {
           css.write("public/bundle.css");
         },
@@ -30,10 +31,10 @@ export default [
       // App.js will be built after bundle.js, so we only need to watch that.
       // By setting a small delay the Node server has a chance to restart before reloading.
       isDev &&
-        livereload({
-          watch: "public/App.js",
-          delay: 200,
-        }),
+      livereload({
+        watch: "public/App.js",
+        delay: 200,
+      }),
       !isDev && terser(),
     ],
   },

@@ -14,6 +14,11 @@
     function is_promise(value) {
         return value && typeof value === 'object' && typeof value.then === 'function';
     }
+    function add_location(element, file, line, column, char) {
+        element.__svelte_meta = {
+            loc: { file, line, column, char }
+        };
+    }
     function run(fn) {
         return fn();
     }
@@ -28,6 +33,11 @@
     }
     function safe_not_equal(a, b) {
         return a != a ? b == b : a !== b || ((a && typeof a === 'object') || typeof a === 'function');
+    }
+    function validate_store(store, name) {
+        if (store != null && typeof store.subscribe !== 'function') {
+            throw new Error(`'${name}' is not a store with a 'subscribe' method`);
+        }
     }
     function subscribe(store, ...callbacks) {
         if (store == null) {
@@ -231,11 +241,6 @@
     }
     function claim_space(nodes) {
         return claim_text(nodes, ' ');
-    }
-    function set_data(text, data) {
-        data = '' + data;
-        if (text.data !== data)
-            text.data = data;
     }
     function set_input_value(input, value) {
         input.value = value == null ? '' : value;
@@ -742,6 +747,12 @@
             info.resolved = promise;
         }
     }
+
+    const globals = (typeof window !== 'undefined'
+        ? window
+        : typeof globalThis !== 'undefined'
+            ? globalThis
+            : global);
     function outro_and_destroy_block(block, lookup) {
         transition_out(block, 1, 1, () => {
             lookup.delete(block.key);
@@ -821,6 +832,16 @@
         while (n)
             insert(new_blocks[n - 1]);
         return new_blocks;
+    }
+    function validate_each_keys(ctx, list, get_context, get_key) {
+        const keys = new Set();
+        for (let i = 0; i < list.length; i++) {
+            const key = get_key(get_context(ctx, list, i));
+            if (keys.has(key)) {
+                throw new Error(`Cannot have duplicate keys in a keyed each`);
+            }
+            keys.add(key);
+        }
     }
 
     function get_spread_update(levels, updates) {
@@ -985,6 +1006,85 @@
         $set() {
             // overridden by instance, if it has props
         }
+    }
+
+    function dispatch_dev(type, detail) {
+        document.dispatchEvent(custom_event(type, Object.assign({ version: '3.23.0' }, detail)));
+    }
+    function append_dev(target, node) {
+        dispatch_dev("SvelteDOMInsert", { target, node });
+        append(target, node);
+    }
+    function insert_dev(target, node, anchor) {
+        dispatch_dev("SvelteDOMInsert", { target, node, anchor });
+        insert(target, node, anchor);
+    }
+    function detach_dev(node) {
+        dispatch_dev("SvelteDOMRemove", { node });
+        detach(node);
+    }
+    function listen_dev(node, event, handler, options, has_prevent_default, has_stop_propagation) {
+        const modifiers = options === true ? ["capture"] : options ? Array.from(Object.keys(options)) : [];
+        if (has_prevent_default)
+            modifiers.push('preventDefault');
+        if (has_stop_propagation)
+            modifiers.push('stopPropagation');
+        dispatch_dev("SvelteDOMAddEventListener", { node, event, handler, modifiers });
+        const dispose = listen(node, event, handler, options);
+        return () => {
+            dispatch_dev("SvelteDOMRemoveEventListener", { node, event, handler, modifiers });
+            dispose();
+        };
+    }
+    function attr_dev(node, attribute, value) {
+        attr(node, attribute, value);
+        if (value == null)
+            dispatch_dev("SvelteDOMRemoveAttribute", { node, attribute });
+        else
+            dispatch_dev("SvelteDOMSetAttribute", { node, attribute, value });
+    }
+    function prop_dev(node, property, value) {
+        node[property] = value;
+        dispatch_dev("SvelteDOMSetProperty", { node, property, value });
+    }
+    function set_data_dev(text, data) {
+        data = '' + data;
+        if (text.data === data)
+            return;
+        dispatch_dev("SvelteDOMSetData", { node: text, data });
+        text.data = data;
+    }
+    function validate_each_argument(arg) {
+        if (typeof arg !== 'string' && !(arg && typeof arg === 'object' && 'length' in arg)) {
+            let msg = '{#each} only iterates over array-like objects.';
+            if (typeof Symbol === 'function' && arg && Symbol.iterator in arg) {
+                msg += ' You can use a spread to convert this iterable into an array.';
+            }
+            throw new Error(msg);
+        }
+    }
+    function validate_slots(name, slot, keys) {
+        for (const slot_key of Object.keys(slot)) {
+            if (!~keys.indexOf(slot_key)) {
+                console.warn(`<${name}> received an unexpected slot "${slot_key}".`);
+            }
+        }
+    }
+    class SvelteComponentDev extends SvelteComponent {
+        constructor(options) {
+            if (!options || (!options.target && !options.$$inline)) {
+                throw new Error(`'target' is a required option`);
+            }
+            super();
+        }
+        $destroy() {
+            super.$destroy();
+            this.$destroy = () => {
+                console.warn(`Component was already destroyed`); // eslint-disable-line no-console
+            };
+        }
+        $capture_state() { }
+        $inject_state() { }
     }
 
     const subscriber_queue = [];
@@ -1539,40 +1639,50 @@
     	const default_slot_template = /*$$slots*/ ctx[16].default;
     	const default_slot = create_slot(default_slot_template, ctx, /*$$scope*/ ctx[15], null);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (default_slot) default_slot.c();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (default_slot) default_slot.l(nodes);
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (default_slot) {
     				default_slot.m(target, anchor);
     			}
 
     			current = true;
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (default_slot) {
     				if (default_slot.p && dirty & /*$$scope*/ 32768) {
     					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[15], dirty, null, null);
     				}
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(default_slot, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(default_slot, local);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if (default_slot) default_slot.d(detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
     function instance($$self, $$props, $$invalidate) {
@@ -1584,6 +1694,7 @@
     	const locationContext = getContext(LOCATION);
     	const routerContext = getContext(ROUTER);
     	const routes = writable([]);
+    	validate_store(routes, "routes");
     	component_subscribe($$self, routes, value => $$invalidate(8, $routes = value));
     	const activeRoute = writable(null);
     	let hasActiveRoute = false; // Used in SSR to synchronously set that a Route is active.
@@ -1592,6 +1703,7 @@
     	// If the `url` prop is given we force the location to it.
     	const location = locationContext || writable(url ? { pathname: url } : globalHistory.location);
 
+    	validate_store(location, "location");
     	component_subscribe($$self, location, value => $$invalidate(7, $location = value));
 
     	// If routerContext is set, the routerBase of the parent Router
@@ -1602,6 +1714,7 @@
     	? routerContext.routerBase
     	: writable({ path: basepath, uri: basepath });
 
+    	validate_store(base, "base");
     	component_subscribe($$self, base, value => $$invalidate(6, $base = value));
 
     	const routerBase = derived([base, activeRoute], ([base, activeRoute]) => {
@@ -1685,13 +1798,60 @@
     		unregisterRoute
     	});
 
+    	const writable_props = ["basepath", "url"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Router> was created with unknown prop '${key}'`);
+    	});
+
     	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Router", $$slots, ['default']);
 
     	$$self.$set = $$props => {
     		if ("basepath" in $$props) $$invalidate(3, basepath = $$props.basepath);
     		if ("url" in $$props) $$invalidate(4, url = $$props.url);
     		if ("$$scope" in $$props) $$invalidate(15, $$scope = $$props.$$scope);
     	};
+
+    	$$self.$capture_state = () => ({
+    		getContext,
+    		setContext,
+    		onMount,
+    		writable,
+    		derived,
+    		LOCATION,
+    		ROUTER,
+    		globalHistory,
+    		pick,
+    		match,
+    		stripSlashes,
+    		combinePaths,
+    		basepath,
+    		url,
+    		locationContext,
+    		routerContext,
+    		routes,
+    		activeRoute,
+    		hasActiveRoute,
+    		location,
+    		base,
+    		routerBase,
+    		registerRoute,
+    		unregisterRoute,
+    		$base,
+    		$location,
+    		$routes
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("basepath" in $$props) $$invalidate(3, basepath = $$props.basepath);
+    		if ("url" in $$props) $$invalidate(4, url = $$props.url);
+    		if ("hasActiveRoute" in $$props) hasActiveRoute = $$props.hasActiveRoute;
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty & /*$base*/ 64) {
@@ -1740,10 +1900,33 @@
     	];
     }
 
-    class Router extends SvelteComponent {
+    class Router extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
     		init(this, options, instance, create_fragment, safe_not_equal, { basepath: 3, url: 4 });
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Router",
+    			options,
+    			id: create_fragment.name
+    		});
+    	}
+
+    	get basepath() {
+    		throw new Error("<Router>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set basepath(value) {
+    		throw new Error("<Router>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get url() {
+    		throw new Error("<Router>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set url(value) {
+    		throw new Error("<Router>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
@@ -1776,21 +1959,21 @@
     	current_block_type_index = select_block_type(ctx);
     	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if_block.c();
     			if_block_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if_block.l(nodes);
     			if_block_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if_blocks[current_block_type_index].m(target, anchor);
-    			insert(target, if_block_anchor, anchor);
+    			insert_dev(target, if_block_anchor, anchor);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			let previous_block_index = current_block_type_index;
     			current_block_type_index = select_block_type(ctx);
 
@@ -1815,20 +1998,30 @@
     				if_block.m(if_block_anchor.parentNode, if_block_anchor);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(if_block);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(if_block);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if_blocks[current_block_type_index].d(detaching);
-    			if (detaching) detach(if_block_anchor);
+    			if (detaching) detach_dev(if_block_anchor);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block.name,
+    		type: "if",
+    		source: "(40:0) {#if $activeRoute !== null && $activeRoute.route === route}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (43:2) {:else}
@@ -1837,40 +2030,50 @@
     	const default_slot_template = /*$$slots*/ ctx[13].default;
     	const default_slot = create_slot(default_slot_template, ctx, /*$$scope*/ ctx[12], get_default_slot_context);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (default_slot) default_slot.c();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (default_slot) default_slot.l(nodes);
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (default_slot) {
     				default_slot.m(target, anchor);
     			}
 
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (default_slot) {
     				if (default_slot.p && dirty & /*$$scope, routeParams, $location*/ 4114) {
     					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[12], dirty, get_default_slot_changes, get_default_slot_context);
     				}
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(default_slot, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(default_slot, local);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if (default_slot) default_slot.d(detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block.name,
+    		type: "else",
+    		source: "(43:2) {:else}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (41:2) {#if component !== null}
@@ -1893,31 +2096,34 @@
     			switch_instance_props = assign(switch_instance_props, switch_instance_spread_levels[i]);
     		}
 
-    		return { props: switch_instance_props };
+    		return {
+    			props: switch_instance_props,
+    			$$inline: true
+    		};
     	}
 
     	if (switch_value) {
     		var switch_instance = new switch_value(switch_props());
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (switch_instance) create_component(switch_instance.$$.fragment);
     			switch_instance_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (switch_instance) claim_component(switch_instance.$$.fragment, nodes);
     			switch_instance_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (switch_instance) {
     				mount_component(switch_instance, target, anchor);
     			}
 
-    			insert(target, switch_instance_anchor, anchor);
+    			insert_dev(target, switch_instance_anchor, anchor);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			const switch_instance_changes = (dirty & /*$location, routeParams, routeProps*/ 22)
     			? get_spread_update(switch_instance_spread_levels, [
     					dirty & /*$location*/ 16 && { location: /*$location*/ ctx[4] },
@@ -1950,20 +2156,30 @@
     				switch_instance.$set(switch_instance_changes);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(switch_instance_anchor);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(switch_instance_anchor);
     			if (switch_instance) destroy_component(switch_instance, detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_1.name,
+    		type: "if",
+    		source: "(41:2) {#if component !== null}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     function create_fragment$1(ctx) {
@@ -1971,21 +2187,21 @@
     	let current;
     	let if_block = /*$activeRoute*/ ctx[3] !== null && /*$activeRoute*/ ctx[3].route === /*route*/ ctx[7] && create_if_block(ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (if_block) if_block.c();
     			if_block_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (if_block) if_block.l(nodes);
     			if_block_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (if_block) if_block.m(target, anchor);
-    			insert(target, if_block_anchor, anchor);
+    			insert_dev(target, if_block_anchor, anchor);
     			current = true;
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (/*$activeRoute*/ ctx[3] !== null && /*$activeRoute*/ ctx[3].route === /*route*/ ctx[7]) {
     				if (if_block) {
     					if_block.p(ctx, dirty);
@@ -2009,20 +2225,30 @@
     				check_outros();
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(if_block);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(if_block);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if (if_block) if_block.d(detaching);
-    			if (detaching) detach(if_block_anchor);
+    			if (detaching) detach_dev(if_block_anchor);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$1.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
     function instance$1($$self, $$props, $$invalidate) {
@@ -2031,8 +2257,10 @@
     	let { path = "" } = $$props;
     	let { component = null } = $$props;
     	const { registerRoute, unregisterRoute, activeRoute } = getContext(ROUTER);
+    	validate_store(activeRoute, "activeRoute");
     	component_subscribe($$self, activeRoute, value => $$invalidate(3, $activeRoute = value));
     	const location = getContext(LOCATION);
+    	validate_store(location, "location");
     	component_subscribe($$self, location, value => $$invalidate(4, $location = value));
 
     	const route = {
@@ -2055,6 +2283,7 @@
     	}
 
     	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Route", $$slots, ['default']);
 
     	$$self.$set = $$new_props => {
     		$$invalidate(11, $$props = assign(assign({}, $$props), exclude_internal_props($$new_props)));
@@ -2062,6 +2291,36 @@
     		if ("component" in $$new_props) $$invalidate(0, component = $$new_props.component);
     		if ("$$scope" in $$new_props) $$invalidate(12, $$scope = $$new_props.$$scope);
     	};
+
+    	$$self.$capture_state = () => ({
+    		getContext,
+    		onDestroy,
+    		ROUTER,
+    		LOCATION,
+    		path,
+    		component,
+    		registerRoute,
+    		unregisterRoute,
+    		activeRoute,
+    		location,
+    		route,
+    		routeParams,
+    		routeProps,
+    		$activeRoute,
+    		$location
+    	});
+
+    	$$self.$inject_state = $$new_props => {
+    		$$invalidate(11, $$props = assign(assign({}, $$props), $$new_props));
+    		if ("path" in $$props) $$invalidate(8, path = $$new_props.path);
+    		if ("component" in $$props) $$invalidate(0, component = $$new_props.component);
+    		if ("routeParams" in $$props) $$invalidate(1, routeParams = $$new_props.routeParams);
+    		if ("routeProps" in $$props) $$invalidate(2, routeProps = $$new_props.routeProps);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty & /*$activeRoute*/ 8) {
@@ -2096,14 +2355,38 @@
     	];
     }
 
-    class Route extends SvelteComponent {
+    class Route extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
     		init(this, options, instance$1, create_fragment$1, safe_not_equal, { path: 8, component: 0 });
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Route",
+    			options,
+    			id: create_fragment$1.name
+    		});
+    	}
+
+    	get path() {
+    		throw new Error("<Route>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set path(value) {
+    		throw new Error("<Route>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get component() {
+    		throw new Error("<Route>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set component(value) {
+    		throw new Error("<Route>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* node_modules\svelte-routing\src\Link.svelte generated by Svelte v3.23.0 */
+    const file = "node_modules\\svelte-routing\\src\\Link.svelte";
 
     function create_fragment$2(ctx) {
     	let a;
@@ -2125,24 +2408,25 @@
     		a_data = assign(a_data, a_levels[i]);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			a = element("a");
     			if (default_slot) default_slot.c();
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			a = claim_element(nodes, "A", { href: true, "aria-current": true });
     			var a_nodes = children(a);
     			if (default_slot) default_slot.l(a_nodes);
-    			a_nodes.forEach(detach);
+    			a_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
+    		h: function hydrate() {
     			set_attributes(a, a_data);
+    			add_location(a, file, 40, 0, 1249);
     		},
-    		m(target, anchor) {
-    			insert(target, a, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, a, anchor);
 
     			if (default_slot) {
     				default_slot.m(a, null);
@@ -2151,11 +2435,11 @@
     			current = true;
 
     			if (!mounted) {
-    				dispose = listen(a, "click", /*onClick*/ ctx[5]);
+    				dispose = listen_dev(a, "click", /*onClick*/ ctx[5], false, false, false);
     				mounted = true;
     			}
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (default_slot) {
     				if (default_slot.p && dirty & /*$$scope*/ 32768) {
     					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[15], dirty, null, null);
@@ -2168,22 +2452,32 @@
     				dirty & /*props*/ 2 && /*props*/ ctx[1]
     			]));
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(default_slot, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(default_slot, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(a);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(a);
     			if (default_slot) default_slot.d(detaching);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$2.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
     function instance$2($$self, $$props, $$invalidate) {
@@ -2194,8 +2488,10 @@
     	let { state = {} } = $$props;
     	let { getProps = () => ({}) } = $$props;
     	const { base } = getContext(ROUTER);
+    	validate_store(base, "base");
     	component_subscribe($$self, base, value => $$invalidate(12, $base = value));
     	const location = getContext(LOCATION);
+    	validate_store(location, "location");
     	component_subscribe($$self, location, value => $$invalidate(13, $location = value));
     	const dispatch = createEventDispatcher();
     	let href, isPartiallyCurrent, isCurrent, props;
@@ -2214,7 +2510,14 @@
     		}
     	}
 
+    	const writable_props = ["to", "replace", "state", "getProps"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Link> was created with unknown prop '${key}'`);
+    	});
+
     	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Link", $$slots, ['default']);
 
     	$$self.$set = $$props => {
     		if ("to" in $$props) $$invalidate(6, to = $$props.to);
@@ -2224,7 +2527,49 @@
     		if ("$$scope" in $$props) $$invalidate(15, $$scope = $$props.$$scope);
     	};
 
+    	$$self.$capture_state = () => ({
+    		getContext,
+    		createEventDispatcher,
+    		ROUTER,
+    		LOCATION,
+    		navigate,
+    		startsWith,
+    		resolve,
+    		shouldNavigate,
+    		to,
+    		replace,
+    		state,
+    		getProps,
+    		base,
+    		location,
+    		dispatch,
+    		href,
+    		isPartiallyCurrent,
+    		isCurrent,
+    		props,
+    		onClick,
+    		$base,
+    		$location,
+    		ariaCurrent
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("to" in $$props) $$invalidate(6, to = $$props.to);
+    		if ("replace" in $$props) $$invalidate(7, replace = $$props.replace);
+    		if ("state" in $$props) $$invalidate(8, state = $$props.state);
+    		if ("getProps" in $$props) $$invalidate(9, getProps = $$props.getProps);
+    		if ("href" in $$props) $$invalidate(0, href = $$props.href);
+    		if ("isPartiallyCurrent" in $$props) $$invalidate(10, isPartiallyCurrent = $$props.isPartiallyCurrent);
+    		if ("isCurrent" in $$props) $$invalidate(11, isCurrent = $$props.isCurrent);
+    		if ("props" in $$props) $$invalidate(1, props = $$props.props);
+    		if ("ariaCurrent" in $$props) $$invalidate(2, ariaCurrent = $$props.ariaCurrent);
+    	};
+
     	let ariaCurrent;
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty & /*to, $base*/ 4160) {
@@ -2274,66 +2619,157 @@
     	];
     }
 
-    class Link extends SvelteComponent {
+    class Link extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
     		init(this, options, instance$2, create_fragment$2, safe_not_equal, { to: 6, replace: 7, state: 8, getProps: 9 });
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Link",
+    			options,
+    			id: create_fragment$2.name
+    		});
+    	}
+
+    	get to() {
+    		throw new Error("<Link>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set to(value) {
+    		throw new Error("<Link>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get replace() {
+    		throw new Error("<Link>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set replace(value) {
+    		throw new Error("<Link>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get state() {
+    		throw new Error("<Link>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set state(value) {
+    		throw new Error("<Link>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getProps() {
+    		throw new Error("<Link>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getProps(value) {
+    		throw new Error("<Link>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* src\components\Tailwindcss.svelte generated by Svelte v3.23.0 */
 
-    class Tailwindcss extends SvelteComponent {
+    function create_fragment$3(ctx) {
+    	const block = {
+    		c: noop,
+    		l: noop,
+    		m: noop,
+    		p: noop,
+    		i: noop,
+    		o: noop,
+    		d: noop
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$3.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    function instance$3($$self, $$props) {
+    	const writable_props = [];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Tailwindcss> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Tailwindcss", $$slots, []);
+    	return [];
+    }
+
+    class Tailwindcss extends SvelteComponentDev {
     	constructor(options) {
-    		super();
-    		init(this, options, null, null, safe_not_equal, {});
+    		super(options);
+    		init(this, options, instance$3, create_fragment$3, safe_not_equal, {});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Tailwindcss",
+    			options,
+    			id: create_fragment$3.name
+    		});
     	}
     }
 
     /* src\components\NavLink.svelte generated by Svelte v3.23.0 */
 
+    // (17:0) <Link to="{to}" getProps="{getProps}">
     function create_default_slot(ctx) {
     	let current;
     	const default_slot_template = /*$$slots*/ ctx[1].default;
     	const default_slot = create_slot(default_slot_template, ctx, /*$$scope*/ ctx[2], null);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (default_slot) default_slot.c();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (default_slot) default_slot.l(nodes);
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (default_slot) {
     				default_slot.m(target, anchor);
     			}
 
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (default_slot) {
     				if (default_slot.p && dirty & /*$$scope*/ 4) {
     					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[2], dirty, null, null);
     				}
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(default_slot, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(default_slot, local);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if (default_slot) default_slot.d(detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot.name,
+    		type: "slot",
+    		source: "(17:0) <Link to=\\\"{to}\\\" getProps=\\\"{getProps}\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$3(ctx) {
+    function create_fragment$4(ctx) {
     	let current;
 
     	const link = new Link({
@@ -2342,21 +2778,22 @@
     				getProps,
     				$$slots: { default: [create_default_slot] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			create_component(link.$$.fragment);
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			claim_component(link.$$.fragment, nodes);
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			mount_component(link, target, anchor);
     			current = true;
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			const link_changes = {};
     			if (dirty & /*to*/ 1) link_changes.to = /*to*/ ctx[0];
 
@@ -2366,19 +2803,29 @@
 
     			link.$set(link_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(link.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(link.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			destroy_component(link, detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$4.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
     function getProps({ location, href, isPartiallyCurrent, isCurrent }) {
@@ -2394,79 +2841,60 @@
     	return {};
     }
 
-    function instance$3($$self, $$props, $$invalidate) {
+    function instance$4($$self, $$props, $$invalidate) {
     	let { to = "" } = $$props;
+    	const writable_props = ["to"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<NavLink> was created with unknown prop '${key}'`);
+    	});
+
     	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("NavLink", $$slots, ['default']);
 
     	$$self.$set = $$props => {
     		if ("to" in $$props) $$invalidate(0, to = $$props.to);
     		if ("$$scope" in $$props) $$invalidate(2, $$scope = $$props.$$scope);
     	};
 
+    	$$self.$capture_state = () => ({ Link, to, getProps });
+
+    	$$self.$inject_state = $$props => {
+    		if ("to" in $$props) $$invalidate(0, to = $$props.to);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
+
     	return [to, $$slots, $$scope];
     }
 
-    class NavLink extends SvelteComponent {
+    class NavLink extends SvelteComponentDev {
     	constructor(options) {
-    		super();
-    		init(this, options, instance$3, create_fragment$3, safe_not_equal, { to: 0 });
+    		super(options);
+    		init(this, options, instance$4, create_fragment$4, safe_not_equal, { to: 0 });
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "NavLink",
+    			options,
+    			id: create_fragment$4.name
+    		});
+    	}
+
+    	get to() {
+    		throw new Error("<NavLink>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set to(value) {
+    		throw new Error("<NavLink>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* src\routes\Home.svelte generated by Svelte v3.23.0 */
 
-    function create_fragment$4(ctx) {
-    	let h1;
-    	let t0;
-    	let t1;
-    	let p;
-    	let t2;
-
-    	return {
-    		c() {
-    			h1 = element("h1");
-    			t0 = text("Home");
-    			t1 = space();
-    			p = element("p");
-    			t2 = text("Welcome to my website");
-    		},
-    		l(nodes) {
-    			h1 = claim_element(nodes, "H1", {});
-    			var h1_nodes = children(h1);
-    			t0 = claim_text(h1_nodes, "Home");
-    			h1_nodes.forEach(detach);
-    			t1 = claim_space(nodes);
-    			p = claim_element(nodes, "P", {});
-    			var p_nodes = children(p);
-    			t2 = claim_text(p_nodes, "Welcome to my website");
-    			p_nodes.forEach(detach);
-    		},
-    		m(target, anchor) {
-    			insert(target, h1, anchor);
-    			append(h1, t0);
-    			insert(target, t1, anchor);
-    			insert(target, p, anchor);
-    			append(p, t2);
-    		},
-    		p: noop,
-    		i: noop,
-    		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(h1);
-    			if (detaching) detach(t1);
-    			if (detaching) detach(p);
-    		}
-    	};
-    }
-
-    class Home extends SvelteComponent {
-    	constructor(options) {
-    		super();
-    		init(this, options, null, create_fragment$4, safe_not_equal, {});
-    	}
-    }
-
-    /* src\routes\About.svelte generated by Svelte v3.23.0 */
+    const file$1 = "src\\routes\\Home.svelte";
 
     function create_fragment$5(ctx) {
     	let h1;
@@ -2475,109 +2903,266 @@
     	let p;
     	let t2;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
+    			h1 = element("h1");
+    			t0 = text("Home");
+    			t1 = space();
+    			p = element("p");
+    			t2 = text("Welcome to my website");
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			h1 = claim_element(nodes, "H1", {});
+    			var h1_nodes = children(h1);
+    			t0 = claim_text(h1_nodes, "Home");
+    			h1_nodes.forEach(detach_dev);
+    			t1 = claim_space(nodes);
+    			p = claim_element(nodes, "P", {});
+    			var p_nodes = children(p);
+    			t2 = claim_text(p_nodes, "Welcome to my website");
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			add_location(h1, file$1, 0, 0, 0);
+    			add_location(p, file$1, 1, 0, 15);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, h1, anchor);
+    			append_dev(h1, t0);
+    			insert_dev(target, t1, anchor);
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t2);
+    		},
+    		p: noop,
+    		i: noop,
+    		o: noop,
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(h1);
+    			if (detaching) detach_dev(t1);
+    			if (detaching) detach_dev(p);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$5.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    function instance$5($$self, $$props) {
+    	const writable_props = [];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Home> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Home", $$slots, []);
+    	return [];
+    }
+
+    class Home extends SvelteComponentDev {
+    	constructor(options) {
+    		super(options);
+    		init(this, options, instance$5, create_fragment$5, safe_not_equal, {});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Home",
+    			options,
+    			id: create_fragment$5.name
+    		});
+    	}
+    }
+
+    /* src\routes\About.svelte generated by Svelte v3.23.0 */
+
+    const file$2 = "src\\routes\\About.svelte";
+
+    function create_fragment$6(ctx) {
+    	let h1;
+    	let t0;
+    	let t1;
+    	let p;
+    	let t2;
+
+    	const block = {
+    		c: function create() {
     			h1 = element("h1");
     			t0 = text("About");
     			t1 = space();
     			p = element("p");
     			t2 = text("I like to code");
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			h1 = claim_element(nodes, "H1", {});
     			var h1_nodes = children(h1);
     			t0 = claim_text(h1_nodes, "About");
-    			h1_nodes.forEach(detach);
+    			h1_nodes.forEach(detach_dev);
     			t1 = claim_space(nodes);
     			p = claim_element(nodes, "P", {});
     			var p_nodes = children(p);
     			t2 = claim_text(p_nodes, "I like to code");
-    			p_nodes.forEach(detach);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, h1, anchor);
-    			append(h1, t0);
-    			insert(target, t1, anchor);
-    			insert(target, p, anchor);
-    			append(p, t2);
+    		h: function hydrate() {
+    			add_location(h1, file$2, 0, 0, 0);
+    			add_location(p, file$2, 1, 0, 16);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, h1, anchor);
+    			append_dev(h1, t0);
+    			insert_dev(target, t1, anchor);
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t2);
     		},
     		p: noop,
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(h1);
-    			if (detaching) detach(t1);
-    			if (detaching) detach(p);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(h1);
+    			if (detaching) detach_dev(t1);
+    			if (detaching) detach_dev(p);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$6.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    class About extends SvelteComponent {
+    function instance$6($$self, $$props) {
+    	const writable_props = [];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<About> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("About", $$slots, []);
+    	return [];
+    }
+
+    class About extends SvelteComponentDev {
     	constructor(options) {
-    		super();
-    		init(this, options, null, create_fragment$5, safe_not_equal, {});
+    		super(options);
+    		init(this, options, instance$6, create_fragment$6, safe_not_equal, {});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "About",
+    			options,
+    			id: create_fragment$6.name
+    		});
     	}
     }
 
     /* src\routes\Blog.svelte generated by Svelte v3.23.0 */
+    const file$3 = "src\\routes\\Blog.svelte";
 
+    // (9:8) <Link to="first">
     function create_default_slot_6(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("Today I did something cool");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "Today I did something cool");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_6.name,
+    		type: "slot",
+    		source: "(9:8) <Link to=\\\"first\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (10:8) <Link to="second">
     function create_default_slot_5(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("I did something awesome today");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "I did something awesome today");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_5.name,
+    		type: "slot",
+    		source: "(10:8) <Link to=\\\"second\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (11:8) <Link to="third">
     function create_default_slot_4(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("Did something sweet today");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "Did something sweet today");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_4.name,
+    		type: "slot",
+    		source: "(11:8) <Link to=\\\"third\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (14:2) <Route path="first">
@@ -2585,25 +3170,40 @@
     	let p;
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			p = element("p");
     			t = text("I did something cool today. Lorem ipsum dolor sit amet, consectetur \r\n      adipisicing elit. Quisquam rerum asperiores, ex animi sunt ipsum. Voluptas \r\n      sint id hic. Vel neque maxime exercitationem facere culpa nisi, nihil \r\n      incidunt quo nostrum, beatae dignissimos dolores natus quaerat! Quasi sint \r\n      praesentium inventore quidem, deserunt atque ipsum similique dolores maiores\r\n      expedita, qui totam. Totam et incidunt assumenda quas explicabo corporis \r\n      eligendi amet sint ducimus, culpa fugit esse. Tempore dolorum sit \r\n      perspiciatis corporis molestias nemo, veritatis, asperiores earum! \r\n      Ex repudiandae aperiam asperiores esse minus veniam sapiente corrupti \r\n      alias deleniti excepturi saepe explicabo eveniet harum fuga numquam \r\n      nostrum adipisci pariatur iusto sint, impedit provident repellat quis?");
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			p = claim_element(nodes, "P", {});
     			var p_nodes = children(p);
     			t = claim_text(p_nodes, "I did something cool today. Lorem ipsum dolor sit amet, consectetur \r\n      adipisicing elit. Quisquam rerum asperiores, ex animi sunt ipsum. Voluptas \r\n      sint id hic. Vel neque maxime exercitationem facere culpa nisi, nihil \r\n      incidunt quo nostrum, beatae dignissimos dolores natus quaerat! Quasi sint \r\n      praesentium inventore quidem, deserunt atque ipsum similique dolores maiores\r\n      expedita, qui totam. Totam et incidunt assumenda quas explicabo corporis \r\n      eligendi amet sint ducimus, culpa fugit esse. Tempore dolorum sit \r\n      perspiciatis corporis molestias nemo, veritatis, asperiores earum! \r\n      Ex repudiandae aperiam asperiores esse minus veniam sapiente corrupti \r\n      alias deleniti excepturi saepe explicabo eveniet harum fuga numquam \r\n      nostrum adipisci pariatur iusto sint, impedit provident repellat quis?");
-    			p_nodes.forEach(detach);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, p, anchor);
-    			append(p, t);
+    		h: function hydrate() {
+    			add_location(p, file$3, 14, 4, 354);
     		},
-    		d(detaching) {
-    			if (detaching) detach(p);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_3.name,
+    		type: "slot",
+    		source: "(14:2) <Route path=\\\"first\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (29:2) <Route path="second">
@@ -2611,25 +3211,40 @@
     	let p;
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			p = element("p");
     			t = text("I did something awesome today. Lorem ipsum dolor sit amet, consectetur \r\n      adipisicing elit. Repudiandae enim quasi animi, vero deleniti dignissimos \r\n      sapiente perspiciatis. Veniam, repellendus, maiores.");
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			p = claim_element(nodes, "P", {});
     			var p_nodes = children(p);
     			t = claim_text(p_nodes, "I did something awesome today. Lorem ipsum dolor sit amet, consectetur \r\n      adipisicing elit. Repudiandae enim quasi animi, vero deleniti dignissimos \r\n      sapiente perspiciatis. Veniam, repellendus, maiores.");
-    			p_nodes.forEach(detach);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, p, anchor);
-    			append(p, t);
+    		h: function hydrate() {
+    			add_location(p, file$3, 29, 4, 1276);
     		},
-    		d(detaching) {
-    			if (detaching) detach(p);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_2.name,
+    		type: "slot",
+    		source: "(29:2) <Route path=\\\"second\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (36:2) <Route path="third">
@@ -2637,25 +3252,40 @@
     	let p;
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			p = element("p");
     			t = text("I did something sweet today. Lorem ipsum dolor sit amet, consectetur \r\n      adipisicing elit. Modi ad voluptas rem consequatur commodi minima doloribus \r\n      veritatis nam, quas, culpa autem repellat saepe quam deleniti maxime delectus \r\n      fuga totam libero sit neque illo! Sapiente consequatur rem minima expedita \r\n      nemo blanditiis, aut veritatis alias nostrum vel? Esse molestias placeat, \r\n      doloribus commodi.");
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			p = claim_element(nodes, "P", {});
     			var p_nodes = children(p);
     			t = claim_text(p_nodes, "I did something sweet today. Lorem ipsum dolor sit amet, consectetur \r\n      adipisicing elit. Modi ad voluptas rem consequatur commodi minima doloribus \r\n      veritatis nam, quas, culpa autem repellat saepe quam deleniti maxime delectus \r\n      fuga totam libero sit neque illo! Sapiente consequatur rem minima expedita \r\n      nemo blanditiis, aut veritatis alias nostrum vel? Esse molestias placeat, \r\n      doloribus commodi.");
-    			p_nodes.forEach(detach);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, p, anchor);
-    			append(p, t);
+    		h: function hydrate() {
+    			add_location(p, file$3, 36, 4, 1552);
     		},
-    		d(detaching) {
-    			if (detaching) detach(p);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_1.name,
+    		type: "slot",
+    		source: "(36:2) <Route path=\\\"third\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (5:0) <Router>
@@ -2679,7 +3309,8 @@
     				to: "first",
     				$$slots: { default: [create_default_slot_6] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const link1 = new Link({
@@ -2687,7 +3318,8 @@
     				to: "second",
     				$$slots: { default: [create_default_slot_5] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const link2 = new Link({
@@ -2695,7 +3327,8 @@
     				to: "third",
     				$$slots: { default: [create_default_slot_4] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const route0 = new Route({
@@ -2703,7 +3336,8 @@
     				path: "first",
     				$$slots: { default: [create_default_slot_3] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const route1 = new Route({
@@ -2711,7 +3345,8 @@
     				path: "second",
     				$$slots: { default: [create_default_slot_2] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const route2 = new Route({
@@ -2719,11 +3354,12 @@
     				path: "third",
     				$$slots: { default: [create_default_slot_1] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			h1 = element("h1");
     			t0 = text("Blog");
     			t1 = space();
@@ -2742,59 +3378,68 @@
     			create_component(route1.$$.fragment);
     			t6 = space();
     			create_component(route2.$$.fragment);
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			h1 = claim_element(nodes, "H1", {});
     			var h1_nodes = children(h1);
     			t0 = claim_text(h1_nodes, "Blog");
-    			h1_nodes.forEach(detach);
+    			h1_nodes.forEach(detach_dev);
     			t1 = claim_space(nodes);
     			ul = claim_element(nodes, "UL", {});
     			var ul_nodes = children(ul);
     			li0 = claim_element(ul_nodes, "LI", {});
     			var li0_nodes = children(li0);
     			claim_component(link0.$$.fragment, li0_nodes);
-    			li0_nodes.forEach(detach);
+    			li0_nodes.forEach(detach_dev);
     			t2 = claim_space(ul_nodes);
     			li1 = claim_element(ul_nodes, "LI", {});
     			var li1_nodes = children(li1);
     			claim_component(link1.$$.fragment, li1_nodes);
-    			li1_nodes.forEach(detach);
+    			li1_nodes.forEach(detach_dev);
     			t3 = claim_space(ul_nodes);
     			li2 = claim_element(ul_nodes, "LI", {});
     			var li2_nodes = children(li2);
     			claim_component(link2.$$.fragment, li2_nodes);
-    			li2_nodes.forEach(detach);
-    			ul_nodes.forEach(detach);
+    			li2_nodes.forEach(detach_dev);
+    			ul_nodes.forEach(detach_dev);
     			t4 = claim_space(nodes);
     			claim_component(route0.$$.fragment, nodes);
     			t5 = claim_space(nodes);
     			claim_component(route1.$$.fragment, nodes);
     			t6 = claim_space(nodes);
     			claim_component(route2.$$.fragment, nodes);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, h1, anchor);
-    			append(h1, t0);
-    			insert(target, t1, anchor);
-    			insert(target, ul, anchor);
-    			append(ul, li0);
+    		h: function hydrate() {
+    			add_location(h1, file$3, 5, 2, 92);
+    			add_location(li0, file$3, 8, 4, 121);
+    			add_location(li1, file$3, 9, 4, 186);
+    			add_location(li2, file$3, 10, 4, 255);
+    			add_location(ul, file$3, 7, 2, 111);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, h1, anchor);
+    			append_dev(h1, t0);
+    			insert_dev(target, t1, anchor);
+    			insert_dev(target, ul, anchor);
+    			append_dev(ul, li0);
     			mount_component(link0, li0, null);
-    			append(ul, t2);
-    			append(ul, li1);
+    			append_dev(ul, t2);
+    			append_dev(ul, li1);
     			mount_component(link1, li1, null);
-    			append(ul, t3);
-    			append(ul, li2);
+    			append_dev(ul, t3);
+    			append_dev(ul, li2);
     			mount_component(link2, li2, null);
-    			insert(target, t4, anchor);
+    			insert_dev(target, t4, anchor);
     			mount_component(route0, target, anchor);
-    			insert(target, t5, anchor);
+    			insert_dev(target, t5, anchor);
     			mount_component(route1, target, anchor);
-    			insert(target, t6, anchor);
+    			insert_dev(target, t6, anchor);
     			mount_component(route2, target, anchor);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			const link0_changes = {};
 
     			if (dirty & /*$$scope*/ 1) {
@@ -2838,7 +3483,7 @@
 
     			route2.$set(route2_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(link0.$$.fragment, local);
     			transition_in(link1.$$.fragment, local);
@@ -2848,7 +3493,7 @@
     			transition_in(route2.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(link0.$$.fragment, local);
     			transition_out(link1.$$.fragment, local);
     			transition_out(link2.$$.fragment, local);
@@ -2857,45 +3502,56 @@
     			transition_out(route2.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(h1);
-    			if (detaching) detach(t1);
-    			if (detaching) detach(ul);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(h1);
+    			if (detaching) detach_dev(t1);
+    			if (detaching) detach_dev(ul);
     			destroy_component(link0);
     			destroy_component(link1);
     			destroy_component(link2);
-    			if (detaching) detach(t4);
+    			if (detaching) detach_dev(t4);
     			destroy_component(route0, detaching);
-    			if (detaching) detach(t5);
+    			if (detaching) detach_dev(t5);
     			destroy_component(route1, detaching);
-    			if (detaching) detach(t6);
+    			if (detaching) detach_dev(t6);
     			destroy_component(route2, detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot$1.name,
+    		type: "slot",
+    		source: "(5:0) <Router>",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$6(ctx) {
+    function create_fragment$7(ctx) {
     	let current;
 
     	const router = new Router({
     			props: {
     				$$slots: { default: [create_default_slot$1] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			create_component(router.$$.fragment);
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			claim_component(router.$$.fragment, nodes);
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			mount_component(router, target, anchor);
     			current = true;
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			const router_changes = {};
 
     			if (dirty & /*$$scope*/ 1) {
@@ -2904,25 +3560,55 @@
 
     			router.$set(router_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(router.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(router.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			destroy_component(router, detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$7.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    class Blog extends SvelteComponent {
+    function instance$7($$self, $$props, $$invalidate) {
+    	const writable_props = [];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Blog> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Blog", $$slots, []);
+    	$$self.$capture_state = () => ({ Router, Link, Route });
+    	return [];
+    }
+
+    class Blog extends SvelteComponentDev {
     	constructor(options) {
-    		super();
-    		init(this, options, null, create_fragment$6, safe_not_equal, {});
+    		super(options);
+    		init(this, options, instance$7, create_fragment$7, safe_not_equal, {});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Blog",
+    			options,
+    			id: create_fragment$7.name
+    		});
     	}
     }
 
@@ -2953,7 +3639,10 @@
 
     /* src\components\datatable\Paginate.svelte generated by Svelte v3.23.0 */
 
-    function create_fragment$7(ctx) {
+    const { Object: Object_1 } = globals;
+    const file$4 = "src\\components\\datatable\\Paginate.svelte";
+
+    function create_fragment$8(ctx) {
     	let div;
     	let button0;
     	let t0;
@@ -2965,8 +3654,8 @@
     	let mounted;
     	let dispose;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			button0 = element("button");
     			t0 = text("Prev");
@@ -2975,74 +3664,88 @@
     			t2 = text("Next");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			button0 = claim_element(div_nodes, "BUTTON", { class: true });
     			var button0_nodes = children(button0);
     			t0 = claim_text(button0_nodes, "Prev");
-    			button0_nodes.forEach(detach);
+    			button0_nodes.forEach(detach_dev);
     			t1 = claim_space(div_nodes);
     			button1 = claim_element(div_nodes, "BUTTON", { class: true });
     			var button1_nodes = children(button1);
     			t2 = claim_text(button1_nodes, "Next");
-    			button1_nodes.forEach(detach);
-    			div_nodes.forEach(detach);
+    			button1_nodes.forEach(detach_dev);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(button0, "class", button0_class_value = "" + (/*prevClass*/ ctx[3] + "\r\n    " + (firstPageSelected(/*selected*/ ctx[0])
+    		h: function hydrate() {
+    			attr_dev(button0, "class", button0_class_value = "" + (/*prevClass*/ ctx[3] + "\r\n    " + (firstPageSelected(/*selected*/ ctx[0])
     			? /*disabledClass*/ ctx[4]
     			: "")));
 
-    			attr(button1, "class", button1_class_value = "" + (/*nextClass*/ ctx[5] + "\r\n    " + (lastPageSelected(/*selected*/ ctx[0], /*pageCount*/ ctx[1])
+    			add_location(button0, file$4, 154, 2, 4351);
+
+    			attr_dev(button1, "class", button1_class_value = "" + (/*nextClass*/ ctx[5] + "\r\n    " + (lastPageSelected(/*selected*/ ctx[0], /*pageCount*/ ctx[1])
     			? /*disabledClass*/ ctx[4]
     			: "")));
 
-    			attr(div, "class", /*containerClass*/ ctx[2]);
+    			add_location(button1, file$4, 160, 2, 4492);
+    			attr_dev(div, "class", /*containerClass*/ ctx[2]);
+    			add_location(div, file$4, 153, 0, 4319);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, button0);
-    			append(button0, t0);
-    			append(div, t1);
-    			append(div, button1);
-    			append(button1, t2);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, button0);
+    			append_dev(button0, t0);
+    			append_dev(div, t1);
+    			append_dev(div, button1);
+    			append_dev(button1, t2);
 
     			if (!mounted) {
     				dispose = [
-    					listen(button0, "click", /*prevPage*/ ctx[6]),
-    					listen(button1, "click", /*nextPage*/ ctx[7])
+    					listen_dev(button0, "click", /*prevPage*/ ctx[6], false, false, false),
+    					listen_dev(button1, "click", /*nextPage*/ ctx[7], false, false, false)
     				];
 
     				mounted = true;
     			}
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (dirty & /*prevClass, selected, disabledClass*/ 25 && button0_class_value !== (button0_class_value = "" + (/*prevClass*/ ctx[3] + "\r\n    " + (firstPageSelected(/*selected*/ ctx[0])
     			? /*disabledClass*/ ctx[4]
     			: "")))) {
-    				attr(button0, "class", button0_class_value);
+    				attr_dev(button0, "class", button0_class_value);
     			}
 
     			if (dirty & /*nextClass, selected, pageCount, disabledClass*/ 51 && button1_class_value !== (button1_class_value = "" + (/*nextClass*/ ctx[5] + "\r\n    " + (lastPageSelected(/*selected*/ ctx[0], /*pageCount*/ ctx[1])
     			? /*disabledClass*/ ctx[4]
     			: "")))) {
-    				attr(button1, "class", button1_class_value);
+    				attr_dev(button1, "class", button1_class_value);
     			}
 
     			if (dirty & /*containerClass*/ 4) {
-    				attr(div, "class", /*containerClass*/ ctx[2]);
+    				attr_dev(div, "class", /*containerClass*/ ctx[2]);
     			}
     		},
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			mounted = false;
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$8.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
     function lastPageSelected(selected, pageCount) {
@@ -3053,7 +3756,7 @@
     	return selected === 0;
     }
 
-    function instance$4($$self, $$props, $$invalidate) {
+    function instance$8($$self, $$props, $$invalidate) {
     	const splitObject = o => Object.keys(o).map(e => o[e]);
     	let { selected = 0 } = $$props;
     	let { pageCount = 0 } = $$props;
@@ -3182,6 +3885,26 @@
     		clickHandler(selected + 1);
     	}
 
+    	const writable_props = [
+    		"selected",
+    		"pageCount",
+    		"pageRange",
+    		"marginPages",
+    		"containerClass",
+    		"prevClass",
+    		"disabledClass",
+    		"nextClass",
+    		"clickHandler",
+    		"pages"
+    	];
+
+    	Object_1.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Paginate> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Paginate", $$slots, []);
+
     	$$self.$set = $$props => {
     		if ("selected" in $$props) $$invalidate(0, selected = $$props.selected);
     		if ("pageCount" in $$props) $$invalidate(1, pageCount = $$props.pageCount);
@@ -3194,6 +3917,43 @@
     		if ("clickHandler" in $$props) $$invalidate(11, clickHandler = $$props.clickHandler);
     		if ("pages" in $$props) $$invalidate(8, pages = $$props.pages);
     	};
+
+    	$$self.$capture_state = () => ({
+    		splitObject,
+    		selected,
+    		pageCount,
+    		pageRange,
+    		marginPages,
+    		containerClass,
+    		prevClass,
+    		disabledClass,
+    		nextClass,
+    		clickHandler,
+    		pages,
+    		getPages,
+    		handlePageSelected,
+    		prevPage,
+    		nextPage,
+    		lastPageSelected,
+    		firstPageSelected
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("selected" in $$props) $$invalidate(0, selected = $$props.selected);
+    		if ("pageCount" in $$props) $$invalidate(1, pageCount = $$props.pageCount);
+    		if ("pageRange" in $$props) $$invalidate(9, pageRange = $$props.pageRange);
+    		if ("marginPages" in $$props) $$invalidate(10, marginPages = $$props.marginPages);
+    		if ("containerClass" in $$props) $$invalidate(2, containerClass = $$props.containerClass);
+    		if ("prevClass" in $$props) $$invalidate(3, prevClass = $$props.prevClass);
+    		if ("disabledClass" in $$props) $$invalidate(4, disabledClass = $$props.disabledClass);
+    		if ("nextClass" in $$props) $$invalidate(5, nextClass = $$props.nextClass);
+    		if ("clickHandler" in $$props) $$invalidate(11, clickHandler = $$props.clickHandler);
+    		if ("pages" in $$props) $$invalidate(8, pages = $$props.pages);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty & /*pageCount, selected*/ 3) {
@@ -3218,11 +3978,11 @@
     	];
     }
 
-    class Paginate extends SvelteComponent {
+    class Paginate extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
-    		init(this, options, instance$4, create_fragment$7, safe_not_equal, {
+    		init(this, options, instance$8, create_fragment$8, safe_not_equal, {
     			selected: 0,
     			pageCount: 1,
     			pageRange: 9,
@@ -3237,18 +3997,124 @@
     			prevPage: 6,
     			nextPage: 7
     		});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Paginate",
+    			options,
+    			id: create_fragment$8.name
+    		});
+
+    		const { ctx } = this.$$;
+    		const props = options.props || {};
+
+    		if (/*pages*/ ctx[8] === undefined && !("pages" in props)) {
+    			console.warn("<Paginate> was created without expected prop 'pages'");
+    		}
+    	}
+
+    	get selected() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selected(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get pageCount() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set pageCount(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get pageRange() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set pageRange(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get marginPages() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set marginPages(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get containerClass() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set containerClass(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get prevClass() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set prevClass(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get disabledClass() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set disabledClass(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get nextClass() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set nextClass(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get clickHandler() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set clickHandler(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get pages() {
+    		throw new Error("<Paginate>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set pages(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
     	get handlePageSelected() {
     		return this.$$.ctx[12];
     	}
 
+    	set handlePageSelected(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
     	get prevPage() {
     		return this.$$.ctx[6];
     	}
 
+    	set prevPage(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
     	get nextPage() {
     		return this.$$.ctx[7];
+    	}
+
+    	set nextPage(value) {
+    		throw new Error("<Paginate>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
@@ -3307,9 +4173,9 @@
         var result = obj;
         const splitter = selector.split('.');
 
-        for (let i = 0; i < splitter.length; i++){
+        for (let i = 0; i < splitter.length; i++) {
             if (result == undefined)
-                return undefined;                
+                return undefined;
             result = result[splitter[i]];
         }
 
@@ -3317,12 +4183,70 @@
     }
 
     function collect(obj, field) {
-        if (typeof(field) === 'function')
+        if (typeof (field) === 'function')
             return field(obj);
-        else if (typeof(field) === 'string')
+        else if (typeof (field) === 'string')
             return dig(obj, field);
         else
             return undefined;
+    }
+
+    function extractContent(htmlString) {
+        var span = document.createElement('span');
+        span.innerHTML = htmlString;
+        return span.textContent || span.innerText;
+    }
+    function exportExcel(columns, rows, title) {
+        const mimeType = 'data:application/vnd.ms-excel';
+        const html = renderTable(columns, rows).replace(/ /g, '%20');
+
+        const documentPrefix = title != '' ? title.replace(/ /g, '-') : 'Sheet';
+        const d = new Date();
+
+        var dummy = document.createElement('a');
+        dummy.href = mimeType + ', ' + html;
+        dummy.download = documentPrefix
+            + '-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()
+            + '-' + d.getHours() + '-' + d.getMinutes() + '-' + d.getSeconds()
+            + '.xls';
+        dummy.click();
+    }
+
+    function print(columns, rows) {
+        let win = window.open("");
+        win.document.write(renderTable(columns, rows));
+        win.print();
+        win.close();
+    }
+
+    function renderTable(columns, rows) {
+        let table = '<table><thead>';
+
+        table += '<tr>';
+        for (let i = 0; i < columns.length; i++) {
+            const column = columns[i];
+            table += '<th>';
+            table += column.label;
+            table += '</th>';
+        }
+        table += '</tr>';
+
+        table += '</thead><tbody>';
+
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            table += '<tr>';
+            for (let j = 0; j < columns.length; j++) {
+                const column = columns[j];
+                table += '<td>';
+                table += collect(row, column.field);
+                table += '</td>';
+            }
+            table += '</tr>';
+        }
+
+        table += '</tbody></table>';
+        return table;
     }
 
     function getPaged(props, pred, paginated) {
@@ -3404,6 +4328,11 @@
     	paginated.rowCount = computedRows.length;
     	paginateRows(computedRows, paginated);
     }
+
+    var local = /*#__PURE__*/Object.freeze({
+        __proto__: null,
+        getPaged: getPaged
+    });
 
     var obj;
     var NOTHING = typeof Symbol !== "undefined" ? Symbol("immer-nothing") : ( obj = {}, obj["immer-nothing"] = true, obj );
@@ -4552,81 +5481,95 @@
 
     /* src\components\datatable\DataTable.svelte generated by Svelte v3.23.0 */
 
+    const { Object: Object_1$1, console: console_1 } = globals;
+    const file$5 = "src\\components\\datatable\\DataTable.svelte";
+
     function get_each_context_1(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[57] = list[i];
-    	child_ctx[59] = i;
+    	child_ctx[59] = list[i];
+    	child_ctx[61] = i;
     	return child_ctx;
     }
 
     function get_each_context(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[54] = list[i];
-    	child_ctx[56] = i;
+    	child_ctx[56] = list[i];
+    	child_ctx[58] = i;
     	return child_ctx;
     }
 
     function get_each_context_2(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[57] = list[i];
-    	child_ctx[59] = i;
+    	child_ctx[59] = list[i];
+    	child_ctx[61] = i;
     	return child_ctx;
     }
 
     function get_each_context_3(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[61] = list[i];
-    	child_ctx[59] = i;
+    	child_ctx[63] = list[i];
+    	child_ctx[61] = i;
     	return child_ctx;
     }
 
-    // (252:12) {#each perPageOptions as option, x}
+    // (253:12) {#each perPageOptions as option, x}
     function create_each_block_3(ctx) {
     	let option;
-    	let t_value = (/*option*/ ctx[61] === -1 ? "All" : /*option*/ ctx[61]) + "";
+    	let t_value = (/*option*/ ctx[63] === -1 ? "All" : /*option*/ ctx[63]) + "";
     	let t;
     	let option_value_value;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			option = element("option");
     			t = text(t_value);
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			option = claim_element(nodes, "OPTION", { value: true });
     			var option_nodes = children(option);
     			t = claim_text(option_nodes, t_value);
-    			option_nodes.forEach(detach);
+    			option_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			option.__value = option_value_value = /*option*/ ctx[61];
+    		h: function hydrate() {
+    			option.__value = option_value_value = /*option*/ ctx[63];
     			option.value = option.__value;
+    			add_location(option, file$5, 253, 14, 6940);
     		},
-    		m(target, anchor) {
-    			insert(target, option, anchor);
-    			append(option, t);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, option, anchor);
+    			append_dev(option, t);
     		},
-    		p(ctx, dirty) {
-    			if (dirty[0] & /*perPageOptions*/ 64 && t_value !== (t_value = (/*option*/ ctx[61] === -1 ? "All" : /*option*/ ctx[61]) + "")) set_data(t, t_value);
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*perPageOptions*/ 64 && t_value !== (t_value = (/*option*/ ctx[63] === -1 ? "All" : /*option*/ ctx[63]) + "")) set_data_dev(t, t_value);
 
-    			if (dirty[0] & /*perPageOptions*/ 64 && option_value_value !== (option_value_value = /*option*/ ctx[61])) {
-    				option.__value = option_value_value;
+    			if (dirty[0] & /*perPageOptions*/ 64 && option_value_value !== (option_value_value = /*option*/ ctx[63])) {
+    				prop_dev(option, "__value", option_value_value);
     			}
 
     			option.value = option.__value;
     		},
-    		d(detaching) {
-    			if (detaching) detach(option);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(option);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block_3.name,
+    		type: "each",
+    		source: "(253:12) {#each perPageOptions as option, x}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    // (294:14) {#each columns as column, x}
+    // (295:14) {#each columns as column, x}
     function create_each_block_2(ctx) {
     	let th;
-    	let t0_value = /*column*/ ctx[57].label + "";
+    	let t0_value = /*column*/ ctx[59].label + "";
     	let t0;
     	let t1;
     	let th_class_value;
@@ -4634,164 +5577,118 @@
     	let dispose;
 
     	function click_handler(...args) {
-    		return /*click_handler*/ ctx[50](/*x*/ ctx[59], ...args);
+    		return /*click_handler*/ ctx[52](/*x*/ ctx[61], ...args);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			th = element("th");
     			t0 = text(t0_value);
     			t1 = space();
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			th = claim_element(nodes, "TH", { class: true, style: true });
     			var th_nodes = children(th);
     			t0 = claim_text(th_nodes, t0_value);
     			t1 = claim_space(th_nodes);
-    			th_nodes.forEach(detach);
+    			th_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(th, "class", th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
+    		h: function hydrate() {
+    			attr_dev(th, "class", th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[61]
     			? /*sortType*/ ctx[4] === "desc"
     				? "sorting-desc"
     				: "sorting-asc"
-    			: "") + "\r\n                  " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"));
+    			: "") + "\r\n                  " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"));
 
-    			set_style(th, "width", /*column*/ ctx[57].width
-    			? /*column*/ ctx[57].width
+    			set_style(th, "width", /*column*/ ctx[59].width
+    			? /*column*/ ctx[59].width
     			: "auto");
+
+    			add_location(th, file$5, 295, 16, 8568);
     		},
-    		m(target, anchor) {
-    			insert(target, th, anchor);
-    			append(th, t0);
-    			append(th, t1);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, th, anchor);
+    			append_dev(th, t0);
+    			append_dev(th, t1);
 
     			if (!mounted) {
-    				dispose = listen(th, "click", click_handler);
+    				dispose = listen_dev(th, "click", click_handler, false, false, false);
     				mounted = true;
     			}
     		},
-    		p(new_ctx, dirty) {
+    		p: function update(new_ctx, dirty) {
     			ctx = new_ctx;
-    			if (dirty[0] & /*columns*/ 8192 && t0_value !== (t0_value = /*column*/ ctx[57].label + "")) set_data(t0, t0_value);
+    			if (dirty[0] & /*columns*/ 32768 && t0_value !== (t0_value = /*column*/ ctx[59].label + "")) set_data_dev(t0, t0_value);
 
-    			if (dirty[0] & /*sortable, sortColumn, sortType, columns*/ 8220 && th_class_value !== (th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
+    			if (dirty[0] & /*sortable, sortColumn, sortType, columns*/ 32796 && th_class_value !== (th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[61]
     			? /*sortType*/ ctx[4] === "desc"
     				? "sorting-desc"
     				: "sorting-asc"
-    			: "") + "\r\n                  " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"))) {
-    				attr(th, "class", th_class_value);
+    			: "") + "\r\n                  " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"))) {
+    				attr_dev(th, "class", th_class_value);
     			}
 
-    			if (dirty[0] & /*columns*/ 8192) {
-    				set_style(th, "width", /*column*/ ctx[57].width
-    				? /*column*/ ctx[57].width
+    			if (dirty[0] & /*columns*/ 32768) {
+    				set_style(th, "width", /*column*/ ctx[59].width
+    				? /*column*/ ctx[59].width
     				: "auto");
     			}
     		},
-    		d(detaching) {
-    			if (detaching) detach(th);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(th);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block_2.name,
+    		type: "each",
+    		source: "(295:14) {#each columns as column, x}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    // (324:22) {:else}
-    function create_else_block$1(ctx) {
-    	let t_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "";
-    	let t;
-
-    	return {
-    		c() {
-    			t = text(t_value);
-    		},
-    		l(nodes) {
-    			t = claim_text(nodes, t_value);
-    		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
-    		},
-    		p(ctx, dirty) {
-    			if (dirty[0] & /*$paginated, columns*/ 139264 && t_value !== (t_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "")) set_data(t, t_value);
-    		},
-    		d(detaching) {
-    			if (detaching) detach(t);
-    		}
-    	};
-    }
-
-    // (322:22) {#if column.html}
-    function create_if_block$1(ctx) {
-    	let html_tag;
-    	let raw_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "";
-
-    	return {
-    		c() {
-    			this.h();
-    		},
-    		l(nodes) {
-    			this.h();
-    		},
-    		h() {
-    			html_tag = new HtmlTag(null);
-    		},
-    		m(target, anchor) {
-    			html_tag.m(raw_value, target, anchor);
-    		},
-    		p(ctx, dirty) {
-    			if (dirty[0] & /*$paginated, columns*/ 139264 && raw_value !== (raw_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "")) html_tag.p(raw_value);
-    		},
-    		d(detaching) {
-    			if (detaching) html_tag.d();
-    		}
-    	};
-    }
-
-    // (316:16) {#each columns as column, x}
-    function create_each_block_1(ctx) {
-    	let td;
+    // (340:20) {:else}
+    function create_else_block_1(ctx) {
     	let p;
-    	let td_class_value;
 
-    	function select_block_type(ctx, dirty) {
-    		if (/*column*/ ctx[57].html) return create_if_block$1;
-    		return create_else_block$1;
+    	function select_block_type_2(ctx, dirty) {
+    		if (/*column*/ ctx[59].html) return create_if_block_3;
+    		return create_else_block_2;
     	}
 
-    	let current_block_type = select_block_type(ctx);
+    	let current_block_type = select_block_type_2(ctx);
     	let if_block = current_block_type(ctx);
 
-    	return {
-    		c() {
-    			td = element("td");
+    	const block = {
+    		c: function create() {
     			p = element("p");
     			if_block.c();
     			this.h();
     		},
-    		l(nodes) {
-    			td = claim_element(nodes, "TD", { class: true });
-    			var td_nodes = children(td);
-    			p = claim_element(td_nodes, "P", { class: true });
+    		l: function claim(nodes) {
+    			p = claim_element(nodes, "P", { class: true });
     			var p_nodes = children(p);
     			if_block.l(p_nodes);
-    			p_nodes.forEach(detach);
-    			td_nodes.forEach(detach);
+    			p_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(p, "class", "text-gray-900 whitespace-no-wrap");
-    			attr(td, "class", td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm");
+    		h: function hydrate() {
+    			attr_dev(p, "class", "text-gray-900 whitespace-no-wrap");
+    			add_location(p, file$5, 340, 22, 10796);
     		},
-    		m(target, anchor) {
-    			insert(target, td, anchor);
-    			append(td, p);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
     			if_block.m(p, null);
     		},
-    		p(ctx, dirty) {
-    			if (current_block_type === (current_block_type = select_block_type(ctx)) && if_block) {
+    		p: function update(ctx, dirty) {
+    			if (current_block_type === (current_block_type = select_block_type_2(ctx)) && if_block) {
     				if_block.p(ctx, dirty);
     			} else {
     				if_block.d(1);
@@ -4802,16 +5699,376 @@
     					if_block.m(p, null);
     				}
     			}
-
-    			if (dirty[0] & /*columns*/ 8192 && td_class_value !== (td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm")) {
-    				attr(td, "class", td_class_value);
-    			}
     		},
-    		d(detaching) {
-    			if (detaching) detach(td);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
     			if_block.d();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block_1.name,
+    		type: "else",
+    		source: "(340:20) {:else}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (321:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
+    function create_if_block$1(ctx) {
+    	let if_block_anchor;
+    	let if_block = /*customizedTargetColor*/ ctx[14] && create_if_block_1$1(ctx);
+
+    	const block = {
+    		c: function create() {
+    			if (if_block) if_block.c();
+    			if_block_anchor = empty();
+    		},
+    		l: function claim(nodes) {
+    			if (if_block) if_block.l(nodes);
+    			if_block_anchor = empty();
+    		},
+    		m: function mount(target, anchor) {
+    			if (if_block) if_block.m(target, anchor);
+    			insert_dev(target, if_block_anchor, anchor);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (/*customizedTargetColor*/ ctx[14]) {
+    				if (if_block) {
+    					if_block.p(ctx, dirty);
+    				} else {
+    					if_block = create_if_block_1$1(ctx);
+    					if_block.c();
+    					if_block.m(if_block_anchor.parentNode, if_block_anchor);
+    				}
+    			} else if (if_block) {
+    				if_block.d(1);
+    				if_block = null;
+    			}
+    		},
+    		d: function destroy(detaching) {
+    			if (if_block) if_block.d(detaching);
+    			if (detaching) detach_dev(if_block_anchor);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block$1.name,
+    		type: "if",
+    		source: "(321:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (344:24) {:else}
+    function create_else_block_2(ctx) {
+    	let t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			t = text(t_value);
+    		},
+    		l: function claim(nodes) {
+    			t = claim_text(nodes, t_value);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && t_value !== (t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) set_data_dev(t, t_value);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block_2.name,
+    		type: "else",
+    		source: "(344:24) {:else}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (342:24) {#if column.html}
+    function create_if_block_3(ctx) {
+    	let html_tag;
+    	let raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
+
+    	const block = {
+    		c: function create() {
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			html_tag = new HtmlTag(null);
+    		},
+    		m: function mount(target, anchor) {
+    			html_tag.m(raw_value, target, anchor);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && raw_value !== (raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) html_tag.p(raw_value);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) html_tag.d();
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_3.name,
+    		type: "if",
+    		source: "(342:24) {#if column.html}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (322:22) {#if customizedTargetColor}
+    function create_if_block_1$1(ctx) {
+    	let span2;
+    	let span0;
+    	let span0_class_value;
+    	let t;
+    	let span1;
+    	let span2_class_value;
+
+    	function select_block_type_1(ctx, dirty) {
+    		if (/*column*/ ctx[59].html) return create_if_block_2;
+    		return create_else_block$1;
+    	}
+
+    	let current_block_type = select_block_type_1(ctx);
+    	let if_block = current_block_type(ctx);
+
+    	const block = {
+    		c: function create() {
+    			span2 = element("span");
+    			span0 = element("span");
+    			t = space();
+    			span1 = element("span");
+    			if_block.c();
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			span2 = claim_element(nodes, "SPAN", { class: true });
+    			var span2_nodes = children(span2);
+    			span0 = claim_element(span2_nodes, "SPAN", { "aria-hidden": true, class: true });
+    			children(span0).forEach(detach_dev);
+    			t = claim_space(span2_nodes);
+    			span1 = claim_element(span2_nodes, "SPAN", { class: true });
+    			var span1_nodes = children(span1);
+    			if_block.l(span1_nodes);
+    			span1_nodes.forEach(detach_dev);
+    			span2_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(span0, "aria-hidden", "");
+    			attr_dev(span0, "class", span0_class_value = "absolute inset-0 bg-" + collect(/*customizedTargetColor*/ ctx[14], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-200\r\n                            opacity-50 rounded-full");
+    			add_location(span0, file$5, 327, 26, 10139);
+    			attr_dev(span1, "class", "relative");
+    			add_location(span1, file$5, 332, 26, 10440);
+    			attr_dev(span2, "class", span2_class_value = "relative inline-block px-3 py-1 font-semibold\r\n                          text-" + collect(/*customizedTargetColor*/ ctx[14], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-900\r\n                          leading-tight");
+    			add_location(span2, file$5, 322, 24, 9844);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, span2, anchor);
+    			append_dev(span2, span0);
+    			append_dev(span2, t);
+    			append_dev(span2, span1);
+    			if_block.m(span1, null);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*customizedTargetColor, $paginated, columns*/ 573440 && span0_class_value !== (span0_class_value = "absolute inset-0 bg-" + collect(/*customizedTargetColor*/ ctx[14], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-200\r\n                            opacity-50 rounded-full")) {
+    				attr_dev(span0, "class", span0_class_value);
+    			}
+
+    			if (current_block_type === (current_block_type = select_block_type_1(ctx)) && if_block) {
+    				if_block.p(ctx, dirty);
+    			} else {
+    				if_block.d(1);
+    				if_block = current_block_type(ctx);
+
+    				if (if_block) {
+    					if_block.c();
+    					if_block.m(span1, null);
+    				}
+    			}
+
+    			if (dirty[0] & /*customizedTargetColor, $paginated, columns*/ 573440 && span2_class_value !== (span2_class_value = "relative inline-block px-3 py-1 font-semibold\r\n                          text-" + collect(/*customizedTargetColor*/ ctx[14], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-900\r\n                          leading-tight")) {
+    				attr_dev(span2, "class", span2_class_value);
+    			}
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(span2);
+    			if_block.d();
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_1$1.name,
+    		type: "if",
+    		source: "(322:22) {#if customizedTargetColor}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (336:28) {:else}
+    function create_else_block$1(ctx) {
+    	let t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			t = text(t_value);
+    		},
+    		l: function claim(nodes) {
+    			t = claim_text(nodes, t_value);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && t_value !== (t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) set_data_dev(t, t_value);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block$1.name,
+    		type: "else",
+    		source: "(336:28) {:else}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (334:28) {#if column.html}
+    function create_if_block_2(ctx) {
+    	let html_tag;
+    	let raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
+
+    	const block = {
+    		c: function create() {
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			html_tag = new HtmlTag(null);
+    		},
+    		m: function mount(target, anchor) {
+    			html_tag.m(raw_value, target, anchor);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && raw_value !== (raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) html_tag.p(raw_value);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) html_tag.d();
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_2.name,
+    		type: "if",
+    		source: "(334:28) {#if column.html}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (316:16) {#each columns as column, x}
+    function create_each_block_1(ctx) {
+    	let td;
+    	let show_if;
+    	let td_class_value;
+
+    	function select_block_type(ctx, dirty) {
+    		if (show_if == null || dirty[0] & /*columnToCustomize, columns*/ 40960) show_if = !!(/*columnToCustomize*/ ctx[13] && String(/*column*/ ctx[59].field).includes(/*columnToCustomize*/ ctx[13]));
+    		if (show_if) return create_if_block$1;
+    		return create_else_block_1;
+    	}
+
+    	let current_block_type = select_block_type(ctx, [-1]);
+    	let if_block = current_block_type(ctx);
+
+    	const block = {
+    		c: function create() {
+    			td = element("td");
+    			if_block.c();
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			td = claim_element(nodes, "TD", { class: true });
+    			var td_nodes = children(td);
+    			if_block.l(td_nodes);
+    			td_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(td, "class", td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm");
+    			add_location(td, file$5, 316, 18, 9503);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, td, anchor);
+    			if_block.m(td, null);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (current_block_type === (current_block_type = select_block_type(ctx, dirty)) && if_block) {
+    				if_block.p(ctx, dirty);
+    			} else {
+    				if_block.d(1);
+    				if_block = current_block_type(ctx);
+
+    				if (if_block) {
+    					if_block.c();
+    					if_block.m(td, null);
+    				}
+    			}
+
+    			if (dirty[0] & /*columns*/ 32768 && td_class_value !== (td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm")) {
+    				attr_dev(td, "class", td_class_value);
+    			}
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(td);
+    			if_block.d();
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block_1.name,
+    		type: "each",
+    		source: "(316:16) {#each columns as column, x}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (311:12) {#each $paginated.paginatedRows as row, y}
@@ -4821,7 +6078,8 @@
     	let tr_class_value;
     	let mounted;
     	let dispose;
-    	let each_value_1 = /*columns*/ ctx[13];
+    	let each_value_1 = /*columns*/ ctx[15];
+    	validate_each_argument(each_value_1);
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value_1.length; i += 1) {
@@ -4829,11 +6087,11 @@
     	}
 
     	function click_handler_1(...args) {
-    		return /*click_handler_1*/ ctx[51](/*row*/ ctx[54], ...args);
+    		return /*click_handler_1*/ ctx[53](/*row*/ ctx[56], ...args);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			tr = element("tr");
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
@@ -4843,7 +6101,7 @@
     			t = space();
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			tr = claim_element(nodes, "TR", { class: true });
     			var tr_nodes = children(tr);
 
@@ -4852,31 +6110,33 @@
     			}
 
     			t = claim_space(tr_nodes);
-    			tr_nodes.forEach(detach);
+    			tr_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(tr, "class", tr_class_value = /*clickable*/ ctx[12] ? "clickable" : "");
+    		h: function hydrate() {
+    			attr_dev(tr, "class", tr_class_value = /*clickable*/ ctx[12] ? "clickable" : "");
+    			add_location(tr, file$5, 311, 14, 9293);
     		},
-    		m(target, anchor) {
-    			insert(target, tr, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, tr, anchor);
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].m(tr, null);
     			}
 
-    			append(tr, t);
+    			append_dev(tr, t);
 
     			if (!mounted) {
-    				dispose = listen(tr, "click", click_handler_1);
+    				dispose = listen_dev(tr, "click", click_handler_1, false, false, false);
     				mounted = true;
     			}
     		},
-    		p(new_ctx, dirty) {
+    		p: function update(new_ctx, dirty) {
     			ctx = new_ctx;
 
-    			if (dirty[0] & /*columns, $paginated*/ 139264) {
-    				each_value_1 = /*columns*/ ctx[13];
+    			if (dirty[0] & /*columns, customizedTargetColor, $paginated, columnToCustomize*/ 581632) {
+    				each_value_1 = /*columns*/ ctx[15];
+    				validate_each_argument(each_value_1);
     				let i;
 
     				for (i = 0; i < each_value_1.length; i += 1) {
@@ -4899,19 +6159,29 @@
     			}
 
     			if (dirty[0] & /*clickable*/ 4096 && tr_class_value !== (tr_class_value = /*clickable*/ ctx[12] ? "clickable" : "")) {
-    				attr(tr, "class", tr_class_value);
+    				attr_dev(tr, "class", tr_class_value);
     			}
     		},
-    		d(detaching) {
-    			if (detaching) detach(tr);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(tr);
     			destroy_each(each_blocks, detaching);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block.name,
+    		type: "each",
+    		source: "(311:12) {#each $paginated.paginatedRows as row, y}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    // (342:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r"              >
+    // (363:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r"              >
     function create_default_slot$2(ctx) {
     	let button0;
     	let t0;
@@ -4919,8 +6189,8 @@
     	let button1;
     	let t2;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			button0 = element("button");
     			t0 = text("Prev");
     			t1 = space();
@@ -4928,38 +6198,50 @@
     			t2 = text("Next");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			button0 = claim_element(nodes, "BUTTON", { class: true });
     			var button0_nodes = children(button0);
     			t0 = claim_text(button0_nodes, "Prev");
-    			button0_nodes.forEach(detach);
+    			button0_nodes.forEach(detach_dev);
     			t1 = claim_space(nodes);
     			button1 = claim_element(nodes, "BUTTON", { class: true });
     			var button1_nodes = children(button1);
     			t2 = claim_text(button1_nodes, "Next");
-    			button1_nodes.forEach(detach);
+    			button1_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-l");
-    			attr(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-r");
+    		h: function hydrate() {
+    			attr_dev(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-l");
+    			add_location(button0, file$5, 373, 14, 12153);
+    			attr_dev(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-r");
+    			add_location(button1, file$5, 379, 14, 12368);
     		},
-    		m(target, anchor) {
-    			insert(target, button0, anchor);
-    			append(button0, t0);
-    			insert(target, t1, anchor);
-    			insert(target, button1, anchor);
-    			append(button1, t2);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, button0, anchor);
+    			append_dev(button0, t0);
+    			insert_dev(target, t1, anchor);
+    			insert_dev(target, button1, anchor);
+    			append_dev(button1, t2);
     		},
-    		d(detaching) {
-    			if (detaching) detach(button0);
-    			if (detaching) detach(t1);
-    			if (detaching) detach(button1);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(button0);
+    			if (detaching) detach_dev(t1);
+    			if (detaching) detach_dev(button1);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot$2.name,
+    		type: "slot",
+    		source: "(363:12) <Paginate                bind:pageCount                marginPages=\\\"2\\\"                pageRange=\\\"4\\\"                bind:selected                containerClass=\\\"inline-flex mt-2 xs:mt-0\\\"                prevClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l\\\"                nextClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r\\\"              >",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$8(ctx) {
+    function create_fragment$9(ctx) {
     	let div11;
     	let div10;
     	let div0;
@@ -5013,20 +6295,23 @@
     	let mounted;
     	let dispose;
     	let each_value_3 = /*perPageOptions*/ ctx[6];
+    	validate_each_argument(each_value_3);
     	let each_blocks_2 = [];
 
     	for (let i = 0; i < each_value_3.length; i += 1) {
     		each_blocks_2[i] = create_each_block_3(get_each_context_3(ctx, each_value_3, i));
     	}
 
-    	let each_value_2 = /*columns*/ ctx[13];
+    	let each_value_2 = /*columns*/ ctx[15];
+    	validate_each_argument(each_value_2);
     	let each_blocks_1 = [];
 
     	for (let i = 0; i < each_value_2.length; i += 1) {
     		each_blocks_1[i] = create_each_block_2(get_each_context_2(ctx, each_value_2, i));
     	}
 
-    	let each_value = /*$paginated*/ ctx[17].paginatedRows;
+    	let each_value = /*$paginated*/ ctx[19].paginatedRows;
+    	validate_each_argument(each_value);
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value.length; i += 1) {
@@ -5034,11 +6319,11 @@
     	}
 
     	function paginate_1_pageCount_binding(value) {
-    		/*paginate_1_pageCount_binding*/ ctx[52].call(null, value);
+    		/*paginate_1_pageCount_binding*/ ctx[54].call(null, value);
     	}
 
     	function paginate_1_selected_binding(value) {
-    		/*paginate_1_selected_binding*/ ctx[53].call(null, value);
+    		/*paginate_1_selected_binding*/ ctx[55].call(null, value);
     	}
 
     	let paginate_1_props = {
@@ -5059,12 +6344,12 @@
     		paginate_1_props.selected = /*selected*/ ctx[10];
     	}
 
-    	const paginate_1 = new Paginate({ props: paginate_1_props });
+    	const paginate_1 = new Paginate({ props: paginate_1_props, $$inline: true });
     	binding_callbacks.push(() => bind(paginate_1, "pageCount", paginate_1_pageCount_binding));
     	binding_callbacks.push(() => bind(paginate_1, "selected", paginate_1_selected_binding));
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div11 = element("div");
     			div10 = element("div");
     			div0 = element("div");
@@ -5124,7 +6409,7 @@
     			create_component(paginate_1.$$.fragment);
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div11 = claim_element(nodes, "DIV", { class: true });
     			var div11_nodes = children(div11);
     			div10 = claim_element(div11_nodes, "DIV", { class: true });
@@ -5134,8 +6419,8 @@
     			h2 = claim_element(div0_nodes, "H2", { class: true });
     			var h2_nodes = children(h2);
     			t0 = claim_text(h2_nodes, /*title*/ ctx[11]);
-    			h2_nodes.forEach(detach);
-    			div0_nodes.forEach(detach);
+    			h2_nodes.forEach(detach_dev);
+    			div0_nodes.forEach(detach_dev);
     			t1 = claim_space(div10_nodes);
     			div5 = claim_element(div10_nodes, "DIV", { class: true });
     			var div5_nodes = children(div5);
@@ -5150,9 +6435,9 @@
     				each_blocks_2[i].l(select_nodes);
     			}
 
-    			select_nodes.forEach(detach);
-    			div1_nodes.forEach(detach);
-    			div2_nodes.forEach(detach);
+    			select_nodes.forEach(detach_dev);
+    			div1_nodes.forEach(detach_dev);
+    			div2_nodes.forEach(detach_dev);
     			t2 = claim_space(div5_nodes);
     			div3 = claim_element(div5_nodes, "DIV", { class: true });
     			var div3_nodes = children(div3);
@@ -5161,9 +6446,9 @@
     			svg = claim_element(span0_nodes, "svg", { viewBox: true, class: true }, 1);
     			var svg_nodes = children(svg);
     			path = claim_element(svg_nodes, "path", { d: true }, 1);
-    			children(path).forEach(detach);
-    			svg_nodes.forEach(detach);
-    			span0_nodes.forEach(detach);
+    			children(path).forEach(detach_dev);
+    			svg_nodes.forEach(detach_dev);
+    			span0_nodes.forEach(detach_dev);
     			t3 = claim_space(div3_nodes);
 
     			input = claim_element(div3_nodes, "INPUT", {
@@ -5173,16 +6458,16 @@
     				class: true
     			});
 
-    			div3_nodes.forEach(detach);
+    			div3_nodes.forEach(detach_dev);
     			t4 = claim_space(div5_nodes);
     			div4 = claim_element(div5_nodes, "DIV", { class: true });
     			var div4_nodes = children(div4);
     			button = claim_element(div4_nodes, "BUTTON", { class: true });
     			var button_nodes = children(button);
     			t5 = claim_text(button_nodes, "Add new design");
-    			button_nodes.forEach(detach);
-    			div4_nodes.forEach(detach);
-    			div5_nodes.forEach(detach);
+    			button_nodes.forEach(detach_dev);
+    			div4_nodes.forEach(detach_dev);
+    			div5_nodes.forEach(detach_dev);
     			t6 = claim_space(div10_nodes);
     			div9 = claim_element(div10_nodes, "DIV", { class: true });
     			var div9_nodes = children(div9);
@@ -5199,8 +6484,8 @@
     				each_blocks_1[i].l(tr_nodes);
     			}
 
-    			tr_nodes.forEach(detach);
-    			thead_nodes.forEach(detach);
+    			tr_nodes.forEach(detach_dev);
+    			thead_nodes.forEach(detach_dev);
     			t7 = claim_space(table_nodes);
     			tbody = claim_element(table_nodes, "TBODY", {});
     			var tbody_nodes = children(tbody);
@@ -5209,8 +6494,8 @@
     				each_blocks[i].l(tbody_nodes);
     			}
 
-    			tbody_nodes.forEach(detach);
-    			table_nodes.forEach(detach);
+    			tbody_nodes.forEach(detach_dev);
+    			table_nodes.forEach(detach_dev);
     			t8 = claim_space(div8_nodes);
     			div7 = claim_element(div8_nodes, "DIV", { class: true });
     			var div7_nodes = children(div7);
@@ -5223,124 +6508,149 @@
     			t13 = claim_text(span1_nodes, " of ");
     			t14 = claim_text(span1_nodes, /*rowCount*/ ctx[8]);
     			t15 = claim_text(span1_nodes, "\r\n            entries");
-    			span1_nodes.forEach(detach);
+    			span1_nodes.forEach(detach_dev);
     			t16 = claim_space(div7_nodes);
     			div6 = claim_element(div7_nodes, "DIV", { class: true });
     			var div6_nodes = children(div6);
     			claim_component(paginate_1.$$.fragment, div6_nodes);
-    			div6_nodes.forEach(detach);
-    			div7_nodes.forEach(detach);
-    			div8_nodes.forEach(detach);
-    			div9_nodes.forEach(detach);
-    			div10_nodes.forEach(detach);
-    			div11_nodes.forEach(detach);
+    			div6_nodes.forEach(detach_dev);
+    			div7_nodes.forEach(detach_dev);
+    			div8_nodes.forEach(detach_dev);
+    			div9_nodes.forEach(detach_dev);
+    			div10_nodes.forEach(detach_dev);
+    			div11_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(h2, "class", "text-2xl font-semibold leading-tight");
-    			attr(select, "class", "appearance-none h-10 rounded-l border-none block\r\n            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2\r\n            px-4 pr-8 leading-tight focus:outline-none focus:bg-white\r\n            focus:border-gray-500");
-    			if (/*currentPerPage*/ ctx[5] === void 0) add_render_callback(() => /*select_change_handler*/ ctx[47].call(select));
-    			attr(div1, "class", "relative");
-    			attr(div2, "class", "flex flex-row mb-1 sm:mb-0");
-    			attr(path, "d", "M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z");
-    			attr(svg, "viewBox", "0 0 24 24");
-    			attr(svg, "class", "h-4 w-4 fill-current text-gray-500");
-    			attr(span0, "class", "h-full absolute inset-y-0 left-0 flex items-center pl-2");
-    			attr(input, "placeholder", "Search");
-    			attr(input, "type", "search");
-    			attr(input, "id", "search-input");
-    			attr(input, "class", "appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-6 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none");
-    			attr(div3, "class", "block relative");
-    			attr(button, "class", "text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold py-2 px-4 rounded");
-    			attr(div4, "class", "flex ml-auto");
-    			attr(div5, "class", "my-2 flex sm:flex-row flex-col");
-    			attr(table, "class", "min-w-full leading-normal");
-    			attr(span1, "class", "text-xs xs:text-sm text-gray-900");
-    			attr(div6, "class", "inline-flex mt-2 xs:mt-0");
-    			attr(div7, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row\r\n          items-center xs:justify-between ");
-    			attr(div8, "class", "inline-block min-w-full shadow rounded-lg overflow-hidden");
-    			attr(div9, "class", "-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto");
-    			attr(div10, "class", "py-8");
-    			attr(div11, "class", "container mx-auto px-4 sm:px-8");
+    		h: function hydrate() {
+    			attr_dev(h2, "class", "text-2xl font-semibold leading-tight");
+    			add_location(h2, file$5, 241, 6, 6382);
+    			add_location(div0, file$5, 240, 4, 6369);
+    			attr_dev(select, "class", "h-10 rounded-l border block w-full bg-white border-gray-400\r\n            border-dotted text-gray-700 py-2 px-2 leading-tight\r\n            focus:outline-none focus:bg-white focus:border-gray-500");
+    			if (/*currentPerPage*/ ctx[5] === void 0) add_render_callback(() => /*select_change_handler*/ ctx[49].call(select));
+    			add_location(select, file$5, 246, 10, 6597);
+    			attr_dev(div1, "class", "relative");
+    			add_location(div1, file$5, 245, 8, 6563);
+    			attr_dev(div2, "class", "flex flex-row mb-1 sm:mb-0");
+    			add_location(div2, file$5, 244, 6, 6513);
+    			attr_dev(path, "d", "M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z");
+    			add_location(path, file$5, 261, 12, 7288);
+    			attr_dev(svg, "viewBox", "0 0 24 24");
+    			attr_dev(svg, "class", "h-4 w-4 fill-current text-gray-500");
+    			add_location(svg, file$5, 260, 10, 7206);
+    			attr_dev(span0, "class", "h-full absolute inset-y-0 left-0 flex items-center pl-2");
+    			add_location(span0, file$5, 259, 8, 7124);
+    			attr_dev(input, "placeholder", "Search");
+    			attr_dev(input, "type", "search");
+    			attr_dev(input, "id", "search-input");
+    			attr_dev(input, "class", "appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none");
+    			add_location(input, file$5, 267, 8, 7512);
+    			attr_dev(div3, "class", "block relative");
+    			add_location(div3, file$5, 258, 6, 7086);
+    			attr_dev(button, "class", "text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold py-2 px-4 rounded");
+    			add_location(button, file$5, 280, 8, 8061);
+    			attr_dev(div4, "class", "flex ml-auto");
+    			add_location(div4, file$5, 279, 6, 8025);
+    			attr_dev(div5, "class", "my-2 flex sm:flex-row flex-col");
+    			add_location(div5, file$5, 243, 4, 6461);
+    			add_location(tr, file$5, 293, 12, 8502);
+    			add_location(thead, file$5, 292, 10, 8481);
+    			add_location(tbody, file$5, 309, 10, 9214);
+    			attr_dev(table, "class", "min-w-full leading-normal");
+    			add_location(table, file$5, 291, 8, 8428);
+    			attr_dev(span1, "class", "text-xs xs:text-sm text-gray-900");
+    			add_location(span1, file$5, 356, 10, 11350);
+    			attr_dev(div6, "class", "inline-flex mt-2 xs:mt-0");
+    			add_location(div6, file$5, 361, 10, 11629);
+    			attr_dev(div7, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row\r\n          items-center xs:justify-between ");
+    			add_location(div7, file$5, 352, 8, 11206);
+    			attr_dev(div8, "class", "inline-block min-w-full shadow rounded-lg overflow-hidden");
+    			add_location(div8, file$5, 290, 6, 8347);
+    			attr_dev(div9, "class", "-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto");
+    			add_location(div9, file$5, 289, 4, 8277);
+    			attr_dev(div10, "class", "py-8");
+    			add_location(div10, file$5, 239, 2, 6345);
+    			attr_dev(div11, "class", "container mx-auto px-4 sm:px-8");
+    			add_location(div11, file$5, 238, 0, 6297);
     		},
-    		m(target, anchor) {
-    			insert(target, div11, anchor);
-    			append(div11, div10);
-    			append(div10, div0);
-    			append(div0, h2);
-    			append(h2, t0);
-    			append(div10, t1);
-    			append(div10, div5);
-    			append(div5, div2);
-    			append(div2, div1);
-    			append(div1, select);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div11, anchor);
+    			append_dev(div11, div10);
+    			append_dev(div10, div0);
+    			append_dev(div0, h2);
+    			append_dev(h2, t0);
+    			append_dev(div10, t1);
+    			append_dev(div10, div5);
+    			append_dev(div5, div2);
+    			append_dev(div2, div1);
+    			append_dev(div1, select);
 
     			for (let i = 0; i < each_blocks_2.length; i += 1) {
     				each_blocks_2[i].m(select, null);
     			}
 
     			select_option(select, /*currentPerPage*/ ctx[5]);
-    			append(div5, t2);
-    			append(div5, div3);
-    			append(div3, span0);
-    			append(span0, svg);
-    			append(svg, path);
-    			append(div3, t3);
-    			append(div3, input);
-    			/*input_binding*/ ctx[48](input);
+    			append_dev(div5, t2);
+    			append_dev(div5, div3);
+    			append_dev(div3, span0);
+    			append_dev(span0, svg);
+    			append_dev(svg, path);
+    			append_dev(div3, t3);
+    			append_dev(div3, input);
+    			/*input_binding*/ ctx[50](input);
     			set_input_value(input, /*searchInput*/ ctx[1]);
-    			append(div5, t4);
-    			append(div5, div4);
-    			append(div4, button);
-    			append(button, t5);
-    			append(div10, t6);
-    			append(div10, div9);
-    			append(div9, div8);
-    			append(div8, table);
-    			append(table, thead);
-    			append(thead, tr);
+    			append_dev(div5, t4);
+    			append_dev(div5, div4);
+    			append_dev(div4, button);
+    			append_dev(button, t5);
+    			append_dev(div10, t6);
+    			append_dev(div10, div9);
+    			append_dev(div9, div8);
+    			append_dev(div8, table);
+    			append_dev(table, thead);
+    			append_dev(thead, tr);
 
     			for (let i = 0; i < each_blocks_1.length; i += 1) {
     				each_blocks_1[i].m(tr, null);
     			}
 
-    			append(table, t7);
-    			append(table, tbody);
+    			append_dev(table, t7);
+    			append_dev(table, tbody);
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].m(tbody, null);
     			}
 
-    			append(div8, t8);
-    			append(div8, div7);
-    			append(div7, span1);
-    			append(span1, t9);
-    			append(span1, t10);
-    			append(span1, t11);
-    			append(span1, t12);
-    			append(span1, t13);
-    			append(span1, t14);
-    			append(span1, t15);
-    			append(div7, t16);
-    			append(div7, div6);
+    			append_dev(div8, t8);
+    			append_dev(div8, div7);
+    			append_dev(div7, span1);
+    			append_dev(span1, t9);
+    			append_dev(span1, t10);
+    			append_dev(span1, t11);
+    			append_dev(span1, t12);
+    			append_dev(span1, t13);
+    			append_dev(span1, t14);
+    			append_dev(span1, t15);
+    			append_dev(div7, t16);
+    			append_dev(div7, div6);
     			mount_component(paginate_1, div6, null);
     			current = true;
 
     			if (!mounted) {
     				dispose = [
-    					listen(window, "keydown", /*handleKeydown*/ ctx[14]),
-    					listen(select, "change", /*select_change_handler*/ ctx[47]),
-    					listen(input, "input", /*input_input_handler*/ ctx[49])
+    					listen_dev(window, "keydown", /*handleKeydown*/ ctx[16], false, false, false),
+    					listen_dev(select, "change", /*select_change_handler*/ ctx[49]),
+    					listen_dev(input, "input", /*input_input_handler*/ ctx[51])
     				];
 
     				mounted = true;
     			}
     		},
-    		p(ctx, dirty) {
-    			if (!current || dirty[0] & /*title*/ 2048) set_data(t0, /*title*/ ctx[11]);
+    		p: function update(ctx, dirty) {
+    			if (!current || dirty[0] & /*title*/ 2048) set_data_dev(t0, /*title*/ ctx[11]);
 
     			if (dirty[0] & /*perPageOptions*/ 64) {
     				each_value_3 = /*perPageOptions*/ ctx[6];
+    				validate_each_argument(each_value_3);
     				let i;
 
     				for (i = 0; i < each_value_3.length; i += 1) {
@@ -5370,8 +6680,9 @@
     				set_input_value(input, /*searchInput*/ ctx[1]);
     			}
 
-    			if (dirty[0] & /*sortable, sortColumn, sortType, columns, sort*/ 73756) {
-    				each_value_2 = /*columns*/ ctx[13];
+    			if (dirty[0] & /*sortable, sortColumn, sortType, columns, sort*/ 294940) {
+    				each_value_2 = /*columns*/ ctx[15];
+    				validate_each_argument(each_value_2);
     				let i;
 
     				for (i = 0; i < each_value_2.length; i += 1) {
@@ -5393,8 +6704,9 @@
     				each_blocks_1.length = each_value_2.length;
     			}
 
-    			if (dirty[0] & /*clickable, click, $paginated, columns*/ 176128) {
-    				each_value = /*$paginated*/ ctx[17].paginatedRows;
+    			if (dirty[0] & /*clickable, click, $paginated, columns, customizedTargetColor, columnToCustomize*/ 716800) {
+    				each_value = /*$paginated*/ ctx[19].paginatedRows;
+    				validate_each_argument(each_value);
     				let i;
 
     				for (i = 0; i < each_value.length; i += 1) {
@@ -5418,13 +6730,13 @@
 
     			if ((!current || dirty[0] & /*currentPage, currentPerPage*/ 160) && t10_value !== (t10_value = ((/*currentPage*/ ctx[7] - 1) * /*currentPerPage*/ ctx[5]
     			? (/*currentPage*/ ctx[7] - 1) * /*currentPerPage*/ ctx[5]
-    			: 1) + "")) set_data(t10, t10_value);
+    			: 1) + "")) set_data_dev(t10, t10_value);
 
-    			if ((!current || dirty[0] & /*rowCount, currentPerPage, currentPage*/ 416) && t12_value !== (t12_value = Math.min(/*rowCount*/ ctx[8], /*currentPerPage*/ ctx[5] * /*currentPage*/ ctx[7]) + "")) set_data(t12, t12_value);
-    			if (!current || dirty[0] & /*rowCount*/ 256) set_data(t14, /*rowCount*/ ctx[8]);
+    			if ((!current || dirty[0] & /*rowCount, currentPerPage, currentPage*/ 416) && t12_value !== (t12_value = Math.min(/*rowCount*/ ctx[8], /*currentPerPage*/ ctx[5] * /*currentPage*/ ctx[7]) + "")) set_data_dev(t12, t12_value);
+    			if (!current || dirty[0] & /*rowCount*/ 256) set_data_dev(t14, /*rowCount*/ ctx[8]);
     			const paginate_1_changes = {};
 
-    			if (dirty[2] & /*$$scope*/ 2) {
+    			if (dirty[2] & /*$$scope*/ 8) {
     				paginate_1_changes.$$scope = { dirty, ctx };
     			}
 
@@ -5442,19 +6754,19 @@
 
     			paginate_1.$set(paginate_1_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(paginate_1.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(paginate_1.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div11);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div11);
     			destroy_each(each_blocks_2, detaching);
-    			/*input_binding*/ ctx[48](null);
+    			/*input_binding*/ ctx[50](null);
     			destroy_each(each_blocks_1, detaching);
     			destroy_each(each_blocks, detaching);
     			destroy_component(paginate_1);
@@ -5462,6 +6774,16 @@
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$9.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
     function getPagedServer(props, pred, paged, cb) {
@@ -5477,11 +6799,13 @@
     	}
     }
 
-    function instance$5($$self, $$props, $$invalidate) {
+    function instance$9($$self, $$props, $$invalidate) {
     	let $paginated;
     	let { title = "" } = $$props;
     	let { customButtons = [] } = $$props;
     	let { clickable = true } = $$props;
+    	let { columnToCustomize } = $$props;
+    	let { customizedTargetColor } = $$props;
     	let { printable = true } = $$props;
     	let { exportable = true } = $$props;
     	let { searchable = true } = $$props;
@@ -5519,7 +6843,8 @@
     		page: currentPage
     	});
 
-    	component_subscribe($$self, paginated, value => $$invalidate(17, $paginated = value));
+    	validate_store(paginated, "paginated");
+    	component_subscribe($$self, paginated, value => $$invalidate(19, $paginated = value));
 
     	const handleKeydown = e => {
     		if (e.key === "/" && e.altKey) {
@@ -5611,7 +6936,7 @@
     			columns
     		});
 
-    		$$invalidate(19, { paginate, selected, currentPage, currentPerPage, sortable, sortColumn, sortType, searchInput, exactSearch, rowCount, pageCount, rows, paginatedRows } = values, paginate, $$invalidate(10, selected), $$invalidate(7, currentPage), $$invalidate(5, currentPerPage), $$invalidate(2, sortable), $$invalidate(3, sortColumn), $$invalidate(4, sortType), $$invalidate(1, searchInput), $$invalidate(20, exactSearch), $$invalidate(8, rowCount), $$invalidate(9, pageCount), $$invalidate(21, rows), $$invalidate(22, paginatedRows));
+    		$$invalidate(21, { paginate, selected, currentPage, currentPerPage, sortable, sortColumn, sortType, searchInput, exactSearch, rowCount, pageCount, rows, paginatedRows } = values, paginate, $$invalidate(10, selected), $$invalidate(7, currentPage), $$invalidate(5, currentPerPage), $$invalidate(2, sortable), $$invalidate(3, sortColumn), $$invalidate(4, sortType), $$invalidate(1, searchInput), $$invalidate(22, exactSearch), $$invalidate(8, rowCount), $$invalidate(9, pageCount), $$invalidate(23, rows), $$invalidate(24, paginatedRows));
     		update(paginatedRows, currentPerPage, selectedPage);
     	}
 
@@ -5622,7 +6947,7 @@
     		$$invalidate(7, currentPage = paginate.page);
 
     		if (paged.getList) {
-    			$$invalidate(23, getList = paged.getList);
+    			$$invalidate(25, getList = paged.getList);
     		}
     	}
 
@@ -5651,7 +6976,7 @@
     			$paginated.page = page;
     		});
 
-    		$$invalidate(36, previous = $paginated);
+    		$$invalidate(38, previous = $paginated);
     	}
 
     	let prevPaged;
@@ -5671,6 +6996,47 @@
     			)();
     		}
     	});
+
+    	const writable_props = [
+    		"title",
+    		"customButtons",
+    		"clickable",
+    		"columnToCustomize",
+    		"customizedTargetColor",
+    		"printable",
+    		"exportable",
+    		"searchable",
+    		"searching",
+    		"searchInputRef",
+    		"searchInput",
+    		"sortable",
+    		"sortColumn",
+    		"sortIndex",
+    		"sortType",
+    		"currentPerPage",
+    		"perPageOptions",
+    		"currentPage",
+    		"rowCount",
+    		"pageCount",
+    		"selected",
+    		"perPage",
+    		"paginate",
+    		"defaultPerPage",
+    		"exactSearch",
+    		"columns",
+    		"process",
+    		"rows",
+    		"paginatedRows",
+    		"paged",
+    		"getList"
+    	];
+
+    	Object_1$1.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console_1.warn(`<DataTable> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("DataTable", $$slots, []);
 
     	function select_change_handler() {
     		currentPerPage = select_value(this);
@@ -5704,17 +7070,19 @@
 
     	$$self.$set = $$props => {
     		if ("title" in $$props) $$invalidate(11, title = $$props.title);
-    		if ("customButtons" in $$props) $$invalidate(24, customButtons = $$props.customButtons);
+    		if ("customButtons" in $$props) $$invalidate(26, customButtons = $$props.customButtons);
     		if ("clickable" in $$props) $$invalidate(12, clickable = $$props.clickable);
-    		if ("printable" in $$props) $$invalidate(25, printable = $$props.printable);
-    		if ("exportable" in $$props) $$invalidate(26, exportable = $$props.exportable);
-    		if ("searchable" in $$props) $$invalidate(27, searchable = $$props.searchable);
-    		if ("searching" in $$props) $$invalidate(28, searching = $$props.searching);
+    		if ("columnToCustomize" in $$props) $$invalidate(13, columnToCustomize = $$props.columnToCustomize);
+    		if ("customizedTargetColor" in $$props) $$invalidate(14, customizedTargetColor = $$props.customizedTargetColor);
+    		if ("printable" in $$props) $$invalidate(27, printable = $$props.printable);
+    		if ("exportable" in $$props) $$invalidate(28, exportable = $$props.exportable);
+    		if ("searchable" in $$props) $$invalidate(29, searchable = $$props.searchable);
+    		if ("searching" in $$props) $$invalidate(30, searching = $$props.searching);
     		if ("searchInputRef" in $$props) $$invalidate(0, searchInputRef = $$props.searchInputRef);
     		if ("searchInput" in $$props) $$invalidate(1, searchInput = $$props.searchInput);
     		if ("sortable" in $$props) $$invalidate(2, sortable = $$props.sortable);
     		if ("sortColumn" in $$props) $$invalidate(3, sortColumn = $$props.sortColumn);
-    		if ("sortIndex" in $$props) $$invalidate(29, sortIndex = $$props.sortIndex);
+    		if ("sortIndex" in $$props) $$invalidate(31, sortIndex = $$props.sortIndex);
     		if ("sortType" in $$props) $$invalidate(4, sortType = $$props.sortType);
     		if ("currentPerPage" in $$props) $$invalidate(5, currentPerPage = $$props.currentPerPage);
     		if ("perPageOptions" in $$props) $$invalidate(6, perPageOptions = $$props.perPageOptions);
@@ -5722,26 +7090,133 @@
     		if ("rowCount" in $$props) $$invalidate(8, rowCount = $$props.rowCount);
     		if ("pageCount" in $$props) $$invalidate(9, pageCount = $$props.pageCount);
     		if ("selected" in $$props) $$invalidate(10, selected = $$props.selected);
-    		if ("perPage" in $$props) $$invalidate(30, perPage = $$props.perPage);
-    		if ("paginate" in $$props) $$invalidate(19, paginate = $$props.paginate);
-    		if ("defaultPerPage" in $$props) $$invalidate(31, defaultPerPage = $$props.defaultPerPage);
-    		if ("exactSearch" in $$props) $$invalidate(20, exactSearch = $$props.exactSearch);
-    		if ("columns" in $$props) $$invalidate(13, columns = $$props.columns);
-    		if ("process" in $$props) $$invalidate(32, process = $$props.process);
-    		if ("rows" in $$props) $$invalidate(21, rows = $$props.rows);
-    		if ("paginatedRows" in $$props) $$invalidate(22, paginatedRows = $$props.paginatedRows);
-    		if ("paged" in $$props) $$invalidate(33, paged = $$props.paged);
-    		if ("getList" in $$props) $$invalidate(23, getList = $$props.getList);
+    		if ("perPage" in $$props) $$invalidate(32, perPage = $$props.perPage);
+    		if ("paginate" in $$props) $$invalidate(21, paginate = $$props.paginate);
+    		if ("defaultPerPage" in $$props) $$invalidate(33, defaultPerPage = $$props.defaultPerPage);
+    		if ("exactSearch" in $$props) $$invalidate(22, exactSearch = $$props.exactSearch);
+    		if ("columns" in $$props) $$invalidate(15, columns = $$props.columns);
+    		if ("process" in $$props) $$invalidate(34, process = $$props.process);
+    		if ("rows" in $$props) $$invalidate(23, rows = $$props.rows);
+    		if ("paginatedRows" in $$props) $$invalidate(24, paginatedRows = $$props.paginatedRows);
+    		if ("paged" in $$props) $$invalidate(35, paged = $$props.paged);
+    		if ("getList" in $$props) $$invalidate(25, getList = $$props.getList);
+    	};
+
+    	$$self.$capture_state = () => ({
+    		beforeUpdate,
+    		createEventDispatcher,
+    		onMount,
+    		Fuse,
+    		Paginate,
+    		debounce,
+    		local,
+    		collect,
+    		exportExcel,
+    		print,
+    		extractContent,
+    		immerStore,
+    		title,
+    		customButtons,
+    		clickable,
+    		columnToCustomize,
+    		customizedTargetColor,
+    		printable,
+    		exportable,
+    		searchable,
+    		searching,
+    		searchInputRef,
+    		searchInput,
+    		sortable,
+    		sortColumn,
+    		sortIndex,
+    		sortType,
+    		currentPerPage,
+    		perPageOptions,
+    		currentPage,
+    		rowCount,
+    		pageCount,
+    		selected,
+    		perPage,
+    		paginate,
+    		defaultPerPage,
+    		exactSearch,
+    		columns,
+    		process,
+    		rows,
+    		paginatedRows,
+    		paged,
+    		getList,
+    		dispatch,
+    		isServerProcess,
+    		paginated,
+    		handleKeydown,
+    		setSortIcon,
+    		setPerPageOptions,
+    		click,
+    		sort,
+    		getPagedLocal,
+    		getPagedServer,
+    		updateServer,
+    		updatePaged,
+    		getPaged: getPaged$1,
+    		previous,
+    		update,
+    		prevPaged,
+    		prevSearchInput,
+    		selectedPage,
+    		$paginated
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("title" in $$props) $$invalidate(11, title = $$props.title);
+    		if ("customButtons" in $$props) $$invalidate(26, customButtons = $$props.customButtons);
+    		if ("clickable" in $$props) $$invalidate(12, clickable = $$props.clickable);
+    		if ("columnToCustomize" in $$props) $$invalidate(13, columnToCustomize = $$props.columnToCustomize);
+    		if ("customizedTargetColor" in $$props) $$invalidate(14, customizedTargetColor = $$props.customizedTargetColor);
+    		if ("printable" in $$props) $$invalidate(27, printable = $$props.printable);
+    		if ("exportable" in $$props) $$invalidate(28, exportable = $$props.exportable);
+    		if ("searchable" in $$props) $$invalidate(29, searchable = $$props.searchable);
+    		if ("searching" in $$props) $$invalidate(30, searching = $$props.searching);
+    		if ("searchInputRef" in $$props) $$invalidate(0, searchInputRef = $$props.searchInputRef);
+    		if ("searchInput" in $$props) $$invalidate(1, searchInput = $$props.searchInput);
+    		if ("sortable" in $$props) $$invalidate(2, sortable = $$props.sortable);
+    		if ("sortColumn" in $$props) $$invalidate(3, sortColumn = $$props.sortColumn);
+    		if ("sortIndex" in $$props) $$invalidate(31, sortIndex = $$props.sortIndex);
+    		if ("sortType" in $$props) $$invalidate(4, sortType = $$props.sortType);
+    		if ("currentPerPage" in $$props) $$invalidate(5, currentPerPage = $$props.currentPerPage);
+    		if ("perPageOptions" in $$props) $$invalidate(6, perPageOptions = $$props.perPageOptions);
+    		if ("currentPage" in $$props) $$invalidate(7, currentPage = $$props.currentPage);
+    		if ("rowCount" in $$props) $$invalidate(8, rowCount = $$props.rowCount);
+    		if ("pageCount" in $$props) $$invalidate(9, pageCount = $$props.pageCount);
+    		if ("selected" in $$props) $$invalidate(10, selected = $$props.selected);
+    		if ("perPage" in $$props) $$invalidate(32, perPage = $$props.perPage);
+    		if ("paginate" in $$props) $$invalidate(21, paginate = $$props.paginate);
+    		if ("defaultPerPage" in $$props) $$invalidate(33, defaultPerPage = $$props.defaultPerPage);
+    		if ("exactSearch" in $$props) $$invalidate(22, exactSearch = $$props.exactSearch);
+    		if ("columns" in $$props) $$invalidate(15, columns = $$props.columns);
+    		if ("process" in $$props) $$invalidate(34, process = $$props.process);
+    		if ("rows" in $$props) $$invalidate(23, rows = $$props.rows);
+    		if ("paginatedRows" in $$props) $$invalidate(24, paginatedRows = $$props.paginatedRows);
+    		if ("paged" in $$props) $$invalidate(35, paged = $$props.paged);
+    		if ("getList" in $$props) $$invalidate(25, getList = $$props.getList);
+    		if ("previous" in $$props) $$invalidate(38, previous = $$props.previous);
+    		if ("prevPaged" in $$props) $$invalidate(39, prevPaged = $$props.prevPaged);
+    		if ("prevSearchInput" in $$props) prevSearchInput = $$props.prevSearchInput;
+    		if ("selectedPage" in $$props) $$invalidate(41, selectedPage = $$props.selectedPage);
     	};
 
     	let selectedPage;
 
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
+
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty[0] & /*selected*/ 1024) {
-    			 $$invalidate(39, selectedPage = selected + 1);
+    			 $$invalidate(41, selectedPage = selected + 1);
     		}
 
-    		if ($$self.$$.dirty[0] & /*rows, currentPerPage, $paginated*/ 2228256 | $$self.$$.dirty[1] & /*previous, selectedPage*/ 288) {
+    		if ($$self.$$.dirty[0] & /*rows, currentPerPage, $paginated*/ 8912928 | $$self.$$.dirty[1] & /*previous, selectedPage*/ 1152) {
     			 {
     				// console.log('$paginated - previous - selectedPage ', $paginated.page, previous ? previous.page : -1, selectedPage);
     				if (previous) {
@@ -5755,18 +7230,18 @@
 
     					if (selectedPage !== previous.page) {
     						getPaged$1({ page: selectedPage }, x => x.page != selectedPage);
-    						$$invalidate(19, paginate.page = selectedPage, paginate);
+    						$$invalidate(21, paginate.page = selectedPage, paginate);
     					}
     				}
 
-    				$$invalidate(36, previous = $paginated);
+    				$$invalidate(38, previous = $paginated);
     			}
     		}
 
-    		if ($$self.$$.dirty[0] & /*$paginated*/ 131072 | $$self.$$.dirty[1] & /*paged, prevPaged*/ 68) {
+    		if ($$self.$$.dirty[0] & /*$paginated*/ 524288 | $$self.$$.dirty[1] & /*paged, prevPaged*/ 272) {
     			 if (paged.rows && paged !== prevPaged) {
     				updatePaged(paged);
-    				$$invalidate(37, prevPaged = paged);
+    				$$invalidate(39, prevPaged = paged);
     				console.log("paged !== prevPaged ", $paginated);
     			}
     		}
@@ -5786,6 +7261,8 @@
     		selected,
     		title,
     		clickable,
+    		columnToCustomize,
+    		customizedTargetColor,
     		columns,
     		handleKeydown,
     		click,
@@ -5830,29 +7307,31 @@
     	];
     }
 
-    class DataTable extends SvelteComponent {
+    class DataTable extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
     		init(
     			this,
     			options,
-    			instance$5,
-    			create_fragment$8,
+    			instance$9,
+    			create_fragment$9,
     			safe_not_equal,
     			{
     				title: 11,
-    				customButtons: 24,
+    				customButtons: 26,
     				clickable: 12,
-    				printable: 25,
-    				exportable: 26,
-    				searchable: 27,
-    				searching: 28,
+    				columnToCustomize: 13,
+    				customizedTargetColor: 14,
+    				printable: 27,
+    				exportable: 28,
+    				searchable: 29,
+    				searching: 30,
     				searchInputRef: 0,
     				searchInput: 1,
     				sortable: 2,
     				sortColumn: 3,
-    				sortIndex: 29,
+    				sortIndex: 31,
     				sortType: 4,
     				currentPerPage: 5,
     				perPageOptions: 6,
@@ -5860,87 +7339,386 @@
     				rowCount: 8,
     				pageCount: 9,
     				selected: 10,
-    				perPage: 30,
-    				paginate: 19,
-    				defaultPerPage: 31,
-    				exactSearch: 20,
-    				columns: 13,
-    				process: 32,
-    				rows: 21,
-    				paginatedRows: 22,
-    				paged: 33,
-    				getList: 23,
-    				handleKeydown: 14,
-    				setSortIcon: 34,
-    				setPerPageOptions: 35,
-    				click: 15,
-    				sort: 16
+    				perPage: 32,
+    				paginate: 21,
+    				defaultPerPage: 33,
+    				exactSearch: 22,
+    				columns: 15,
+    				process: 34,
+    				rows: 23,
+    				paginatedRows: 24,
+    				paged: 35,
+    				getList: 25,
+    				handleKeydown: 16,
+    				setSortIcon: 36,
+    				setPerPageOptions: 37,
+    				click: 17,
+    				sort: 18
     			},
     			[-1, -1, -1]
     		);
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "DataTable",
+    			options,
+    			id: create_fragment$9.name
+    		});
+
+    		const { ctx } = this.$$;
+    		const props = options.props || {};
+
+    		if (/*columnToCustomize*/ ctx[13] === undefined && !("columnToCustomize" in props)) {
+    			console_1.warn("<DataTable> was created without expected prop 'columnToCustomize'");
+    		}
+
+    		if (/*customizedTargetColor*/ ctx[14] === undefined && !("customizedTargetColor" in props)) {
+    			console_1.warn("<DataTable> was created without expected prop 'customizedTargetColor'");
+    		}
+    	}
+
+    	get title() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set title(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get customButtons() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set customButtons(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get clickable() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set clickable(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get columnToCustomize() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set columnToCustomize(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get customizedTargetColor() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set customizedTargetColor(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get printable() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set printable(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get exportable() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set exportable(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get searchable() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set searchable(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get searching() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set searching(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get searchInputRef() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set searchInputRef(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get searchInput() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set searchInput(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get sortable() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set sortable(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get sortColumn() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set sortColumn(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get sortIndex() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set sortIndex(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get sortType() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set sortType(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get currentPerPage() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set currentPerPage(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get perPageOptions() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set perPageOptions(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get currentPage() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set currentPage(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get rowCount() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set rowCount(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get pageCount() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set pageCount(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get selected() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selected(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get perPage() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set perPage(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get paginate() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set paginate(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get defaultPerPage() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set defaultPerPage(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get exactSearch() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set exactSearch(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get columns() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set columns(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get process() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set process(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get rows() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set rows(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get paginatedRows() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set paginatedRows(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get paged() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set paged(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getList() {
+    		throw new Error("<DataTable>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getList(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
     	get handleKeydown() {
-    		return this.$$.ctx[14];
+    		return this.$$.ctx[16];
+    	}
+
+    	set handleKeydown(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
     	get setSortIcon() {
-    		return this.$$.ctx[34];
+    		return this.$$.ctx[36];
+    	}
+
+    	set setSortIcon(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
     	get setPerPageOptions() {
-    		return this.$$.ctx[35];
+    		return this.$$.ctx[37];
+    	}
+
+    	set setPerPageOptions(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
     	get click() {
-    		return this.$$.ctx[15];
+    		return this.$$.ctx[17];
+    	}
+
+    	set click(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
     	get sort() {
-    		return this.$$.ctx[16];
+    		return this.$$.ctx[18];
+    	}
+
+    	set sort(value) {
+    		throw new Error("<DataTable>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* node_modules\svelte-select\src\Item.svelte generated by Svelte v3.23.0 */
 
-    function create_fragment$9(ctx) {
+    const file$6 = "node_modules\\svelte-select\\src\\Item.svelte";
+
+    function create_fragment$a(ctx) {
     	let div;
     	let raw_value = /*getOptionLabel*/ ctx[0](/*item*/ ctx[1], /*filterText*/ ctx[2]) + "";
     	let div_class_value;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", div_class_value = "item " + /*itemClasses*/ ctx[3] + " svelte-1ela2ac");
+    		h: function hydrate() {
+    			attr_dev(div, "class", div_class_value = "item " + /*itemClasses*/ ctx[3] + " svelte-1ela2ac");
+    			add_location(div, file$6, 61, 0, 2928);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
     			div.innerHTML = raw_value;
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (dirty & /*getOptionLabel, item, filterText*/ 7 && raw_value !== (raw_value = /*getOptionLabel*/ ctx[0](/*item*/ ctx[1], /*filterText*/ ctx[2]) + "")) div.innerHTML = raw_value;
     			if (dirty & /*itemClasses*/ 8 && div_class_value !== (div_class_value = "item " + /*itemClasses*/ ctx[3] + " svelte-1ela2ac")) {
-    				attr(div, "class", div_class_value);
+    				attr_dev(div, "class", div_class_value);
     			}
     		},
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$a.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$6($$self, $$props, $$invalidate) {
+    function instance$a($$self, $$props, $$invalidate) {
     	let { isActive = false } = $$props;
     	let { isFirst = false } = $$props;
     	let { isHover = false } = $$props;
@@ -5948,6 +7726,14 @@
     	let { item = undefined } = $$props;
     	let { filterText = "" } = $$props;
     	let itemClasses = "";
+    	const writable_props = ["isActive", "isFirst", "isHover", "getOptionLabel", "item", "filterText"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Item> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Item", $$slots, []);
 
     	$$self.$set = $$props => {
     		if ("isActive" in $$props) $$invalidate(4, isActive = $$props.isActive);
@@ -5957,6 +7743,30 @@
     		if ("item" in $$props) $$invalidate(1, item = $$props.item);
     		if ("filterText" in $$props) $$invalidate(2, filterText = $$props.filterText);
     	};
+
+    	$$self.$capture_state = () => ({
+    		isActive,
+    		isFirst,
+    		isHover,
+    		getOptionLabel,
+    		item,
+    		filterText,
+    		itemClasses
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("isActive" in $$props) $$invalidate(4, isActive = $$props.isActive);
+    		if ("isFirst" in $$props) $$invalidate(5, isFirst = $$props.isFirst);
+    		if ("isHover" in $$props) $$invalidate(6, isHover = $$props.isHover);
+    		if ("getOptionLabel" in $$props) $$invalidate(0, getOptionLabel = $$props.getOptionLabel);
+    		if ("item" in $$props) $$invalidate(1, item = $$props.item);
+    		if ("filterText" in $$props) $$invalidate(2, filterText = $$props.filterText);
+    		if ("itemClasses" in $$props) $$invalidate(3, itemClasses = $$props.itemClasses);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty & /*isActive, isFirst, isHover, item*/ 114) {
@@ -5991,11 +7801,11 @@
     	return [getOptionLabel, item, filterText, itemClasses, isActive, isFirst, isHover];
     }
 
-    class Item extends SvelteComponent {
+    class Item extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
-    		init(this, options, instance$6, create_fragment$9, safe_not_equal, {
+    		init(this, options, instance$a, create_fragment$a, safe_not_equal, {
     			isActive: 4,
     			isFirst: 5,
     			isHover: 6,
@@ -6003,10 +7813,66 @@
     			item: 1,
     			filterText: 2
     		});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Item",
+    			options,
+    			id: create_fragment$a.name
+    		});
+    	}
+
+    	get isActive() {
+    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isActive(value) {
+    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isFirst() {
+    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isFirst(value) {
+    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isHover() {
+    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isHover(value) {
+    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getOptionLabel() {
+    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getOptionLabel(value) {
+    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get item() {
+    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set item(value) {
+    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get filterText() {
+    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set filterText(value) {
+    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* node_modules\svelte-select\src\VirtualList.svelte generated by Svelte v3.23.0 */
+    const file$7 = "node_modules\\svelte-select\\src\\VirtualList.svelte";
 
     const get_default_slot_changes$1 = dirty => ({
     	item: dirty & /*visible*/ 32,
@@ -6030,20 +7896,30 @@
     function fallback_block(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("Missing template");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "Missing template");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: fallback_block.name,
+    		type: "fallback",
+    		source: "(160:57) Missing template",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (158:2) {#each visible as row (row.index)}
@@ -6053,63 +7929,74 @@
     	let current;
     	const default_slot_template = /*$$slots*/ ctx[19].default;
     	const default_slot = create_slot(default_slot_template, ctx, /*$$scope*/ ctx[18], get_default_slot_context$1);
-    	const default_slot_or_fallback = default_slot || fallback_block();
+    	const default_slot_or_fallback = default_slot || fallback_block(ctx);
 
-    	return {
+    	const block = {
     		key: key_1,
     		first: null,
-    		c() {
+    		c: function create() {
     			svelte_virtual_list_row = element("svelte-virtual-list-row");
     			if (default_slot_or_fallback) default_slot_or_fallback.c();
     			t = space();
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			svelte_virtual_list_row = claim_element(nodes, "SVELTE-VIRTUAL-LIST-ROW", { class: true });
     			var svelte_virtual_list_row_nodes = children(svelte_virtual_list_row);
     			if (default_slot_or_fallback) default_slot_or_fallback.l(svelte_virtual_list_row_nodes);
     			t = claim_space(svelte_virtual_list_row_nodes);
-    			svelte_virtual_list_row_nodes.forEach(detach);
+    			svelte_virtual_list_row_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
+    		h: function hydrate() {
     			set_custom_element_data(svelte_virtual_list_row, "class", "svelte-c5stsi");
+    			add_location(svelte_virtual_list_row, file$7, 158, 3, 4308);
     			this.first = svelte_virtual_list_row;
     		},
-    		m(target, anchor) {
-    			insert(target, svelte_virtual_list_row, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, svelte_virtual_list_row, anchor);
 
     			if (default_slot_or_fallback) {
     				default_slot_or_fallback.m(svelte_virtual_list_row, null);
     			}
 
-    			append(svelte_virtual_list_row, t);
+    			append_dev(svelte_virtual_list_row, t);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (default_slot) {
     				if (default_slot.p && dirty & /*$$scope, visible, hoverItemIndex*/ 262178) {
     					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[18], dirty, get_default_slot_changes$1, get_default_slot_context$1);
     				}
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(default_slot_or_fallback, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(default_slot_or_fallback, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(svelte_virtual_list_row);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(svelte_virtual_list_row);
     			if (default_slot_or_fallback) default_slot_or_fallback.d(detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block$1.name,
+    		type: "each",
+    		source: "(158:2) {#each visible as row (row.index)}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$a(ctx) {
+    function create_fragment$b(ctx) {
     	let svelte_virtual_list_viewport;
     	let svelte_virtual_list_contents;
     	let each_blocks = [];
@@ -6119,7 +8006,9 @@
     	let mounted;
     	let dispose;
     	let each_value = /*visible*/ ctx[5];
+    	validate_each_argument(each_value);
     	const get_key = ctx => /*row*/ ctx[23].index;
+    	validate_each_keys(ctx, each_value, get_each_context$1, get_key);
 
     	for (let i = 0; i < each_value.length; i += 1) {
     		let child_ctx = get_each_context$1(ctx, each_value, i);
@@ -6127,8 +8016,8 @@
     		each_1_lookup.set(key, each_blocks[i] = create_each_block$1(key, child_ctx));
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			svelte_virtual_list_viewport = element("svelte-virtual-list-viewport");
     			svelte_virtual_list_contents = element("svelte-virtual-list-contents");
 
@@ -6138,7 +8027,7 @@
 
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			svelte_virtual_list_viewport = claim_element(nodes, "SVELTE-VIRTUAL-LIST-VIEWPORT", { style: true, class: true });
     			var svelte_virtual_list_viewport_nodes = children(svelte_virtual_list_viewport);
     			svelte_virtual_list_contents = claim_element(svelte_virtual_list_viewport_nodes, "SVELTE-VIRTUAL-LIST-CONTENTS", { style: true, class: true });
@@ -6148,21 +8037,23 @@
     				each_blocks[i].l(svelte_virtual_list_contents_nodes);
     			}
 
-    			svelte_virtual_list_contents_nodes.forEach(detach);
-    			svelte_virtual_list_viewport_nodes.forEach(detach);
+    			svelte_virtual_list_contents_nodes.forEach(detach_dev);
+    			svelte_virtual_list_viewport_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
+    		h: function hydrate() {
     			set_style(svelte_virtual_list_contents, "padding-top", /*top*/ ctx[6] + "px");
     			set_style(svelte_virtual_list_contents, "padding-bottom", /*bottom*/ ctx[7] + "px");
     			set_custom_element_data(svelte_virtual_list_contents, "class", "svelte-c5stsi");
+    			add_location(svelte_virtual_list_contents, file$7, 156, 1, 4158);
     			set_style(svelte_virtual_list_viewport, "height", /*height*/ ctx[0]);
     			set_custom_element_data(svelte_virtual_list_viewport, "class", "svelte-c5stsi");
     			add_render_callback(() => /*svelte_virtual_list_viewport_elementresize_handler*/ ctx[22].call(svelte_virtual_list_viewport));
+    			add_location(svelte_virtual_list_viewport, file$7, 154, 0, 4016);
     		},
-    		m(target, anchor) {
-    			insert(target, svelte_virtual_list_viewport, anchor);
-    			append(svelte_virtual_list_viewport, svelte_virtual_list_contents);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, svelte_virtual_list_viewport, anchor);
+    			append_dev(svelte_virtual_list_viewport, svelte_virtual_list_contents);
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].m(svelte_virtual_list_contents, null);
@@ -6174,14 +8065,16 @@
     			current = true;
 
     			if (!mounted) {
-    				dispose = listen(svelte_virtual_list_viewport, "scroll", /*handle_scroll*/ ctx[8]);
+    				dispose = listen_dev(svelte_virtual_list_viewport, "scroll", /*handle_scroll*/ ctx[8], false, false, false);
     				mounted = true;
     			}
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (dirty & /*$$scope, visible, hoverItemIndex*/ 262178) {
     				const each_value = /*visible*/ ctx[5];
+    				validate_each_argument(each_value);
     				group_outros();
+    				validate_each_keys(ctx, each_value, get_each_context$1, get_key);
     				each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx, each_value, each_1_lookup, svelte_virtual_list_contents, outro_and_destroy_block, create_each_block$1, null, get_each_context$1);
     				check_outros();
     			}
@@ -6198,7 +8091,7 @@
     				set_style(svelte_virtual_list_viewport, "height", /*height*/ ctx[0]);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
 
     			for (let i = 0; i < each_value.length; i += 1) {
@@ -6207,15 +8100,15 @@
 
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				transition_out(each_blocks[i]);
     			}
 
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(svelte_virtual_list_viewport);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(svelte_virtual_list_viewport);
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].d();
@@ -6228,9 +8121,19 @@
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$b.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$7($$self, $$props, $$invalidate) {
+    function instance$b($$self, $$props, $$invalidate) {
     	let { items = undefined } = $$props;
     	let { height = "100%" } = $$props;
     	let { itemHeight = 40 } = $$props;
@@ -6341,7 +8244,14 @@
     		$$invalidate(15, mounted = true);
     	});
 
+    	const writable_props = ["items", "height", "itemHeight", "hoverItemIndex", "start", "end"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<VirtualList> was created with unknown prop '${key}'`);
+    	});
+
     	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("VirtualList", $$slots, ['default']);
 
     	function svelte_virtual_list_contents_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
@@ -6369,6 +8279,52 @@
     		if ("end" in $$props) $$invalidate(10, end = $$props.end);
     		if ("$$scope" in $$props) $$invalidate(18, $$scope = $$props.$$scope);
     	};
+
+    	$$self.$capture_state = () => ({
+    		onMount,
+    		tick,
+    		items,
+    		height,
+    		itemHeight,
+    		hoverItemIndex,
+    		start,
+    		end,
+    		height_map,
+    		rows,
+    		viewport,
+    		contents,
+    		viewport_height,
+    		visible,
+    		mounted,
+    		top,
+    		bottom,
+    		average_height,
+    		refresh,
+    		handle_scroll
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("items" in $$props) $$invalidate(11, items = $$props.items);
+    		if ("height" in $$props) $$invalidate(0, height = $$props.height);
+    		if ("itemHeight" in $$props) $$invalidate(12, itemHeight = $$props.itemHeight);
+    		if ("hoverItemIndex" in $$props) $$invalidate(1, hoverItemIndex = $$props.hoverItemIndex);
+    		if ("start" in $$props) $$invalidate(9, start = $$props.start);
+    		if ("end" in $$props) $$invalidate(10, end = $$props.end);
+    		if ("height_map" in $$props) height_map = $$props.height_map;
+    		if ("rows" in $$props) rows = $$props.rows;
+    		if ("viewport" in $$props) $$invalidate(2, viewport = $$props.viewport);
+    		if ("contents" in $$props) $$invalidate(3, contents = $$props.contents);
+    		if ("viewport_height" in $$props) $$invalidate(4, viewport_height = $$props.viewport_height);
+    		if ("visible" in $$props) $$invalidate(5, visible = $$props.visible);
+    		if ("mounted" in $$props) $$invalidate(15, mounted = $$props.mounted);
+    		if ("top" in $$props) $$invalidate(6, top = $$props.top);
+    		if ("bottom" in $$props) $$invalidate(7, bottom = $$props.bottom);
+    		if ("average_height" in $$props) average_height = $$props.average_height;
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty & /*items, start, end*/ 3584) {
@@ -6410,11 +8366,11 @@
     	];
     }
 
-    class VirtualList extends SvelteComponent {
+    class VirtualList extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
-    		init(this, options, instance$7, create_fragment$a, safe_not_equal, {
+    		init(this, options, instance$b, create_fragment$b, safe_not_equal, {
     			items: 11,
     			height: 0,
     			itemHeight: 12,
@@ -6422,10 +8378,66 @@
     			start: 9,
     			end: 10
     		});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "VirtualList",
+    			options,
+    			id: create_fragment$b.name
+    		});
+    	}
+
+    	get items() {
+    		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set items(value) {
+    		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get height() {
+    		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set height(value) {
+    		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get itemHeight() {
+    		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set itemHeight(value) {
+    		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get hoverItemIndex() {
+    		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set hoverItemIndex(value) {
+    		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get start() {
+    		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set start(value) {
+    		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get end() {
+    		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set end(value) {
+    		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* node_modules\svelte-select\src\List.svelte generated by Svelte v3.23.0 */
+    const file$8 = "node_modules\\svelte-select\\src\\List.svelte";
 
     function get_each_context$2(ctx, list, i) {
     	const child_ctx = ctx.slice();
@@ -6435,7 +8447,7 @@
     }
 
     // (210:0) {#if isVirtualList}
-    function create_if_block_3(ctx) {
+    function create_if_block_3$1(ctx) {
     	let div;
     	let current;
 
@@ -6451,32 +8463,34 @@
     					]
     				},
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			create_component(virtuallist.$$.fragment);
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			claim_component(virtuallist.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "listContainer virtualList svelte-1cfz9f9");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "listContainer virtualList svelte-1cfz9f9");
+    			add_location(div, file$8, 210, 0, 5850);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
     			mount_component(virtuallist, div, null);
     			/*div_binding*/ ctx[30](div);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			const virtuallist_changes = {};
     			if (dirty[0] & /*items*/ 16) virtuallist_changes.items = /*items*/ ctx[4];
     			if (dirty[0] & /*itemHeight*/ 128) virtuallist_changes.itemHeight = /*itemHeight*/ ctx[7];
@@ -6487,21 +8501,31 @@
 
     			virtuallist.$set(virtuallist_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(virtuallist.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(virtuallist.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			destroy_component(virtuallist);
     			/*div_binding*/ ctx[30](null);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_3$1.name,
+    		type: "if",
+    		source: "(210:0) {#if isVirtualList}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (213:2) <VirtualList {items} {itemHeight} let:item let:i>
@@ -6521,7 +8545,8 @@
     				isFirst: isItemFirst(/*i*/ ctx[36]),
     				isActive: isItemActive(/*item*/ ctx[34], /*selectedValue*/ ctx[8], /*optionIdentifier*/ ctx[9]),
     				isHover: isItemHover(/*hoverItemIndex*/ ctx[1], /*item*/ ctx[34], /*i*/ ctx[36], /*items*/ ctx[4])
-    			}
+    			},
+    			$$inline: true
     		};
     	}
 
@@ -6537,24 +8562,25 @@
     		return /*click_handler*/ ctx[29](/*item*/ ctx[34], /*i*/ ctx[36], ...args);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			if (switch_instance) create_component(switch_instance.$$.fragment);
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			if (switch_instance) claim_component(switch_instance.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "listItem");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "listItem");
+    			add_location(div, file$8, 214, 4, 5972);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
 
     			if (switch_instance) {
     				mount_component(switch_instance, div, null);
@@ -6564,14 +8590,14 @@
 
     			if (!mounted) {
     				dispose = [
-    					listen(div, "mouseover", mouseover_handler),
-    					listen(div, "click", click_handler)
+    					listen_dev(div, "mouseover", mouseover_handler, false, false, false),
+    					listen_dev(div, "click", click_handler, false, false, false)
     				];
 
     				mounted = true;
     			}
     		},
-    		p(new_ctx, dirty) {
+    		p: function update(new_ctx, dirty) {
     			ctx = new_ctx;
     			const switch_instance_changes = {};
     			if (dirty[1] & /*item*/ 8) switch_instance_changes.item = /*item*/ ctx[34];
@@ -6605,22 +8631,32 @@
     				switch_instance.$set(switch_instance_changes);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			if (switch_instance) destroy_component(switch_instance);
     			mounted = false;
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot$3.name,
+    		type: "slot",
+    		source: "(213:2) <VirtualList {items} {itemHeight} let:item let:i>",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (232:0) {#if !isVirtualList}
@@ -6628,6 +8664,7 @@
     	let div;
     	let current;
     	let each_value = /*items*/ ctx[4];
+    	validate_each_argument(each_value);
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value.length; i += 1) {
@@ -6641,11 +8678,11 @@
     	let each_1_else = null;
 
     	if (!each_value.length) {
-    		each_1_else = create_else_block_1(ctx);
+    		each_1_else = create_else_block_1$1(ctx);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
@@ -6658,7 +8695,7 @@
 
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
 
@@ -6670,14 +8707,15 @@
     				each_1_else.l(div_nodes);
     			}
 
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "listContainer svelte-1cfz9f9");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "listContainer svelte-1cfz9f9");
+    			add_location(div, file$8, 232, 0, 6482);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].m(div, null);
@@ -6690,9 +8728,10 @@
     			/*div_binding_1*/ ctx[33](div);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (dirty[0] & /*getGroupHeaderLabel, items, handleHover, handleClick, Item, filterText, getOptionLabel, selectedValue, optionIdentifier, hoverItemIndex, noOptionsMessage, hideEmptyState*/ 32630) {
     				each_value = /*items*/ ctx[4];
+    				validate_each_argument(each_value);
     				let i;
 
     				for (i = 0; i < each_value.length; i += 1) {
@@ -6720,7 +8759,7 @@
     				if (!each_value.length && each_1_else) {
     					each_1_else.p(ctx, dirty);
     				} else if (!each_value.length) {
-    					each_1_else = create_else_block_1(ctx);
+    					each_1_else = create_else_block_1$1(ctx);
     					each_1_else.c();
     					each_1_else.m(div, null);
     				} else if (each_1_else) {
@@ -6729,7 +8768,7 @@
     				}
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
 
     			for (let i = 0; i < each_value.length; i += 1) {
@@ -6738,7 +8777,7 @@
 
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			each_blocks = each_blocks.filter(Boolean);
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
@@ -6747,39 +8786,49 @@
 
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			destroy_each(each_blocks, detaching);
     			if (each_1_else) each_1_else.d();
     			/*div_binding_1*/ ctx[33](null);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block$2.name,
+    		type: "if",
+    		source: "(232:0) {#if !isVirtualList}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (254:2) {:else}
-    function create_else_block_1(ctx) {
+    function create_else_block_1$1(ctx) {
     	let if_block_anchor;
-    	let if_block = !/*hideEmptyState*/ ctx[10] && create_if_block_2(ctx);
+    	let if_block = !/*hideEmptyState*/ ctx[10] && create_if_block_2$1(ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (if_block) if_block.c();
     			if_block_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (if_block) if_block.l(nodes);
     			if_block_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (if_block) if_block.m(target, anchor);
-    			insert(target, if_block_anchor, anchor);
+    			insert_dev(target, if_block_anchor, anchor);
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (!/*hideEmptyState*/ ctx[10]) {
     				if (if_block) {
     					if_block.p(ctx, dirty);
     				} else {
-    					if_block = create_if_block_2(ctx);
+    					if_block = create_if_block_2$1(ctx);
     					if_block.c();
     					if_block.m(if_block_anchor.parentNode, if_block_anchor);
     				}
@@ -6788,45 +8837,66 @@
     				if_block = null;
     			}
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if (if_block) if_block.d(detaching);
-    			if (detaching) detach(if_block_anchor);
+    			if (detaching) detach_dev(if_block_anchor);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block_1$1.name,
+    		type: "else",
+    		source: "(254:2) {:else}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (255:4) {#if !hideEmptyState}
-    function create_if_block_2(ctx) {
+    function create_if_block_2$1(ctx) {
     	let div;
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			t = text(/*noOptionsMessage*/ ctx[11]);
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			t = claim_text(div_nodes, /*noOptionsMessage*/ ctx[11]);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "empty svelte-1cfz9f9");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "empty svelte-1cfz9f9");
+    			add_location(div, file$8, 255, 6, 7186);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, t);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, t);
     		},
-    		p(ctx, dirty) {
-    			if (dirty[0] & /*noOptionsMessage*/ 2048) set_data(t, /*noOptionsMessage*/ ctx[11]);
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*noOptionsMessage*/ 2048) set_data_dev(t, /*noOptionsMessage*/ ctx[11]);
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_2$1.name,
+    		type: "if",
+    		source: "(255:4) {#if !hideEmptyState}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (237:4) { :else }
@@ -6847,7 +8917,8 @@
     				isFirst: isItemFirst(/*i*/ ctx[36]),
     				isActive: isItemActive(/*item*/ ctx[34], /*selectedValue*/ ctx[8], /*optionIdentifier*/ ctx[9]),
     				isHover: isItemHover(/*hoverItemIndex*/ ctx[1], /*item*/ ctx[34], /*i*/ ctx[36], /*items*/ ctx[4])
-    			}
+    			},
+    			$$inline: true
     		};
     	}
 
@@ -6863,44 +8934,45 @@
     		return /*click_handler_1*/ ctx[32](/*item*/ ctx[34], /*i*/ ctx[36], ...args);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			if (switch_instance) create_component(switch_instance.$$.fragment);
     			t = space();
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			if (switch_instance) claim_component(switch_instance.$$.fragment, div_nodes);
     			t = claim_space(div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "listItem");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "listItem");
+    			add_location(div, file$8, 237, 4, 6696);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
 
     			if (switch_instance) {
     				mount_component(switch_instance, div, null);
     			}
 
-    			append(div, t);
+    			append_dev(div, t);
     			current = true;
 
     			if (!mounted) {
     				dispose = [
-    					listen(div, "mouseover", mouseover_handler_1),
-    					listen(div, "click", click_handler_1)
+    					listen_dev(div, "mouseover", mouseover_handler_1, false, false, false),
+    					listen_dev(div, "click", click_handler_1, false, false, false)
     				];
 
     				mounted = true;
     			}
     		},
-    		p(new_ctx, dirty) {
+    		p: function update(new_ctx, dirty) {
     			ctx = new_ctx;
     			const switch_instance_changes = {};
     			if (dirty[0] & /*items*/ 16) switch_instance_changes.item = /*item*/ ctx[34];
@@ -6933,59 +9005,80 @@
     				switch_instance.$set(switch_instance_changes);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			if (switch_instance) destroy_component(switch_instance);
     			mounted = false;
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block$2.name,
+    		type: "else",
+    		source: "(237:4) { :else }",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (235:4) {#if item.isGroupHeader && !item.isSelectable}
-    function create_if_block_1$1(ctx) {
+    function create_if_block_1$2(ctx) {
     	let div;
     	let t_value = /*getGroupHeaderLabel*/ ctx[6](/*item*/ ctx[34]) + "";
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			t = text(t_value);
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			t = claim_text(div_nodes, t_value);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "listGroupTitle svelte-1cfz9f9");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "listGroupTitle svelte-1cfz9f9");
+    			add_location(div, file$8, 235, 6, 6616);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, t);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, t);
     		},
-    		p(ctx, dirty) {
-    			if (dirty[0] & /*getGroupHeaderLabel, items*/ 80 && t_value !== (t_value = /*getGroupHeaderLabel*/ ctx[6](/*item*/ ctx[34]) + "")) set_data(t, t_value);
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*getGroupHeaderLabel, items*/ 80 && t_value !== (t_value = /*getGroupHeaderLabel*/ ctx[6](/*item*/ ctx[34]) + "")) set_data_dev(t, t_value);
     		},
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_1$2.name,
+    		type: "if",
+    		source: "(235:4) {#if item.isGroupHeader && !item.isSelectable}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (234:2) {#each items as item, i}
@@ -6994,7 +9087,7 @@
     	let if_block;
     	let if_block_anchor;
     	let current;
-    	const if_block_creators = [create_if_block_1$1, create_else_block$2];
+    	const if_block_creators = [create_if_block_1$2, create_else_block$2];
     	const if_blocks = [];
 
     	function select_block_type(ctx, dirty) {
@@ -7005,21 +9098,21 @@
     	current_block_type_index = select_block_type(ctx);
     	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if_block.c();
     			if_block_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if_block.l(nodes);
     			if_block_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if_blocks[current_block_type_index].m(target, anchor);
-    			insert(target, if_block_anchor, anchor);
+    			insert_dev(target, if_block_anchor, anchor);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			let previous_block_index = current_block_type_index;
     			current_block_type_index = select_block_type(ctx);
 
@@ -7044,57 +9137,67 @@
     				if_block.m(if_block_anchor.parentNode, if_block_anchor);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(if_block);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(if_block);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if_blocks[current_block_type_index].d(detaching);
-    			if (detaching) detach(if_block_anchor);
+    			if (detaching) detach_dev(if_block_anchor);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block$2.name,
+    		type: "each",
+    		source: "(234:2) {#each items as item, i}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$b(ctx) {
+    function create_fragment$c(ctx) {
     	let t;
     	let if_block1_anchor;
     	let current;
     	let mounted;
     	let dispose;
-    	let if_block0 = /*isVirtualList*/ ctx[3] && create_if_block_3(ctx);
+    	let if_block0 = /*isVirtualList*/ ctx[3] && create_if_block_3$1(ctx);
     	let if_block1 = !/*isVirtualList*/ ctx[3] && create_if_block$2(ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (if_block0) if_block0.c();
     			t = space();
     			if (if_block1) if_block1.c();
     			if_block1_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (if_block0) if_block0.l(nodes);
     			t = claim_space(nodes);
     			if (if_block1) if_block1.l(nodes);
     			if_block1_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (if_block0) if_block0.m(target, anchor);
-    			insert(target, t, anchor);
+    			insert_dev(target, t, anchor);
     			if (if_block1) if_block1.m(target, anchor);
-    			insert(target, if_block1_anchor, anchor);
+    			insert_dev(target, if_block1_anchor, anchor);
     			current = true;
 
     			if (!mounted) {
-    				dispose = listen(window, "keydown", /*handleKeyDown*/ ctx[15]);
+    				dispose = listen_dev(window, "keydown", /*handleKeyDown*/ ctx[15], false, false, false);
     				mounted = true;
     			}
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (/*isVirtualList*/ ctx[3]) {
     				if (if_block0) {
     					if_block0.p(ctx, dirty);
@@ -7103,7 +9206,7 @@
     						transition_in(if_block0, 1);
     					}
     				} else {
-    					if_block0 = create_if_block_3(ctx);
+    					if_block0 = create_if_block_3$1(ctx);
     					if_block0.c();
     					transition_in(if_block0, 1);
     					if_block0.m(t.parentNode, t);
@@ -7141,26 +9244,44 @@
     				check_outros();
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(if_block0);
     			transition_in(if_block1);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(if_block0);
     			transition_out(if_block1);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if (if_block0) if_block0.d(detaching);
-    			if (detaching) detach(t);
+    			if (detaching) detach_dev(t);
     			if (if_block1) if_block1.d(detaching);
-    			if (detaching) detach(if_block1_anchor);
+    			if (detaching) detach_dev(if_block1_anchor);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$c.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    function itemClasses(hoverItemIndex, item, itemIndex, items, selectedValue, optionIdentifier, isMulti) {
+    	return `${selectedValue && !isMulti && selectedValue[optionIdentifier] === item[optionIdentifier]
+	? "active "
+	: ""}${hoverItemIndex === itemIndex || items.length === 1
+	? "hover"
+	: ""}`;
     }
 
     function isItemActive(item, selectedValue, optionIdentifier) {
@@ -7175,7 +9296,7 @@
     	return hoverItemIndex === itemIndex || items.length === 1;
     }
 
-    function instance$8($$self, $$props, $$invalidate) {
+    function instance$c($$self, $$props, $$invalidate) {
     	const dispatch = createEventDispatcher();
     	let { container = undefined } = $$props;
     	let { Item: Item$1 = Item } = $$props;
@@ -7359,6 +9480,31 @@
 
     	
     	
+
+    	const writable_props = [
+    		"container",
+    		"Item",
+    		"isVirtualList",
+    		"items",
+    		"getOptionLabel",
+    		"getGroupHeaderLabel",
+    		"itemHeight",
+    		"hoverItemIndex",
+    		"selectedValue",
+    		"optionIdentifier",
+    		"hideEmptyState",
+    		"noOptionsMessage",
+    		"isMulti",
+    		"activeItemIndex",
+    		"filterText"
+    	];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<List> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("List", $$slots, []);
     	const mouseover_handler = i => handleHover(i);
     	const click_handler = (item, i, event) => handleClick({ item, i, event });
 
@@ -7394,6 +9540,75 @@
     		if ("activeItemIndex" in $$props) $$invalidate(16, activeItemIndex = $$props.activeItemIndex);
     		if ("filterText" in $$props) $$invalidate(12, filterText = $$props.filterText);
     	};
+
+    	$$self.$capture_state = () => ({
+    		beforeUpdate,
+    		createEventDispatcher,
+    		onDestroy,
+    		onMount,
+    		tick,
+    		dispatch,
+    		container,
+    		ItemComponent: Item,
+    		VirtualList,
+    		Item: Item$1,
+    		isVirtualList,
+    		items,
+    		getOptionLabel,
+    		getGroupHeaderLabel,
+    		itemHeight,
+    		hoverItemIndex,
+    		selectedValue,
+    		optionIdentifier,
+    		hideEmptyState,
+    		noOptionsMessage,
+    		isMulti,
+    		activeItemIndex,
+    		filterText,
+    		isScrollingTimer,
+    		isScrolling,
+    		prev_items,
+    		prev_activeItemIndex,
+    		prev_selectedValue,
+    		itemClasses,
+    		handleSelect,
+    		handleHover,
+    		handleClick,
+    		closeList,
+    		updateHoverItem,
+    		handleKeyDown,
+    		scrollToActiveItem,
+    		isItemActive,
+    		isItemFirst,
+    		isItemHover
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("container" in $$props) $$invalidate(0, container = $$props.container);
+    		if ("Item" in $$props) $$invalidate(2, Item$1 = $$props.Item);
+    		if ("isVirtualList" in $$props) $$invalidate(3, isVirtualList = $$props.isVirtualList);
+    		if ("items" in $$props) $$invalidate(4, items = $$props.items);
+    		if ("getOptionLabel" in $$props) $$invalidate(5, getOptionLabel = $$props.getOptionLabel);
+    		if ("getGroupHeaderLabel" in $$props) $$invalidate(6, getGroupHeaderLabel = $$props.getGroupHeaderLabel);
+    		if ("itemHeight" in $$props) $$invalidate(7, itemHeight = $$props.itemHeight);
+    		if ("hoverItemIndex" in $$props) $$invalidate(1, hoverItemIndex = $$props.hoverItemIndex);
+    		if ("selectedValue" in $$props) $$invalidate(8, selectedValue = $$props.selectedValue);
+    		if ("optionIdentifier" in $$props) $$invalidate(9, optionIdentifier = $$props.optionIdentifier);
+    		if ("hideEmptyState" in $$props) $$invalidate(10, hideEmptyState = $$props.hideEmptyState);
+    		if ("noOptionsMessage" in $$props) $$invalidate(11, noOptionsMessage = $$props.noOptionsMessage);
+    		if ("isMulti" in $$props) $$invalidate(17, isMulti = $$props.isMulti);
+    		if ("activeItemIndex" in $$props) $$invalidate(16, activeItemIndex = $$props.activeItemIndex);
+    		if ("filterText" in $$props) $$invalidate(12, filterText = $$props.filterText);
+    		if ("isScrollingTimer" in $$props) isScrollingTimer = $$props.isScrollingTimer;
+    		if ("isScrolling" in $$props) isScrolling = $$props.isScrolling;
+    		if ("prev_items" in $$props) prev_items = $$props.prev_items;
+    		if ("prev_activeItemIndex" in $$props) prev_activeItemIndex = $$props.prev_activeItemIndex;
+    		if ("prev_selectedValue" in $$props) prev_selectedValue = $$props.prev_selectedValue;
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	return [
     		container,
@@ -7433,15 +9648,15 @@
     	];
     }
 
-    class List extends SvelteComponent {
+    class List extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
     		init(
     			this,
     			options,
-    			instance$8,
-    			create_fragment$b,
+    			instance$c,
+    			create_fragment$c,
     			safe_not_equal,
     			{
     				container: 0,
@@ -7462,63 +9677,246 @@
     			},
     			[-1, -1]
     		);
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "List",
+    			options,
+    			id: create_fragment$c.name
+    		});
+    	}
+
+    	get container() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set container(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get Item() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set Item(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isVirtualList() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isVirtualList(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get items() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set items(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getOptionLabel() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getOptionLabel(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getGroupHeaderLabel() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getGroupHeaderLabel(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get itemHeight() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set itemHeight(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get hoverItemIndex() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set hoverItemIndex(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get selectedValue() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selectedValue(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get optionIdentifier() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set optionIdentifier(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get hideEmptyState() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set hideEmptyState(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get noOptionsMessage() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set noOptionsMessage(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isMulti() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isMulti(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get activeItemIndex() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set activeItemIndex(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get filterText() {
+    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set filterText(value) {
+    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* node_modules\svelte-select\src\Selection.svelte generated by Svelte v3.23.0 */
 
-    function create_fragment$c(ctx) {
+    const file$9 = "node_modules\\svelte-select\\src\\Selection.svelte";
+
+    function create_fragment$d(ctx) {
     	let div;
     	let raw_value = /*getSelectionLabel*/ ctx[0](/*item*/ ctx[1]) + "";
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "selection svelte-18wg064");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "selection svelte-18wg064");
+    			add_location(div, file$9, 13, 0, 681);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
     			div.innerHTML = raw_value;
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (dirty & /*getSelectionLabel, item*/ 3 && raw_value !== (raw_value = /*getSelectionLabel*/ ctx[0](/*item*/ ctx[1]) + "")) div.innerHTML = raw_value;		},
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$d.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$9($$self, $$props, $$invalidate) {
+    function instance$d($$self, $$props, $$invalidate) {
     	let { getSelectionLabel = undefined } = $$props;
     	let { item = undefined } = $$props;
+    	const writable_props = ["getSelectionLabel", "item"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Selection> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Selection", $$slots, []);
 
     	$$self.$set = $$props => {
     		if ("getSelectionLabel" in $$props) $$invalidate(0, getSelectionLabel = $$props.getSelectionLabel);
     		if ("item" in $$props) $$invalidate(1, item = $$props.item);
     	};
 
+    	$$self.$capture_state = () => ({ getSelectionLabel, item });
+
+    	$$self.$inject_state = $$props => {
+    		if ("getSelectionLabel" in $$props) $$invalidate(0, getSelectionLabel = $$props.getSelectionLabel);
+    		if ("item" in $$props) $$invalidate(1, item = $$props.item);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
+
     	return [getSelectionLabel, item];
     }
 
-    class Selection extends SvelteComponent {
+    class Selection extends SvelteComponentDev {
     	constructor(options) {
-    		super();
-    		init(this, options, instance$9, create_fragment$c, safe_not_equal, { getSelectionLabel: 0, item: 1 });
+    		super(options);
+    		init(this, options, instance$d, create_fragment$d, safe_not_equal, { getSelectionLabel: 0, item: 1 });
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Selection",
+    			options,
+    			id: create_fragment$d.name
+    		});
+    	}
+
+    	get getSelectionLabel() {
+    		throw new Error("<Selection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getSelectionLabel(value) {
+    		throw new Error("<Selection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get item() {
+    		throw new Error("<Selection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set item(value) {
+    		throw new Error("<Selection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* node_modules\svelte-select\src\MultiSelection.svelte generated by Svelte v3.23.0 */
+    const file$a = "node_modules\\svelte-select\\src\\MultiSelection.svelte";
 
     function get_each_context$3(ctx, list, i) {
     	const child_ctx = ctx.slice();
@@ -7539,14 +9937,14 @@
     		return /*click_handler*/ ctx[6](/*i*/ ctx[9], ...args);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			svg = svg_element("svg");
     			path = svg_element("path");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
 
@@ -7566,40 +9964,53 @@
 
     			var svg_nodes = children(svg);
     			path = claim_element(svg_nodes, "path", { d: true }, 1);
-    			children(path).forEach(detach);
-    			svg_nodes.forEach(detach);
-    			div_nodes.forEach(detach);
+    			children(path).forEach(detach_dev);
+    			svg_nodes.forEach(detach_dev);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(path, "d", "M34.923,37.251L24,26.328L13.077,37.251L9.436,33.61l10.923-10.923L9.436,11.765l3.641-3.641L24,19.047L34.923,8.124 l3.641,3.641L27.641,22.688L38.564,33.61L34.923,37.251z");
-    			attr(svg, "width", "100%");
-    			attr(svg, "height", "100%");
-    			attr(svg, "viewBox", "-2 -2 50 50");
-    			attr(svg, "focusable", "false");
-    			attr(svg, "role", "presentation");
-    			attr(svg, "class", "svelte-1vajfx3");
-    			attr(div, "class", "multiSelectItem_clear svelte-1vajfx3");
+    		h: function hydrate() {
+    			attr_dev(path, "d", "M34.923,37.251L24,26.328L13.077,37.251L9.436,33.61l10.923-10.923L9.436,11.765l3.641-3.641L24,19.047L34.923,8.124 l3.641,3.641L27.641,22.688L38.564,33.61L34.923,37.251z");
+    			add_location(path, file$a, 24, 6, 806);
+    			attr_dev(svg, "width", "100%");
+    			attr_dev(svg, "height", "100%");
+    			attr_dev(svg, "viewBox", "-2 -2 50 50");
+    			attr_dev(svg, "focusable", "false");
+    			attr_dev(svg, "role", "presentation");
+    			attr_dev(svg, "class", "svelte-1vajfx3");
+    			add_location(svg, file$a, 23, 4, 707);
+    			attr_dev(div, "class", "multiSelectItem_clear svelte-1vajfx3");
+    			add_location(div, file$a, 22, 2, 623);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, svg);
-    			append(svg, path);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, svg);
+    			append_dev(svg, path);
 
     			if (!mounted) {
-    				dispose = listen(div, "click", click_handler);
+    				dispose = listen_dev(div, "click", click_handler, false, false, false);
     				mounted = true;
     			}
     		},
-    		p(new_ctx, dirty) {
+    		p: function update(new_ctx, dirty) {
     			ctx = new_ctx;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block$3.name,
+    		type: "if",
+    		source: "(22:2) {#if !isDisabled}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (17:0) {#each selectedValue as value, i}
@@ -7612,8 +10023,8 @@
     	let div1_class_value;
     	let if_block = !/*isDisabled*/ ctx[2] && create_if_block$3(ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div1 = element("div");
     			div0 = element("div");
     			t0 = space();
@@ -7621,34 +10032,37 @@
     			t1 = space();
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div1 = claim_element(nodes, "DIV", { class: true });
     			var div1_nodes = children(div1);
     			div0 = claim_element(div1_nodes, "DIV", { class: true });
     			var div0_nodes = children(div0);
-    			div0_nodes.forEach(detach);
+    			div0_nodes.forEach(detach_dev);
     			t0 = claim_space(div1_nodes);
     			if (if_block) if_block.l(div1_nodes);
     			t1 = claim_space(div1_nodes);
-    			div1_nodes.forEach(detach);
+    			div1_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div0, "class", "multiSelectItem_label svelte-1vajfx3");
+    		h: function hydrate() {
+    			attr_dev(div0, "class", "multiSelectItem_label svelte-1vajfx3");
+    			add_location(div0, file$a, 18, 2, 519);
 
-    			attr(div1, "class", div1_class_value = "multiSelectItem " + (/*activeSelectedValue*/ ctx[1] === /*i*/ ctx[9]
+    			attr_dev(div1, "class", div1_class_value = "multiSelectItem " + (/*activeSelectedValue*/ ctx[1] === /*i*/ ctx[9]
     			? "active"
     			: "") + " " + (/*isDisabled*/ ctx[2] ? "disabled" : "") + " svelte-1vajfx3");
+
+    			add_location(div1, file$a, 17, 0, 412);
     		},
-    		m(target, anchor) {
-    			insert(target, div1, anchor);
-    			append(div1, div0);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div1, anchor);
+    			append_dev(div1, div0);
     			div0.innerHTML = raw_value;
-    			append(div1, t0);
+    			append_dev(div1, t0);
     			if (if_block) if_block.m(div1, null);
-    			append(div1, t1);
+    			append_dev(div1, t1);
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (dirty & /*getSelectionLabel, selectedValue*/ 9 && raw_value !== (raw_value = /*getSelectionLabel*/ ctx[3](/*value*/ ctx[7]) + "")) div0.innerHTML = raw_value;
     			if (!/*isDisabled*/ ctx[2]) {
     				if (if_block) {
@@ -7666,50 +10080,62 @@
     			if (dirty & /*activeSelectedValue, isDisabled*/ 6 && div1_class_value !== (div1_class_value = "multiSelectItem " + (/*activeSelectedValue*/ ctx[1] === /*i*/ ctx[9]
     			? "active"
     			: "") + " " + (/*isDisabled*/ ctx[2] ? "disabled" : "") + " svelte-1vajfx3")) {
-    				attr(div1, "class", div1_class_value);
+    				attr_dev(div1, "class", div1_class_value);
     			}
     		},
-    		d(detaching) {
-    			if (detaching) detach(div1);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div1);
     			if (if_block) if_block.d();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block$3.name,
+    		type: "each",
+    		source: "(17:0) {#each selectedValue as value, i}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$d(ctx) {
+    function create_fragment$e(ctx) {
     	let each_1_anchor;
     	let each_value = /*selectedValue*/ ctx[0];
+    	validate_each_argument(each_value);
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value.length; i += 1) {
     		each_blocks[i] = create_each_block$3(get_each_context$3(ctx, each_value, i));
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].c();
     			}
 
     			each_1_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].l(nodes);
     			}
 
     			each_1_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].m(target, anchor);
     			}
 
-    			insert(target, each_1_anchor, anchor);
+    			insert_dev(target, each_1_anchor, anchor);
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (dirty & /*activeSelectedValue, isDisabled, handleClear, getSelectionLabel, selectedValue*/ 31) {
     				each_value = /*selectedValue*/ ctx[0];
+    				validate_each_argument(each_value);
     				let i;
 
     				for (i = 0; i < each_value.length; i += 1) {
@@ -7733,14 +10159,24 @@
     		},
     		i: noop,
     		o: noop,
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			destroy_each(each_blocks, detaching);
-    			if (detaching) detach(each_1_anchor);
+    			if (detaching) detach_dev(each_1_anchor);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$e.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$a($$self, $$props, $$invalidate) {
+    function instance$e($$self, $$props, $$invalidate) {
     	const dispatch = createEventDispatcher();
     	let { selectedValue = [] } = $$props;
     	let { activeSelectedValue = undefined } = $$props;
@@ -7752,6 +10188,14 @@
     		dispatch("multiItemClear", { i });
     	}
 
+    	const writable_props = ["selectedValue", "activeSelectedValue", "isDisabled", "getSelectionLabel"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<MultiSelection> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("MultiSelection", $$slots, []);
     	const click_handler = (i, event) => handleClear(i, event);
 
     	$$self.$set = $$props => {
@@ -7760,6 +10204,27 @@
     		if ("isDisabled" in $$props) $$invalidate(2, isDisabled = $$props.isDisabled);
     		if ("getSelectionLabel" in $$props) $$invalidate(3, getSelectionLabel = $$props.getSelectionLabel);
     	};
+
+    	$$self.$capture_state = () => ({
+    		createEventDispatcher,
+    		dispatch,
+    		selectedValue,
+    		activeSelectedValue,
+    		isDisabled,
+    		getSelectionLabel,
+    		handleClear
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("selectedValue" in $$props) $$invalidate(0, selectedValue = $$props.selectedValue);
+    		if ("activeSelectedValue" in $$props) $$invalidate(1, activeSelectedValue = $$props.activeSelectedValue);
+    		if ("isDisabled" in $$props) $$invalidate(2, isDisabled = $$props.isDisabled);
+    		if ("getSelectionLabel" in $$props) $$invalidate(3, getSelectionLabel = $$props.getSelectionLabel);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	return [
     		selectedValue,
@@ -7772,16 +10237,55 @@
     	];
     }
 
-    class MultiSelection extends SvelteComponent {
+    class MultiSelection extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
-    		init(this, options, instance$a, create_fragment$d, safe_not_equal, {
+    		init(this, options, instance$e, create_fragment$e, safe_not_equal, {
     			selectedValue: 0,
     			activeSelectedValue: 1,
     			isDisabled: 2,
     			getSelectionLabel: 3
     		});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "MultiSelection",
+    			options,
+    			id: create_fragment$e.name
+    		});
+    	}
+
+    	get selectedValue() {
+    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selectedValue(value) {
+    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get activeSelectedValue() {
+    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set activeSelectedValue(value) {
+    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isDisabled() {
+    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isDisabled(value) {
+    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getSelectionLabel() {
+    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getSelectionLabel(value) {
+    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
@@ -7822,37 +10326,41 @@
 
     /* node_modules\svelte-select\src\Select.svelte generated by Svelte v3.23.0 */
 
+    const { Object: Object_1$2 } = globals;
+    const file$b = "node_modules\\svelte-select\\src\\Select.svelte";
+
+    // (794:2) {#if Icon}
     function create_if_block_6(ctx) {
     	let switch_instance_anchor;
     	let current;
     	var switch_value = /*Icon*/ ctx[16];
 
     	function switch_props(ctx) {
-    		return {};
+    		return { $$inline: true };
     	}
 
     	if (switch_value) {
     		var switch_instance = new switch_value(switch_props());
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (switch_instance) create_component(switch_instance.$$.fragment);
     			switch_instance_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (switch_instance) claim_component(switch_instance.$$.fragment, nodes);
     			switch_instance_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (switch_instance) {
     				mount_component(switch_instance, target, anchor);
     			}
 
-    			insert(target, switch_instance_anchor, anchor);
+    			insert_dev(target, switch_instance_anchor, anchor);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (switch_value !== (switch_value = /*Icon*/ ctx[16])) {
     				if (switch_instance) {
     					group_outros();
@@ -7875,20 +10383,30 @@
     				}
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(switch_instance_anchor);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(switch_instance_anchor);
     			if (switch_instance) destroy_component(switch_instance, detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_6.name,
+    		type: "if",
+    		source: "(794:2) {#if Icon}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (798:2) {#if isMulti && selectedValue && selectedValue.length > 0}
@@ -7904,7 +10422,8 @@
     				getSelectionLabel: /*getSelectionLabel*/ ctx[12],
     				activeSelectedValue: /*activeSelectedValue*/ ctx[19],
     				isDisabled: /*isDisabled*/ ctx[9]
-    			}
+    			},
+    			$$inline: true
     		};
     	}
 
@@ -7914,24 +10433,24 @@
     		switch_instance.$on("focus", /*handleFocus*/ ctx[26]);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if (switch_instance) create_component(switch_instance.$$.fragment);
     			switch_instance_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if (switch_instance) claim_component(switch_instance.$$.fragment, nodes);
     			switch_instance_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if (switch_instance) {
     				mount_component(switch_instance, target, anchor);
     			}
 
-    			insert(target, switch_instance_anchor, anchor);
+    			insert_dev(target, switch_instance_anchor, anchor);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			const switch_instance_changes = {};
     			if (dirty[0] & /*selectedValue*/ 4) switch_instance_changes.selectedValue = /*selectedValue*/ ctx[2];
     			if (dirty[0] & /*getSelectionLabel*/ 4096) switch_instance_changes.getSelectionLabel = /*getSelectionLabel*/ ctx[12];
@@ -7964,20 +10483,30 @@
     				switch_instance.$set(switch_instance_changes);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(switch_instance_anchor);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(switch_instance_anchor);
     			if (switch_instance) destroy_component(switch_instance, detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_5.name,
+    		type: "if",
+    		source: "(798:2) {#if isMulti && selectedValue && selectedValue.length > 0}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (818:2) {:else}
@@ -7998,34 +10527,35 @@
     		input_1_data = assign(input_1_data, input_1_levels[i]);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			input_1 = element("input");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			input_1 = claim_element(nodes, "INPUT", { placeholder: true, style: true });
     			this.h();
     		},
-    		h() {
+    		h: function hydrate() {
     			set_attributes(input_1, input_1_data);
     			toggle_class(input_1, "svelte-1e2xy8f", true);
+    			add_location(input_1, file$b, 818, 4, 26406);
     		},
-    		m(target, anchor) {
-    			insert(target, input_1, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, input_1, anchor);
     			/*input_1_binding_1*/ ctx[74](input_1);
     			set_input_value(input_1, /*filterText*/ ctx[3]);
 
     			if (!mounted) {
     				dispose = [
-    					listen(input_1, "focus", /*handleFocus*/ ctx[26]),
-    					listen(input_1, "input", /*input_1_input_handler_1*/ ctx[75])
+    					listen_dev(input_1, "focus", /*handleFocus*/ ctx[26], false, false, false),
+    					listen_dev(input_1, "input", /*input_1_input_handler_1*/ ctx[75])
     				];
 
     				mounted = true;
     			}
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			set_attributes(input_1, input_1_data = get_spread_update(input_1_levels, [
     				dirty[0] & /*_inputAttributes*/ 1048576 && /*_inputAttributes*/ ctx[20],
     				dirty[0] & /*placeholderText*/ 4194304 && { placeholder: /*placeholderText*/ ctx[22] },
@@ -8038,13 +10568,23 @@
 
     			toggle_class(input_1, "svelte-1e2xy8f", true);
     		},
-    		d(detaching) {
-    			if (detaching) detach(input_1);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(input_1);
     			/*input_1_binding_1*/ ctx[74](null);
     			mounted = false;
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block$3.name,
+    		type: "else",
+    		source: "(818:2) {:else}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (809:2) {#if isDisabled}
@@ -8066,12 +10606,12 @@
     		input_1_data = assign(input_1_data, input_1_levels[i]);
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			input_1 = element("input");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			input_1 = claim_element(nodes, "INPUT", {
     				placeholder: true,
     				style: true,
@@ -8080,25 +10620,26 @@
 
     			this.h();
     		},
-    		h() {
+    		h: function hydrate() {
     			set_attributes(input_1, input_1_data);
     			toggle_class(input_1, "svelte-1e2xy8f", true);
+    			add_location(input_1, file$b, 809, 4, 26194);
     		},
-    		m(target, anchor) {
-    			insert(target, input_1, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, input_1, anchor);
     			/*input_1_binding*/ ctx[72](input_1);
     			set_input_value(input_1, /*filterText*/ ctx[3]);
 
     			if (!mounted) {
     				dispose = [
-    					listen(input_1, "focus", /*handleFocus*/ ctx[26]),
-    					listen(input_1, "input", /*input_1_input_handler*/ ctx[73])
+    					listen_dev(input_1, "focus", /*handleFocus*/ ctx[26], false, false, false),
+    					listen_dev(input_1, "input", /*input_1_input_handler*/ ctx[73])
     				];
 
     				mounted = true;
     			}
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			set_attributes(input_1, input_1_data = get_spread_update(input_1_levels, [
     				dirty[0] & /*_inputAttributes*/ 1048576 && /*_inputAttributes*/ ctx[20],
     				dirty[0] & /*placeholderText*/ 4194304 && { placeholder: /*placeholderText*/ ctx[22] },
@@ -8112,17 +10653,27 @@
 
     			toggle_class(input_1, "svelte-1e2xy8f", true);
     		},
-    		d(detaching) {
-    			if (detaching) detach(input_1);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(input_1);
     			/*input_1_binding*/ ctx[72](null);
     			mounted = false;
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_4.name,
+    		type: "if",
+    		source: "(809:2) {#if isDisabled}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (828:2) {#if !isMulti && showSelectedItem}
-    function create_if_block_3$1(ctx) {
+    function create_if_block_3$2(ctx) {
     	let div;
     	let current;
     	let mounted;
@@ -8134,7 +10685,8 @@
     			props: {
     				item: /*selectedValue*/ ctx[2],
     				getSelectionLabel: /*getSelectionLabel*/ ctx[12]
-    			}
+    			},
+    			$$inline: true
     		};
     	}
 
@@ -8142,24 +10694,25 @@
     		var switch_instance = new switch_value(switch_props(ctx));
     	}
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			if (switch_instance) create_component(switch_instance.$$.fragment);
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			if (switch_instance) claim_component(switch_instance.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", "selectedItem svelte-1e2xy8f");
+    		h: function hydrate() {
+    			attr_dev(div, "class", "selectedItem svelte-1e2xy8f");
+    			add_location(div, file$b, 828, 4, 26639);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
 
     			if (switch_instance) {
     				mount_component(switch_instance, div, null);
@@ -8168,11 +10721,11 @@
     			current = true;
 
     			if (!mounted) {
-    				dispose = listen(div, "focus", /*handleFocus*/ ctx[26]);
+    				dispose = listen_dev(div, "focus", /*handleFocus*/ ctx[26], false, false, false);
     				mounted = true;
     			}
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			const switch_instance_changes = {};
     			if (dirty[0] & /*selectedValue*/ 4) switch_instance_changes.item = /*selectedValue*/ ctx[2];
     			if (dirty[0] & /*getSelectionLabel*/ 4096) switch_instance_changes.getSelectionLabel = /*getSelectionLabel*/ ctx[12];
@@ -8201,40 +10754,50 @@
     				switch_instance.$set(switch_instance_changes);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			if (switch_instance) destroy_component(switch_instance);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_3$2.name,
+    		type: "if",
+    		source: "(828:2) {#if !isMulti && showSelectedItem}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (837:2) {#if showSelectedItem && isClearable && !isDisabled && !isWaiting}
-    function create_if_block_2$1(ctx) {
+    function create_if_block_2$2(ctx) {
     	let div;
     	let svg;
     	let path;
     	let mounted;
     	let dispose;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			svg = svg_element("svg");
     			path = svg_element("path");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
 
@@ -8254,55 +10817,68 @@
 
     			var svg_nodes = children(svg);
     			path = claim_element(svg_nodes, "path", { fill: true, d: true }, 1);
-    			children(path).forEach(detach);
-    			svg_nodes.forEach(detach);
-    			div_nodes.forEach(detach);
+    			children(path).forEach(detach_dev);
+    			svg_nodes.forEach(detach_dev);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(path, "fill", "currentColor");
-    			attr(path, "d", "M34.923,37.251L24,26.328L13.077,37.251L9.436,33.61l10.923-10.923L9.436,11.765l3.641-3.641L24,19.047L34.923,8.124\n          l3.641,3.641L27.641,22.688L38.564,33.61L34.923,37.251z");
-    			attr(svg, "width", "100%");
-    			attr(svg, "height", "100%");
-    			attr(svg, "viewBox", "-2 -2 50 50");
-    			attr(svg, "focusable", "false");
-    			attr(svg, "role", "presentation");
-    			attr(svg, "class", "svelte-1e2xy8f");
-    			attr(div, "class", "clearSelect svelte-1e2xy8f");
+    		h: function hydrate() {
+    			attr_dev(path, "fill", "currentColor");
+    			attr_dev(path, "d", "M34.923,37.251L24,26.328L13.077,37.251L9.436,33.61l10.923-10.923L9.436,11.765l3.641-3.641L24,19.047L34.923,8.124\n          l3.641,3.641L27.641,22.688L38.564,33.61L34.923,37.251z");
+    			add_location(path, file$b, 844, 8, 27102);
+    			attr_dev(svg, "width", "100%");
+    			attr_dev(svg, "height", "100%");
+    			attr_dev(svg, "viewBox", "-2 -2 50 50");
+    			attr_dev(svg, "focusable", "false");
+    			attr_dev(svg, "role", "presentation");
+    			attr_dev(svg, "class", "svelte-1e2xy8f");
+    			add_location(svg, file$b, 838, 6, 26961);
+    			attr_dev(div, "class", "clearSelect svelte-1e2xy8f");
+    			add_location(div, file$b, 837, 4, 26891);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, svg);
-    			append(svg, path);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, svg);
+    			append_dev(svg, path);
 
     			if (!mounted) {
-    				dispose = listen(div, "click", prevent_default(/*handleClear*/ ctx[18]));
+    				dispose = listen_dev(div, "click", prevent_default(/*handleClear*/ ctx[18]), false, true, false);
     				mounted = true;
     			}
     		},
     		p: noop,
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_2$2.name,
+    		type: "if",
+    		source: "(837:2) {#if showSelectedItem && isClearable && !isDisabled && !isWaiting}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (853:2) {#if showChevron && !selectedValue || (!isSearchable && !isDisabled && !isWaiting && ((showSelectedItem && !isClearable) || !showSelectedItem))}
-    function create_if_block_1$2(ctx) {
+    function create_if_block_1$3(ctx) {
     	let div;
     	let svg;
     	let path;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			svg = svg_element("svg");
     			path = svg_element("path");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
 
@@ -8321,29 +10897,42 @@
 
     			var svg_nodes = children(svg);
     			path = claim_element(svg_nodes, "path", { d: true }, 1);
-    			children(path).forEach(detach);
-    			svg_nodes.forEach(detach);
-    			div_nodes.forEach(detach);
+    			children(path).forEach(detach_dev);
+    			svg_nodes.forEach(detach_dev);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(path, "d", "M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747\n          3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0\n          1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502\n          0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0\n          0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z");
-    			attr(svg, "width", "100%");
-    			attr(svg, "height", "100%");
-    			attr(svg, "viewBox", "0 0 20 20");
-    			attr(svg, "focusable", "false");
-    			attr(svg, "class", "css-19bqh2r svelte-1e2xy8f");
-    			attr(div, "class", "indicator svelte-1e2xy8f");
+    		h: function hydrate() {
+    			attr_dev(path, "d", "M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747\n          3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0\n          1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502\n          0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0\n          0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z");
+    			add_location(path, file$b, 860, 8, 27686);
+    			attr_dev(svg, "width", "100%");
+    			attr_dev(svg, "height", "100%");
+    			attr_dev(svg, "viewBox", "0 0 20 20");
+    			attr_dev(svg, "focusable", "false");
+    			attr_dev(svg, "class", "css-19bqh2r svelte-1e2xy8f");
+    			add_location(svg, file$b, 854, 6, 27547);
+    			attr_dev(div, "class", "indicator svelte-1e2xy8f");
+    			add_location(div, file$b, 853, 4, 27517);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, svg);
-    			append(svg, path);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, svg);
+    			append_dev(svg, path);
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_1$3.name,
+    		type: "if",
+    		source: "(853:2) {#if showChevron && !selectedValue || (!isSearchable && !isDisabled && !isWaiting && ((showSelectedItem && !isClearable) || !showSelectedItem))}",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (871:2) {#if isWaiting}
@@ -8352,14 +10941,14 @@
     	let svg;
     	let circle;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			svg = svg_element("svg");
     			circle = svg_element("circle");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
     			svg = claim_element(div_nodes, "svg", { class: true, viewBox: true }, 1);
@@ -8381,36 +10970,49 @@
     				1
     			);
 
-    			children(circle).forEach(detach);
-    			svg_nodes.forEach(detach);
-    			div_nodes.forEach(detach);
+    			children(circle).forEach(detach_dev);
+    			svg_nodes.forEach(detach_dev);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(circle, "class", "spinner_path svelte-1e2xy8f");
-    			attr(circle, "cx", "50");
-    			attr(circle, "cy", "50");
-    			attr(circle, "r", "20");
-    			attr(circle, "fill", "none");
-    			attr(circle, "stroke", "currentColor");
-    			attr(circle, "stroke-width", "5");
-    			attr(circle, "stroke-miterlimit", "10");
-    			attr(svg, "class", "spinner_icon svelte-1e2xy8f");
-    			attr(svg, "viewBox", "25 25 50 50");
-    			attr(div, "class", "spinner svelte-1e2xy8f");
+    		h: function hydrate() {
+    			attr_dev(circle, "class", "spinner_path svelte-1e2xy8f");
+    			attr_dev(circle, "cx", "50");
+    			attr_dev(circle, "cy", "50");
+    			attr_dev(circle, "r", "20");
+    			attr_dev(circle, "fill", "none");
+    			attr_dev(circle, "stroke", "currentColor");
+    			attr_dev(circle, "stroke-width", "5");
+    			attr_dev(circle, "stroke-miterlimit", "10");
+    			add_location(circle, file$b, 873, 8, 28167);
+    			attr_dev(svg, "class", "spinner_icon svelte-1e2xy8f");
+    			attr_dev(svg, "viewBox", "25 25 50 50");
+    			add_location(svg, file$b, 872, 6, 28110);
+    			attr_dev(div, "class", "spinner svelte-1e2xy8f");
+    			add_location(div, file$b, 871, 4, 28082);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, svg);
-    			append(svg, circle);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, svg);
+    			append_dev(svg, circle);
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block$4.name,
+    		type: "if",
+    		source: "(871:2) {#if isWaiting}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$e(ctx) {
+    function create_fragment$f(ctx) {
     	let div;
     	let t0;
     	let t1;
@@ -8432,13 +11034,13 @@
 
     	let current_block_type = select_block_type(ctx);
     	let if_block2 = current_block_type(ctx);
-    	let if_block3 = !/*isMulti*/ ctx[8] && /*showSelectedItem*/ ctx[21] && create_if_block_3$1(ctx);
-    	let if_block4 = /*showSelectedItem*/ ctx[21] && /*isClearable*/ ctx[15] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && create_if_block_2$1(ctx);
-    	let if_block5 = (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) && create_if_block_1$2();
-    	let if_block6 = /*isWaiting*/ ctx[4] && create_if_block$4();
+    	let if_block3 = !/*isMulti*/ ctx[8] && /*showSelectedItem*/ ctx[21] && create_if_block_3$2(ctx);
+    	let if_block4 = /*showSelectedItem*/ ctx[21] && /*isClearable*/ ctx[15] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && create_if_block_2$2(ctx);
+    	let if_block5 = (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) && create_if_block_1$3(ctx);
+    	let if_block6 = /*isWaiting*/ ctx[4] && create_if_block$4(ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			if (if_block0) if_block0.c();
     			t0 = space();
@@ -8455,7 +11057,7 @@
     			if (if_block6) if_block6.c();
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true, style: true });
     			var div_nodes = children(div);
     			if (if_block0) if_block0.l(div_nodes);
@@ -8471,43 +11073,44 @@
     			if (if_block5) if_block5.l(div_nodes);
     			t5 = claim_space(div_nodes);
     			if (if_block6) if_block6.l(div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(div, "class", div_class_value = "" + (/*containerClasses*/ ctx[5] + "\n  " + (/*hasError*/ ctx[10] ? "hasError" : "") + " svelte-1e2xy8f"));
-    			attr(div, "style", /*containerStyles*/ ctx[11]);
+    		h: function hydrate() {
+    			attr_dev(div, "class", div_class_value = "" + (/*containerClasses*/ ctx[5] + "\n  " + (/*hasError*/ ctx[10] ? "hasError" : "") + " svelte-1e2xy8f"));
+    			attr_dev(div, "style", /*containerStyles*/ ctx[11]);
+    			add_location(div, file$b, 786, 0, 25676);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
     			if (if_block0) if_block0.m(div, null);
-    			append(div, t0);
+    			append_dev(div, t0);
     			if (if_block1) if_block1.m(div, null);
-    			append(div, t1);
+    			append_dev(div, t1);
     			if_block2.m(div, null);
-    			append(div, t2);
+    			append_dev(div, t2);
     			if (if_block3) if_block3.m(div, null);
-    			append(div, t3);
+    			append_dev(div, t3);
     			if (if_block4) if_block4.m(div, null);
-    			append(div, t4);
+    			append_dev(div, t4);
     			if (if_block5) if_block5.m(div, null);
-    			append(div, t5);
+    			append_dev(div, t5);
     			if (if_block6) if_block6.m(div, null);
     			/*div_binding*/ ctx[76](div);
     			current = true;
 
     			if (!mounted) {
     				dispose = [
-    					listen(window, "click", /*handleWindowClick*/ ctx[27]),
-    					listen(window, "keydown", /*handleKeyDown*/ ctx[25]),
-    					listen(window, "resize", /*getPosition*/ ctx[24]),
-    					listen(div, "click", /*handleClick*/ ctx[28])
+    					listen_dev(window, "click", /*handleWindowClick*/ ctx[27], false, false, false),
+    					listen_dev(window, "keydown", /*handleKeyDown*/ ctx[25], false, false, false),
+    					listen_dev(window, "resize", /*getPosition*/ ctx[24], false, false, false),
+    					listen_dev(div, "click", /*handleClick*/ ctx[28], false, false, false)
     				];
 
     				mounted = true;
     			}
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			if (/*Icon*/ ctx[16]) {
     				if (if_block0) {
     					if_block0.p(ctx, dirty);
@@ -8574,7 +11177,7 @@
     						transition_in(if_block3, 1);
     					}
     				} else {
-    					if_block3 = create_if_block_3$1(ctx);
+    					if_block3 = create_if_block_3$2(ctx);
     					if_block3.c();
     					transition_in(if_block3, 1);
     					if_block3.m(div, t3);
@@ -8593,7 +11196,7 @@
     				if (if_block4) {
     					if_block4.p(ctx, dirty);
     				} else {
-    					if_block4 = create_if_block_2$1(ctx);
+    					if_block4 = create_if_block_2$2(ctx);
     					if_block4.c();
     					if_block4.m(div, t4);
     				}
@@ -8604,7 +11207,7 @@
 
     			if (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) {
     				if (if_block5) ; else {
-    					if_block5 = create_if_block_1$2();
+    					if_block5 = create_if_block_1$3(ctx);
     					if_block5.c();
     					if_block5.m(div, t5);
     				}
@@ -8615,7 +11218,7 @@
 
     			if (/*isWaiting*/ ctx[4]) {
     				if (if_block6) ; else {
-    					if_block6 = create_if_block$4();
+    					if_block6 = create_if_block$4(ctx);
     					if_block6.c();
     					if_block6.m(div, null);
     				}
@@ -8625,28 +11228,28 @@
     			}
 
     			if (!current || dirty[0] & /*containerClasses, hasError*/ 1056 && div_class_value !== (div_class_value = "" + (/*containerClasses*/ ctx[5] + "\n  " + (/*hasError*/ ctx[10] ? "hasError" : "") + " svelte-1e2xy8f"))) {
-    				attr(div, "class", div_class_value);
+    				attr_dev(div, "class", div_class_value);
     			}
 
     			if (!current || dirty[0] & /*containerStyles*/ 2048) {
-    				attr(div, "style", /*containerStyles*/ ctx[11]);
+    				attr_dev(div, "style", /*containerStyles*/ ctx[11]);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(if_block0);
     			transition_in(if_block1);
     			transition_in(if_block3);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(if_block0);
     			transition_out(if_block1);
     			transition_out(if_block3);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			if (if_block0) if_block0.d();
     			if (if_block1) if_block1.d();
     			if_block2.d();
@@ -8659,9 +11262,19 @@
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$f.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$b($$self, $$props, $$invalidate) {
+    function instance$f($$self, $$props, $$invalidate) {
     	const dispatch = createEventDispatcher();
     	let { container = undefined } = $$props;
     	let { input = undefined } = $$props;
@@ -9126,6 +11739,60 @@
     		removeList();
     	});
 
+    	const writable_props = [
+    		"container",
+    		"input",
+    		"Item",
+    		"Selection",
+    		"MultiSelection",
+    		"isMulti",
+    		"isDisabled",
+    		"isCreatable",
+    		"isFocused",
+    		"selectedValue",
+    		"filterText",
+    		"placeholder",
+    		"items",
+    		"itemFilter",
+    		"groupBy",
+    		"groupFilter",
+    		"isGroupHeaderSelectable",
+    		"getGroupHeaderLabel",
+    		"getOptionLabel",
+    		"optionIdentifier",
+    		"loadOptions",
+    		"hasError",
+    		"containerStyles",
+    		"getSelectionLabel",
+    		"createGroupHeaderItem",
+    		"createItem",
+    		"isSearchable",
+    		"inputStyles",
+    		"isClearable",
+    		"isWaiting",
+    		"listPlacement",
+    		"listOpen",
+    		"list",
+    		"isVirtualList",
+    		"loadOptionsInterval",
+    		"noOptionsMessage",
+    		"hideEmptyState",
+    		"filteredItems",
+    		"inputAttributes",
+    		"listAutoWidth",
+    		"itemHeight",
+    		"Icon",
+    		"showChevron",
+    		"containerClasses"
+    	];
+
+    	Object_1$2.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Select> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Select", $$slots, []);
+
     	function input_1_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
     			$$invalidate(1, input = $$value);
@@ -9201,9 +11868,160 @@
     		if ("containerClasses" in $$props) $$invalidate(5, containerClasses = $$props.containerClasses);
     	};
 
+    	$$self.$capture_state = () => ({
+    		beforeUpdate,
+    		createEventDispatcher,
+    		onDestroy,
+    		onMount,
+    		tick,
+    		List,
+    		ItemComponent: Item,
+    		SelectionComponent: Selection,
+    		MultiSelectionComponent: MultiSelection,
+    		isOutOfViewport,
+    		debounce: debounce$1,
+    		dispatch,
+    		container,
+    		input,
+    		Item: Item$1,
+    		Selection: Selection$1,
+    		MultiSelection: MultiSelection$1,
+    		isMulti,
+    		isDisabled,
+    		isCreatable,
+    		isFocused,
+    		selectedValue,
+    		filterText,
+    		placeholder,
+    		items,
+    		itemFilter,
+    		groupBy,
+    		groupFilter,
+    		isGroupHeaderSelectable,
+    		getGroupHeaderLabel,
+    		getOptionLabel,
+    		optionIdentifier,
+    		loadOptions,
+    		hasError,
+    		containerStyles,
+    		getSelectionLabel,
+    		createGroupHeaderItem,
+    		createItem,
+    		isSearchable,
+    		inputStyles,
+    		isClearable,
+    		isWaiting,
+    		listPlacement,
+    		listOpen,
+    		list,
+    		isVirtualList,
+    		loadOptionsInterval,
+    		noOptionsMessage,
+    		hideEmptyState,
+    		filteredItems,
+    		inputAttributes,
+    		listAutoWidth,
+    		itemHeight,
+    		Icon,
+    		showChevron,
+    		containerClasses,
+    		target,
+    		activeSelectedValue,
+    		_items,
+    		originalItemsClone,
+    		prev_selectedValue,
+    		prev_listOpen,
+    		prev_filterText,
+    		prev_isFocused,
+    		prev_filteredItems,
+    		resetFilter,
+    		getItemsHasInvoked,
+    		getItems,
+    		_inputAttributes,
+    		checkSelectedValueForDuplicates,
+    		setList,
+    		handleMultiItemClear,
+    		getPosition,
+    		handleKeyDown,
+    		handleFocus,
+    		removeList,
+    		handleWindowClick,
+    		handleClick,
+    		handleClear,
+    		loadList,
+    		disabled,
+    		showSelectedItem,
+    		placeholderText
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("container" in $$props) $$invalidate(0, container = $$props.container);
+    		if ("input" in $$props) $$invalidate(1, input = $$props.input);
+    		if ("Item" in $$props) $$invalidate(34, Item$1 = $$props.Item);
+    		if ("Selection" in $$props) $$invalidate(6, Selection$1 = $$props.Selection);
+    		if ("MultiSelection" in $$props) $$invalidate(7, MultiSelection$1 = $$props.MultiSelection);
+    		if ("isMulti" in $$props) $$invalidate(8, isMulti = $$props.isMulti);
+    		if ("isDisabled" in $$props) $$invalidate(9, isDisabled = $$props.isDisabled);
+    		if ("isCreatable" in $$props) $$invalidate(35, isCreatable = $$props.isCreatable);
+    		if ("isFocused" in $$props) $$invalidate(29, isFocused = $$props.isFocused);
+    		if ("selectedValue" in $$props) $$invalidate(2, selectedValue = $$props.selectedValue);
+    		if ("filterText" in $$props) $$invalidate(3, filterText = $$props.filterText);
+    		if ("placeholder" in $$props) $$invalidate(36, placeholder = $$props.placeholder);
+    		if ("items" in $$props) $$invalidate(30, items = $$props.items);
+    		if ("itemFilter" in $$props) $$invalidate(37, itemFilter = $$props.itemFilter);
+    		if ("groupBy" in $$props) $$invalidate(38, groupBy = $$props.groupBy);
+    		if ("groupFilter" in $$props) $$invalidate(39, groupFilter = $$props.groupFilter);
+    		if ("isGroupHeaderSelectable" in $$props) $$invalidate(40, isGroupHeaderSelectable = $$props.isGroupHeaderSelectable);
+    		if ("getGroupHeaderLabel" in $$props) $$invalidate(41, getGroupHeaderLabel = $$props.getGroupHeaderLabel);
+    		if ("getOptionLabel" in $$props) $$invalidate(42, getOptionLabel = $$props.getOptionLabel);
+    		if ("optionIdentifier" in $$props) $$invalidate(43, optionIdentifier = $$props.optionIdentifier);
+    		if ("loadOptions" in $$props) $$invalidate(44, loadOptions = $$props.loadOptions);
+    		if ("hasError" in $$props) $$invalidate(10, hasError = $$props.hasError);
+    		if ("containerStyles" in $$props) $$invalidate(11, containerStyles = $$props.containerStyles);
+    		if ("getSelectionLabel" in $$props) $$invalidate(12, getSelectionLabel = $$props.getSelectionLabel);
+    		if ("createGroupHeaderItem" in $$props) $$invalidate(45, createGroupHeaderItem = $$props.createGroupHeaderItem);
+    		if ("createItem" in $$props) $$invalidate(46, createItem = $$props.createItem);
+    		if ("isSearchable" in $$props) $$invalidate(13, isSearchable = $$props.isSearchable);
+    		if ("inputStyles" in $$props) $$invalidate(14, inputStyles = $$props.inputStyles);
+    		if ("isClearable" in $$props) $$invalidate(15, isClearable = $$props.isClearable);
+    		if ("isWaiting" in $$props) $$invalidate(4, isWaiting = $$props.isWaiting);
+    		if ("listPlacement" in $$props) $$invalidate(47, listPlacement = $$props.listPlacement);
+    		if ("listOpen" in $$props) $$invalidate(31, listOpen = $$props.listOpen);
+    		if ("list" in $$props) $$invalidate(32, list = $$props.list);
+    		if ("isVirtualList" in $$props) $$invalidate(48, isVirtualList = $$props.isVirtualList);
+    		if ("loadOptionsInterval" in $$props) $$invalidate(49, loadOptionsInterval = $$props.loadOptionsInterval);
+    		if ("noOptionsMessage" in $$props) $$invalidate(50, noOptionsMessage = $$props.noOptionsMessage);
+    		if ("hideEmptyState" in $$props) $$invalidate(51, hideEmptyState = $$props.hideEmptyState);
+    		if ("filteredItems" in $$props) $$invalidate(33, filteredItems = $$props.filteredItems);
+    		if ("inputAttributes" in $$props) $$invalidate(52, inputAttributes = $$props.inputAttributes);
+    		if ("listAutoWidth" in $$props) $$invalidate(53, listAutoWidth = $$props.listAutoWidth);
+    		if ("itemHeight" in $$props) $$invalidate(54, itemHeight = $$props.itemHeight);
+    		if ("Icon" in $$props) $$invalidate(16, Icon = $$props.Icon);
+    		if ("showChevron" in $$props) $$invalidate(17, showChevron = $$props.showChevron);
+    		if ("containerClasses" in $$props) $$invalidate(5, containerClasses = $$props.containerClasses);
+    		if ("target" in $$props) target = $$props.target;
+    		if ("activeSelectedValue" in $$props) $$invalidate(19, activeSelectedValue = $$props.activeSelectedValue);
+    		if ("_items" in $$props) $$invalidate(65, _items = $$props._items);
+    		if ("originalItemsClone" in $$props) $$invalidate(56, originalItemsClone = $$props.originalItemsClone);
+    		if ("prev_selectedValue" in $$props) prev_selectedValue = $$props.prev_selectedValue;
+    		if ("prev_listOpen" in $$props) prev_listOpen = $$props.prev_listOpen;
+    		if ("prev_filterText" in $$props) prev_filterText = $$props.prev_filterText;
+    		if ("prev_isFocused" in $$props) prev_isFocused = $$props.prev_isFocused;
+    		if ("prev_filteredItems" in $$props) prev_filteredItems = $$props.prev_filteredItems;
+    		if ("getItemsHasInvoked" in $$props) getItemsHasInvoked = $$props.getItemsHasInvoked;
+    		if ("_inputAttributes" in $$props) $$invalidate(20, _inputAttributes = $$props._inputAttributes);
+    		if ("disabled" in $$props) disabled = $$props.disabled;
+    		if ("showSelectedItem" in $$props) $$invalidate(21, showSelectedItem = $$props.showSelectedItem);
+    		if ("placeholderText" in $$props) $$invalidate(22, placeholderText = $$props.placeholderText);
+    	};
+
     	let disabled;
     	let showSelectedItem;
     	let placeholderText;
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty[0] & /*isDisabled*/ 512) {
@@ -9404,15 +12222,15 @@
     	];
     }
 
-    class Select extends SvelteComponent {
+    class Select extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
     		init(
     			this,
     			options,
-    			instance$b,
-    			create_fragment$e,
+    			instance$f,
+    			create_fragment$f,
     			safe_not_equal,
     			{
     				container: 0,
@@ -9463,10 +12281,373 @@
     			},
     			[-1, -1, -1]
     		);
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Select",
+    			options,
+    			id: create_fragment$f.name
+    		});
+    	}
+
+    	get container() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set container(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get input() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set input(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get Item() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set Item(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get Selection() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set Selection(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get MultiSelection() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set MultiSelection(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isMulti() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isMulti(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isDisabled() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isDisabled(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isCreatable() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isCreatable(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isFocused() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isFocused(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get selectedValue() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selectedValue(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get filterText() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set filterText(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get placeholder() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set placeholder(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get items() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set items(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get itemFilter() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set itemFilter(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get groupBy() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set groupBy(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get groupFilter() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set groupFilter(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isGroupHeaderSelectable() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isGroupHeaderSelectable(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getGroupHeaderLabel() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getGroupHeaderLabel(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getOptionLabel() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getOptionLabel(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get optionIdentifier() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set optionIdentifier(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get loadOptions() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set loadOptions(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get hasError() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set hasError(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get containerStyles() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set containerStyles(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get getSelectionLabel() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set getSelectionLabel(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get createGroupHeaderItem() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set createGroupHeaderItem(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get createItem() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set createItem(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isSearchable() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isSearchable(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get inputStyles() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set inputStyles(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isClearable() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isClearable(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isWaiting() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isWaiting(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get listPlacement() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set listPlacement(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get listOpen() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set listOpen(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get list() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set list(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isVirtualList() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isVirtualList(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get loadOptionsInterval() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set loadOptionsInterval(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get noOptionsMessage() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set noOptionsMessage(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get hideEmptyState() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set hideEmptyState(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get filteredItems() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set filteredItems(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get inputAttributes() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set inputAttributes(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get listAutoWidth() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set listAutoWidth(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get itemHeight() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set itemHeight(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get Icon() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set Icon(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get showChevron() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set showChevron(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get containerClasses() {
+    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set containerClasses(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
     	get handleClear() {
     		return this.$$.ctx[18];
+    	}
+
+    	set handleClear(value) {
+    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
@@ -9642,8 +12823,9 @@
     };
 
     /* node_modules\svelte-checkbox\Checkbox.svelte generated by Svelte v3.23.0 */
+    const file$c = "node_modules\\svelte-checkbox\\Checkbox.svelte";
 
-    function create_fragment$f(ctx) {
+    function create_fragment$g(ctx) {
     	let div;
     	let input;
     	let t;
@@ -9655,8 +12837,8 @@
     	let mounted;
     	let dispose;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			input = element("input");
     			t = space();
@@ -9666,7 +12848,7 @@
     			path = svg_element("path");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { id: true, class: true, style: true });
     			var div_nodes = children(div);
     			input = claim_element(div_nodes, "INPUT", { type: true, name: true, class: true });
@@ -9685,71 +12867,77 @@
 
     			var svg_nodes = children(svg);
     			rect0 = claim_element(svg_nodes, "rect", { class: true, rx: true }, 1);
-    			children(rect0).forEach(detach);
+    			children(rect0).forEach(detach_dev);
     			rect1 = claim_element(svg_nodes, "rect", { class: true, style: true, rx: true }, 1);
-    			children(rect1).forEach(detach);
+    			children(rect1).forEach(detach_dev);
     			path = claim_element(svg_nodes, "path", { style: true, class: true, d: true }, 1);
-    			children(path).forEach(detach);
-    			svg_nodes.forEach(detach);
-    			div_nodes.forEach(detach);
+    			children(path).forEach(detach_dev);
+    			svg_nodes.forEach(detach_dev);
+    			div_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(input, "type", "checkbox");
-    			attr(input, "name", /*name*/ ctx[2]);
-    			attr(input, "class", "svelte-1krq52k");
-    			attr(rect0, "class", "checkbox__border svelte-1krq52k");
-    			attr(rect0, "rx", "15%");
-    			attr(rect1, "class", "checkbox__border -active svelte-1krq52k");
-    			attr(rect1, "style", /*borderStyle*/ ctx[7]);
-    			attr(rect1, "rx", "15%");
-    			attr(path, "style", /*checkStyle*/ ctx[8]);
-    			attr(path, "class", "checkbox__check svelte-1krq52k");
-    			attr(path, "d", "M 89.5 13 L 46 71 L 28 54");
-    			attr(svg, "class", "checkbox__svg svelte-1krq52k");
-    			attr(svg, "preserveAspectRatio", "none");
-    			attr(svg, "viewBox", "0 0 100 100");
-    			attr(div, "id", /*id*/ ctx[3]);
-    			attr(div, "class", div_class_value = "checkbox " + /*$$props*/ ctx[10].class + " svelte-1krq52k");
+    		h: function hydrate() {
+    			attr_dev(input, "type", "checkbox");
+    			attr_dev(input, "name", /*name*/ ctx[2]);
+    			attr_dev(input, "class", "svelte-1krq52k");
+    			add_location(input, file$c, 152, 2, 6270);
+    			attr_dev(rect0, "class", "checkbox__border svelte-1krq52k");
+    			attr_dev(rect0, "rx", "15%");
+    			add_location(rect0, file$c, 154, 4, 6411);
+    			attr_dev(rect1, "class", "checkbox__border -active svelte-1krq52k");
+    			attr_dev(rect1, "style", /*borderStyle*/ ctx[7]);
+    			attr_dev(rect1, "rx", "15%");
+    			add_location(rect1, file$c, 155, 4, 6458);
+    			attr_dev(path, "style", /*checkStyle*/ ctx[8]);
+    			attr_dev(path, "class", "checkbox__check svelte-1krq52k");
+    			attr_dev(path, "d", "M 89.5 13 L 46 71 L 28 54");
+    			add_location(path, file$c, 156, 4, 6533);
+    			attr_dev(svg, "class", "checkbox__svg svelte-1krq52k");
+    			attr_dev(svg, "preserveAspectRatio", "none");
+    			attr_dev(svg, "viewBox", "0 0 100 100");
+    			add_location(svg, file$c, 153, 2, 6330);
+    			attr_dev(div, "id", /*id*/ ctx[3]);
+    			attr_dev(div, "class", div_class_value = "checkbox " + /*$$props*/ ctx[10].class + " svelte-1krq52k");
     			set_style(div, "width", /*size*/ ctx[1]);
     			set_style(div, "height", /*size*/ ctx[1]);
     			toggle_class(div, "-changeBg", /*changeBg*/ ctx[6]);
     			toggle_class(div, "-checked", /*checked*/ ctx[0] || !/*canChange*/ ctx[5]);
+    			add_location(div, file$c, 145, 0, 6091);
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
-    			append(div, input);
-    			append(div, t);
-    			append(div, svg);
-    			append(svg, rect0);
-    			append(svg, rect1);
-    			append(svg, path);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
+    			append_dev(div, input);
+    			append_dev(div, t);
+    			append_dev(div, svg);
+    			append_dev(svg, rect0);
+    			append_dev(svg, rect1);
+    			append_dev(svg, path);
     			/*div_binding*/ ctx[18](div);
 
     			if (!mounted) {
-    				dispose = listen(input, "change", /*handleChange*/ ctx[9]);
+    				dispose = listen_dev(input, "change", /*handleChange*/ ctx[9], false, false, false);
     				mounted = true;
     			}
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			if (dirty & /*name*/ 4) {
-    				attr(input, "name", /*name*/ ctx[2]);
+    				attr_dev(input, "name", /*name*/ ctx[2]);
     			}
 
     			if (dirty & /*borderStyle*/ 128) {
-    				attr(rect1, "style", /*borderStyle*/ ctx[7]);
+    				attr_dev(rect1, "style", /*borderStyle*/ ctx[7]);
     			}
 
     			if (dirty & /*checkStyle*/ 256) {
-    				attr(path, "style", /*checkStyle*/ ctx[8]);
+    				attr_dev(path, "style", /*checkStyle*/ ctx[8]);
     			}
 
     			if (dirty & /*id*/ 8) {
-    				attr(div, "id", /*id*/ ctx[3]);
+    				attr_dev(div, "id", /*id*/ ctx[3]);
     			}
 
     			if (dirty & /*$$props*/ 1024 && div_class_value !== (div_class_value = "checkbox " + /*$$props*/ ctx[10].class + " svelte-1krq52k")) {
-    				attr(div, "class", div_class_value);
+    				attr_dev(div, "class", div_class_value);
     			}
 
     			if (dirty & /*size*/ 2) {
@@ -9770,16 +12958,26 @@
     		},
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			/*div_binding*/ ctx[18](null);
     			mounted = false;
     			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$g.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$c($$self, $$props, $$invalidate) {
+    function instance$g($$self, $$props, $$invalidate) {
     	let self,
     		canChange = true,
     		changeBg = false,
@@ -9855,6 +13053,9 @@
     		setProp("--checkbox-color-secondary", secondaryColor);
     	});
 
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Checkbox", $$slots, []);
+
     	function div_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
     			$$invalidate(4, self = $$value);
@@ -9870,6 +13071,49 @@
     		if ("primaryColor" in $$new_props) $$invalidate(11, primaryColor = $$new_props.primaryColor);
     		if ("secondaryColor" in $$new_props) $$invalidate(12, secondaryColor = $$new_props.secondaryColor);
     	};
+
+    	$$self.$capture_state = () => ({
+    		createEventDispatcher,
+    		onMount,
+    		sineInOut,
+    		createStyle,
+    		self,
+    		canChange,
+    		changeBg,
+    		checked,
+    		size,
+    		name,
+    		id,
+    		borderStyle,
+    		checkStyle,
+    		primaryColor,
+    		secondaryColor,
+    		dispatch,
+    		animationOptions,
+    		borderAnimation,
+    		checkAnimation,
+    		handleChange,
+    		setProp
+    	});
+
+    	$$self.$inject_state = $$new_props => {
+    		$$invalidate(10, $$props = assign(assign({}, $$props), $$new_props));
+    		if ("self" in $$props) $$invalidate(4, self = $$new_props.self);
+    		if ("canChange" in $$props) $$invalidate(5, canChange = $$new_props.canChange);
+    		if ("changeBg" in $$props) $$invalidate(6, changeBg = $$new_props.changeBg);
+    		if ("checked" in $$props) $$invalidate(0, checked = $$new_props.checked);
+    		if ("size" in $$props) $$invalidate(1, size = $$new_props.size);
+    		if ("name" in $$props) $$invalidate(2, name = $$new_props.name);
+    		if ("id" in $$props) $$invalidate(3, id = $$new_props.id);
+    		if ("borderStyle" in $$props) $$invalidate(7, borderStyle = $$new_props.borderStyle);
+    		if ("checkStyle" in $$props) $$invalidate(8, checkStyle = $$new_props.checkStyle);
+    		if ("primaryColor" in $$props) $$invalidate(11, primaryColor = $$new_props.primaryColor);
+    		if ("secondaryColor" in $$props) $$invalidate(12, secondaryColor = $$new_props.secondaryColor);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
 
     	$$props = exclude_internal_props($$props);
 
@@ -9896,11 +13140,11 @@
     	];
     }
 
-    class Checkbox extends SvelteComponent {
+    class Checkbox extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
-    		init(this, options, instance$c, create_fragment$f, safe_not_equal, {
+    		init(this, options, instance$g, create_fragment$g, safe_not_equal, {
     			checked: 0,
     			size: 1,
     			name: 2,
@@ -9908,42 +13152,112 @@
     			primaryColor: 11,
     			secondaryColor: 12
     		});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Checkbox",
+    			options,
+    			id: create_fragment$g.name
+    		});
+    	}
+
+    	get checked() {
+    		throw new Error("<Checkbox>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set checked(value) {
+    		throw new Error("<Checkbox>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get size() {
+    		throw new Error("<Checkbox>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set size(value) {
+    		throw new Error("<Checkbox>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get name() {
+    		throw new Error("<Checkbox>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set name(value) {
+    		throw new Error("<Checkbox>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get id() {
+    		throw new Error("<Checkbox>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set id(value) {
+    		throw new Error("<Checkbox>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get primaryColor() {
+    		throw new Error("<Checkbox>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set primaryColor(value) {
+    		throw new Error("<Checkbox>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get secondaryColor() {
+    		throw new Error("<Checkbox>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set secondaryColor(value) {
+    		throw new Error("<Checkbox>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
     /* src\components\forms\OrderEditForm.svelte generated by Svelte v3.23.0 */
 
+    const { console: console_1$1 } = globals;
+    const file$d = "src\\components\\forms\\OrderEditForm.svelte";
+
+    // (47:6) {#if orderName.length == 0}
     function create_if_block$5(ctx) {
     	let p;
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			p = element("p");
     			t = text("Please fill out this field.");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			p = claim_element(nodes, "P", { class: true });
     			var p_nodes = children(p);
     			t = claim_text(p_nodes, "Please fill out this field.");
-    			p_nodes.forEach(detach);
+    			p_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(p, "class", "text-red-500 text-xs italic");
+    		h: function hydrate() {
+    			attr_dev(p, "class", "text-red-500 text-xs italic");
+    			add_location(p, file$d, 47, 8, 1678);
     		},
-    		m(target, anchor) {
-    			insert(target, p, anchor);
-    			append(p, t);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
     		},
-    		d(detaching) {
-    			if (detaching) detach(p);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block$5.name,
+    		type: "if",
+    		source: "(47:6) {#if orderName.length == 0}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$g(ctx) {
+    function create_fragment$h(ctx) {
     	let form;
     	let div2;
     	let div0;
@@ -9980,7 +13294,7 @@
     	let current;
     	let mounted;
     	let dispose;
-    	let if_block = /*orderName*/ ctx[3].length == 0 && create_if_block$5();
+    	let if_block = /*orderName*/ ctx[3].length == 0 && create_if_block$5(ctx);
 
     	function select0_selectedValue_binding(value) {
     		/*select0_selectedValue_binding*/ ctx[12].call(null, value);
@@ -9996,7 +13310,7 @@
     		select0_props.selectedValue = /*selectedClient*/ ctx[1];
     	}
 
-    	const select0 = new Select({ props: select0_props });
+    	const select0 = new Select({ props: select0_props, $$inline: true });
     	binding_callbacks.push(() => bind(select0, "selectedValue", select0_selectedValue_binding));
     	select0.$on("select", /*handleSelectClient*/ ctx[7]);
 
@@ -10014,7 +13328,7 @@
     		select1_props.selectedValue = /*selectedVendor*/ ctx[2];
     	}
 
-    	const select1 = new Select({ props: select1_props });
+    	const select1 = new Select({ props: select1_props, $$inline: true });
     	binding_callbacks.push(() => bind(select1, "selectedValue", select1_selectedValue_binding));
 
     	function checkbox_checked_binding(value) {
@@ -10027,11 +13341,11 @@
     		checkbox_props.checked = /*rush*/ ctx[0];
     	}
 
-    	const checkbox = new Checkbox({ props: checkbox_props });
+    	const checkbox = new Checkbox({ props: checkbox_props, $$inline: true });
     	binding_callbacks.push(() => bind(checkbox, "checked", checkbox_checked_binding));
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			form = element("form");
     			div2 = element("div");
     			div0 = element("div");
@@ -10068,7 +13382,7 @@
     			t10 = text("Cancel");
     			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			form = claim_element(nodes, "FORM", { class: true });
     			var form_nodes = children(form);
     			div2 = claim_element(form_nodes, "DIV", { class: true });
@@ -10084,7 +13398,7 @@
 
     			t0 = claim_space(div0_nodes);
     			if (if_block) if_block.l(div0_nodes);
-    			div0_nodes.forEach(detach);
+    			div0_nodes.forEach(detach_dev);
     			t1 = claim_space(div2_nodes);
     			div1 = claim_element(div2_nodes, "DIV", { class: true });
     			var div1_nodes = children(div1);
@@ -10095,23 +13409,23 @@
     				placeholder: true
     			});
 
-    			div1_nodes.forEach(detach);
-    			div2_nodes.forEach(detach);
+    			div1_nodes.forEach(detach_dev);
+    			div2_nodes.forEach(detach_dev);
     			t2 = claim_space(form_nodes);
     			div4 = claim_element(form_nodes, "DIV", { class: true });
     			var div4_nodes = children(div4);
     			div3 = claim_element(div4_nodes, "DIV", { class: true });
     			var div3_nodes = children(div3);
     			claim_component(select0.$$.fragment, div3_nodes);
-    			div3_nodes.forEach(detach);
-    			div4_nodes.forEach(detach);
+    			div3_nodes.forEach(detach_dev);
+    			div4_nodes.forEach(detach_dev);
     			t3 = claim_space(form_nodes);
     			div10 = claim_element(form_nodes, "DIV", { class: true });
     			var div10_nodes = children(div10);
     			div5 = claim_element(div10_nodes, "DIV", { class: true });
     			var div5_nodes = children(div5);
     			claim_component(select1.$$.fragment, div5_nodes);
-    			div5_nodes.forEach(detach);
+    			div5_nodes.forEach(detach_dev);
     			t4 = claim_space(div10_nodes);
     			div9 = claim_element(div10_nodes, "DIV", { class: true });
     			var div9_nodes = children(div9);
@@ -10120,18 +13434,18 @@
     			div6 = claim_element(div8_nodes, "DIV", { class: true });
     			var div6_nodes = children(div6);
     			claim_component(checkbox.$$.fragment, div6_nodes);
-    			div6_nodes.forEach(detach);
+    			div6_nodes.forEach(detach_dev);
     			t5 = claim_space(div8_nodes);
     			div7 = claim_element(div8_nodes, "DIV", { class: true });
     			var div7_nodes = children(div7);
     			label = claim_element(div7_nodes, "LABEL", {});
     			var label_nodes = children(label);
     			t6 = claim_text(label_nodes, "Rush?");
-    			label_nodes.forEach(detach);
-    			div7_nodes.forEach(detach);
-    			div8_nodes.forEach(detach);
-    			div9_nodes.forEach(detach);
-    			div10_nodes.forEach(detach);
+    			label_nodes.forEach(detach_dev);
+    			div7_nodes.forEach(detach_dev);
+    			div8_nodes.forEach(detach_dev);
+    			div9_nodes.forEach(detach_dev);
+    			div10_nodes.forEach(detach_dev);
     			t7 = claim_space(form_nodes);
     			div12 = claim_element(form_nodes, "DIV", { class: true });
     			var div12_nodes = children(div12);
@@ -10140,98 +13454,131 @@
     			button0 = claim_element(div11_nodes, "BUTTON", { class: true, type: true });
     			var button0_nodes = children(button0);
     			t8 = claim_text(button0_nodes, "Add");
-    			button0_nodes.forEach(detach);
+    			button0_nodes.forEach(detach_dev);
     			t9 = claim_space(div11_nodes);
     			button1 = claim_element(div11_nodes, "BUTTON", { class: true, type: true });
     			var button1_nodes = children(button1);
     			t10 = claim_text(button1_nodes, "Cancel");
-    			button1_nodes.forEach(detach);
-    			div11_nodes.forEach(detach);
-    			div12_nodes.forEach(detach);
-    			form_nodes.forEach(detach);
+    			button1_nodes.forEach(detach_dev);
+    			div11_nodes.forEach(detach_dev);
+    			div12_nodes.forEach(detach_dev);
+    			form_nodes.forEach(detach_dev);
     			this.h();
     		},
-    		h() {
-    			attr(input0, "class", "appearance-none block w-full text-gray-700 border\r\n        border-black-400 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-gray-500");
-    			attr(input0, "type", "text");
-    			attr(input0, "placeholder", "Order Name");
-    			attr(div0, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			attr(input1, "class", "appearance-none block w-32 text-gray-700 border border-black-400\r\n        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white\r\n        focus:border-gray-500");
-    			attr(input1, "type", "number");
-    			attr(input1, "placeholder", "Price");
-    			attr(div1, "class", "w-full md:w-1/2 px-3");
-    			attr(div2, "class", "flex flex-wrap -mx-3 mb-6");
-    			attr(div3, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			attr(div4, "class", "flex flex-wrap -mx-3 mb-6");
-    			attr(div5, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			attr(div6, "class", "w-1/12> my-1");
-    			attr(div7, "class", "w-1/12 my-1 mx-2 text-xl");
-    			attr(div8, "class", "flex mb-2");
-    			attr(div9, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			attr(div10, "class", "flex flex-wrap -mx-3 mb-2");
-    			attr(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-l");
-    			attr(button0, "type", "button");
-    			attr(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-r");
-    			attr(button1, "type", "button");
-    			attr(div11, "class", "mt-2 px-2 xs:mt-0 items-center");
-    			attr(div12, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center\r\n    xs:justify-between ");
-    			attr(form, "class", "container mx-auto my-64 w-full max-w-lg");
+    		h: function hydrate() {
+    			attr_dev(input0, "class", "appearance-none block w-full text-gray-700 border\r\n        border-black-400 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-gray-500");
+    			attr_dev(input0, "type", "text");
+    			attr_dev(input0, "placeholder", "Order Name");
+    			add_location(input0, file$d, 38, 6, 1338);
+    			attr_dev(div0, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
+    			add_location(div0, file$d, 37, 4, 1283);
+    			attr_dev(input1, "class", "appearance-none block w-32 text-gray-700 border border-black-400\r\n        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white\r\n        focus:border-gray-500");
+    			attr_dev(input1, "type", "number");
+    			attr_dev(input1, "placeholder", "Price");
+    			add_location(input1, file$d, 51, 6, 1821);
+    			attr_dev(div1, "class", "w-full md:w-1/2 px-3");
+    			add_location(div1, file$d, 50, 4, 1779);
+    			attr_dev(div2, "class", "flex flex-wrap -mx-3 mb-6");
+    			add_location(div2, file$d, 36, 2, 1238);
+    			attr_dev(div3, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
+    			add_location(div3, file$d, 62, 4, 2178);
+    			attr_dev(div4, "class", "flex flex-wrap -mx-3 mb-6");
+    			add_location(div4, file$d, 61, 2, 2133);
+    			attr_dev(div5, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
+    			add_location(div5, file$d, 74, 4, 2614);
+    			attr_dev(div6, "class", "w-1/12> my-1");
+    			add_location(div6, file$d, 85, 8, 3043);
+    			add_location(label, file$d, 89, 10, 3203);
+    			attr_dev(div7, "class", "w-1/12 my-1 mx-2 text-xl");
+    			add_location(div7, file$d, 88, 8, 3153);
+    			attr_dev(div8, "class", "flex mb-2");
+    			add_location(div8, file$d, 84, 6, 3010);
+    			attr_dev(div9, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
+    			add_location(div9, file$d, 83, 4, 2955);
+    			attr_dev(div10, "class", "flex flex-wrap -mx-3 mb-2");
+    			add_location(div10, file$d, 73, 2, 2569);
+    			attr_dev(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-l");
+    			attr_dev(button0, "type", "button");
+    			add_location(button0, file$d, 99, 6, 3451);
+    			attr_dev(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-r");
+    			attr_dev(button1, "type", "button");
+    			add_location(button1, file$d, 107, 6, 3669);
+    			attr_dev(div11, "class", "mt-2 px-2 xs:mt-0 items-center");
+    			add_location(div11, file$d, 98, 4, 3399);
+    			attr_dev(div12, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center\r\n    xs:justify-between ");
+    			add_location(div12, file$d, 94, 2, 3279);
+    			attr_dev(form, "class", "container mx-auto my-64 w-full max-w-lg");
+    			add_location(form, file$d, 35, 0, 1180);
     		},
-    		m(target, anchor) {
-    			insert(target, form, anchor);
-    			append(form, div2);
-    			append(div2, div0);
-    			append(div0, input0);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, form, anchor);
+    			append_dev(form, div2);
+    			append_dev(div2, div0);
+    			append_dev(div0, input0);
     			set_input_value(input0, /*orderName*/ ctx[3]);
-    			append(div0, t0);
+    			append_dev(div0, t0);
     			if (if_block) if_block.m(div0, null);
-    			append(div2, t1);
-    			append(div2, div1);
-    			append(div1, input1);
+    			append_dev(div2, t1);
+    			append_dev(div2, div1);
+    			append_dev(div1, input1);
     			set_input_value(input1, /*price*/ ctx[4]);
-    			append(form, t2);
-    			append(form, div4);
-    			append(div4, div3);
+    			append_dev(form, t2);
+    			append_dev(form, div4);
+    			append_dev(div4, div3);
     			mount_component(select0, div3, null);
-    			append(form, t3);
-    			append(form, div10);
-    			append(div10, div5);
+    			append_dev(form, t3);
+    			append_dev(form, div10);
+    			append_dev(div10, div5);
     			mount_component(select1, div5, null);
-    			append(div10, t4);
-    			append(div10, div9);
-    			append(div9, div8);
-    			append(div8, div6);
+    			append_dev(div10, t4);
+    			append_dev(div10, div9);
+    			append_dev(div9, div8);
+    			append_dev(div8, div6);
     			mount_component(checkbox, div6, null);
-    			append(div8, t5);
-    			append(div8, div7);
-    			append(div7, label);
-    			append(label, t6);
-    			append(form, t7);
-    			append(form, div12);
-    			append(div12, div11);
-    			append(div11, button0);
-    			append(button0, t8);
-    			append(div11, t9);
-    			append(div11, button1);
-    			append(button1, t10);
+    			append_dev(div8, t5);
+    			append_dev(div8, div7);
+    			append_dev(div7, label);
+    			append_dev(label, t6);
+    			append_dev(form, t7);
+    			append_dev(form, div12);
+    			append_dev(div12, div11);
+    			append_dev(div11, button0);
+    			append_dev(button0, t8);
+    			append_dev(div11, t9);
+    			append_dev(div11, button1);
+    			append_dev(button1, t10);
     			current = true;
 
     			if (!mounted) {
     				dispose = [
-    					listen(input0, "input", /*input0_input_handler*/ ctx[10]),
-    					listen(input1, "input", /*input1_input_handler*/ ctx[11]),
-    					listen(button0, "click", function () {
-    						if (is_function(/*submit*/ ctx[5])) /*submit*/ ctx[5].apply(this, arguments);
-    					}),
-    					listen(button1, "click", function () {
-    						if (is_function(/*cancel*/ ctx[6])) /*cancel*/ ctx[6].apply(this, arguments);
-    					})
+    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[10]),
+    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[11]),
+    					listen_dev(
+    						button0,
+    						"click",
+    						function () {
+    							if (is_function(/*submit*/ ctx[5])) /*submit*/ ctx[5].apply(this, arguments);
+    						},
+    						false,
+    						false,
+    						false
+    					),
+    					listen_dev(
+    						button1,
+    						"click",
+    						function () {
+    							if (is_function(/*cancel*/ ctx[6])) /*cancel*/ ctx[6].apply(this, arguments);
+    						},
+    						false,
+    						false,
+    						false
+    					)
     				];
 
     				mounted = true;
     			}
     		},
-    		p(new_ctx, [dirty]) {
+    		p: function update(new_ctx, [dirty]) {
     			ctx = new_ctx;
 
     			if (dirty & /*orderName*/ 8 && input0.value !== /*orderName*/ ctx[3]) {
@@ -10240,7 +13587,7 @@
 
     			if (/*orderName*/ ctx[3].length == 0) {
     				if (if_block) ; else {
-    					if_block = create_if_block$5();
+    					if_block = create_if_block$5(ctx);
     					if_block.c();
     					if_block.m(div0, null);
     				}
@@ -10281,21 +13628,21 @@
 
     			checkbox.$set(checkbox_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(select0.$$.fragment, local);
     			transition_in(select1.$$.fragment, local);
     			transition_in(checkbox.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(select0.$$.fragment, local);
     			transition_out(select1.$$.fragment, local);
     			transition_out(checkbox.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(form);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(form);
     			if (if_block) if_block.d();
     			destroy_component(select0);
     			destroy_component(select1);
@@ -10304,9 +13651,19 @@
     			run_all(dispose);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$h.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$d($$self, $$props, $$invalidate) {
+    function instance$h($$self, $$props, $$invalidate) {
     	let { submit = () => console.log("Add button was clicked") } = $$props;
     	let { cancel = () => console.log("Cancel button was clicked") } = $$props;
     	let { rush = false } = $$props;
@@ -10374,6 +13731,23 @@
     	let { orderName = "" } = $$props;
     	let { price = "" } = $$props;
 
+    	const writable_props = [
+    		"submit",
+    		"cancel",
+    		"rush",
+    		"selectedClient",
+    		"selectedVendor",
+    		"orderName",
+    		"price"
+    	];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console_1$1.warn(`<OrderEditForm> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("OrderEditForm", $$slots, []);
+
     	function input0_input_handler() {
     		orderName = this.value;
     		$$invalidate(3, orderName);
@@ -10409,6 +13783,38 @@
     		if ("price" in $$props) $$invalidate(4, price = $$props.price);
     	};
 
+    	$$self.$capture_state = () => ({
+    		Select,
+    		Checkbox,
+    		submit,
+    		cancel,
+    		rush,
+    		handleSelectClient,
+    		clients,
+    		selectedClient,
+    		vendors,
+    		selectedVendor,
+    		orderName,
+    		price
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("submit" in $$props) $$invalidate(5, submit = $$props.submit);
+    		if ("cancel" in $$props) $$invalidate(6, cancel = $$props.cancel);
+    		if ("rush" in $$props) $$invalidate(0, rush = $$props.rush);
+    		if ("handleSelectClient" in $$props) $$invalidate(7, handleSelectClient = $$props.handleSelectClient);
+    		if ("clients" in $$props) $$invalidate(8, clients = $$props.clients);
+    		if ("selectedClient" in $$props) $$invalidate(1, selectedClient = $$props.selectedClient);
+    		if ("vendors" in $$props) $$invalidate(9, vendors = $$props.vendors);
+    		if ("selectedVendor" in $$props) $$invalidate(2, selectedVendor = $$props.selectedVendor);
+    		if ("orderName" in $$props) $$invalidate(3, orderName = $$props.orderName);
+    		if ("price" in $$props) $$invalidate(4, price = $$props.price);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
+
     	return [
     		rush,
     		selectedClient,
@@ -10428,11 +13834,11 @@
     	];
     }
 
-    class OrderEditForm extends SvelteComponent {
+    class OrderEditForm extends SvelteComponentDev {
     	constructor(options) {
-    		super();
+    		super(options);
 
-    		init(this, options, instance$d, create_fragment$g, safe_not_equal, {
+    		init(this, options, instance$h, create_fragment$h, safe_not_equal, {
     			submit: 5,
     			cancel: 6,
     			rush: 0,
@@ -10441,6 +13847,69 @@
     			orderName: 3,
     			price: 4
     		});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "OrderEditForm",
+    			options,
+    			id: create_fragment$h.name
+    		});
+    	}
+
+    	get submit() {
+    		throw new Error("<OrderEditForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set submit(value) {
+    		throw new Error("<OrderEditForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get cancel() {
+    		throw new Error("<OrderEditForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set cancel(value) {
+    		throw new Error("<OrderEditForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get rush() {
+    		throw new Error("<OrderEditForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set rush(value) {
+    		throw new Error("<OrderEditForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get selectedClient() {
+    		throw new Error("<OrderEditForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selectedClient(value) {
+    		throw new Error("<OrderEditForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get selectedVendor() {
+    		throw new Error("<OrderEditForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selectedVendor(value) {
+    		throw new Error("<OrderEditForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get orderName() {
+    		throw new Error("<OrderEditForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set orderName(value) {
+    		throw new Error("<OrderEditForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get price() {
+    		throw new Error("<OrderEditForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set price(value) {
+    		throw new Error("<OrderEditForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 
@@ -10472,30 +13941,46 @@
 
     /* src\routes\Orders.svelte generated by Svelte v3.23.0 */
 
+    const { console: console_1$2 } = globals;
+    const file$e = "src\\routes\\Orders.svelte";
+
+    // (175:0) {:catch error}
     function create_catch_block(ctx) {
-    	let t_value = console.log(/*error*/ ctx[18]) + "";
+    	let t_value = console.log(/*error*/ ctx[20]) + "";
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text(t_value);
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, t_value);
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		p: noop,
+    		p: function update(ctx, dirty) {
+    			if (dirty & /*fetchOrders*/ 1 && t_value !== (t_value = console.log(/*error*/ ctx[20]) + "")) set_data_dev(t, t_value);
+    		},
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_catch_block.name,
+    		type: "catch",
+    		source: "(175:0) {:catch error}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    // (128:0) {:then data}
+    // (148:0) {:then data}
     function create_then_block(ctx) {
     	let current_block_type_index;
     	let if_block;
@@ -10505,28 +13990,28 @@
     	const if_blocks = [];
 
     	function select_block_type(ctx, dirty) {
-    		if (!/*showEditForm*/ ctx[0]) return 0;
+    		if (!/*showEditForm*/ ctx[1]) return 0;
     		return 1;
     	}
 
     	current_block_type_index = select_block_type(ctx);
     	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			if_block.c();
     			if_block_anchor = empty();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			if_block.l(nodes);
     			if_block_anchor = empty();
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			if_blocks[current_block_type_index].m(target, anchor);
-    			insert(target, if_block_anchor, anchor);
+    			insert_dev(target, if_block_anchor, anchor);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			let previous_block_index = current_block_type_index;
     			current_block_type_index = select_block_type(ctx);
 
@@ -10551,23 +14036,33 @@
     				if_block.m(if_block_anchor.parentNode, if_block_anchor);
     			}
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(if_block);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(if_block);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			if_blocks[current_block_type_index].d(detaching);
-    			if (detaching) detach(if_block_anchor);
+    			if (detaching) detach_dev(if_block_anchor);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_then_block.name,
+    		type: "then",
+    		source: "(148:0) {:then data}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    // (139:2) {:else}
+    // (162:2) {:else}
     function create_else_block$4(ctx) {
     	let div;
     	let updating_orderName;
@@ -10575,128 +14070,153 @@
     	let updating_selectedClient;
     	let updating_selectedVendor;
     	let updating_rush;
+    	let div_transition;
     	let current;
 
     	function form_orderName_binding(value) {
-    		/*form_orderName_binding*/ ctx[12].call(null, value);
+    		/*form_orderName_binding*/ ctx[14].call(null, value);
     	}
 
     	function form_price_binding(value) {
-    		/*form_price_binding*/ ctx[13].call(null, value);
+    		/*form_price_binding*/ ctx[15].call(null, value);
     	}
 
     	function form_selectedClient_binding(value) {
-    		/*form_selectedClient_binding*/ ctx[14].call(null, value);
+    		/*form_selectedClient_binding*/ ctx[16].call(null, value);
     	}
 
     	function form_selectedVendor_binding(value) {
-    		/*form_selectedVendor_binding*/ ctx[15].call(null, value);
+    		/*form_selectedVendor_binding*/ ctx[17].call(null, value);
     	}
 
     	function form_rush_binding(value) {
-    		/*form_rush_binding*/ ctx[16].call(null, value);
+    		/*form_rush_binding*/ ctx[18].call(null, value);
     	}
 
     	let form_props = {
-    		cancel: /*cancel*/ ctx[8],
-    		submit: /*submit*/ ctx[7]
+    		cancel: /*cancel*/ ctx[10],
+    		submit: /*submit*/ ctx[9]
     	};
 
-    	if (/*orderName*/ ctx[1] !== void 0) {
-    		form_props.orderName = /*orderName*/ ctx[1];
+    	if (/*orderName*/ ctx[2] !== void 0) {
+    		form_props.orderName = /*orderName*/ ctx[2];
     	}
 
-    	if (/*price*/ ctx[2] !== void 0) {
-    		form_props.price = /*price*/ ctx[2];
+    	if (/*price*/ ctx[3] !== void 0) {
+    		form_props.price = /*price*/ ctx[3];
     	}
 
-    	if (/*selectedClient*/ ctx[3] !== void 0) {
-    		form_props.selectedClient = /*selectedClient*/ ctx[3];
+    	if (/*selectedClient*/ ctx[4] !== void 0) {
+    		form_props.selectedClient = /*selectedClient*/ ctx[4];
     	}
 
-    	if (/*selectedVendor*/ ctx[4] !== void 0) {
-    		form_props.selectedVendor = /*selectedVendor*/ ctx[4];
+    	if (/*selectedVendor*/ ctx[5] !== void 0) {
+    		form_props.selectedVendor = /*selectedVendor*/ ctx[5];
     	}
 
-    	if (/*rush*/ ctx[5] !== void 0) {
-    		form_props.rush = /*rush*/ ctx[5];
+    	if (/*rush*/ ctx[6] !== void 0) {
+    		form_props.rush = /*rush*/ ctx[6];
     	}
 
-    	const form = new OrderEditForm({ props: form_props });
+    	const form = new OrderEditForm({ props: form_props, $$inline: true });
     	binding_callbacks.push(() => bind(form, "orderName", form_orderName_binding));
     	binding_callbacks.push(() => bind(form, "price", form_price_binding));
     	binding_callbacks.push(() => bind(form, "selectedClient", form_selectedClient_binding));
     	binding_callbacks.push(() => bind(form, "selectedVendor", form_selectedVendor_binding));
     	binding_callbacks.push(() => bind(form, "rush", form_rush_binding));
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			create_component(form.$$.fragment);
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", {});
     			var div_nodes = children(div);
     			claim_component(form.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		h: function hydrate() {
+    			add_location(div, file$e, 162, 4, 3964);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
     			mount_component(form, div, null);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			const form_changes = {};
 
-    			if (!updating_orderName && dirty & /*orderName*/ 2) {
+    			if (!updating_orderName && dirty & /*orderName*/ 4) {
     				updating_orderName = true;
-    				form_changes.orderName = /*orderName*/ ctx[1];
+    				form_changes.orderName = /*orderName*/ ctx[2];
     				add_flush_callback(() => updating_orderName = false);
     			}
 
-    			if (!updating_price && dirty & /*price*/ 4) {
+    			if (!updating_price && dirty & /*price*/ 8) {
     				updating_price = true;
-    				form_changes.price = /*price*/ ctx[2];
+    				form_changes.price = /*price*/ ctx[3];
     				add_flush_callback(() => updating_price = false);
     			}
 
-    			if (!updating_selectedClient && dirty & /*selectedClient*/ 8) {
+    			if (!updating_selectedClient && dirty & /*selectedClient*/ 16) {
     				updating_selectedClient = true;
-    				form_changes.selectedClient = /*selectedClient*/ ctx[3];
+    				form_changes.selectedClient = /*selectedClient*/ ctx[4];
     				add_flush_callback(() => updating_selectedClient = false);
     			}
 
-    			if (!updating_selectedVendor && dirty & /*selectedVendor*/ 16) {
+    			if (!updating_selectedVendor && dirty & /*selectedVendor*/ 32) {
     				updating_selectedVendor = true;
-    				form_changes.selectedVendor = /*selectedVendor*/ ctx[4];
+    				form_changes.selectedVendor = /*selectedVendor*/ ctx[5];
     				add_flush_callback(() => updating_selectedVendor = false);
     			}
 
-    			if (!updating_rush && dirty & /*rush*/ 32) {
+    			if (!updating_rush && dirty & /*rush*/ 64) {
     				updating_rush = true;
-    				form_changes.rush = /*rush*/ ctx[5];
+    				form_changes.rush = /*rush*/ ctx[6];
     				add_flush_callback(() => updating_rush = false);
     			}
 
     			form.$set(form_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(form.$$.fragment, local);
+
+    			add_render_callback(() => {
+    				if (!div_transition) div_transition = create_bidirectional_transition(div, slide, { duration: 100 }, true);
+    				div_transition.run(1);
+    			});
+
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(form.$$.fragment, local);
+    			if (!div_transition) div_transition = create_bidirectional_transition(div, slide, { duration: 100 }, false);
+    			div_transition.run(0);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			destroy_component(form);
+    			if (detaching && div_transition) div_transition.end();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_else_block$4.name,
+    		type: "else",
+    		source: "(162:2) {:else}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    // (129:2) {#if !showEditForm}
+    // (149:2) {#if !showEditForm}
     function create_if_block$6(ctx) {
     	let div;
     	let div_transition;
@@ -10704,33 +14224,50 @@
 
     	const datatable = new DataTable({
     			props: {
-    				rows: /*data*/ ctx[17],
+    				rows: /*data*/ ctx[19],
     				title: "Orders",
-    				columns: /*columndata*/ ctx[10],
-    				process: "local"
-    			}
+    				columns: /*columndata*/ ctx[12],
+    				process: "local",
+    				sortable: /*sortable*/ ctx[7],
+    				columnToCustomize: "stat",
+    				customizedTargetColor: {
+    					Pending: "orange",
+    					Done: "green",
+    					Overdue: "red"
+    				}
+    			},
+    			$$inline: true
     		});
 
-    	datatable.$on("row-click", /*handleRowClick*/ ctx[9]);
+    	datatable.$on("row-click", /*handleRowClick*/ ctx[11]);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			div = element("div");
     			create_component(datatable.$$.fragment);
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", {});
     			var div_nodes = children(div);
     			claim_component(datatable.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, div, anchor);
+    		h: function hydrate() {
+    			add_location(div, file$e, 149, 4, 3576);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div, anchor);
     			mount_component(datatable, div, null);
     			current = true;
     		},
-    		p: noop,
-    		i(local) {
+    		p: function update(ctx, dirty) {
+    			const datatable_changes = {};
+    			if (dirty & /*fetchOrders*/ 1) datatable_changes.rows = /*data*/ ctx[19];
+    			datatable.$set(datatable_changes);
+    		},
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(datatable.$$.fragment, local);
 
@@ -10741,57 +14278,82 @@
 
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(datatable.$$.fragment, local);
     			if (!div_transition) div_transition = create_bidirectional_transition(div, slide, { duration: 100 }, false);
     			div_transition.run(0);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(div);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div);
     			destroy_component(datatable);
     			if (detaching && div_transition) div_transition.end();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block$6.name,
+    		type: "if",
+    		source: "(149:2) {#if !showEditForm}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    // (126:20)     <h1>...waiting</h1>  {:then data}
+    // (146:20)     <h1>...waiting</h1>  {:then data}
     function create_pending_block(ctx) {
     	let h1;
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			h1 = element("h1");
     			t = text("...waiting");
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			h1 = claim_element(nodes, "H1", {});
     			var h1_nodes = children(h1);
     			t = claim_text(h1_nodes, "...waiting");
-    			h1_nodes.forEach(detach);
+    			h1_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, h1, anchor);
-    			append(h1, t);
+    		h: function hydrate() {
+    			add_location(h1, file$e, 146, 2, 3514);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, h1, anchor);
+    			append_dev(h1, t);
     		},
     		p: noop,
     		i: noop,
     		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(h1);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(h1);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_pending_block.name,
+    		type: "pending",
+    		source: "(146:20)     <h1>...waiting</h1>  {:then data}",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$h(ctx) {
-    	let t0;
+    function create_fragment$i(ctx) {
+    	let t;
+    	let await_block_anchor;
     	let promise;
-    	let t1;
-    	let p;
-    	let t2;
     	let current;
-    	const tailwindcss = new Tailwindcss({});
+    	let mounted;
+    	let dispose;
+    	const tailwindcss = new Tailwindcss({ $$inline: true });
 
     	let info = {
     		ctx,
@@ -10800,61 +14362,57 @@
     		pending: create_pending_block,
     		then: create_then_block,
     		catch: create_catch_block,
-    		value: 17,
-    		error: 18,
+    		value: 19,
+    		error: 20,
     		blocks: [,,,]
     	};
 
-    	handle_promise(promise = /*fetchOrders*/ ctx[6], info);
+    	handle_promise(promise = /*fetchOrders*/ ctx[0], info);
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			create_component(tailwindcss.$$.fragment);
-    			t0 = space();
+    			t = space();
+    			await_block_anchor = empty();
     			info.block.c();
-    			t1 = space();
-    			p = element("p");
-    			t2 = text(/*orderName*/ ctx[1]);
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			claim_component(tailwindcss.$$.fragment, nodes);
-    			t0 = claim_space(nodes);
+    			t = claim_space(nodes);
+    			await_block_anchor = empty();
     			info.block.l(nodes);
-    			t1 = claim_space(nodes);
-    			p = claim_element(nodes, "P", {});
-    			var p_nodes = children(p);
-    			t2 = claim_text(p_nodes, /*orderName*/ ctx[1]);
-    			p_nodes.forEach(detach);
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			mount_component(tailwindcss, target, anchor);
-    			insert(target, t0, anchor);
+    			insert_dev(target, t, anchor);
+    			insert_dev(target, await_block_anchor, anchor);
     			info.block.m(target, info.anchor = anchor);
-    			info.mount = () => t1.parentNode;
-    			info.anchor = t1;
-    			insert(target, t1, anchor);
-    			insert(target, p, anchor);
-    			append(p, t2);
+    			info.mount = () => await_block_anchor.parentNode;
+    			info.anchor = await_block_anchor;
     			current = true;
-    		},
-    		p(new_ctx, [dirty]) {
-    			ctx = new_ctx;
 
-    			{
+    			if (!mounted) {
+    				dispose = listen_dev(window, "keydown", /*handleKeydown*/ ctx[8], false, false, false);
+    				mounted = true;
+    			}
+    		},
+    		p: function update(new_ctx, [dirty]) {
+    			ctx = new_ctx;
+    			info.ctx = ctx;
+
+    			if (dirty & /*fetchOrders*/ 1 && promise !== (promise = /*fetchOrders*/ ctx[0]) && handle_promise(promise, info)) ; else {
     				const child_ctx = ctx.slice();
-    				child_ctx[17] = info.resolved;
+    				child_ctx[19] = info.resolved;
     				info.block.p(child_ctx, dirty);
     			}
-
-    			if (!current || dirty & /*orderName*/ 2) set_data(t2, /*orderName*/ ctx[1]);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(tailwindcss.$$.fragment, local);
     			transition_in(info.block);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(tailwindcss.$$.fragment, local);
 
     			for (let i = 0; i < 3; i += 1) {
@@ -10864,31 +14422,47 @@
 
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			destroy_component(tailwindcss, detaching);
-    			if (detaching) detach(t0);
+    			if (detaching) detach_dev(t);
+    			if (detaching) detach_dev(await_block_anchor);
     			info.block.d(detaching);
     			info.token = null;
     			info = null;
-    			if (detaching) detach(t1);
-    			if (detaching) detach(p);
+    			mounted = false;
+    			dispose();
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$i.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$e($$self, $$props, $$invalidate) {
-    	const fetchOrders = (async () => {
-    		const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
-    		return response;
-    	})();
+    function instance$i($$self, $$props, $$invalidate) {
+    	const getData = () => {
+    		return (async () => {
+    			const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
+    			return response;
+    		})();
+    	};
+
+    	let fetchOrders = getData();
+    	let sortable = true;
 
     	const handleKeydown = e => {
-    		console.log(e.key);
+    		if (e.key === "Escape") {
+    			cancel();
+    		}
 
-    		if (e.keyCode === "27") {
-    			console.log("escape was called");
-    			searchInputRef.focus();
-    			searchInput = "";
+    		if (e.key === "a" && e.altKey) {
+    			$$invalidate(1, showEditForm = true);
     		}
     	};
 
@@ -10918,24 +14492,28 @@
     	let selectedClient;
     	let selectedVendor;
     	let rush;
-    	let cancel = () => $$invalidate(0, showEditForm = false);
+    	let cancel = () => $$invalidate(1, showEditForm = false);
 
     	const handleRowClick = e => {
     		if (e.detail.target.name === "editOrderBtn") {
-    			$$invalidate(1, orderName = e.detail.row.name);
-    			$$invalidate(2, price = e.detail.row.price);
+    			$$invalidate(2, orderName = e.detail.row.name);
+    			$$invalidate(3, price = e.detail.row.price);
 
-    			$$invalidate(3, selectedClient = {
+    			$$invalidate(4, selectedClient = {
     				value: e.detail.row.clientid,
     				label: e.detail.row.clientname
     			});
 
-    			$$invalidate(4, selectedVendor = {
+    			$$invalidate(5, selectedVendor = {
     				value: e.detail.row.vendorid,
     				label: e.detail.row.vendorname
     			});
 
-    			$$invalidate(0, showEditForm = true);
+    			$$invalidate(1, showEditForm = true);
+    		}
+
+    		if (e.detail.target.name === "statusChangeBtn") {
+    			$$invalidate(0, fetchOrders = getData());
     		}
     	};
 
@@ -10964,7 +14542,13 @@
     		{
     			label: "Age",
     			field: "clientname",
-    			numeric: true,
+    			numeric: false,
+    			html: false
+    		},
+    		{
+    			label: "Age",
+    			field: "vendorname",
+    			numeric: false,
     			html: false
     		},
     		{
@@ -10975,9 +14559,11 @@
     		},
     		{
     			label: "Status",
-    			field: "stat",
+    			field(data) {
+    				return "<button name=\"statusChangeBtn\" class=\"outline-none\">" + data.stat + "</button>";
+    			},
     			numeric: false,
-    			html: false
+    			html: true
     		},
     		{
     			label: "Action",
@@ -10989,44 +14575,94 @@
     		}
     	];
 
+    	const writable_props = [];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console_1$2.warn(`<Orders> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Orders", $$slots, []);
+
     	function form_orderName_binding(value) {
     		orderName = value;
-    		$$invalidate(1, orderName);
+    		$$invalidate(2, orderName);
     	}
 
     	function form_price_binding(value) {
     		price = value;
-    		$$invalidate(2, price);
+    		$$invalidate(3, price);
     	}
 
     	function form_selectedClient_binding(value) {
     		selectedClient = value;
-    		$$invalidate(3, selectedClient);
+    		$$invalidate(4, selectedClient);
     	}
 
     	function form_selectedVendor_binding(value) {
     		selectedVendor = value;
-    		$$invalidate(4, selectedVendor);
+    		$$invalidate(5, selectedVendor);
     	}
 
     	function form_rush_binding(value) {
     		rush = value;
-    		$$invalidate(5, rush);
+    		$$invalidate(6, rush);
     	}
 
-    	return [
+    	$$self.$capture_state = () => ({
+    		Tailwindcss,
+    		Datatable: DataTable,
+    		Form: OrderEditForm,
+    		slide,
+    		getData,
+    		fetchOrders,
+    		sortable,
+    		handleKeydown,
+    		submit,
     		showEditForm,
     		orderName,
     		price,
     		selectedClient,
     		selectedVendor,
     		rush,
+    		cancel,
+    		handleRowClick,
+    		columndata
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("fetchOrders" in $$props) $$invalidate(0, fetchOrders = $$props.fetchOrders);
+    		if ("sortable" in $$props) $$invalidate(7, sortable = $$props.sortable);
+    		if ("submit" in $$props) $$invalidate(9, submit = $$props.submit);
+    		if ("showEditForm" in $$props) $$invalidate(1, showEditForm = $$props.showEditForm);
+    		if ("orderName" in $$props) $$invalidate(2, orderName = $$props.orderName);
+    		if ("price" in $$props) $$invalidate(3, price = $$props.price);
+    		if ("selectedClient" in $$props) $$invalidate(4, selectedClient = $$props.selectedClient);
+    		if ("selectedVendor" in $$props) $$invalidate(5, selectedVendor = $$props.selectedVendor);
+    		if ("rush" in $$props) $$invalidate(6, rush = $$props.rush);
+    		if ("cancel" in $$props) $$invalidate(10, cancel = $$props.cancel);
+    		if ("columndata" in $$props) $$invalidate(12, columndata = $$props.columndata);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
+
+    	return [
     		fetchOrders,
+    		showEditForm,
+    		orderName,
+    		price,
+    		selectedClient,
+    		selectedVendor,
+    		rush,
+    		sortable,
+    		handleKeydown,
     		submit,
     		cancel,
     		handleRowClick,
     		columndata,
-    		handleKeydown,
+    		getData,
     		form_orderName_binding,
     		form_price_binding,
     		form_selectedClient_binding,
@@ -11035,92 +14671,141 @@
     	];
     }
 
-    class Orders extends SvelteComponent {
+    class Orders extends SvelteComponentDev {
     	constructor(options) {
-    		super();
-    		init(this, options, instance$e, create_fragment$h, safe_not_equal, {});
+    		super(options);
+    		init(this, options, instance$i, create_fragment$i, safe_not_equal, {});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Orders",
+    			options,
+    			id: create_fragment$i.name
+    		});
     	}
     }
 
     /* src\App.svelte generated by Svelte v3.23.0 */
+    const file$f = "src\\App.svelte";
 
+    // (16:4) <NavLink to="/">
     function create_default_slot_4$1(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("Home");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "Home");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_4$1.name,
+    		type: "slot",
+    		source: "(16:4) <NavLink to=\\\"/\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (17:4) <NavLink to="about">
     function create_default_slot_3$1(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("About");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "About");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_3$1.name,
+    		type: "slot",
+    		source: "(17:4) <NavLink to=\\\"about\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (18:4) <NavLink to="blog">
     function create_default_slot_2$1(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("Blog");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "Blog");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_2$1.name,
+    		type: "slot",
+    		source: "(18:4) <NavLink to=\\\"blog\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (19:4) <NavLink to="orders">
     function create_default_slot_1$1(ctx) {
     	let t;
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			t = text("Orders");
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			t = claim_text(nodes, "Orders");
     		},
-    		m(target, anchor) {
-    			insert(target, t, anchor);
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
     		},
-    		d(detaching) {
-    			if (detaching) detach(t);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot_1$1.name,
+    		type: "slot",
+    		source: "(19:4) <NavLink to=\\\"orders\\\">",
+    		ctx
+    	});
+
+    	return block;
     }
 
     // (14:0) <Router {url}>
@@ -11141,7 +14826,8 @@
     				to: "/",
     				$$slots: { default: [create_default_slot_4$1] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const navlink1 = new NavLink({
@@ -11149,7 +14835,8 @@
     				to: "about",
     				$$slots: { default: [create_default_slot_3$1] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const navlink2 = new NavLink({
@@ -11157,7 +14844,8 @@
     				to: "blog",
     				$$slots: { default: [create_default_slot_2$1] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const navlink3 = new NavLink({
@@ -11165,25 +14853,32 @@
     				to: "orders",
     				$$slots: { default: [create_default_slot_1$1] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
     	const route0 = new Route({
-    			props: { path: "about", component: About }
+    			props: { path: "about", component: About },
+    			$$inline: true
     		});
 
     	const route1 = new Route({
-    			props: { path: "blog/*", component: Blog }
+    			props: { path: "blog/*", component: Blog },
+    			$$inline: true
     		});
 
     	const route2 = new Route({
-    			props: { path: "orders", component: Orders }
+    			props: { path: "orders", component: Orders },
+    			$$inline: true
     		});
 
-    	const route3 = new Route({ props: { path: "/", component: Home } });
+    	const route3 = new Route({
+    			props: { path: "/", component: Home },
+    			$$inline: true
+    		});
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			nav = element("nav");
     			create_component(navlink0.$$.fragment);
     			t0 = space();
@@ -11201,8 +14896,9 @@
     			create_component(route2.$$.fragment);
     			t6 = space();
     			create_component(route3.$$.fragment);
+    			this.h();
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			nav = claim_element(nodes, "NAV", {});
     			var nav_nodes = children(nav);
     			claim_component(navlink0.$$.fragment, nav_nodes);
@@ -11212,7 +14908,7 @@
     			claim_component(navlink2.$$.fragment, nav_nodes);
     			t2 = claim_space(nav_nodes);
     			claim_component(navlink3.$$.fragment, nav_nodes);
-    			nav_nodes.forEach(detach);
+    			nav_nodes.forEach(detach_dev);
     			t3 = claim_space(nodes);
     			div = claim_element(nodes, "DIV", {});
     			var div_nodes = children(div);
@@ -11223,29 +14919,34 @@
     			claim_component(route2.$$.fragment, div_nodes);
     			t6 = claim_space(div_nodes);
     			claim_component(route3.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach);
+    			div_nodes.forEach(detach_dev);
+    			this.h();
     		},
-    		m(target, anchor) {
-    			insert(target, nav, anchor);
+    		h: function hydrate() {
+    			add_location(nav, file$f, 14, 2, 476);
+    			add_location(div, file$f, 20, 2, 654);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, nav, anchor);
     			mount_component(navlink0, nav, null);
-    			append(nav, t0);
+    			append_dev(nav, t0);
     			mount_component(navlink1, nav, null);
-    			append(nav, t1);
+    			append_dev(nav, t1);
     			mount_component(navlink2, nav, null);
-    			append(nav, t2);
+    			append_dev(nav, t2);
     			mount_component(navlink3, nav, null);
-    			insert(target, t3, anchor);
-    			insert(target, div, anchor);
+    			insert_dev(target, t3, anchor);
+    			insert_dev(target, div, anchor);
     			mount_component(route0, div, null);
-    			append(div, t4);
+    			append_dev(div, t4);
     			mount_component(route1, div, null);
-    			append(div, t5);
+    			append_dev(div, t5);
     			mount_component(route2, div, null);
-    			append(div, t6);
+    			append_dev(div, t6);
     			mount_component(route3, div, null);
     			current = true;
     		},
-    		p(ctx, dirty) {
+    		p: function update(ctx, dirty) {
     			const navlink0_changes = {};
 
     			if (dirty & /*$$scope*/ 2) {
@@ -11275,7 +14976,7 @@
 
     			navlink3.$set(navlink3_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(navlink0.$$.fragment, local);
     			transition_in(navlink1.$$.fragment, local);
@@ -11287,7 +14988,7 @@
     			transition_in(route3.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(navlink0.$$.fragment, local);
     			transition_out(navlink1.$$.fragment, local);
     			transition_out(navlink2.$$.fragment, local);
@@ -11298,23 +14999,33 @@
     			transition_out(route3.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
-    			if (detaching) detach(nav);
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(nav);
     			destroy_component(navlink0);
     			destroy_component(navlink1);
     			destroy_component(navlink2);
     			destroy_component(navlink3);
-    			if (detaching) detach(t3);
-    			if (detaching) detach(div);
+    			if (detaching) detach_dev(t3);
+    			if (detaching) detach_dev(div);
     			destroy_component(route0);
     			destroy_component(route1);
     			destroy_component(route2);
     			destroy_component(route3);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot$4.name,
+    		type: "slot",
+    		source: "(14:0) <Router {url}>",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function create_fragment$i(ctx) {
+    function create_fragment$j(ctx) {
     	let current;
 
     	const router = new Router({
@@ -11322,21 +15033,22 @@
     				url: /*url*/ ctx[0],
     				$$slots: { default: [create_default_slot$4] },
     				$$scope: { ctx }
-    			}
+    			},
+    			$$inline: true
     		});
 
-    	return {
-    		c() {
+    	const block = {
+    		c: function create() {
     			create_component(router.$$.fragment);
     		},
-    		l(nodes) {
+    		l: function claim(nodes) {
     			claim_component(router.$$.fragment, nodes);
     		},
-    		m(target, anchor) {
+    		m: function mount(target, anchor) {
     			mount_component(router, target, anchor);
     			current = true;
     		},
-    		p(ctx, [dirty]) {
+    		p: function update(ctx, [dirty]) {
     			const router_changes = {};
     			if (dirty & /*url*/ 1) router_changes.url = /*url*/ ctx[0];
 
@@ -11346,35 +15058,88 @@
 
     			router.$set(router_changes);
     		},
-    		i(local) {
+    		i: function intro(local) {
     			if (current) return;
     			transition_in(router.$$.fragment, local);
     			current = true;
     		},
-    		o(local) {
+    		o: function outro(local) {
     			transition_out(router.$$.fragment, local);
     			current = false;
     		},
-    		d(detaching) {
+    		d: function destroy(detaching) {
     			destroy_component(router, detaching);
     		}
     	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$j.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
     }
 
-    function instance$f($$self, $$props, $$invalidate) {
+    function instance$j($$self, $$props, $$invalidate) {
     	let { url = "" } = $$props;
+    	const writable_props = ["url"];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<App> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("App", $$slots, []);
 
     	$$self.$set = $$props => {
     		if ("url" in $$props) $$invalidate(0, url = $$props.url);
     	};
 
+    	$$self.$capture_state = () => ({
+    		Router,
+    		Route,
+    		Tailwindcss,
+    		NavLink,
+    		Home,
+    		About,
+    		Blog,
+    		Orders,
+    		url
+    	});
+
+    	$$self.$inject_state = $$props => {
+    		if ("url" in $$props) $$invalidate(0, url = $$props.url);
+    	};
+
+    	if ($$props && "$$inject" in $$props) {
+    		$$self.$inject_state($$props.$$inject);
+    	}
+
     	return [url];
     }
 
-    class App extends SvelteComponent {
+    class App extends SvelteComponentDev {
     	constructor(options) {
-    		super();
-    		init(this, options, instance$f, create_fragment$i, safe_not_equal, { url: 0 });
+    		super(options);
+    		init(this, options, instance$j, create_fragment$j, safe_not_equal, { url: 0 });
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "App",
+    			options,
+    			id: create_fragment$j.name
+    		});
+    	}
+
+    	get url() {
+    		throw new Error("<App>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set url(value) {
+    		throw new Error("<App>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
 

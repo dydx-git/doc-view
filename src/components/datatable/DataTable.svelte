@@ -5,13 +5,15 @@
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
-  import { collect, exportExcel, print } from "./data-grid";
+  import { collect, exportExcel, print, extractContent } from "./data-grid";
 
   import { immerStore } from "./stores";
 
   export let title = "";
   export let customButtons = [];
   export let clickable = true;
+  export let columnToCustomize;
+  export let customizedTargetColor;
   export let printable = true;
   export let exportable = true;
   export let searchable = true;
@@ -243,10 +245,9 @@
       <div class="flex flex-row mb-1 sm:mb-0">
         <div class="relative">
           <select
-            class="appearance-none h-10 rounded-l border-none block
-            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2
-            px-4 pr-8 leading-tight focus:outline-none focus:bg-white
-            focus:border-gray-500"
+            class="h-10 rounded-l border block w-full bg-white border-gray-400
+            border-dotted text-gray-700 py-2 px-2 leading-tight
+            focus:outline-none focus:bg-white focus:border-gray-500"
             bind:value="{currentPerPage}"
           >
             {#each perPageOptions as option, x}
@@ -271,7 +272,7 @@
           bind:this="{searchInputRef}"
           bind:value="{searchInput}"
           class="appearance-none rounded-r rounded-l sm:rounded-l-none border
-          border-gray-400 border-dashed block pl-8 pr-6 py-2 h-10 w-full
+          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full
           bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white
           focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none"
         />
@@ -306,7 +307,6 @@
               {/each}
             </tr>
           </thead>
-
           <tbody>
             {#each $paginated.paginatedRows as row, y}
               <tr
@@ -318,11 +318,32 @@
                     class="px-2 py-1 border-b {column.numeric ? 'hidden numeric' : ''}
                     border-gray-200 bg-white text-sm"
                   >
-                    <p class="text-gray-900 whitespace-no-wrap">
-                      {#if column.html}
-                        {@html collect(row, column.field)}
-                      {:else}{collect(row, column.field)}{/if}
-                    </p>
+                    {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
+                      {#if customizedTargetColor}
+                        <span
+                          class="relative inline-block px-3 py-1 font-semibold
+                          text-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-900
+                          leading-tight"
+                        >
+                          <span
+                            aria-hidden
+                            class="absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200
+                            opacity-50 rounded-full"
+                          ></span>
+                          <span class="relative">
+                            {#if column.html}
+                              {@html collect(row, column.field)}
+                            {:else}{collect(row, column.field)}{/if}
+                          </span>
+                        </span>
+                      {/if}
+                    {:else}
+                      <p class="text-gray-900 whitespace-no-wrap">
+                        {#if column.html}
+                          {@html collect(row, column.field)}
+                        {:else}{collect(row, column.field)}{/if}
+                      </p>
+                    {/if}
                   </td>
                 {/each}
               </tr>
