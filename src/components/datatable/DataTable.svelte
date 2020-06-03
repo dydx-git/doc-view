@@ -46,6 +46,8 @@
   export let paged = { paginate: paginate };
   export let getList = null;
 
+  console.log(rows);
+
   const dispatch = createEventDispatcher();
   const isServerProcess = process === "server";
 

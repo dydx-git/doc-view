@@ -2607,6 +2607,7 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 	let { paginatedRows = [] } = $$props;
 	let { paged = { paginate } } = $$props;
 	let { getList = null } = $$props;
+	console.log(rows);
 	const dispatch = createEventDispatcher();
 	const isServerProcess = process === "server";
 
@@ -2919,10 +2920,13 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 let sortable = true;
 
 const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
+	let ordersData;
+
 	const getData = () => {
 		return (async () => {
 			const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
-			return response;
+			ordersData = response;
+			return ordersData;
 		})();
 	};
 
@@ -2994,34 +2998,36 @@ const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
 
 		$$rendered = `${validate_component(Tailwindcss, "Tailwindcss").$$render($$result, {}, {}, {})}
 
+${ `<div>${validate_component(DataTable, "Datatable").$$render(
+				$$result,
+				{
+					rows: ordersData,
+					title: "Orders",
+					columns: columndata,
+					process: "local",
+					sortable,
+					columnToCustomize: "stat",
+					customizedTargetColor: {
+						Pending: "orange",
+						Done: "green",
+						Overdue: "red"
+					}
+				},
+				{},
+				{}
+			)}</div>`
+		}
+
 ${(function (__value) {
 			if (is_promise(__value)) return `
-  <h1>...waiting</h1>
+  <p>...waiting</p>
 `;
 
 			return (function (data) {
 				return `
-  ${ `<div>${validate_component(DataTable, "Datatable").$$render(
-						$$result,
-						{
-							rows: data,
-							title: "Orders",
-							columns: columndata,
-							process: "local",
-							sortable,
-							columnToCustomize: "stat",
-							customizedTargetColor: {
-								Pending: "orange",
-								Done: "green",
-								Overdue: "red"
-							}
-						},
-						{},
-						{}
-					)}</div>`
-				}
+
 `;
-			})(__value);
+			})();
 		})(fetchOrders)}
 
 `;

@@ -5512,7 +5512,7 @@
     	return child_ctx;
     }
 
-    // (253:12) {#each perPageOptions as option, x}
+    // (255:12) {#each perPageOptions as option, x}
     function create_each_block_3(ctx) {
     	let option;
     	let t_value = (/*option*/ ctx[63] === -1 ? "All" : /*option*/ ctx[63]) + "";
@@ -5535,7 +5535,7 @@
     		h: function hydrate() {
     			option.__value = option_value_value = /*option*/ ctx[63];
     			option.value = option.__value;
-    			add_location(option, file$5, 253, 14, 6940);
+    			add_location(option, file$5, 255, 14, 6964);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, option, anchor);
@@ -5559,14 +5559,14 @@
     		block,
     		id: create_each_block_3.name,
     		type: "each",
-    		source: "(253:12) {#each perPageOptions as option, x}",
+    		source: "(255:12) {#each perPageOptions as option, x}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (295:14) {#each columns as column, x}
+    // (297:14) {#each columns as column, x}
     function create_each_block_2(ctx) {
     	let th;
     	let t0_value = /*column*/ ctx[59].label + "";
@@ -5606,7 +5606,7 @@
     			? /*column*/ ctx[59].width
     			: "auto");
 
-    			add_location(th, file$5, 295, 16, 8568);
+    			add_location(th, file$5, 297, 16, 8592);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, th, anchor);
@@ -5647,14 +5647,14 @@
     		block,
     		id: create_each_block_2.name,
     		type: "each",
-    		source: "(295:14) {#each columns as column, x}",
+    		source: "(297:14) {#each columns as column, x}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (340:20) {:else}
+    // (342:20) {:else}
     function create_else_block_1(ctx) {
     	let p;
 
@@ -5681,7 +5681,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-gray-900 whitespace-no-wrap");
-    			add_location(p, file$5, 340, 22, 10796);
+    			add_location(p, file$5, 342, 22, 10820);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -5710,14 +5710,14 @@
     		block,
     		id: create_else_block_1.name,
     		type: "else",
-    		source: "(340:20) {:else}",
+    		source: "(342:20) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (321:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
+    // (323:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
     function create_if_block$1(ctx) {
     	let if_block_anchor;
     	let if_block = /*customizedTargetColor*/ ctx[14] && create_if_block_1$1(ctx);
@@ -5759,14 +5759,14 @@
     		block,
     		id: create_if_block$1.name,
     		type: "if",
-    		source: "(321:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}",
+    		source: "(323:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (344:24) {:else}
+    // (346:24) {:else}
     function create_else_block_2(ctx) {
     	let t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
     	let t;
@@ -5793,14 +5793,14 @@
     		block,
     		id: create_else_block_2.name,
     		type: "else",
-    		source: "(344:24) {:else}",
+    		source: "(346:24) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (342:24) {#if column.html}
+    // (344:24) {#if column.html}
     function create_if_block_3(ctx) {
     	let html_tag;
     	let raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
@@ -5830,14 +5830,14 @@
     		block,
     		id: create_if_block_3.name,
     		type: "if",
-    		source: "(342:24) {#if column.html}",
+    		source: "(344:24) {#if column.html}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (322:22) {#if customizedTargetColor}
+    // (324:22) {#if customizedTargetColor}
     function create_if_block_1$1(ctx) {
     	let span2;
     	let span0;
@@ -5879,11 +5879,11 @@
     		h: function hydrate() {
     			attr_dev(span0, "aria-hidden", "");
     			attr_dev(span0, "class", span0_class_value = "absolute inset-0 bg-" + collect(/*customizedTargetColor*/ ctx[14], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-200\r\n                            opacity-50 rounded-full");
-    			add_location(span0, file$5, 327, 26, 10139);
+    			add_location(span0, file$5, 329, 26, 10163);
     			attr_dev(span1, "class", "relative");
-    			add_location(span1, file$5, 332, 26, 10440);
+    			add_location(span1, file$5, 334, 26, 10464);
     			attr_dev(span2, "class", span2_class_value = "relative inline-block px-3 py-1 font-semibold\r\n                          text-" + collect(/*customizedTargetColor*/ ctx[14], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-900\r\n                          leading-tight");
-    			add_location(span2, file$5, 322, 24, 9844);
+    			add_location(span2, file$5, 324, 24, 9868);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, span2, anchor);
@@ -5923,14 +5923,14 @@
     		block,
     		id: create_if_block_1$1.name,
     		type: "if",
-    		source: "(322:22) {#if customizedTargetColor}",
+    		source: "(324:22) {#if customizedTargetColor}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (336:28) {:else}
+    // (338:28) {:else}
     function create_else_block$1(ctx) {
     	let t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
     	let t;
@@ -5957,14 +5957,14 @@
     		block,
     		id: create_else_block$1.name,
     		type: "else",
-    		source: "(336:28) {:else}",
+    		source: "(338:28) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (334:28) {#if column.html}
+    // (336:28) {#if column.html}
     function create_if_block_2(ctx) {
     	let html_tag;
     	let raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
@@ -5994,14 +5994,14 @@
     		block,
     		id: create_if_block_2.name,
     		type: "if",
-    		source: "(334:28) {#if column.html}",
+    		source: "(336:28) {#if column.html}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (316:16) {#each columns as column, x}
+    // (318:16) {#each columns as column, x}
     function create_each_block_1(ctx) {
     	let td;
     	let show_if;
@@ -6031,7 +6031,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(td, "class", td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm");
-    			add_location(td, file$5, 316, 18, 9503);
+    			add_location(td, file$5, 318, 18, 9527);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, td, anchor);
@@ -6064,14 +6064,14 @@
     		block,
     		id: create_each_block_1.name,
     		type: "each",
-    		source: "(316:16) {#each columns as column, x}",
+    		source: "(318:16) {#each columns as column, x}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (311:12) {#each $paginated.paginatedRows as row, y}
+    // (313:12) {#each $paginated.paginatedRows as row, y}
     function create_each_block(ctx) {
     	let tr;
     	let t;
@@ -6115,7 +6115,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(tr, "class", tr_class_value = /*clickable*/ ctx[12] ? "clickable" : "");
-    			add_location(tr, file$5, 311, 14, 9293);
+    			add_location(tr, file$5, 313, 14, 9317);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, tr, anchor);
@@ -6174,14 +6174,14 @@
     		block,
     		id: create_each_block.name,
     		type: "each",
-    		source: "(311:12) {#each $paginated.paginatedRows as row, y}",
+    		source: "(313:12) {#each $paginated.paginatedRows as row, y}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (363:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r"              >
+    // (365:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r"              >
     function create_default_slot$2(ctx) {
     	let button0;
     	let t0;
@@ -6212,9 +6212,9 @@
     		},
     		h: function hydrate() {
     			attr_dev(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-l");
-    			add_location(button0, file$5, 373, 14, 12153);
+    			add_location(button0, file$5, 375, 14, 12177);
     			attr_dev(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n                font-semibold py-2 px-4 rounded-r");
-    			add_location(button1, file$5, 379, 14, 12368);
+    			add_location(button1, file$5, 381, 14, 12392);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, button0, anchor);
@@ -6234,7 +6234,7 @@
     		block,
     		id: create_default_slot$2.name,
     		type: "slot",
-    		source: "(363:12) <Paginate                bind:pageCount                marginPages=\\\"2\\\"                pageRange=\\\"4\\\"                bind:selected                containerClass=\\\"inline-flex mt-2 xs:mt-0\\\"                prevClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l\\\"                nextClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r\\\"              >",
+    		source: "(365:12) <Paginate                bind:pageCount                marginPages=\\\"2\\\"                pageRange=\\\"4\\\"                bind:selected                containerClass=\\\"inline-flex mt-2 xs:mt-0\\\"                prevClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l\\\"                nextClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r\\\"              >",
     		ctx
     	});
 
@@ -6523,54 +6523,54 @@
     		},
     		h: function hydrate() {
     			attr_dev(h2, "class", "text-2xl font-semibold leading-tight");
-    			add_location(h2, file$5, 241, 6, 6382);
-    			add_location(div0, file$5, 240, 4, 6369);
+    			add_location(h2, file$5, 243, 6, 6406);
+    			add_location(div0, file$5, 242, 4, 6393);
     			attr_dev(select, "class", "h-10 rounded-l border block w-full bg-white border-gray-400\r\n            border-dotted text-gray-700 py-2 px-2 leading-tight\r\n            focus:outline-none focus:bg-white focus:border-gray-500");
     			if (/*currentPerPage*/ ctx[5] === void 0) add_render_callback(() => /*select_change_handler*/ ctx[49].call(select));
-    			add_location(select, file$5, 246, 10, 6597);
+    			add_location(select, file$5, 248, 10, 6621);
     			attr_dev(div1, "class", "relative");
-    			add_location(div1, file$5, 245, 8, 6563);
+    			add_location(div1, file$5, 247, 8, 6587);
     			attr_dev(div2, "class", "flex flex-row mb-1 sm:mb-0");
-    			add_location(div2, file$5, 244, 6, 6513);
+    			add_location(div2, file$5, 246, 6, 6537);
     			attr_dev(path, "d", "M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z");
-    			add_location(path, file$5, 261, 12, 7288);
+    			add_location(path, file$5, 263, 12, 7312);
     			attr_dev(svg, "viewBox", "0 0 24 24");
     			attr_dev(svg, "class", "h-4 w-4 fill-current text-gray-500");
-    			add_location(svg, file$5, 260, 10, 7206);
+    			add_location(svg, file$5, 262, 10, 7230);
     			attr_dev(span0, "class", "h-full absolute inset-y-0 left-0 flex items-center pl-2");
-    			add_location(span0, file$5, 259, 8, 7124);
+    			add_location(span0, file$5, 261, 8, 7148);
     			attr_dev(input, "placeholder", "Search");
     			attr_dev(input, "type", "search");
     			attr_dev(input, "id", "search-input");
     			attr_dev(input, "class", "appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none");
-    			add_location(input, file$5, 267, 8, 7512);
+    			add_location(input, file$5, 269, 8, 7536);
     			attr_dev(div3, "class", "block relative");
-    			add_location(div3, file$5, 258, 6, 7086);
+    			add_location(div3, file$5, 260, 6, 7110);
     			attr_dev(button, "class", "text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold py-2 px-4 rounded");
-    			add_location(button, file$5, 280, 8, 8061);
+    			add_location(button, file$5, 282, 8, 8085);
     			attr_dev(div4, "class", "flex ml-auto");
-    			add_location(div4, file$5, 279, 6, 8025);
+    			add_location(div4, file$5, 281, 6, 8049);
     			attr_dev(div5, "class", "my-2 flex sm:flex-row flex-col");
-    			add_location(div5, file$5, 243, 4, 6461);
-    			add_location(tr, file$5, 293, 12, 8502);
-    			add_location(thead, file$5, 292, 10, 8481);
-    			add_location(tbody, file$5, 309, 10, 9214);
+    			add_location(div5, file$5, 245, 4, 6485);
+    			add_location(tr, file$5, 295, 12, 8526);
+    			add_location(thead, file$5, 294, 10, 8505);
+    			add_location(tbody, file$5, 311, 10, 9238);
     			attr_dev(table, "class", "min-w-full leading-normal");
-    			add_location(table, file$5, 291, 8, 8428);
+    			add_location(table, file$5, 293, 8, 8452);
     			attr_dev(span1, "class", "text-xs xs:text-sm text-gray-900");
-    			add_location(span1, file$5, 356, 10, 11350);
+    			add_location(span1, file$5, 358, 10, 11374);
     			attr_dev(div6, "class", "inline-flex mt-2 xs:mt-0");
-    			add_location(div6, file$5, 361, 10, 11629);
+    			add_location(div6, file$5, 363, 10, 11653);
     			attr_dev(div7, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row\r\n          items-center xs:justify-between ");
-    			add_location(div7, file$5, 352, 8, 11206);
+    			add_location(div7, file$5, 354, 8, 11230);
     			attr_dev(div8, "class", "inline-block min-w-full shadow rounded-lg overflow-hidden");
-    			add_location(div8, file$5, 290, 6, 8347);
+    			add_location(div8, file$5, 292, 6, 8371);
     			attr_dev(div9, "class", "-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto");
-    			add_location(div9, file$5, 289, 4, 8277);
+    			add_location(div9, file$5, 291, 4, 8301);
     			attr_dev(div10, "class", "py-8");
-    			add_location(div10, file$5, 239, 2, 6345);
+    			add_location(div10, file$5, 241, 2, 6369);
     			attr_dev(div11, "class", "container mx-auto px-4 sm:px-8");
-    			add_location(div11, file$5, 238, 0, 6297);
+    			add_location(div11, file$5, 240, 0, 6321);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div11, anchor);
@@ -6832,6 +6832,7 @@
     	let { paginatedRows = [] } = $$props;
     	let { paged = { paginate } } = $$props;
     	let { getList = null } = $$props;
+    	console.log(rows);
     	const dispatch = createEventDispatcher();
     	const isServerProcess = process === "server";
 
@@ -13940,129 +13941,9 @@
     }
 
     /* src\routes\Orders.svelte generated by Svelte v3.23.0 */
-
-    const { console: console_1$2 } = globals;
     const file$e = "src\\routes\\Orders.svelte";
 
-    // (175:0) {:catch error}
-    function create_catch_block(ctx) {
-    	let t_value = console.log(/*error*/ ctx[20]) + "";
-    	let t;
-
-    	const block = {
-    		c: function create() {
-    			t = text(t_value);
-    		},
-    		l: function claim(nodes) {
-    			t = claim_text(nodes, t_value);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, t, anchor);
-    		},
-    		p: function update(ctx, dirty) {
-    			if (dirty & /*fetchOrders*/ 1 && t_value !== (t_value = console.log(/*error*/ ctx[20]) + "")) set_data_dev(t, t_value);
-    		},
-    		i: noop,
-    		o: noop,
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(t);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_catch_block.name,
-    		type: "catch",
-    		source: "(175:0) {:catch error}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (148:0) {:then data}
-    function create_then_block(ctx) {
-    	let current_block_type_index;
-    	let if_block;
-    	let if_block_anchor;
-    	let current;
-    	const if_block_creators = [create_if_block$6, create_else_block$4];
-    	const if_blocks = [];
-
-    	function select_block_type(ctx, dirty) {
-    		if (!/*showEditForm*/ ctx[1]) return 0;
-    		return 1;
-    	}
-
-    	current_block_type_index = select_block_type(ctx);
-    	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
-
-    	const block = {
-    		c: function create() {
-    			if_block.c();
-    			if_block_anchor = empty();
-    		},
-    		l: function claim(nodes) {
-    			if_block.l(nodes);
-    			if_block_anchor = empty();
-    		},
-    		m: function mount(target, anchor) {
-    			if_blocks[current_block_type_index].m(target, anchor);
-    			insert_dev(target, if_block_anchor, anchor);
-    			current = true;
-    		},
-    		p: function update(ctx, dirty) {
-    			let previous_block_index = current_block_type_index;
-    			current_block_type_index = select_block_type(ctx);
-
-    			if (current_block_type_index === previous_block_index) {
-    				if_blocks[current_block_type_index].p(ctx, dirty);
-    			} else {
-    				group_outros();
-
-    				transition_out(if_blocks[previous_block_index], 1, 1, () => {
-    					if_blocks[previous_block_index] = null;
-    				});
-
-    				check_outros();
-    				if_block = if_blocks[current_block_type_index];
-
-    				if (!if_block) {
-    					if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
-    					if_block.c();
-    				}
-
-    				transition_in(if_block, 1);
-    				if_block.m(if_block_anchor.parentNode, if_block_anchor);
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			transition_in(if_block);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			transition_out(if_block);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if_blocks[current_block_type_index].d(detaching);
-    			if (detaching) detach_dev(if_block_anchor);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_then_block.name,
-    		type: "then",
-    		source: "(148:0) {:then data}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (162:2) {:else}
+    // (160:0) {:else}
     function create_else_block$4(ctx) {
     	let div;
     	let updating_orderName;
@@ -14074,48 +13955,48 @@
     	let current;
 
     	function form_orderName_binding(value) {
-    		/*form_orderName_binding*/ ctx[14].call(null, value);
+    		/*form_orderName_binding*/ ctx[15].call(null, value);
     	}
 
     	function form_price_binding(value) {
-    		/*form_price_binding*/ ctx[15].call(null, value);
+    		/*form_price_binding*/ ctx[16].call(null, value);
     	}
 
     	function form_selectedClient_binding(value) {
-    		/*form_selectedClient_binding*/ ctx[16].call(null, value);
+    		/*form_selectedClient_binding*/ ctx[17].call(null, value);
     	}
 
     	function form_selectedVendor_binding(value) {
-    		/*form_selectedVendor_binding*/ ctx[17].call(null, value);
+    		/*form_selectedVendor_binding*/ ctx[18].call(null, value);
     	}
 
     	function form_rush_binding(value) {
-    		/*form_rush_binding*/ ctx[18].call(null, value);
+    		/*form_rush_binding*/ ctx[19].call(null, value);
     	}
 
     	let form_props = {
-    		cancel: /*cancel*/ ctx[10],
-    		submit: /*submit*/ ctx[9]
+    		cancel: /*cancel*/ ctx[11],
+    		submit: /*submit*/ ctx[10]
     	};
 
-    	if (/*orderName*/ ctx[2] !== void 0) {
-    		form_props.orderName = /*orderName*/ ctx[2];
+    	if (/*orderName*/ ctx[3] !== void 0) {
+    		form_props.orderName = /*orderName*/ ctx[3];
     	}
 
-    	if (/*price*/ ctx[3] !== void 0) {
-    		form_props.price = /*price*/ ctx[3];
+    	if (/*price*/ ctx[4] !== void 0) {
+    		form_props.price = /*price*/ ctx[4];
     	}
 
-    	if (/*selectedClient*/ ctx[4] !== void 0) {
-    		form_props.selectedClient = /*selectedClient*/ ctx[4];
+    	if (/*selectedClient*/ ctx[5] !== void 0) {
+    		form_props.selectedClient = /*selectedClient*/ ctx[5];
     	}
 
-    	if (/*selectedVendor*/ ctx[5] !== void 0) {
-    		form_props.selectedVendor = /*selectedVendor*/ ctx[5];
+    	if (/*selectedVendor*/ ctx[6] !== void 0) {
+    		form_props.selectedVendor = /*selectedVendor*/ ctx[6];
     	}
 
-    	if (/*rush*/ ctx[6] !== void 0) {
-    		form_props.rush = /*rush*/ ctx[6];
+    	if (/*rush*/ ctx[7] !== void 0) {
+    		form_props.rush = /*rush*/ ctx[7];
     	}
 
     	const form = new OrderEditForm({ props: form_props, $$inline: true });
@@ -14139,7 +14020,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$e, 162, 4, 3964);
+    			add_location(div, file$e, 160, 2, 3918);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -14149,33 +14030,33 @@
     		p: function update(ctx, dirty) {
     			const form_changes = {};
 
-    			if (!updating_orderName && dirty & /*orderName*/ 4) {
+    			if (!updating_orderName && dirty & /*orderName*/ 8) {
     				updating_orderName = true;
-    				form_changes.orderName = /*orderName*/ ctx[2];
+    				form_changes.orderName = /*orderName*/ ctx[3];
     				add_flush_callback(() => updating_orderName = false);
     			}
 
-    			if (!updating_price && dirty & /*price*/ 8) {
+    			if (!updating_price && dirty & /*price*/ 16) {
     				updating_price = true;
-    				form_changes.price = /*price*/ ctx[3];
+    				form_changes.price = /*price*/ ctx[4];
     				add_flush_callback(() => updating_price = false);
     			}
 
-    			if (!updating_selectedClient && dirty & /*selectedClient*/ 16) {
+    			if (!updating_selectedClient && dirty & /*selectedClient*/ 32) {
     				updating_selectedClient = true;
-    				form_changes.selectedClient = /*selectedClient*/ ctx[4];
+    				form_changes.selectedClient = /*selectedClient*/ ctx[5];
     				add_flush_callback(() => updating_selectedClient = false);
     			}
 
-    			if (!updating_selectedVendor && dirty & /*selectedVendor*/ 32) {
+    			if (!updating_selectedVendor && dirty & /*selectedVendor*/ 64) {
     				updating_selectedVendor = true;
-    				form_changes.selectedVendor = /*selectedVendor*/ ctx[5];
+    				form_changes.selectedVendor = /*selectedVendor*/ ctx[6];
     				add_flush_callback(() => updating_selectedVendor = false);
     			}
 
-    			if (!updating_rush && dirty & /*rush*/ 64) {
+    			if (!updating_rush && dirty & /*rush*/ 128) {
     				updating_rush = true;
-    				form_changes.rush = /*rush*/ ctx[6];
+    				form_changes.rush = /*rush*/ ctx[7];
     				add_flush_callback(() => updating_rush = false);
     			}
 
@@ -14209,14 +14090,14 @@
     		block,
     		id: create_else_block$4.name,
     		type: "else",
-    		source: "(162:2) {:else}",
+    		source: "(160:0) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (149:2) {#if !showEditForm}
+    // (147:0) {#if !showEditForm}
     function create_if_block$6(ctx) {
     	let div;
     	let div_transition;
@@ -14224,11 +14105,11 @@
 
     	const datatable = new DataTable({
     			props: {
-    				rows: /*data*/ ctx[19],
+    				rows: /*ordersData*/ ctx[0],
     				title: "Orders",
-    				columns: /*columndata*/ ctx[12],
+    				columns: /*columndata*/ ctx[13],
     				process: "local",
-    				sortable: /*sortable*/ ctx[7],
+    				sortable: /*sortable*/ ctx[8],
     				columnToCustomize: "stat",
     				customizedTargetColor: {
     					Pending: "orange",
@@ -14239,7 +14120,7 @@
     			$$inline: true
     		});
 
-    	datatable.$on("row-click", /*handleRowClick*/ ctx[11]);
+    	datatable.$on("row-click", /*handleRowClick*/ ctx[12]);
 
     	const block = {
     		c: function create() {
@@ -14255,7 +14136,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$e, 149, 4, 3576);
+    			add_location(div, file$e, 147, 2, 3550);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -14264,7 +14145,7 @@
     		},
     		p: function update(ctx, dirty) {
     			const datatable_changes = {};
-    			if (dirty & /*fetchOrders*/ 1) datatable_changes.rows = /*data*/ ctx[19];
+    			if (dirty & /*ordersData*/ 1) datatable_changes.rows = /*ordersData*/ ctx[0];
     			datatable.$set(datatable_changes);
     		},
     		i: function intro(local) {
@@ -14295,43 +14176,96 @@
     		block,
     		id: create_if_block$6.name,
     		type: "if",
-    		source: "(149:2) {#if !showEditForm}",
+    		source: "(147:0) {#if !showEditForm}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (146:20)     <h1>...waiting</h1>  {:then data}
-    function create_pending_block(ctx) {
-    	let h1;
+    // (178:0) {:catch error}
+    function create_catch_block(ctx) {
+    	let p;
     	let t;
 
     	const block = {
     		c: function create() {
-    			h1 = element("h1");
+    			p = element("p");
+    			t = text("An error occurred!");
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			p = claim_element(nodes, "P", {});
+    			var p_nodes = children(p);
+    			t = claim_text(p_nodes, "An error occurred!");
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			add_location(p, file$e, 178, 2, 4222);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_catch_block.name,
+    		type: "catch",
+    		source: "(178:0) {:catch error}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (176:0) {:then data}
+    function create_then_block(ctx) {
+    	const block = { c: noop, l: noop, m: noop, d: noop };
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_then_block.name,
+    		type: "then",
+    		source: "(176:0) {:then data}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (174:20)     <p>...waiting</p>  {:then data}
+    function create_pending_block(ctx) {
+    	let p;
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			p = element("p");
     			t = text("...waiting");
     			this.h();
     		},
     		l: function claim(nodes) {
-    			h1 = claim_element(nodes, "H1", {});
-    			var h1_nodes = children(h1);
-    			t = claim_text(h1_nodes, "...waiting");
-    			h1_nodes.forEach(detach_dev);
+    			p = claim_element(nodes, "P", {});
+    			var p_nodes = children(p);
+    			t = claim_text(p_nodes, "...waiting");
+    			p_nodes.forEach(detach_dev);
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(h1, file$e, 146, 2, 3514);
+    			add_location(p, file$e, 174, 2, 4169);
     		},
     		m: function mount(target, anchor) {
-    			insert_dev(target, h1, anchor);
-    			append_dev(h1, t);
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
     		},
-    		p: noop,
-    		i: noop,
-    		o: noop,
     		d: function destroy(detaching) {
-    			if (detaching) detach_dev(h1);
+    			if (detaching) detach_dev(p);
     		}
     	};
 
@@ -14339,7 +14273,7 @@
     		block,
     		id: create_pending_block.name,
     		type: "pending",
-    		source: "(146:20)     <h1>...waiting</h1>  {:then data}",
+    		source: "(174:20)     <p>...waiting</p>  {:then data}",
     		ctx
     	});
 
@@ -14347,13 +14281,26 @@
     }
 
     function create_fragment$i(ctx) {
-    	let t;
+    	let t0;
+    	let current_block_type_index;
+    	let if_block;
+    	let t1;
     	let await_block_anchor;
     	let promise;
     	let current;
     	let mounted;
     	let dispose;
     	const tailwindcss = new Tailwindcss({ $$inline: true });
+    	const if_block_creators = [create_if_block$6, create_else_block$4];
+    	const if_blocks = [];
+
+    	function select_block_type(ctx, dirty) {
+    		if (!/*showEditForm*/ ctx[2]) return 0;
+    		return 1;
+    	}
+
+    	current_block_type_index = select_block_type(ctx);
+    	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
 
     	let info = {
     		ctx,
@@ -14362,29 +14309,34 @@
     		pending: create_pending_block,
     		then: create_then_block,
     		catch: create_catch_block,
-    		value: 19,
-    		error: 20,
-    		blocks: [,,,]
+    		value: 20,
+    		error: 21
     	};
 
-    	handle_promise(promise = /*fetchOrders*/ ctx[0], info);
+    	handle_promise(promise = /*fetchOrders*/ ctx[1], info);
 
     	const block = {
     		c: function create() {
     			create_component(tailwindcss.$$.fragment);
-    			t = space();
+    			t0 = space();
+    			if_block.c();
+    			t1 = space();
     			await_block_anchor = empty();
     			info.block.c();
     		},
     		l: function claim(nodes) {
     			claim_component(tailwindcss.$$.fragment, nodes);
-    			t = claim_space(nodes);
+    			t0 = claim_space(nodes);
+    			if_block.l(nodes);
+    			t1 = claim_space(nodes);
     			await_block_anchor = empty();
     			info.block.l(nodes);
     		},
     		m: function mount(target, anchor) {
     			mount_component(tailwindcss, target, anchor);
-    			insert_dev(target, t, anchor);
+    			insert_dev(target, t0, anchor);
+    			if_blocks[current_block_type_index].m(target, anchor);
+    			insert_dev(target, t1, anchor);
     			insert_dev(target, await_block_anchor, anchor);
     			info.block.m(target, info.anchor = anchor);
     			info.mount = () => await_block_anchor.parentNode;
@@ -14392,39 +14344,55 @@
     			current = true;
 
     			if (!mounted) {
-    				dispose = listen_dev(window, "keydown", /*handleKeydown*/ ctx[8], false, false, false);
+    				dispose = listen_dev(window, "keydown", /*handleKeydown*/ ctx[9], false, false, false);
     				mounted = true;
     			}
     		},
     		p: function update(new_ctx, [dirty]) {
     			ctx = new_ctx;
-    			info.ctx = ctx;
+    			let previous_block_index = current_block_type_index;
+    			current_block_type_index = select_block_type(ctx);
 
-    			if (dirty & /*fetchOrders*/ 1 && promise !== (promise = /*fetchOrders*/ ctx[0]) && handle_promise(promise, info)) ; else {
-    				const child_ctx = ctx.slice();
-    				child_ctx[19] = info.resolved;
-    				info.block.p(child_ctx, dirty);
+    			if (current_block_type_index === previous_block_index) {
+    				if_blocks[current_block_type_index].p(ctx, dirty);
+    			} else {
+    				group_outros();
+
+    				transition_out(if_blocks[previous_block_index], 1, 1, () => {
+    					if_blocks[previous_block_index] = null;
+    				});
+
+    				check_outros();
+    				if_block = if_blocks[current_block_type_index];
+
+    				if (!if_block) {
+    					if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
+    					if_block.c();
+    				}
+
+    				transition_in(if_block, 1);
+    				if_block.m(t1.parentNode, t1);
     			}
+
+    			info.ctx = ctx;
+    			dirty & /*fetchOrders*/ 2 && promise !== (promise = /*fetchOrders*/ ctx[1]) && handle_promise(promise, info);
     		},
     		i: function intro(local) {
     			if (current) return;
     			transition_in(tailwindcss.$$.fragment, local);
-    			transition_in(info.block);
+    			transition_in(if_block);
     			current = true;
     		},
     		o: function outro(local) {
     			transition_out(tailwindcss.$$.fragment, local);
-
-    			for (let i = 0; i < 3; i += 1) {
-    				const block = info.blocks[i];
-    				transition_out(block);
-    			}
-
+    			transition_out(if_block);
     			current = false;
     		},
     		d: function destroy(detaching) {
     			destroy_component(tailwindcss, detaching);
-    			if (detaching) detach_dev(t);
+    			if (detaching) detach_dev(t0);
+    			if_blocks[current_block_type_index].d(detaching);
+    			if (detaching) detach_dev(t1);
     			if (detaching) detach_dev(await_block_anchor);
     			info.block.d(detaching);
     			info.token = null;
@@ -14446,10 +14414,13 @@
     }
 
     function instance$i($$self, $$props, $$invalidate) {
+    	let ordersData;
+
     	const getData = () => {
     		return (async () => {
     			const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
-    			return response;
+    			$$invalidate(0, ordersData = response);
+    			return ordersData;
     		})();
     	};
 
@@ -14462,7 +14433,7 @@
     		}
 
     		if (e.key === "a" && e.altKey) {
-    			$$invalidate(1, showEditForm = true);
+    			$$invalidate(2, showEditForm = true);
     		}
     	};
 
@@ -14492,29 +14463,27 @@
     	let selectedClient;
     	let selectedVendor;
     	let rush;
-    	let cancel = () => $$invalidate(1, showEditForm = false);
+    	let cancel = () => $$invalidate(2, showEditForm = false);
 
     	const handleRowClick = e => {
     		if (e.detail.target.name === "editOrderBtn") {
-    			$$invalidate(2, orderName = e.detail.row.name);
-    			$$invalidate(3, price = e.detail.row.price);
+    			$$invalidate(3, orderName = e.detail.row.name);
+    			$$invalidate(4, price = e.detail.row.price);
 
-    			$$invalidate(4, selectedClient = {
+    			$$invalidate(5, selectedClient = {
     				value: e.detail.row.clientid,
     				label: e.detail.row.clientname
     			});
 
-    			$$invalidate(5, selectedVendor = {
+    			$$invalidate(6, selectedVendor = {
     				value: e.detail.row.vendorid,
     				label: e.detail.row.vendorname
     			});
 
-    			$$invalidate(1, showEditForm = true);
+    			$$invalidate(2, showEditForm = true);
     		}
 
-    		if (e.detail.target.name === "statusChangeBtn") {
-    			$$invalidate(0, fetchOrders = getData());
-    		}
+    		if (e.detail.target.name === "statusChangeBtn") $$invalidate(1, fetchOrders = getData());
     	};
 
     	let columndata = [
@@ -14578,7 +14547,7 @@
     	const writable_props = [];
 
     	Object.keys($$props).forEach(key => {
-    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console_1$2.warn(`<Orders> was created with unknown prop '${key}'`);
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Orders> was created with unknown prop '${key}'`);
     	});
 
     	let { $$slots = {}, $$scope } = $$props;
@@ -14586,27 +14555,27 @@
 
     	function form_orderName_binding(value) {
     		orderName = value;
-    		$$invalidate(2, orderName);
+    		$$invalidate(3, orderName);
     	}
 
     	function form_price_binding(value) {
     		price = value;
-    		$$invalidate(3, price);
+    		$$invalidate(4, price);
     	}
 
     	function form_selectedClient_binding(value) {
     		selectedClient = value;
-    		$$invalidate(4, selectedClient);
+    		$$invalidate(5, selectedClient);
     	}
 
     	function form_selectedVendor_binding(value) {
     		selectedVendor = value;
-    		$$invalidate(5, selectedVendor);
+    		$$invalidate(6, selectedVendor);
     	}
 
     	function form_rush_binding(value) {
     		rush = value;
-    		$$invalidate(6, rush);
+    		$$invalidate(7, rush);
     	}
 
     	$$self.$capture_state = () => ({
@@ -14614,6 +14583,7 @@
     		Datatable: DataTable,
     		Form: OrderEditForm,
     		slide,
+    		ordersData,
     		getData,
     		fetchOrders,
     		sortable,
@@ -14631,17 +14601,18 @@
     	});
 
     	$$self.$inject_state = $$props => {
-    		if ("fetchOrders" in $$props) $$invalidate(0, fetchOrders = $$props.fetchOrders);
-    		if ("sortable" in $$props) $$invalidate(7, sortable = $$props.sortable);
-    		if ("submit" in $$props) $$invalidate(9, submit = $$props.submit);
-    		if ("showEditForm" in $$props) $$invalidate(1, showEditForm = $$props.showEditForm);
-    		if ("orderName" in $$props) $$invalidate(2, orderName = $$props.orderName);
-    		if ("price" in $$props) $$invalidate(3, price = $$props.price);
-    		if ("selectedClient" in $$props) $$invalidate(4, selectedClient = $$props.selectedClient);
-    		if ("selectedVendor" in $$props) $$invalidate(5, selectedVendor = $$props.selectedVendor);
-    		if ("rush" in $$props) $$invalidate(6, rush = $$props.rush);
-    		if ("cancel" in $$props) $$invalidate(10, cancel = $$props.cancel);
-    		if ("columndata" in $$props) $$invalidate(12, columndata = $$props.columndata);
+    		if ("ordersData" in $$props) $$invalidate(0, ordersData = $$props.ordersData);
+    		if ("fetchOrders" in $$props) $$invalidate(1, fetchOrders = $$props.fetchOrders);
+    		if ("sortable" in $$props) $$invalidate(8, sortable = $$props.sortable);
+    		if ("submit" in $$props) $$invalidate(10, submit = $$props.submit);
+    		if ("showEditForm" in $$props) $$invalidate(2, showEditForm = $$props.showEditForm);
+    		if ("orderName" in $$props) $$invalidate(3, orderName = $$props.orderName);
+    		if ("price" in $$props) $$invalidate(4, price = $$props.price);
+    		if ("selectedClient" in $$props) $$invalidate(5, selectedClient = $$props.selectedClient);
+    		if ("selectedVendor" in $$props) $$invalidate(6, selectedVendor = $$props.selectedVendor);
+    		if ("rush" in $$props) $$invalidate(7, rush = $$props.rush);
+    		if ("cancel" in $$props) $$invalidate(11, cancel = $$props.cancel);
+    		if ("columndata" in $$props) $$invalidate(13, columndata = $$props.columndata);
     	};
 
     	if ($$props && "$$inject" in $$props) {
@@ -14649,6 +14620,7 @@
     	}
 
     	return [
+    		ordersData,
     		fetchOrders,
     		showEditForm,
     		orderName,

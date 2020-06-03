@@ -5,12 +5,15 @@
   import Form from "../components/forms/OrderEditForm.svelte";
   import { slide } from "svelte/transition";
 
+  let ordersData;
+
   const getData = () => {
     return (async () => {
       const response = await fetch("http://localhost/doc-api/order/read")
         .then(response => response.json())
         .then(json => json);
-      return response;
+      ordersData = response;
+      return ordersData;
     })();
   };
 
@@ -71,9 +74,7 @@
       };
       showEditForm = true;
     }
-    if (e.detail.target.name === "statusChangeBtn") {
-      fetchOrders = getData();
-    }
+    if (e.detail.target.name === "statusChangeBtn") fetchOrders = getData();
   };
 
   let columndata = [
@@ -143,37 +144,39 @@
 
 <Tailwindcss />
 
+{#if !showEditForm}
+  <div transition:slide="{{ duration: 100 }}">
+    <Datatable
+      rows="{ordersData}"
+      title="Orders"
+      columns="{columndata}"
+      process="local"
+      {sortable}
+      on:row-click="{handleRowClick}"
+      columnToCustomize="stat"
+      customizedTargetColor="{{ Pending: 'orange', Done: 'green', Overdue: 'red' }}"
+    />
+  </div>
+{:else}
+  <div transition:slide="{{ duration: 100 }}">
+    <Form
+      {cancel}
+      bind:orderName
+      bind:price
+      bind:selectedClient
+      bind:selectedVendor
+      bind:rush
+      {submit}
+    />
+  </div>
+{/if}
+
 {#await fetchOrders}
-  <h1>...waiting</h1>
+  <p>...waiting</p>
 {:then data}
-  {#if !showEditForm}
-    <div transition:slide="{{ duration: 100 }}">
-      <Datatable
-        rows="{data}"
-        title="Orders"
-        columns="{columndata}"
-        process="local"
-        {sortable}
-        on:row-click="{handleRowClick}"
-        columnToCustomize="stat"
-        customizedTargetColor="{{ Pending: 'orange', Done: 'green', Overdue: 'red' }}"
-      />
-    </div>
-  {:else}
-    <div transition:slide="{{ duration: 100 }}">
-      <Form
-        {cancel}
-        bind:orderName
-        bind:price
-        bind:selectedClient
-        bind:selectedVendor
-        bind:rush
-        {submit}
-      />
-    </div>
-  {/if}
+
 {:catch error}
-  {console.log(error)}
+  <p>An error occurred!</p>
 {/await}
 
 <svelte:window on:keydown="{handleKeydown}" />
