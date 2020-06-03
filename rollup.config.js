@@ -5,6 +5,8 @@ import livereload from "rollup-plugin-livereload";
 import { terser } from "rollup-plugin-terser";
 import sveltePreprocess from "svelte-preprocess";
 
+import replace from '@rollup/plugin-replace';
+
 const isDev = Boolean(process.env.ROLLUP_WATCH);
 
 export default [
@@ -18,6 +20,9 @@ export default [
       file: "public/bundle.js",
     },
     plugins: [
+      replace({
+        "process.env.NODE_ENV": process.env.NODE_ENV,
+      }),
       svelte({
         hydratable: true,
         preprocess: sveltePreprocess({ postcss: true }),

@@ -1,7 +1,7 @@
 <script>
   import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
-  // import data from "../components/datatable/data/data.js";
+  import { Circle2 } from "svelte-loading-spinners";
   import Form from "../components/forms/OrderEditForm.svelte";
   import { slide } from "svelte/transition";
 
@@ -144,39 +144,44 @@
 
 <Tailwindcss />
 
-{#if !showEditForm}
-  <div transition:slide="{{ duration: 100 }}">
-    <Datatable
-      rows="{ordersData}"
-      title="Orders"
-      columns="{columndata}"
-      process="local"
-      {sortable}
-      on:row-click="{handleRowClick}"
-      columnToCustomize="stat"
-      customizedTargetColor="{{ Pending: 'orange', Done: 'green', Overdue: 'red' }}"
-    />
-  </div>
-{:else}
-  <div transition:slide="{{ duration: 100 }}">
-    <Form
-      {cancel}
-      bind:orderName
-      bind:price
-      bind:selectedClient
-      bind:selectedVendor
-      bind:rush
-      {submit}
-    />
-  </div>
-{/if}
+<div>
+  {#await fetchOrders}
+    <div class="flex flex-wrap absolute top-2 right-0">
+      <div class="px-4 py-10 m-2">
+        <Circle2 />
+      </div>
+    </div>
+  {:then data}
 
-{#await fetchOrders}
-  <p>...waiting</p>
-{:then data}
+  {:catch error}
+    <p>An error occurred!</p>
+  {/await}
 
-{:catch error}
-  <p>An error occurred!</p>
-{/await}
-
+  {#if !showEditForm}
+    <div transition:slide="{{ duration: 100 }}">
+      <Datatable
+        rows="{ordersData}"
+        title="Orders"
+        columns="{columndata}"
+        process="local"
+        {sortable}
+        on:row-click="{handleRowClick}"
+        columnToCustomize="stat"
+        customizedTargetColor="{{ Pending: 'orange', Done: 'green', Overdue: 'red' }}"
+      />
+    </div>
+  {:else}
+    <div transition:slide="{{ duration: 100 }}">
+      <Form
+        {cancel}
+        bind:orderName
+        bind:price
+        bind:selectedClient
+        bind:selectedVendor
+        bind:rush
+        {submit}
+      />
+    </div>
+  {/if}
+</div>
 <svelte:window on:keydown="{handleKeydown}" />

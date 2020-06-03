@@ -21,6 +21,9 @@
   export let searchInputRef = null;
   export let searchInput = "";
 
+  export let customizedTargetColor;
+  export let columnToCustomize;
+
   export let sortable = true;
   export let sortColumn = -1;
   export let sortIndex = -1;
@@ -320,6 +323,7 @@
                     class="px-2 py-1 border-b {column.numeric ? 'hidden numeric' : ''}
                     border-gray-200 bg-white text-sm"
                   >
+                    <!-- {console.log(columnToCustomize)} -->
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
                         <span
