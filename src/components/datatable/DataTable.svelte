@@ -5,7 +5,7 @@
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
-  import { collect, exportExcel, print } from "./data-grid";
+  import { collect, exportExcel, print, extractContent } from "./data-grid";
 
   import { immerStore } from "./stores";
 
@@ -18,6 +18,9 @@
   export let searching = false;
   export let searchInputRef = null;
   export let searchInput = "";
+
+  export let customizedTargetColor;
+  export let columnToCustomize;
 
   export let sortable = true;
   export let sortColumn = -1;
@@ -318,11 +321,33 @@
                     class="px-2 py-1 border-b {column.numeric ? 'hidden numeric' : ''}
                     border-gray-200 bg-white text-sm"
                   >
-                    <p class="text-gray-900 whitespace-no-wrap">
-                      {#if column.html}
-                        {@html collect(row, column.field)}
-                      {:else}{collect(row, column.field)}{/if}
-                    </p>
+                    <!-- {console.log(columnToCustomize)} -->
+                    {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
+                      {#if customizedTargetColor}
+                        <span
+                          class="relative inline-block px-3 py-1 font-semibold
+                          text-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-900
+                          leading-tight"
+                        >
+                          <span
+                            aria-hidden
+                            class="absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200
+                            opacity-50 rounded-full"
+                          ></span>
+                          <span class="relative">
+                            {#if column.html}
+                              {@html collect(row, column.field)}
+                            {:else}{collect(row, column.field)}{/if}
+                          </span>
+                        </span>
+                      {/if}
+                    {:else}
+                      <p class="text-gray-900 whitespace-no-wrap">
+                        {#if column.html}
+                          {@html collect(row, column.field)}
+                        {:else}{collect(row, column.field)}{/if}
+                      </p>
+                    {/if}
                   </td>
                 {/each}
               </tr>

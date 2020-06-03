@@ -3307,9 +3307,9 @@
         var result = obj;
         const splitter = selector.split('.');
 
-        for (let i = 0; i < splitter.length; i++){
+        for (let i = 0; i < splitter.length; i++) {
             if (result == undefined)
-                return undefined;                
+                return undefined;
             result = result[splitter[i]];
         }
 
@@ -3317,12 +3317,18 @@
     }
 
     function collect(obj, field) {
-        if (typeof(field) === 'function')
+        if (typeof (field) === 'function')
             return field(obj);
-        else if (typeof(field) === 'string')
+        else if (typeof (field) === 'string')
             return dig(obj, field);
         else
             return undefined;
+    }
+
+    function extractContent(htmlString) {
+        var span = document.createElement('span');
+        span.innerHTML = htmlString;
+        return span.textContent || span.innerText;
     }
 
     function getPaged(props, pred, paginated) {
@@ -4143,7 +4149,7 @@
 
     var configDefaults = {
       useProxies: typeof Proxy !== "undefined" && typeof Reflect !== "undefined",
-      autoFreeze: typeof process !== "undefined" ? process.env.NODE_ENV !== "production" : verifyMinified.name === "verifyMinified",
+      autoFreeze: typeof process !== "undefined" ? undefined !== "production" : verifyMinified.name === "verifyMinified",
       onAssign: null,
       onDelete: null,
       onCopy: null
@@ -4554,36 +4560,36 @@
 
     function get_each_context_1(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[57] = list[i];
-    	child_ctx[59] = i;
+    	child_ctx[59] = list[i];
+    	child_ctx[61] = i;
     	return child_ctx;
     }
 
     function get_each_context(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[54] = list[i];
-    	child_ctx[56] = i;
+    	child_ctx[56] = list[i];
+    	child_ctx[58] = i;
     	return child_ctx;
     }
 
     function get_each_context_2(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[57] = list[i];
-    	child_ctx[59] = i;
+    	child_ctx[59] = list[i];
+    	child_ctx[61] = i;
     	return child_ctx;
     }
 
     function get_each_context_3(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[61] = list[i];
-    	child_ctx[59] = i;
+    	child_ctx[63] = list[i];
+    	child_ctx[61] = i;
     	return child_ctx;
     }
 
-    // (252:12) {#each perPageOptions as option, x}
+    // (255:12) {#each perPageOptions as option, x}
     function create_each_block_3(ctx) {
     	let option;
-    	let t_value = (/*option*/ ctx[61] === -1 ? "All" : /*option*/ ctx[61]) + "";
+    	let t_value = (/*option*/ ctx[63] === -1 ? "All" : /*option*/ ctx[63]) + "";
     	let t;
     	let option_value_value;
 
@@ -4601,7 +4607,7 @@
     			this.h();
     		},
     		h() {
-    			option.__value = option_value_value = /*option*/ ctx[61];
+    			option.__value = option_value_value = /*option*/ ctx[63];
     			option.value = option.__value;
     		},
     		m(target, anchor) {
@@ -4609,9 +4615,9 @@
     			append(option, t);
     		},
     		p(ctx, dirty) {
-    			if (dirty[0] & /*perPageOptions*/ 64 && t_value !== (t_value = (/*option*/ ctx[61] === -1 ? "All" : /*option*/ ctx[61]) + "")) set_data(t, t_value);
+    			if (dirty[0] & /*perPageOptions*/ 64 && t_value !== (t_value = (/*option*/ ctx[63] === -1 ? "All" : /*option*/ ctx[63]) + "")) set_data(t, t_value);
 
-    			if (dirty[0] & /*perPageOptions*/ 64 && option_value_value !== (option_value_value = /*option*/ ctx[61])) {
+    			if (dirty[0] & /*perPageOptions*/ 64 && option_value_value !== (option_value_value = /*option*/ ctx[63])) {
     				option.__value = option_value_value;
     			}
 
@@ -4623,10 +4629,10 @@
     	};
     }
 
-    // (294:14) {#each columns as column, x}
+    // (297:14) {#each columns as column, x}
     function create_each_block_2(ctx) {
     	let th;
-    	let t0_value = /*column*/ ctx[57].label + "";
+    	let t0_value = /*column*/ ctx[59].label + "";
     	let t0;
     	let t1;
     	let th_class_value;
@@ -4634,7 +4640,7 @@
     	let dispose;
 
     	function click_handler(...args) {
-    		return /*click_handler*/ ctx[50](/*x*/ ctx[59], ...args);
+    		return /*click_handler*/ ctx[52](/*x*/ ctx[61], ...args);
     	}
 
     	return {
@@ -4653,14 +4659,14 @@
     			this.h();
     		},
     		h() {
-    			attr(th, "class", th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
+    			attr(th, "class", th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[61]
     			? /*sortType*/ ctx[4] === "desc"
     				? "sorting-desc"
     				: "sorting-asc"
-    			: "") + "\r\n                  " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"));
+    			: "") + "\r\n                  " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"));
 
-    			set_style(th, "width", /*column*/ ctx[57].width
-    			? /*column*/ ctx[57].width
+    			set_style(th, "width", /*column*/ ctx[59].width
+    			? /*column*/ ctx[59].width
     			: "auto");
     		},
     		m(target, anchor) {
@@ -4675,19 +4681,19 @@
     		},
     		p(new_ctx, dirty) {
     			ctx = new_ctx;
-    			if (dirty[0] & /*columns*/ 8192 && t0_value !== (t0_value = /*column*/ ctx[57].label + "")) set_data(t0, t0_value);
+    			if (dirty[0] & /*columns*/ 32768 && t0_value !== (t0_value = /*column*/ ctx[59].label + "")) set_data(t0, t0_value);
 
-    			if (dirty[0] & /*sortable, sortColumn, sortType, columns*/ 8220 && th_class_value !== (th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[59]
+    			if (dirty[0] & /*sortable, sortColumn, sortType, columns*/ 32796 && th_class_value !== (th_class_value = "" + ((/*sortable*/ ctx[2] ? "sorting " : "") + "\r\n                  " + (/*sortColumn*/ ctx[3] === /*x*/ ctx[61]
     			? /*sortType*/ ctx[4] === "desc"
     				? "sorting-desc"
     				: "sorting-asc"
-    			: "") + "\r\n                  " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"))) {
+    			: "") + "\r\n                  " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + " px-5 py-3 border-b-2\r\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\r\n                  text-gray-600 uppercase tracking-wider"))) {
     				attr(th, "class", th_class_value);
     			}
 
-    			if (dirty[0] & /*columns*/ 8192) {
-    				set_style(th, "width", /*column*/ ctx[57].width
-    				? /*column*/ ctx[57].width
+    			if (dirty[0] & /*columns*/ 32768) {
+    				set_style(th, "width", /*column*/ ctx[59].width
+    				? /*column*/ ctx[59].width
     				: "auto");
     			}
     		},
@@ -4699,9 +4705,100 @@
     	};
     }
 
-    // (324:22) {:else}
-    function create_else_block$1(ctx) {
-    	let t_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "";
+    // (344:20) {:else}
+    function create_else_block_1(ctx) {
+    	let p;
+
+    	function select_block_type_2(ctx, dirty) {
+    		if (/*column*/ ctx[59].html) return create_if_block_3;
+    		return create_else_block_2;
+    	}
+
+    	let current_block_type = select_block_type_2(ctx);
+    	let if_block = current_block_type(ctx);
+
+    	return {
+    		c() {
+    			p = element("p");
+    			if_block.c();
+    			this.h();
+    		},
+    		l(nodes) {
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			if_block.l(p_nodes);
+    			p_nodes.forEach(detach);
+    			this.h();
+    		},
+    		h() {
+    			attr(p, "class", "text-gray-900 whitespace-no-wrap");
+    		},
+    		m(target, anchor) {
+    			insert(target, p, anchor);
+    			if_block.m(p, null);
+    		},
+    		p(ctx, dirty) {
+    			if (current_block_type === (current_block_type = select_block_type_2(ctx)) && if_block) {
+    				if_block.p(ctx, dirty);
+    			} else {
+    				if_block.d(1);
+    				if_block = current_block_type(ctx);
+
+    				if (if_block) {
+    					if_block.c();
+    					if_block.m(p, null);
+    				}
+    			}
+    		},
+    		d(detaching) {
+    			if (detaching) detach(p);
+    			if_block.d();
+    		}
+    	};
+    }
+
+    // (325:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
+    function create_if_block$1(ctx) {
+    	let if_block_anchor;
+    	let if_block = /*customizedTargetColor*/ ctx[13] && create_if_block_1$1(ctx);
+
+    	return {
+    		c() {
+    			if (if_block) if_block.c();
+    			if_block_anchor = empty();
+    		},
+    		l(nodes) {
+    			if (if_block) if_block.l(nodes);
+    			if_block_anchor = empty();
+    		},
+    		m(target, anchor) {
+    			if (if_block) if_block.m(target, anchor);
+    			insert(target, if_block_anchor, anchor);
+    		},
+    		p(ctx, dirty) {
+    			if (/*customizedTargetColor*/ ctx[13]) {
+    				if (if_block) {
+    					if_block.p(ctx, dirty);
+    				} else {
+    					if_block = create_if_block_1$1(ctx);
+    					if_block.c();
+    					if_block.m(if_block_anchor.parentNode, if_block_anchor);
+    				}
+    			} else if (if_block) {
+    				if_block.d(1);
+    				if_block = null;
+    			}
+    		},
+    		d(detaching) {
+    			if (if_block) if_block.d(detaching);
+    			if (detaching) detach(if_block_anchor);
+    		}
+    	};
+    }
+
+    // (348:24) {:else}
+    function create_else_block_2(ctx) {
+    	let t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
     	let t;
 
     	return {
@@ -4715,7 +4812,7 @@
     			insert(target, t, anchor);
     		},
     		p(ctx, dirty) {
-    			if (dirty[0] & /*$paginated, columns*/ 139264 && t_value !== (t_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "")) set_data(t, t_value);
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && t_value !== (t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) set_data(t, t_value);
     		},
     		d(detaching) {
     			if (detaching) detach(t);
@@ -4723,10 +4820,10 @@
     	};
     }
 
-    // (322:22) {#if column.html}
-    function create_if_block$1(ctx) {
+    // (346:24) {#if column.html}
+    function create_if_block_3(ctx) {
     	let html_tag;
-    	let raw_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "";
+    	let raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
 
     	return {
     		c() {
@@ -4742,7 +4839,7 @@
     			html_tag.m(raw_value, target, anchor);
     		},
     		p(ctx, dirty) {
-    			if (dirty[0] & /*$paginated, columns*/ 139264 && raw_value !== (raw_value = collect(/*row*/ ctx[54], /*column*/ ctx[57].field) + "")) html_tag.p(raw_value);
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && raw_value !== (raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) html_tag.p(raw_value);
     		},
     		d(detaching) {
     			if (detaching) html_tag.d();
@@ -4750,48 +4847,64 @@
     	};
     }
 
-    // (316:16) {#each columns as column, x}
-    function create_each_block_1(ctx) {
-    	let td;
-    	let p;
-    	let td_class_value;
+    // (326:22) {#if customizedTargetColor}
+    function create_if_block_1$1(ctx) {
+    	let span2;
+    	let span0;
+    	let span0_class_value;
+    	let t;
+    	let span1;
+    	let span2_class_value;
 
-    	function select_block_type(ctx, dirty) {
-    		if (/*column*/ ctx[57].html) return create_if_block$1;
+    	function select_block_type_1(ctx, dirty) {
+    		if (/*column*/ ctx[59].html) return create_if_block_2;
     		return create_else_block$1;
     	}
 
-    	let current_block_type = select_block_type(ctx);
+    	let current_block_type = select_block_type_1(ctx);
     	let if_block = current_block_type(ctx);
 
     	return {
     		c() {
-    			td = element("td");
-    			p = element("p");
+    			span2 = element("span");
+    			span0 = element("span");
+    			t = space();
+    			span1 = element("span");
     			if_block.c();
     			this.h();
     		},
     		l(nodes) {
-    			td = claim_element(nodes, "TD", { class: true });
-    			var td_nodes = children(td);
-    			p = claim_element(td_nodes, "P", { class: true });
-    			var p_nodes = children(p);
-    			if_block.l(p_nodes);
-    			p_nodes.forEach(detach);
-    			td_nodes.forEach(detach);
+    			span2 = claim_element(nodes, "SPAN", { class: true });
+    			var span2_nodes = children(span2);
+    			span0 = claim_element(span2_nodes, "SPAN", { "aria-hidden": true, class: true });
+    			children(span0).forEach(detach);
+    			t = claim_space(span2_nodes);
+    			span1 = claim_element(span2_nodes, "SPAN", { class: true });
+    			var span1_nodes = children(span1);
+    			if_block.l(span1_nodes);
+    			span1_nodes.forEach(detach);
+    			span2_nodes.forEach(detach);
     			this.h();
     		},
     		h() {
-    			attr(p, "class", "text-gray-900 whitespace-no-wrap");
-    			attr(td, "class", td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm");
+    			attr(span0, "aria-hidden", "");
+    			attr(span0, "class", span0_class_value = "absolute inset-0 bg-" + collect(/*customizedTargetColor*/ ctx[13], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-200\r\n                            opacity-50 rounded-full");
+    			attr(span1, "class", "relative");
+    			attr(span2, "class", span2_class_value = "relative inline-block px-3 py-1 font-semibold\r\n                          text-" + collect(/*customizedTargetColor*/ ctx[13], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-900\r\n                          leading-tight");
     		},
     		m(target, anchor) {
-    			insert(target, td, anchor);
-    			append(td, p);
-    			if_block.m(p, null);
+    			insert(target, span2, anchor);
+    			append(span2, span0);
+    			append(span2, t);
+    			append(span2, span1);
+    			if_block.m(span1, null);
     		},
     		p(ctx, dirty) {
-    			if (current_block_type === (current_block_type = select_block_type(ctx)) && if_block) {
+    			if (dirty[0] & /*customizedTargetColor, $paginated, columns*/ 565248 && span0_class_value !== (span0_class_value = "absolute inset-0 bg-" + collect(/*customizedTargetColor*/ ctx[13], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-200\r\n                            opacity-50 rounded-full")) {
+    				attr(span0, "class", span0_class_value);
+    			}
+
+    			if (current_block_type === (current_block_type = select_block_type_1(ctx)) && if_block) {
     				if_block.p(ctx, dirty);
     			} else {
     				if_block.d(1);
@@ -4799,11 +4912,121 @@
 
     				if (if_block) {
     					if_block.c();
-    					if_block.m(p, null);
+    					if_block.m(span1, null);
     				}
     			}
 
-    			if (dirty[0] & /*columns*/ 8192 && td_class_value !== (td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[57].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm")) {
+    			if (dirty[0] & /*customizedTargetColor, $paginated, columns*/ 565248 && span2_class_value !== (span2_class_value = "relative inline-block px-3 py-1 font-semibold\r\n                          text-" + collect(/*customizedTargetColor*/ ctx[13], extractContent(collect(/*row*/ ctx[56], /*column*/ ctx[59].field))) + "-900\r\n                          leading-tight")) {
+    				attr(span2, "class", span2_class_value);
+    			}
+    		},
+    		d(detaching) {
+    			if (detaching) detach(span2);
+    			if_block.d();
+    		}
+    	};
+    }
+
+    // (340:28) {:else}
+    function create_else_block$1(ctx) {
+    	let t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
+    	let t;
+
+    	return {
+    		c() {
+    			t = text(t_value);
+    		},
+    		l(nodes) {
+    			t = claim_text(nodes, t_value);
+    		},
+    		m(target, anchor) {
+    			insert(target, t, anchor);
+    		},
+    		p(ctx, dirty) {
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && t_value !== (t_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) set_data(t, t_value);
+    		},
+    		d(detaching) {
+    			if (detaching) detach(t);
+    		}
+    	};
+    }
+
+    // (338:28) {#if column.html}
+    function create_if_block_2(ctx) {
+    	let html_tag;
+    	let raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "";
+
+    	return {
+    		c() {
+    			this.h();
+    		},
+    		l(nodes) {
+    			this.h();
+    		},
+    		h() {
+    			html_tag = new HtmlTag(null);
+    		},
+    		m(target, anchor) {
+    			html_tag.m(raw_value, target, anchor);
+    		},
+    		p(ctx, dirty) {
+    			if (dirty[0] & /*$paginated, columns*/ 557056 && raw_value !== (raw_value = collect(/*row*/ ctx[56], /*column*/ ctx[59].field) + "")) html_tag.p(raw_value);
+    		},
+    		d(detaching) {
+    			if (detaching) html_tag.d();
+    		}
+    	};
+    }
+
+    // (319:16) {#each columns as column, x}
+    function create_each_block_1(ctx) {
+    	let td;
+    	let show_if;
+    	let td_class_value;
+
+    	function select_block_type(ctx, dirty) {
+    		if (show_if == null || dirty[0] & /*columnToCustomize, columns*/ 49152) show_if = !!(/*columnToCustomize*/ ctx[14] && String(/*column*/ ctx[59].field).includes(/*columnToCustomize*/ ctx[14]));
+    		if (show_if) return create_if_block$1;
+    		return create_else_block_1;
+    	}
+
+    	let current_block_type = select_block_type(ctx, [-1]);
+    	let if_block = current_block_type(ctx);
+
+    	return {
+    		c() {
+    			td = element("td");
+    			if_block.c();
+    			this.h();
+    		},
+    		l(nodes) {
+    			td = claim_element(nodes, "TD", { class: true });
+    			var td_nodes = children(td);
+    			if_block.l(td_nodes);
+    			td_nodes.forEach(detach);
+    			this.h();
+    		},
+    		h() {
+    			attr(td, "class", td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm");
+    		},
+    		m(target, anchor) {
+    			insert(target, td, anchor);
+    			if_block.m(td, null);
+    		},
+    		p(ctx, dirty) {
+    			if (current_block_type === (current_block_type = select_block_type(ctx, dirty)) && if_block) {
+    				if_block.p(ctx, dirty);
+    			} else {
+    				if_block.d(1);
+    				if_block = current_block_type(ctx);
+
+    				if (if_block) {
+    					if_block.c();
+    					if_block.m(td, null);
+    				}
+    			}
+
+    			if (dirty[0] & /*columns*/ 32768 && td_class_value !== (td_class_value = "px-2 py-1 border-b " + (/*column*/ ctx[59].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm")) {
     				attr(td, "class", td_class_value);
     			}
     		},
@@ -4814,14 +5037,14 @@
     	};
     }
 
-    // (311:12) {#each $paginated.paginatedRows as row, y}
+    // (314:12) {#each $paginated.paginatedRows as row, y}
     function create_each_block(ctx) {
     	let tr;
     	let t;
     	let tr_class_value;
     	let mounted;
     	let dispose;
-    	let each_value_1 = /*columns*/ ctx[13];
+    	let each_value_1 = /*columns*/ ctx[15];
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value_1.length; i += 1) {
@@ -4829,7 +5052,7 @@
     	}
 
     	function click_handler_1(...args) {
-    		return /*click_handler_1*/ ctx[51](/*row*/ ctx[54], ...args);
+    		return /*click_handler_1*/ ctx[53](/*row*/ ctx[56], ...args);
     	}
 
     	return {
@@ -4875,8 +5098,8 @@
     		p(new_ctx, dirty) {
     			ctx = new_ctx;
 
-    			if (dirty[0] & /*columns, $paginated*/ 139264) {
-    				each_value_1 = /*columns*/ ctx[13];
+    			if (dirty[0] & /*columns, customizedTargetColor, $paginated, columnToCustomize*/ 581632) {
+    				each_value_1 = /*columns*/ ctx[15];
     				let i;
 
     				for (i = 0; i < each_value_1.length; i += 1) {
@@ -4911,7 +5134,7 @@
     	};
     }
 
-    // (342:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r"              >
+    // (367:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 rounded-r"              >
     function create_default_slot$2(ctx) {
     	let button0;
     	let t0;
@@ -5019,14 +5242,14 @@
     		each_blocks_2[i] = create_each_block_3(get_each_context_3(ctx, each_value_3, i));
     	}
 
-    	let each_value_2 = /*columns*/ ctx[13];
+    	let each_value_2 = /*columns*/ ctx[15];
     	let each_blocks_1 = [];
 
     	for (let i = 0; i < each_value_2.length; i += 1) {
     		each_blocks_1[i] = create_each_block_2(get_each_context_2(ctx, each_value_2, i));
     	}
 
-    	let each_value = /*$paginated*/ ctx[17].paginatedRows;
+    	let each_value = /*$paginated*/ ctx[19].paginatedRows;
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value.length; i += 1) {
@@ -5034,11 +5257,11 @@
     	}
 
     	function paginate_1_pageCount_binding(value) {
-    		/*paginate_1_pageCount_binding*/ ctx[52].call(null, value);
+    		/*paginate_1_pageCount_binding*/ ctx[54].call(null, value);
     	}
 
     	function paginate_1_selected_binding(value) {
-    		/*paginate_1_selected_binding*/ ctx[53].call(null, value);
+    		/*paginate_1_selected_binding*/ ctx[55].call(null, value);
     	}
 
     	let paginate_1_props = {
@@ -5239,7 +5462,7 @@
     		h() {
     			attr(h2, "class", "text-2xl font-semibold leading-tight");
     			attr(select, "class", "appearance-none h-10 rounded-l border-none block\r\n            appearance-none w-full bg-white border-gray-400 text-gray-700 py-2\r\n            px-4 pr-8 leading-tight focus:outline-none focus:bg-white\r\n            focus:border-gray-500");
-    			if (/*currentPerPage*/ ctx[5] === void 0) add_render_callback(() => /*select_change_handler*/ ctx[47].call(select));
+    			if (/*currentPerPage*/ ctx[5] === void 0) add_render_callback(() => /*select_change_handler*/ ctx[49].call(select));
     			attr(div1, "class", "relative");
     			attr(div2, "class", "flex flex-row mb-1 sm:mb-0");
     			attr(path, "d", "M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z");
@@ -5287,7 +5510,7 @@
     			append(svg, path);
     			append(div3, t3);
     			append(div3, input);
-    			/*input_binding*/ ctx[48](input);
+    			/*input_binding*/ ctx[50](input);
     			set_input_value(input, /*searchInput*/ ctx[1]);
     			append(div5, t4);
     			append(div5, div4);
@@ -5328,9 +5551,9 @@
 
     			if (!mounted) {
     				dispose = [
-    					listen(window, "keydown", /*handleKeydown*/ ctx[14]),
-    					listen(select, "change", /*select_change_handler*/ ctx[47]),
-    					listen(input, "input", /*input_input_handler*/ ctx[49])
+    					listen(window, "keydown", /*handleKeydown*/ ctx[16]),
+    					listen(select, "change", /*select_change_handler*/ ctx[49]),
+    					listen(input, "input", /*input_input_handler*/ ctx[51])
     				];
 
     				mounted = true;
@@ -5370,8 +5593,8 @@
     				set_input_value(input, /*searchInput*/ ctx[1]);
     			}
 
-    			if (dirty[0] & /*sortable, sortColumn, sortType, columns, sort*/ 73756) {
-    				each_value_2 = /*columns*/ ctx[13];
+    			if (dirty[0] & /*sortable, sortColumn, sortType, columns, sort*/ 294940) {
+    				each_value_2 = /*columns*/ ctx[15];
     				let i;
 
     				for (i = 0; i < each_value_2.length; i += 1) {
@@ -5393,8 +5616,8 @@
     				each_blocks_1.length = each_value_2.length;
     			}
 
-    			if (dirty[0] & /*clickable, click, $paginated, columns*/ 176128) {
-    				each_value = /*$paginated*/ ctx[17].paginatedRows;
+    			if (dirty[0] & /*clickable, click, $paginated, columns, customizedTargetColor, columnToCustomize*/ 716800) {
+    				each_value = /*$paginated*/ ctx[19].paginatedRows;
     				let i;
 
     				for (i = 0; i < each_value.length; i += 1) {
@@ -5424,7 +5647,7 @@
     			if (!current || dirty[0] & /*rowCount*/ 256) set_data(t14, /*rowCount*/ ctx[8]);
     			const paginate_1_changes = {};
 
-    			if (dirty[2] & /*$$scope*/ 2) {
+    			if (dirty[2] & /*$$scope*/ 8) {
     				paginate_1_changes.$$scope = { dirty, ctx };
     			}
 
@@ -5454,7 +5677,7 @@
     		d(detaching) {
     			if (detaching) detach(div11);
     			destroy_each(each_blocks_2, detaching);
-    			/*input_binding*/ ctx[48](null);
+    			/*input_binding*/ ctx[50](null);
     			destroy_each(each_blocks_1, detaching);
     			destroy_each(each_blocks, detaching);
     			destroy_component(paginate_1);
@@ -5488,6 +5711,8 @@
     	let { searching = false } = $$props;
     	let { searchInputRef = null } = $$props;
     	let { searchInput = "" } = $$props;
+    	let { customizedTargetColor } = $$props;
+    	let { columnToCustomize } = $$props;
     	let { sortable = true } = $$props;
     	let { sortColumn = -1 } = $$props;
     	let { sortIndex = -1 } = $$props;
@@ -5519,7 +5744,7 @@
     		page: currentPage
     	});
 
-    	component_subscribe($$self, paginated, value => $$invalidate(17, $paginated = value));
+    	component_subscribe($$self, paginated, value => $$invalidate(19, $paginated = value));
 
     	const handleKeydown = e => {
     		if (e.key === "/" && e.altKey) {
@@ -5611,7 +5836,7 @@
     			columns
     		});
 
-    		$$invalidate(19, { paginate, selected, currentPage, currentPerPage, sortable, sortColumn, sortType, searchInput, exactSearch, rowCount, pageCount, rows, paginatedRows } = values, paginate, $$invalidate(10, selected), $$invalidate(7, currentPage), $$invalidate(5, currentPerPage), $$invalidate(2, sortable), $$invalidate(3, sortColumn), $$invalidate(4, sortType), $$invalidate(1, searchInput), $$invalidate(20, exactSearch), $$invalidate(8, rowCount), $$invalidate(9, pageCount), $$invalidate(21, rows), $$invalidate(22, paginatedRows));
+    		$$invalidate(21, { paginate, selected, currentPage, currentPerPage, sortable, sortColumn, sortType, searchInput, exactSearch, rowCount, pageCount, rows, paginatedRows } = values, paginate, $$invalidate(10, selected), $$invalidate(7, currentPage), $$invalidate(5, currentPerPage), $$invalidate(2, sortable), $$invalidate(3, sortColumn), $$invalidate(4, sortType), $$invalidate(1, searchInput), $$invalidate(22, exactSearch), $$invalidate(8, rowCount), $$invalidate(9, pageCount), $$invalidate(23, rows), $$invalidate(24, paginatedRows));
     		update(paginatedRows, currentPerPage, selectedPage);
     	}
 
@@ -5622,7 +5847,7 @@
     		$$invalidate(7, currentPage = paginate.page);
 
     		if (paged.getList) {
-    			$$invalidate(23, getList = paged.getList);
+    			$$invalidate(25, getList = paged.getList);
     		}
     	}
 
@@ -5651,7 +5876,7 @@
     			$paginated.page = page;
     		});
 
-    		$$invalidate(36, previous = $paginated);
+    		$$invalidate(38, previous = $paginated);
     	}
 
     	let prevPaged;
@@ -5704,17 +5929,19 @@
 
     	$$self.$set = $$props => {
     		if ("title" in $$props) $$invalidate(11, title = $$props.title);
-    		if ("customButtons" in $$props) $$invalidate(24, customButtons = $$props.customButtons);
+    		if ("customButtons" in $$props) $$invalidate(26, customButtons = $$props.customButtons);
     		if ("clickable" in $$props) $$invalidate(12, clickable = $$props.clickable);
-    		if ("printable" in $$props) $$invalidate(25, printable = $$props.printable);
-    		if ("exportable" in $$props) $$invalidate(26, exportable = $$props.exportable);
-    		if ("searchable" in $$props) $$invalidate(27, searchable = $$props.searchable);
-    		if ("searching" in $$props) $$invalidate(28, searching = $$props.searching);
+    		if ("printable" in $$props) $$invalidate(27, printable = $$props.printable);
+    		if ("exportable" in $$props) $$invalidate(28, exportable = $$props.exportable);
+    		if ("searchable" in $$props) $$invalidate(29, searchable = $$props.searchable);
+    		if ("searching" in $$props) $$invalidate(30, searching = $$props.searching);
     		if ("searchInputRef" in $$props) $$invalidate(0, searchInputRef = $$props.searchInputRef);
     		if ("searchInput" in $$props) $$invalidate(1, searchInput = $$props.searchInput);
+    		if ("customizedTargetColor" in $$props) $$invalidate(13, customizedTargetColor = $$props.customizedTargetColor);
+    		if ("columnToCustomize" in $$props) $$invalidate(14, columnToCustomize = $$props.columnToCustomize);
     		if ("sortable" in $$props) $$invalidate(2, sortable = $$props.sortable);
     		if ("sortColumn" in $$props) $$invalidate(3, sortColumn = $$props.sortColumn);
-    		if ("sortIndex" in $$props) $$invalidate(29, sortIndex = $$props.sortIndex);
+    		if ("sortIndex" in $$props) $$invalidate(31, sortIndex = $$props.sortIndex);
     		if ("sortType" in $$props) $$invalidate(4, sortType = $$props.sortType);
     		if ("currentPerPage" in $$props) $$invalidate(5, currentPerPage = $$props.currentPerPage);
     		if ("perPageOptions" in $$props) $$invalidate(6, perPageOptions = $$props.perPageOptions);
@@ -5722,26 +5949,26 @@
     		if ("rowCount" in $$props) $$invalidate(8, rowCount = $$props.rowCount);
     		if ("pageCount" in $$props) $$invalidate(9, pageCount = $$props.pageCount);
     		if ("selected" in $$props) $$invalidate(10, selected = $$props.selected);
-    		if ("perPage" in $$props) $$invalidate(30, perPage = $$props.perPage);
-    		if ("paginate" in $$props) $$invalidate(19, paginate = $$props.paginate);
-    		if ("defaultPerPage" in $$props) $$invalidate(31, defaultPerPage = $$props.defaultPerPage);
-    		if ("exactSearch" in $$props) $$invalidate(20, exactSearch = $$props.exactSearch);
-    		if ("columns" in $$props) $$invalidate(13, columns = $$props.columns);
-    		if ("process" in $$props) $$invalidate(32, process = $$props.process);
-    		if ("rows" in $$props) $$invalidate(21, rows = $$props.rows);
-    		if ("paginatedRows" in $$props) $$invalidate(22, paginatedRows = $$props.paginatedRows);
-    		if ("paged" in $$props) $$invalidate(33, paged = $$props.paged);
-    		if ("getList" in $$props) $$invalidate(23, getList = $$props.getList);
+    		if ("perPage" in $$props) $$invalidate(32, perPage = $$props.perPage);
+    		if ("paginate" in $$props) $$invalidate(21, paginate = $$props.paginate);
+    		if ("defaultPerPage" in $$props) $$invalidate(33, defaultPerPage = $$props.defaultPerPage);
+    		if ("exactSearch" in $$props) $$invalidate(22, exactSearch = $$props.exactSearch);
+    		if ("columns" in $$props) $$invalidate(15, columns = $$props.columns);
+    		if ("process" in $$props) $$invalidate(34, process = $$props.process);
+    		if ("rows" in $$props) $$invalidate(23, rows = $$props.rows);
+    		if ("paginatedRows" in $$props) $$invalidate(24, paginatedRows = $$props.paginatedRows);
+    		if ("paged" in $$props) $$invalidate(35, paged = $$props.paged);
+    		if ("getList" in $$props) $$invalidate(25, getList = $$props.getList);
     	};
 
     	let selectedPage;
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty[0] & /*selected*/ 1024) {
-    			 $$invalidate(39, selectedPage = selected + 1);
+    			 $$invalidate(41, selectedPage = selected + 1);
     		}
 
-    		if ($$self.$$.dirty[0] & /*rows, currentPerPage, $paginated*/ 2228256 | $$self.$$.dirty[1] & /*previous, selectedPage*/ 288) {
+    		if ($$self.$$.dirty[0] & /*rows, currentPerPage, $paginated*/ 8912928 | $$self.$$.dirty[1] & /*previous, selectedPage*/ 1152) {
     			 {
     				// console.log('$paginated - previous - selectedPage ', $paginated.page, previous ? previous.page : -1, selectedPage);
     				if (previous) {
@@ -5755,18 +5982,18 @@
 
     					if (selectedPage !== previous.page) {
     						getPaged$1({ page: selectedPage }, x => x.page != selectedPage);
-    						$$invalidate(19, paginate.page = selectedPage, paginate);
+    						$$invalidate(21, paginate.page = selectedPage, paginate);
     					}
     				}
 
-    				$$invalidate(36, previous = $paginated);
+    				$$invalidate(38, previous = $paginated);
     			}
     		}
 
-    		if ($$self.$$.dirty[0] & /*$paginated*/ 131072 | $$self.$$.dirty[1] & /*paged, prevPaged*/ 68) {
+    		if ($$self.$$.dirty[0] & /*$paginated*/ 524288 | $$self.$$.dirty[1] & /*paged, prevPaged*/ 272) {
     			 if (paged.rows && paged !== prevPaged) {
     				updatePaged(paged);
-    				$$invalidate(37, prevPaged = paged);
+    				$$invalidate(39, prevPaged = paged);
     				console.log("paged !== prevPaged ", $paginated);
     			}
     		}
@@ -5786,6 +6013,8 @@
     		selected,
     		title,
     		clickable,
+    		customizedTargetColor,
+    		columnToCustomize,
     		columns,
     		handleKeydown,
     		click,
@@ -5842,17 +6071,19 @@
     			safe_not_equal,
     			{
     				title: 11,
-    				customButtons: 24,
+    				customButtons: 26,
     				clickable: 12,
-    				printable: 25,
-    				exportable: 26,
-    				searchable: 27,
-    				searching: 28,
+    				printable: 27,
+    				exportable: 28,
+    				searchable: 29,
+    				searching: 30,
     				searchInputRef: 0,
     				searchInput: 1,
+    				customizedTargetColor: 13,
+    				columnToCustomize: 14,
     				sortable: 2,
     				sortColumn: 3,
-    				sortIndex: 29,
+    				sortIndex: 31,
     				sortType: 4,
     				currentPerPage: 5,
     				perPageOptions: 6,
@@ -5860,50 +6091,1821 @@
     				rowCount: 8,
     				pageCount: 9,
     				selected: 10,
-    				perPage: 30,
-    				paginate: 19,
-    				defaultPerPage: 31,
-    				exactSearch: 20,
-    				columns: 13,
-    				process: 32,
-    				rows: 21,
-    				paginatedRows: 22,
-    				paged: 33,
-    				getList: 23,
-    				handleKeydown: 14,
-    				setSortIcon: 34,
-    				setPerPageOptions: 35,
-    				click: 15,
-    				sort: 16
+    				perPage: 32,
+    				paginate: 21,
+    				defaultPerPage: 33,
+    				exactSearch: 22,
+    				columns: 15,
+    				process: 34,
+    				rows: 23,
+    				paginatedRows: 24,
+    				paged: 35,
+    				getList: 25,
+    				handleKeydown: 16,
+    				setSortIcon: 36,
+    				setPerPageOptions: 37,
+    				click: 17,
+    				sort: 18
     			},
     			[-1, -1, -1]
     		);
     	}
 
     	get handleKeydown() {
-    		return this.$$.ctx[14];
+    		return this.$$.ctx[16];
     	}
 
     	get setSortIcon() {
-    		return this.$$.ctx[34];
+    		return this.$$.ctx[36];
     	}
 
     	get setPerPageOptions() {
-    		return this.$$.ctx[35];
+    		return this.$$.ctx[37];
     	}
 
     	get click() {
-    		return this.$$.ctx[15];
+    		return this.$$.ctx[17];
     	}
 
     	get sort() {
-    		return this.$$.ctx[16];
+    		return this.$$.ctx[18];
+    	}
+    }
+
+    /*
+
+    Based off glamor's StyleSheet, thanks Sunil ❤️
+
+    high performance StyleSheet for css-in-js systems
+
+    - uses multiple style tags behind the scenes for millions of rules
+    - uses `insertRule` for appending in production for *much* faster performance
+
+    // usage
+
+    import { StyleSheet } from '@emotion/sheet'
+
+    let styleSheet = new StyleSheet({ key: '', container: document.head })
+
+    styleSheet.insert('#box { border: 1px solid red; }')
+    - appends a css rule into the stylesheet
+
+    styleSheet.flush()
+    - empties the stylesheet of all its contents
+
+    */
+    // $FlowFixMe
+    function sheetForTag(tag) {
+      if (tag.sheet) {
+        // $FlowFixMe
+        return tag.sheet;
+      } // this weirdness brought to you by firefox
+
+      /* istanbul ignore next */
+
+
+      for (var i = 0; i < document.styleSheets.length; i++) {
+        if (document.styleSheets[i].ownerNode === tag) {
+          // $FlowFixMe
+          return document.styleSheets[i];
+        }
+      }
+    }
+
+    function createStyleElement(options) {
+      var tag = document.createElement('style');
+      tag.setAttribute('data-emotion', options.key);
+
+      if (options.nonce !== undefined) {
+        tag.setAttribute('nonce', options.nonce);
+      }
+
+      tag.appendChild(document.createTextNode(''));
+      return tag;
+    }
+
+    var StyleSheet =
+    /*#__PURE__*/
+    function () {
+      function StyleSheet(options) {
+        this.isSpeedy = options.speedy === undefined ? undefined === 'production' : options.speedy;
+        this.tags = [];
+        this.ctr = 0;
+        this.nonce = options.nonce; // key is the value of the data-emotion attribute, it's used to identify different sheets
+
+        this.key = options.key;
+        this.container = options.container;
+        this.before = null;
+      }
+
+      var _proto = StyleSheet.prototype;
+
+      _proto.insert = function insert(rule) {
+        // the max length is how many rules we have per style tag, it's 65000 in speedy mode
+        // it's 1 in dev because we insert source maps that map a single rule to a location
+        // and you can only have one source map per style tag
+        if (this.ctr % (this.isSpeedy ? 65000 : 1) === 0) {
+          var _tag = createStyleElement(this);
+
+          var before;
+
+          if (this.tags.length === 0) {
+            before = this.before;
+          } else {
+            before = this.tags[this.tags.length - 1].nextSibling;
+          }
+
+          this.container.insertBefore(_tag, before);
+          this.tags.push(_tag);
+        }
+
+        var tag = this.tags[this.tags.length - 1];
+
+        if (this.isSpeedy) {
+          var sheet = sheetForTag(tag);
+
+          try {
+            // this is a really hot path
+            // we check the second character first because having "i"
+            // as the second character will happen less often than
+            // having "@" as the first character
+            var isImportRule = rule.charCodeAt(1) === 105 && rule.charCodeAt(0) === 64; // this is the ultrafast version, works across browsers
+            // the big drawback is that the css won't be editable in devtools
+
+            sheet.insertRule(rule, // we need to insert @import rules before anything else
+            // otherwise there will be an error
+            // technically this means that the @import rules will
+            // _usually_(not always since there could be multiple style tags)
+            // be the first ones in prod and generally later in dev
+            // this shouldn't really matter in the real world though
+            // @import is generally only used for font faces from google fonts and etc.
+            // so while this could be technically correct then it would be slower and larger
+            // for a tiny bit of correctness that won't matter in the real world
+            isImportRule ? 0 : sheet.cssRules.length);
+          } catch (e) {
+            {
+              console.warn("There was a problem inserting the following rule: \"" + rule + "\"", e);
+            }
+          }
+        } else {
+          tag.appendChild(document.createTextNode(rule));
+        }
+
+        this.ctr++;
+      };
+
+      _proto.flush = function flush() {
+        // $FlowFixMe
+        this.tags.forEach(function (tag) {
+          return tag.parentNode.removeChild(tag);
+        });
+        this.tags = [];
+        this.ctr = 0;
+      };
+
+      return StyleSheet;
+    }();
+
+    function stylis_min (W) {
+      function M(d, c, e, h, a) {
+        for (var m = 0, b = 0, v = 0, n = 0, q, g, x = 0, K = 0, k, u = k = q = 0, l = 0, r = 0, I = 0, t = 0, B = e.length, J = B - 1, y, f = '', p = '', F = '', G = '', C; l < B;) {
+          g = e.charCodeAt(l);
+          l === J && 0 !== b + n + v + m && (0 !== b && (g = 47 === b ? 10 : 47), n = v = m = 0, B++, J++);
+
+          if (0 === b + n + v + m) {
+            if (l === J && (0 < r && (f = f.replace(N, '')), 0 < f.trim().length)) {
+              switch (g) {
+                case 32:
+                case 9:
+                case 59:
+                case 13:
+                case 10:
+                  break;
+
+                default:
+                  f += e.charAt(l);
+              }
+
+              g = 59;
+            }
+
+            switch (g) {
+              case 123:
+                f = f.trim();
+                q = f.charCodeAt(0);
+                k = 1;
+
+                for (t = ++l; l < B;) {
+                  switch (g = e.charCodeAt(l)) {
+                    case 123:
+                      k++;
+                      break;
+
+                    case 125:
+                      k--;
+                      break;
+
+                    case 47:
+                      switch (g = e.charCodeAt(l + 1)) {
+                        case 42:
+                        case 47:
+                          a: {
+                            for (u = l + 1; u < J; ++u) {
+                              switch (e.charCodeAt(u)) {
+                                case 47:
+                                  if (42 === g && 42 === e.charCodeAt(u - 1) && l + 2 !== u) {
+                                    l = u + 1;
+                                    break a;
+                                  }
+
+                                  break;
+
+                                case 10:
+                                  if (47 === g) {
+                                    l = u + 1;
+                                    break a;
+                                  }
+
+                              }
+                            }
+
+                            l = u;
+                          }
+
+                      }
+
+                      break;
+
+                    case 91:
+                      g++;
+
+                    case 40:
+                      g++;
+
+                    case 34:
+                    case 39:
+                      for (; l++ < J && e.charCodeAt(l) !== g;) {
+                      }
+
+                  }
+
+                  if (0 === k) break;
+                  l++;
+                }
+
+                k = e.substring(t, l);
+                0 === q && (q = (f = f.replace(ca, '').trim()).charCodeAt(0));
+
+                switch (q) {
+                  case 64:
+                    0 < r && (f = f.replace(N, ''));
+                    g = f.charCodeAt(1);
+
+                    switch (g) {
+                      case 100:
+                      case 109:
+                      case 115:
+                      case 45:
+                        r = c;
+                        break;
+
+                      default:
+                        r = O;
+                    }
+
+                    k = M(c, r, k, g, a + 1);
+                    t = k.length;
+                    0 < A && (r = X(O, f, I), C = H(3, k, r, c, D, z, t, g, a, h), f = r.join(''), void 0 !== C && 0 === (t = (k = C.trim()).length) && (g = 0, k = ''));
+                    if (0 < t) switch (g) {
+                      case 115:
+                        f = f.replace(da, ea);
+
+                      case 100:
+                      case 109:
+                      case 45:
+                        k = f + '{' + k + '}';
+                        break;
+
+                      case 107:
+                        f = f.replace(fa, '$1 $2');
+                        k = f + '{' + k + '}';
+                        k = 1 === w || 2 === w && L('@' + k, 3) ? '@-webkit-' + k + '@' + k : '@' + k;
+                        break;
+
+                      default:
+                        k = f + k, 112 === h && (k = (p += k, ''));
+                    } else k = '';
+                    break;
+
+                  default:
+                    k = M(c, X(c, f, I), k, h, a + 1);
+                }
+
+                F += k;
+                k = I = r = u = q = 0;
+                f = '';
+                g = e.charCodeAt(++l);
+                break;
+
+              case 125:
+              case 59:
+                f = (0 < r ? f.replace(N, '') : f).trim();
+                if (1 < (t = f.length)) switch (0 === u && (q = f.charCodeAt(0), 45 === q || 96 < q && 123 > q) && (t = (f = f.replace(' ', ':')).length), 0 < A && void 0 !== (C = H(1, f, c, d, D, z, p.length, h, a, h)) && 0 === (t = (f = C.trim()).length) && (f = '\x00\x00'), q = f.charCodeAt(0), g = f.charCodeAt(1), q) {
+                  case 0:
+                    break;
+
+                  case 64:
+                    if (105 === g || 99 === g) {
+                      G += f + e.charAt(l);
+                      break;
+                    }
+
+                  default:
+                    58 !== f.charCodeAt(t - 1) && (p += P(f, q, g, f.charCodeAt(2)));
+                }
+                I = r = u = q = 0;
+                f = '';
+                g = e.charCodeAt(++l);
+            }
+          }
+
+          switch (g) {
+            case 13:
+            case 10:
+              47 === b ? b = 0 : 0 === 1 + q && 107 !== h && 0 < f.length && (r = 1, f += '\x00');
+              0 < A * Y && H(0, f, c, d, D, z, p.length, h, a, h);
+              z = 1;
+              D++;
+              break;
+
+            case 59:
+            case 125:
+              if (0 === b + n + v + m) {
+                z++;
+                break;
+              }
+
+            default:
+              z++;
+              y = e.charAt(l);
+
+              switch (g) {
+                case 9:
+                case 32:
+                  if (0 === n + m + b) switch (x) {
+                    case 44:
+                    case 58:
+                    case 9:
+                    case 32:
+                      y = '';
+                      break;
+
+                    default:
+                      32 !== g && (y = ' ');
+                  }
+                  break;
+
+                case 0:
+                  y = '\\0';
+                  break;
+
+                case 12:
+                  y = '\\f';
+                  break;
+
+                case 11:
+                  y = '\\v';
+                  break;
+
+                case 38:
+                  0 === n + b + m && (r = I = 1, y = '\f' + y);
+                  break;
+
+                case 108:
+                  if (0 === n + b + m + E && 0 < u) switch (l - u) {
+                    case 2:
+                      112 === x && 58 === e.charCodeAt(l - 3) && (E = x);
+
+                    case 8:
+                      111 === K && (E = K);
+                  }
+                  break;
+
+                case 58:
+                  0 === n + b + m && (u = l);
+                  break;
+
+                case 44:
+                  0 === b + v + n + m && (r = 1, y += '\r');
+                  break;
+
+                case 34:
+                case 39:
+                  0 === b && (n = n === g ? 0 : 0 === n ? g : n);
+                  break;
+
+                case 91:
+                  0 === n + b + v && m++;
+                  break;
+
+                case 93:
+                  0 === n + b + v && m--;
+                  break;
+
+                case 41:
+                  0 === n + b + m && v--;
+                  break;
+
+                case 40:
+                  if (0 === n + b + m) {
+                    if (0 === q) switch (2 * x + 3 * K) {
+                      case 533:
+                        break;
+
+                      default:
+                        q = 1;
+                    }
+                    v++;
+                  }
+
+                  break;
+
+                case 64:
+                  0 === b + v + n + m + u + k && (k = 1);
+                  break;
+
+                case 42:
+                case 47:
+                  if (!(0 < n + m + v)) switch (b) {
+                    case 0:
+                      switch (2 * g + 3 * e.charCodeAt(l + 1)) {
+                        case 235:
+                          b = 47;
+                          break;
+
+                        case 220:
+                          t = l, b = 42;
+                      }
+
+                      break;
+
+                    case 42:
+                      47 === g && 42 === x && t + 2 !== l && (33 === e.charCodeAt(t + 2) && (p += e.substring(t, l + 1)), y = '', b = 0);
+                  }
+              }
+
+              0 === b && (f += y);
+          }
+
+          K = x;
+          x = g;
+          l++;
+        }
+
+        t = p.length;
+
+        if (0 < t) {
+          r = c;
+          if (0 < A && (C = H(2, p, r, d, D, z, t, h, a, h), void 0 !== C && 0 === (p = C).length)) return G + p + F;
+          p = r.join(',') + '{' + p + '}';
+
+          if (0 !== w * E) {
+            2 !== w || L(p, 2) || (E = 0);
+
+            switch (E) {
+              case 111:
+                p = p.replace(ha, ':-moz-$1') + p;
+                break;
+
+              case 112:
+                p = p.replace(Q, '::-webkit-input-$1') + p.replace(Q, '::-moz-$1') + p.replace(Q, ':-ms-input-$1') + p;
+            }
+
+            E = 0;
+          }
+        }
+
+        return G + p + F;
+      }
+
+      function X(d, c, e) {
+        var h = c.trim().split(ia);
+        c = h;
+        var a = h.length,
+            m = d.length;
+
+        switch (m) {
+          case 0:
+          case 1:
+            var b = 0;
+
+            for (d = 0 === m ? '' : d[0] + ' '; b < a; ++b) {
+              c[b] = Z(d, c[b], e).trim();
+            }
+
+            break;
+
+          default:
+            var v = b = 0;
+
+            for (c = []; b < a; ++b) {
+              for (var n = 0; n < m; ++n) {
+                c[v++] = Z(d[n] + ' ', h[b], e).trim();
+              }
+            }
+
+        }
+
+        return c;
+      }
+
+      function Z(d, c, e) {
+        var h = c.charCodeAt(0);
+        33 > h && (h = (c = c.trim()).charCodeAt(0));
+
+        switch (h) {
+          case 38:
+            return c.replace(F, '$1' + d.trim());
+
+          case 58:
+            return d.trim() + c.replace(F, '$1' + d.trim());
+
+          default:
+            if (0 < 1 * e && 0 < c.indexOf('\f')) return c.replace(F, (58 === d.charCodeAt(0) ? '' : '$1') + d.trim());
+        }
+
+        return d + c;
+      }
+
+      function P(d, c, e, h) {
+        var a = d + ';',
+            m = 2 * c + 3 * e + 4 * h;
+
+        if (944 === m) {
+          d = a.indexOf(':', 9) + 1;
+          var b = a.substring(d, a.length - 1).trim();
+          b = a.substring(0, d).trim() + b + ';';
+          return 1 === w || 2 === w && L(b, 1) ? '-webkit-' + b + b : b;
+        }
+
+        if (0 === w || 2 === w && !L(a, 1)) return a;
+
+        switch (m) {
+          case 1015:
+            return 97 === a.charCodeAt(10) ? '-webkit-' + a + a : a;
+
+          case 951:
+            return 116 === a.charCodeAt(3) ? '-webkit-' + a + a : a;
+
+          case 963:
+            return 110 === a.charCodeAt(5) ? '-webkit-' + a + a : a;
+
+          case 1009:
+            if (100 !== a.charCodeAt(4)) break;
+
+          case 969:
+          case 942:
+            return '-webkit-' + a + a;
+
+          case 978:
+            return '-webkit-' + a + '-moz-' + a + a;
+
+          case 1019:
+          case 983:
+            return '-webkit-' + a + '-moz-' + a + '-ms-' + a + a;
+
+          case 883:
+            if (45 === a.charCodeAt(8)) return '-webkit-' + a + a;
+            if (0 < a.indexOf('image-set(', 11)) return a.replace(ja, '$1-webkit-$2') + a;
+            break;
+
+          case 932:
+            if (45 === a.charCodeAt(4)) switch (a.charCodeAt(5)) {
+              case 103:
+                return '-webkit-box-' + a.replace('-grow', '') + '-webkit-' + a + '-ms-' + a.replace('grow', 'positive') + a;
+
+              case 115:
+                return '-webkit-' + a + '-ms-' + a.replace('shrink', 'negative') + a;
+
+              case 98:
+                return '-webkit-' + a + '-ms-' + a.replace('basis', 'preferred-size') + a;
+            }
+            return '-webkit-' + a + '-ms-' + a + a;
+
+          case 964:
+            return '-webkit-' + a + '-ms-flex-' + a + a;
+
+          case 1023:
+            if (99 !== a.charCodeAt(8)) break;
+            b = a.substring(a.indexOf(':', 15)).replace('flex-', '').replace('space-between', 'justify');
+            return '-webkit-box-pack' + b + '-webkit-' + a + '-ms-flex-pack' + b + a;
+
+          case 1005:
+            return ka.test(a) ? a.replace(aa, ':-webkit-') + a.replace(aa, ':-moz-') + a : a;
+
+          case 1e3:
+            b = a.substring(13).trim();
+            c = b.indexOf('-') + 1;
+
+            switch (b.charCodeAt(0) + b.charCodeAt(c)) {
+              case 226:
+                b = a.replace(G, 'tb');
+                break;
+
+              case 232:
+                b = a.replace(G, 'tb-rl');
+                break;
+
+              case 220:
+                b = a.replace(G, 'lr');
+                break;
+
+              default:
+                return a;
+            }
+
+            return '-webkit-' + a + '-ms-' + b + a;
+
+          case 1017:
+            if (-1 === a.indexOf('sticky', 9)) break;
+
+          case 975:
+            c = (a = d).length - 10;
+            b = (33 === a.charCodeAt(c) ? a.substring(0, c) : a).substring(d.indexOf(':', 7) + 1).trim();
+
+            switch (m = b.charCodeAt(0) + (b.charCodeAt(7) | 0)) {
+              case 203:
+                if (111 > b.charCodeAt(8)) break;
+
+              case 115:
+                a = a.replace(b, '-webkit-' + b) + ';' + a;
+                break;
+
+              case 207:
+              case 102:
+                a = a.replace(b, '-webkit-' + (102 < m ? 'inline-' : '') + 'box') + ';' + a.replace(b, '-webkit-' + b) + ';' + a.replace(b, '-ms-' + b + 'box') + ';' + a;
+            }
+
+            return a + ';';
+
+          case 938:
+            if (45 === a.charCodeAt(5)) switch (a.charCodeAt(6)) {
+              case 105:
+                return b = a.replace('-items', ''), '-webkit-' + a + '-webkit-box-' + b + '-ms-flex-' + b + a;
+
+              case 115:
+                return '-webkit-' + a + '-ms-flex-item-' + a.replace(ba, '') + a;
+
+              default:
+                return '-webkit-' + a + '-ms-flex-line-pack' + a.replace('align-content', '').replace(ba, '') + a;
+            }
+            break;
+
+          case 973:
+          case 989:
+            if (45 !== a.charCodeAt(3) || 122 === a.charCodeAt(4)) break;
+
+          case 931:
+          case 953:
+            if (!0 === la.test(d)) return 115 === (b = d.substring(d.indexOf(':') + 1)).charCodeAt(0) ? P(d.replace('stretch', 'fill-available'), c, e, h).replace(':fill-available', ':stretch') : a.replace(b, '-webkit-' + b) + a.replace(b, '-moz-' + b.replace('fill-', '')) + a;
+            break;
+
+          case 962:
+            if (a = '-webkit-' + a + (102 === a.charCodeAt(5) ? '-ms-' + a : '') + a, 211 === e + h && 105 === a.charCodeAt(13) && 0 < a.indexOf('transform', 10)) return a.substring(0, a.indexOf(';', 27) + 1).replace(ma, '$1-webkit-$2') + a;
+        }
+
+        return a;
+      }
+
+      function L(d, c) {
+        var e = d.indexOf(1 === c ? ':' : '{'),
+            h = d.substring(0, 3 !== c ? e : 10);
+        e = d.substring(e + 1, d.length - 1);
+        return R(2 !== c ? h : h.replace(na, '$1'), e, c);
+      }
+
+      function ea(d, c) {
+        var e = P(c, c.charCodeAt(0), c.charCodeAt(1), c.charCodeAt(2));
+        return e !== c + ';' ? e.replace(oa, ' or ($1)').substring(4) : '(' + c + ')';
+      }
+
+      function H(d, c, e, h, a, m, b, v, n, q) {
+        for (var g = 0, x = c, w; g < A; ++g) {
+          switch (w = S[g].call(B, d, x, e, h, a, m, b, v, n, q)) {
+            case void 0:
+            case !1:
+            case !0:
+            case null:
+              break;
+
+            default:
+              x = w;
+          }
+        }
+
+        if (x !== c) return x;
+      }
+
+      function T(d) {
+        switch (d) {
+          case void 0:
+          case null:
+            A = S.length = 0;
+            break;
+
+          default:
+            if ('function' === typeof d) S[A++] = d;else if ('object' === typeof d) for (var c = 0, e = d.length; c < e; ++c) {
+              T(d[c]);
+            } else Y = !!d | 0;
+        }
+
+        return T;
+      }
+
+      function U(d) {
+        d = d.prefix;
+        void 0 !== d && (R = null, d ? 'function' !== typeof d ? w = 1 : (w = 2, R = d) : w = 0);
+        return U;
+      }
+
+      function B(d, c) {
+        var e = d;
+        33 > e.charCodeAt(0) && (e = e.trim());
+        V = e;
+        e = [V];
+
+        if (0 < A) {
+          var h = H(-1, c, e, e, D, z, 0, 0, 0, 0);
+          void 0 !== h && 'string' === typeof h && (c = h);
+        }
+
+        var a = M(O, e, c, 0, 0);
+        0 < A && (h = H(-2, a, e, e, D, z, a.length, 0, 0, 0), void 0 !== h && (a = h));
+        V = '';
+        E = 0;
+        z = D = 1;
+        return a;
+      }
+
+      var ca = /^\0+/g,
+          N = /[\0\r\f]/g,
+          aa = /: */g,
+          ka = /zoo|gra/,
+          ma = /([,: ])(transform)/g,
+          ia = /,\r+?/g,
+          F = /([\t\r\n ])*\f?&/g,
+          fa = /@(k\w+)\s*(\S*)\s*/,
+          Q = /::(place)/g,
+          ha = /:(read-only)/g,
+          G = /[svh]\w+-[tblr]{2}/,
+          da = /\(\s*(.*)\s*\)/g,
+          oa = /([\s\S]*?);/g,
+          ba = /-self|flex-/g,
+          na = /[^]*?(:[rp][el]a[\w-]+)[^]*/,
+          la = /stretch|:\s*\w+\-(?:conte|avail)/,
+          ja = /([^-])(image-set\()/,
+          z = 1,
+          D = 1,
+          E = 0,
+          w = 1,
+          O = [],
+          S = [],
+          A = 0,
+          R = null,
+          Y = 0,
+          V = '';
+      B.use = T;
+      B.set = U;
+      void 0 !== W && U(W);
+      return B;
+    }
+
+    var weakMemoize = function weakMemoize(func) {
+      // $FlowFixMe flow doesn't include all non-primitive types as allowed for weakmaps
+      var cache = new WeakMap();
+      return function (arg) {
+        if (cache.has(arg)) {
+          // $FlowFixMe
+          return cache.get(arg);
+        }
+
+        var ret = func(arg);
+        cache.set(arg, ret);
+        return ret;
+      };
+    };
+
+    // https://github.com/thysultan/stylis.js/tree/master/plugins/rule-sheet
+    // inlined to avoid umd wrapper and peerDep warnings/installing stylis
+    // since we use stylis after closure compiler
+    var delimiter = '/*|*/';
+    var needle = delimiter + '}';
+
+    function toSheet(block) {
+      if (block) {
+        Sheet.current.insert(block + '}');
+      }
+    }
+
+    var Sheet = {
+      current: null
+    };
+    var ruleSheet = function ruleSheet(context, content, selectors, parents, line, column, length, ns, depth, at) {
+      switch (context) {
+        // property
+        case 1:
+          {
+            switch (content.charCodeAt(0)) {
+              case 64:
+                {
+                  // @import
+                  Sheet.current.insert(content + ';');
+                  return '';
+                }
+              // charcode for l
+
+              case 108:
+                {
+                  // charcode for b
+                  // this ignores label
+                  if (content.charCodeAt(2) === 98) {
+                    return '';
+                  }
+                }
+            }
+
+            break;
+          }
+        // selector
+
+        case 2:
+          {
+            if (ns === 0) return content + delimiter;
+            break;
+          }
+        // at-rule
+
+        case 3:
+          {
+            switch (ns) {
+              // @font-face, @page
+              case 102:
+              case 112:
+                {
+                  Sheet.current.insert(selectors[0] + content);
+                  return '';
+                }
+
+              default:
+                {
+                  return content + (at === 0 ? delimiter : '');
+                }
+            }
+          }
+
+        case -2:
+          {
+            content.split(needle).forEach(toSheet);
+          }
+      }
+    };
+    var removeLabel = function removeLabel(context, content) {
+      if (context === 1 && // charcode for l
+      content.charCodeAt(0) === 108 && // charcode for b
+      content.charCodeAt(2) === 98 // this ignores label
+      ) {
+          return '';
+        }
+    };
+
+    var isBrowser = typeof document !== 'undefined';
+    var rootServerStylisCache = {};
+    var getServerStylisCache = isBrowser ? undefined : weakMemoize(function () {
+      var getCache = weakMemoize(function () {
+        return {};
+      });
+      var prefixTrueCache = {};
+      var prefixFalseCache = {};
+      return function (prefix) {
+        if (prefix === undefined || prefix === true) {
+          return prefixTrueCache;
+        }
+
+        if (prefix === false) {
+          return prefixFalseCache;
+        }
+
+        return getCache(prefix);
+      };
+    });
+
+    var createCache = function createCache(options) {
+      if (options === undefined) options = {};
+      var key = options.key || 'css';
+      var stylisOptions;
+
+      if (options.prefix !== undefined) {
+        stylisOptions = {
+          prefix: options.prefix
+        };
+      }
+
+      var stylis = new stylis_min(stylisOptions);
+
+      {
+        // $FlowFixMe
+        if (/[^a-z-]/.test(key)) {
+          throw new Error("Emotion key must only contain lower case alphabetical characters and - but \"" + key + "\" was passed");
+        }
+      }
+
+      var inserted = {}; // $FlowFixMe
+
+      var container;
+
+      if (isBrowser) {
+        container = options.container || document.head;
+        var nodes = document.querySelectorAll("style[data-emotion-" + key + "]");
+        Array.prototype.forEach.call(nodes, function (node) {
+          var attrib = node.getAttribute("data-emotion-" + key); // $FlowFixMe
+
+          attrib.split(' ').forEach(function (id) {
+            inserted[id] = true;
+          });
+
+          if (node.parentNode !== container) {
+            container.appendChild(node);
+          }
+        });
+      }
+
+      var _insert;
+
+      if (isBrowser) {
+        stylis.use(options.stylisPlugins)(ruleSheet);
+
+        _insert = function insert(selector, serialized, sheet, shouldCache) {
+          var name = serialized.name;
+          Sheet.current = sheet;
+
+          if ( serialized.map !== undefined) {
+            var map = serialized.map;
+            Sheet.current = {
+              insert: function insert(rule) {
+                sheet.insert(rule + map);
+              }
+            };
+          }
+
+          stylis(selector, serialized.styles);
+
+          if (shouldCache) {
+            cache.inserted[name] = true;
+          }
+        };
+      } else {
+        stylis.use(removeLabel);
+        var serverStylisCache = rootServerStylisCache;
+
+        if (options.stylisPlugins || options.prefix !== undefined) {
+          stylis.use(options.stylisPlugins); // $FlowFixMe
+
+          serverStylisCache = getServerStylisCache(options.stylisPlugins || rootServerStylisCache)(options.prefix);
+        }
+
+        var getRules = function getRules(selector, serialized) {
+          var name = serialized.name;
+
+          if (serverStylisCache[name] === undefined) {
+            serverStylisCache[name] = stylis(selector, serialized.styles);
+          }
+
+          return serverStylisCache[name];
+        };
+
+        _insert = function _insert(selector, serialized, sheet, shouldCache) {
+          var name = serialized.name;
+          var rules = getRules(selector, serialized);
+
+          if (cache.compat === undefined) {
+            // in regular mode, we don't set the styles on the inserted cache
+            // since we don't need to and that would be wasting memory
+            // we return them so that they are rendered in a style tag
+            if (shouldCache) {
+              cache.inserted[name] = true;
+            }
+
+            return rules;
+          } else {
+            // in compat mode, we put the styles on the inserted cache so
+            // that emotion-server can pull out the styles
+            // except when we don't want to cache it which was in Global but now
+            // is nowhere but we don't want to do a major right now
+            // and just in case we're going to leave the case here
+            // it's also not affecting client side bundle size
+            // so it's really not a big deal
+            if (shouldCache) {
+              cache.inserted[name] = rules;
+            } else {
+              return rules;
+            }
+          }
+        };
+      }
+
+      {
+        // https://esbench.com/bench/5bf7371a4cd7e6009ef61d0a
+        var commentStart = /\/\*/g;
+        var commentEnd = /\*\//g;
+        stylis.use(function (context, content) {
+          switch (context) {
+            case -1:
+              {
+                while (commentStart.test(content)) {
+                  commentEnd.lastIndex = commentStart.lastIndex;
+
+                  if (commentEnd.test(content)) {
+                    commentStart.lastIndex = commentEnd.lastIndex;
+                    continue;
+                  }
+
+                  throw new Error('Your styles have an unterminated comment ("/*" without corresponding "*/").');
+                }
+
+                commentStart.lastIndex = 0;
+                break;
+              }
+          }
+        });
+        stylis.use(function (context, content, selectors) {
+          switch (context) {
+            case -1:
+              {
+                var flag = 'emotion-disable-server-rendering-unsafe-selector-warning-please-do-not-use-this-the-warning-exists-for-a-reason';
+                var unsafePseudoClasses = content.match(/(:first|:nth|:nth-last)-child/g);
+
+                if (unsafePseudoClasses && cache.compat !== true) {
+                  unsafePseudoClasses.forEach(function (unsafePseudoClass) {
+                    var ignoreRegExp = new RegExp(unsafePseudoClass + ".*\\/\\* " + flag + " \\*\\/");
+                    var ignore = ignoreRegExp.test(content);
+
+                    if (unsafePseudoClass && !ignore) {
+                      console.error("The pseudo class \"" + unsafePseudoClass + "\" is potentially unsafe when doing server-side rendering. Try changing it to \"" + unsafePseudoClass.split('-child')[0] + "-of-type\".");
+                    }
+                  });
+                }
+
+                break;
+              }
+          }
+        });
+      }
+
+      var cache = {
+        key: key,
+        sheet: new StyleSheet({
+          key: key,
+          container: container,
+          nonce: options.nonce,
+          speedy: options.speedy
+        }),
+        nonce: options.nonce,
+        inserted: inserted,
+        registered: {},
+        insert: _insert
+      };
+      return cache;
+    };
+
+    /* eslint-disable */
+    // Inspired by https://github.com/garycourt/murmurhash-js
+    // Ported from https://github.com/aappleby/smhasher/blob/61a0530f28277f2e850bfc39600ce61d02b518de/src/MurmurHash2.cpp#L37-L86
+    function murmur2(str) {
+      // 'm' and 'r' are mixing constants generated offline.
+      // They're not really 'magic', they just happen to work well.
+      // const m = 0x5bd1e995;
+      // const r = 24;
+      // Initialize the hash
+      var h = 0; // Mix 4 bytes at a time into the hash
+
+      var k,
+          i = 0,
+          len = str.length;
+
+      for (; len >= 4; ++i, len -= 4) {
+        k = str.charCodeAt(i) & 0xff | (str.charCodeAt(++i) & 0xff) << 8 | (str.charCodeAt(++i) & 0xff) << 16 | (str.charCodeAt(++i) & 0xff) << 24;
+        k =
+        /* Math.imul(k, m): */
+        (k & 0xffff) * 0x5bd1e995 + ((k >>> 16) * 0xe995 << 16);
+        k ^=
+        /* k >>> r: */
+        k >>> 24;
+        h =
+        /* Math.imul(k, m): */
+        (k & 0xffff) * 0x5bd1e995 + ((k >>> 16) * 0xe995 << 16) ^
+        /* Math.imul(h, m): */
+        (h & 0xffff) * 0x5bd1e995 + ((h >>> 16) * 0xe995 << 16);
+      } // Handle the last few bytes of the input array
+
+
+      switch (len) {
+        case 3:
+          h ^= (str.charCodeAt(i + 2) & 0xff) << 16;
+
+        case 2:
+          h ^= (str.charCodeAt(i + 1) & 0xff) << 8;
+
+        case 1:
+          h ^= str.charCodeAt(i) & 0xff;
+          h =
+          /* Math.imul(h, m): */
+          (h & 0xffff) * 0x5bd1e995 + ((h >>> 16) * 0xe995 << 16);
+      } // Do a few final mixes of the hash to ensure the last few
+      // bytes are well-incorporated.
+
+
+      h ^= h >>> 13;
+      h =
+      /* Math.imul(h, m): */
+      (h & 0xffff) * 0x5bd1e995 + ((h >>> 16) * 0xe995 << 16);
+      return ((h ^ h >>> 15) >>> 0).toString(36);
+    }
+
+    var unitlessKeys = {
+      animationIterationCount: 1,
+      borderImageOutset: 1,
+      borderImageSlice: 1,
+      borderImageWidth: 1,
+      boxFlex: 1,
+      boxFlexGroup: 1,
+      boxOrdinalGroup: 1,
+      columnCount: 1,
+      columns: 1,
+      flex: 1,
+      flexGrow: 1,
+      flexPositive: 1,
+      flexShrink: 1,
+      flexNegative: 1,
+      flexOrder: 1,
+      gridRow: 1,
+      gridRowEnd: 1,
+      gridRowSpan: 1,
+      gridRowStart: 1,
+      gridColumn: 1,
+      gridColumnEnd: 1,
+      gridColumnSpan: 1,
+      gridColumnStart: 1,
+      msGridRow: 1,
+      msGridRowSpan: 1,
+      msGridColumn: 1,
+      msGridColumnSpan: 1,
+      fontWeight: 1,
+      lineHeight: 1,
+      opacity: 1,
+      order: 1,
+      orphans: 1,
+      tabSize: 1,
+      widows: 1,
+      zIndex: 1,
+      zoom: 1,
+      WebkitLineClamp: 1,
+      // SVG-related properties
+      fillOpacity: 1,
+      floodOpacity: 1,
+      stopOpacity: 1,
+      strokeDasharray: 1,
+      strokeDashoffset: 1,
+      strokeMiterlimit: 1,
+      strokeOpacity: 1,
+      strokeWidth: 1
+    };
+
+    function memoize(fn) {
+      var cache = {};
+      return function (arg) {
+        if (cache[arg] === undefined) cache[arg] = fn(arg);
+        return cache[arg];
+      };
+    }
+
+    var ILLEGAL_ESCAPE_SEQUENCE_ERROR = "You have illegal escape sequence in your template literal, most likely inside content's property value.\nBecause you write your CSS inside a JavaScript string you actually have to do double escaping, so for example \"content: '\\00d7';\" should become \"content: '\\\\00d7';\".\nYou can read more about this here:\nhttps://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#ES2018_revision_of_illegal_escape_sequences";
+    var UNDEFINED_AS_OBJECT_KEY_ERROR = "You have passed in falsy value as style object's key (can happen when in example you pass unexported component as computed key).";
+    var hyphenateRegex = /[A-Z]|^ms/g;
+    var animationRegex = /_EMO_([^_]+?)_([^]*?)_EMO_/g;
+
+    var isCustomProperty = function isCustomProperty(property) {
+      return property.charCodeAt(1) === 45;
+    };
+
+    var isProcessableValue = function isProcessableValue(value) {
+      return value != null && typeof value !== 'boolean';
+    };
+
+    var processStyleName = memoize(function (styleName) {
+      return isCustomProperty(styleName) ? styleName : styleName.replace(hyphenateRegex, '-$&').toLowerCase();
+    });
+
+    var processStyleValue = function processStyleValue(key, value) {
+      switch (key) {
+        case 'animation':
+        case 'animationName':
+          {
+            if (typeof value === 'string') {
+              return value.replace(animationRegex, function (match, p1, p2) {
+                cursor = {
+                  name: p1,
+                  styles: p2,
+                  next: cursor
+                };
+                return p1;
+              });
+            }
+          }
+      }
+
+      if (unitlessKeys[key] !== 1 && !isCustomProperty(key) && typeof value === 'number' && value !== 0) {
+        return value + 'px';
+      }
+
+      return value;
+    };
+
+    {
+      var contentValuePattern = /(attr|calc|counters?|url)\(/;
+      var contentValues = ['normal', 'none', 'counter', 'open-quote', 'close-quote', 'no-open-quote', 'no-close-quote', 'initial', 'inherit', 'unset'];
+      var oldProcessStyleValue = processStyleValue;
+      var msPattern = /^-ms-/;
+      var hyphenPattern = /-(.)/g;
+      var hyphenatedCache = {};
+
+      processStyleValue = function processStyleValue(key, value) {
+        if (key === 'content') {
+          if (typeof value !== 'string' || contentValues.indexOf(value) === -1 && !contentValuePattern.test(value) && (value.charAt(0) !== value.charAt(value.length - 1) || value.charAt(0) !== '"' && value.charAt(0) !== "'")) {
+            console.error("You seem to be using a value for 'content' without quotes, try replacing it with `content: '\"" + value + "\"'`");
+          }
+        }
+
+        var processed = oldProcessStyleValue(key, value);
+
+        if (processed !== '' && !isCustomProperty(key) && key.indexOf('-') !== -1 && hyphenatedCache[key] === undefined) {
+          hyphenatedCache[key] = true;
+          console.error("Using kebab-case for css properties in objects is not supported. Did you mean " + key.replace(msPattern, 'ms-').replace(hyphenPattern, function (str, _char) {
+            return _char.toUpperCase();
+          }) + "?");
+        }
+
+        return processed;
+      };
+    }
+
+    var shouldWarnAboutInterpolatingClassNameFromCss = true;
+
+    function handleInterpolation(mergedProps, registered, interpolation, couldBeSelectorInterpolation) {
+      if (interpolation == null) {
+        return '';
+      }
+
+      if (interpolation.__emotion_styles !== undefined) {
+        if ( interpolation.toString() === 'NO_COMPONENT_SELECTOR') {
+          throw new Error('Component selectors can only be used in conjunction with babel-plugin-emotion.');
+        }
+
+        return interpolation;
+      }
+
+      switch (typeof interpolation) {
+        case 'boolean':
+          {
+            return '';
+          }
+
+        case 'object':
+          {
+            if (interpolation.anim === 1) {
+              cursor = {
+                name: interpolation.name,
+                styles: interpolation.styles,
+                next: cursor
+              };
+              return interpolation.name;
+            }
+
+            if (interpolation.styles !== undefined) {
+              var next = interpolation.next;
+
+              if (next !== undefined) {
+                // not the most efficient thing ever but this is a pretty rare case
+                // and there will be very few iterations of this generally
+                while (next !== undefined) {
+                  cursor = {
+                    name: next.name,
+                    styles: next.styles,
+                    next: cursor
+                  };
+                  next = next.next;
+                }
+              }
+
+              var styles = interpolation.styles + ";";
+
+              if ( interpolation.map !== undefined) {
+                styles += interpolation.map;
+              }
+
+              return styles;
+            }
+
+            return createStringFromObject(mergedProps, registered, interpolation);
+          }
+
+        case 'function':
+          {
+            if (mergedProps !== undefined) {
+              var previousCursor = cursor;
+              var result = interpolation(mergedProps);
+              cursor = previousCursor;
+              return handleInterpolation(mergedProps, registered, result, couldBeSelectorInterpolation);
+            } else {
+              console.error('Functions that are interpolated in css calls will be stringified.\n' + 'If you want to have a css call based on props, create a function that returns a css call like this\n' + 'let dynamicStyle = (props) => css`color: ${props.color}`\n' + 'It can be called directly with props or interpolated in a styled call like this\n' + "let SomeComponent = styled('div')`${dynamicStyle}`");
+            }
+
+            break;
+          }
+
+        case 'string':
+          {
+            var matched = [];
+            var replaced = interpolation.replace(animationRegex, function (match, p1, p2) {
+              var fakeVarName = "animation" + matched.length;
+              matched.push("const " + fakeVarName + " = keyframes`" + p2.replace(/^@keyframes animation-\w+/, '') + "`");
+              return "${" + fakeVarName + "}";
+            });
+
+            if (matched.length) {
+              console.error('`keyframes` output got interpolated into plain string, please wrap it with `css`.\n\n' + 'Instead of doing this:\n\n' + [].concat(matched, ["`" + replaced + "`"]).join('\n') + '\n\nYou should wrap it with `css` like this:\n\n' + ("css`" + replaced + "`"));
+            }
+          }
+
+          break;
+      } // finalize string values (regular strings and functions interpolated into css calls)
+
+
+      if (registered == null) {
+        return interpolation;
+      }
+
+      var cached = registered[interpolation];
+
+      if ( couldBeSelectorInterpolation && shouldWarnAboutInterpolatingClassNameFromCss && cached !== undefined) {
+        console.error('Interpolating a className from css`` is not recommended and will cause problems with composition.\n' + 'Interpolating a className from css`` will be completely unsupported in a future major version of Emotion');
+        shouldWarnAboutInterpolatingClassNameFromCss = false;
+      }
+
+      return cached !== undefined && !couldBeSelectorInterpolation ? cached : interpolation;
+    }
+
+    function createStringFromObject(mergedProps, registered, obj) {
+      var string = '';
+
+      if (Array.isArray(obj)) {
+        for (var i = 0; i < obj.length; i++) {
+          string += handleInterpolation(mergedProps, registered, obj[i], false);
+        }
+      } else {
+        for (var _key in obj) {
+          var value = obj[_key];
+
+          if (typeof value !== 'object') {
+            if (registered != null && registered[value] !== undefined) {
+              string += _key + "{" + registered[value] + "}";
+            } else if (isProcessableValue(value)) {
+              string += processStyleName(_key) + ":" + processStyleValue(_key, value) + ";";
+            }
+          } else {
+            if (_key === 'NO_COMPONENT_SELECTOR' && undefined !== 'production') {
+              throw new Error('Component selectors can only be used in conjunction with babel-plugin-emotion.');
+            }
+
+            if (Array.isArray(value) && typeof value[0] === 'string' && (registered == null || registered[value[0]] === undefined)) {
+              for (var _i = 0; _i < value.length; _i++) {
+                if (isProcessableValue(value[_i])) {
+                  string += processStyleName(_key) + ":" + processStyleValue(_key, value[_i]) + ";";
+                }
+              }
+            } else {
+              var interpolated = handleInterpolation(mergedProps, registered, value, false);
+
+              switch (_key) {
+                case 'animation':
+                case 'animationName':
+                  {
+                    string += processStyleName(_key) + ":" + interpolated + ";";
+                    break;
+                  }
+
+                default:
+                  {
+                    if ( _key === 'undefined') {
+                      console.error(UNDEFINED_AS_OBJECT_KEY_ERROR);
+                    }
+
+                    string += _key + "{" + interpolated + "}";
+                  }
+              }
+            }
+          }
+        }
+      }
+
+      return string;
+    }
+
+    var labelPattern = /label:\s*([^\s;\n{]+)\s*;/g;
+    var sourceMapPattern;
+
+    {
+      sourceMapPattern = /\/\*#\ssourceMappingURL=data:application\/json;\S+\s+\*\//;
+    } // this is the cursor for keyframes
+    // keyframes are stored on the SerializedStyles object as a linked list
+
+
+    var cursor;
+    var serializeStyles = function serializeStyles(args, registered, mergedProps) {
+      if (args.length === 1 && typeof args[0] === 'object' && args[0] !== null && args[0].styles !== undefined) {
+        return args[0];
+      }
+
+      var stringMode = true;
+      var styles = '';
+      cursor = undefined;
+      var strings = args[0];
+
+      if (strings == null || strings.raw === undefined) {
+        stringMode = false;
+        styles += handleInterpolation(mergedProps, registered, strings, false);
+      } else {
+        if ( strings[0] === undefined) {
+          console.error(ILLEGAL_ESCAPE_SEQUENCE_ERROR);
+        }
+
+        styles += strings[0];
+      } // we start at 1 since we've already handled the first arg
+
+
+      for (var i = 1; i < args.length; i++) {
+        styles += handleInterpolation(mergedProps, registered, args[i], styles.charCodeAt(styles.length - 1) === 46);
+
+        if (stringMode) {
+          if ( strings[i] === undefined) {
+            console.error(ILLEGAL_ESCAPE_SEQUENCE_ERROR);
+          }
+
+          styles += strings[i];
+        }
+      }
+
+      var sourceMap;
+
+      {
+        styles = styles.replace(sourceMapPattern, function (match) {
+          sourceMap = match;
+          return '';
+        });
+      } // using a global regex with .exec is stateful so lastIndex has to be reset each time
+
+
+      labelPattern.lastIndex = 0;
+      var identifierName = '';
+      var match; // https://esbench.com/bench/5b809c2cf2949800a0f61fb5
+
+      while ((match = labelPattern.exec(styles)) !== null) {
+        identifierName += '-' + // $FlowFixMe we know it's not null
+        match[1];
+      }
+
+      var name = murmur2(styles) + identifierName;
+
+      {
+        // $FlowFixMe SerializedStyles type doesn't have toString property (and we don't want to add it)
+        return {
+          name: name,
+          styles: styles,
+          map: sourceMap,
+          next: cursor,
+          toString: function toString() {
+            return "You have tried to stringify object returned from `css` function. It isn't supposed to be used directly (e.g. as value of the `className` prop), but rather handed to emotion so it can handle it (e.g. as value of `css` prop).";
+          }
+        };
+      }
+    };
+
+    var isBrowser$1 = typeof document !== 'undefined';
+    function getRegisteredStyles(registered, registeredStyles, classNames) {
+      var rawClassName = '';
+      classNames.split(' ').forEach(function (className) {
+        if (registered[className] !== undefined) {
+          registeredStyles.push(registered[className]);
+        } else {
+          rawClassName += className + " ";
+        }
+      });
+      return rawClassName;
+    }
+    var insertStyles = function insertStyles(cache, serialized, isStringTag) {
+      var className = cache.key + "-" + serialized.name;
+
+      if ( // we only need to add the styles to the registered cache if the
+      // class name could be used further down
+      // the tree but if it's a string tag, we know it won't
+      // so we don't have to add it to registered cache.
+      // this improves memory usage since we can avoid storing the whole style string
+      (isStringTag === false || // we need to always store it if we're in compat mode and
+      // in node since emotion-server relies on whether a style is in
+      // the registered cache to know whether a style is global or not
+      // also, note that this check will be dead code eliminated in the browser
+      isBrowser$1 === false && cache.compat !== undefined) && cache.registered[className] === undefined) {
+        cache.registered[className] = serialized.styles;
+      }
+
+      if (cache.inserted[serialized.name] === undefined) {
+        var stylesForSSR = '';
+        var current = serialized;
+
+        do {
+          var maybeStyles = cache.insert("." + className, current, cache.sheet, true);
+
+          if (!isBrowser$1 && maybeStyles !== undefined) {
+            stylesForSSR += maybeStyles;
+          }
+
+          current = current.next;
+        } while (current !== undefined);
+
+        if (!isBrowser$1 && stylesForSSR.length !== 0) {
+          return stylesForSSR;
+        }
+      }
+    };
+
+    function insertWithoutScoping(cache, serialized) {
+      if (cache.inserted[serialized.name] === undefined) {
+        return cache.insert('', serialized, cache.sheet, true);
+      }
+    }
+
+    function merge(registered, css, className) {
+      var registeredStyles = [];
+      var rawClassName = getRegisteredStyles(registered, registeredStyles, className);
+
+      if (registeredStyles.length < 2) {
+        return className;
+      }
+
+      return rawClassName + css(registeredStyles);
+    }
+
+    var createEmotion = function createEmotion(options) {
+      var cache = createCache(options); // $FlowFixMe
+
+      cache.sheet.speedy = function (value) {
+        if ( this.ctr !== 0) {
+          throw new Error('speedy must be changed before any rules are inserted');
+        }
+
+        this.isSpeedy = value;
+      };
+
+      cache.compat = true;
+
+      var css = function css() {
+        for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+          args[_key] = arguments[_key];
+        }
+
+        var serialized = serializeStyles(args, cache.registered, undefined);
+        insertStyles(cache, serialized, false);
+        return cache.key + "-" + serialized.name;
+      };
+
+      var keyframes = function keyframes() {
+        for (var _len2 = arguments.length, args = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) {
+          args[_key2] = arguments[_key2];
+        }
+
+        var serialized = serializeStyles(args, cache.registered);
+        var animation = "animation-" + serialized.name;
+        insertWithoutScoping(cache, {
+          name: serialized.name,
+          styles: "@keyframes " + animation + "{" + serialized.styles + "}"
+        });
+        return animation;
+      };
+
+      var injectGlobal = function injectGlobal() {
+        for (var _len3 = arguments.length, args = new Array(_len3), _key3 = 0; _key3 < _len3; _key3++) {
+          args[_key3] = arguments[_key3];
+        }
+
+        var serialized = serializeStyles(args, cache.registered);
+        insertWithoutScoping(cache, serialized);
+      };
+
+      var cx = function cx() {
+        for (var _len4 = arguments.length, args = new Array(_len4), _key4 = 0; _key4 < _len4; _key4++) {
+          args[_key4] = arguments[_key4];
+        }
+
+        return merge(cache.registered, css, classnames(args));
+      };
+
+      return {
+        css: css,
+        cx: cx,
+        injectGlobal: injectGlobal,
+        keyframes: keyframes,
+        hydrate: function hydrate(ids) {
+          ids.forEach(function (key) {
+            cache.inserted[key] = true;
+          });
+        },
+        flush: function flush() {
+          cache.registered = {};
+          cache.inserted = {};
+          cache.sheet.flush();
+        },
+        // $FlowFixMe
+        sheet: cache.sheet,
+        cache: cache,
+        getRegisteredStyles: getRegisteredStyles.bind(null, cache.registered),
+        merge: merge.bind(null, cache.registered, css)
+      };
+    };
+
+    var classnames = function classnames(args) {
+      var cls = '';
+
+      for (var i = 0; i < args.length; i++) {
+        var arg = args[i];
+        if (arg == null) continue;
+        var toAdd = void 0;
+
+        switch (typeof arg) {
+          case 'boolean':
+            break;
+
+          case 'object':
+            {
+              if (Array.isArray(arg)) {
+                toAdd = classnames(arg);
+              } else {
+                toAdd = '';
+
+                for (var k in arg) {
+                  if (arg[k] && k) {
+                    toAdd && (toAdd += ' ');
+                    toAdd += k;
+                  }
+                }
+              }
+
+              break;
+            }
+
+          default:
+            {
+              toAdd = arg;
+            }
+        }
+
+        if (toAdd) {
+          cls && (cls += ' ');
+          cls += toAdd;
+        }
+      }
+
+      return cls;
+    };
+
+    var _createEmotion = createEmotion(),
+        keyframes = _createEmotion.keyframes,
+        css = _createEmotion.css;
+
+    /* node_modules\svelte-loading-spinners\src\Circle2.svelte generated by Svelte v3.23.0 */
+
+    function create_fragment$9(ctx) {
+    	let div;
+    	let div_class_value;
+
+    	return {
+    		c() {
+    			div = element("div");
+    			this.h();
+    		},
+    		l(nodes) {
+    			div = claim_element(nodes, "DIV", { class: true });
+    			children(div).forEach(detach);
+    			this.h();
+    		},
+    		h() {
+    			attr(div, "class", div_class_value = "" + (/*circle*/ ctx[0] + " " + /*$$props*/ ctx[1].class));
+    		},
+    		m(target, anchor) {
+    			insert(target, div, anchor);
+    		},
+    		p(ctx, [dirty]) {
+    			if (dirty & /*$$props*/ 2 && div_class_value !== (div_class_value = "" + (/*circle*/ ctx[0] + " " + /*$$props*/ ctx[1].class))) {
+    				attr(div, "class", div_class_value);
+    			}
+    		},
+    		i: noop,
+    		o: noop,
+    		d(detaching) {
+    			if (detaching) detach(div);
+    		}
+    	};
+    }
+
+    function instance$6($$self, $$props, $$invalidate) {
+    	let { size = 60 } = $$props;
+    	let { unit = "px" } = $$props;
+    	let { colorOuter = "#FF3E00" } = $$props;
+    	let { colorCenter = "#40B3FF" } = $$props;
+    	let { colorInner = "#676778" } = $$props;
+
+    	const circleSpin = keyframes`
+  0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  `;
+
+    	const circle = css`
+    width: ${size + unit};
+    height: ${size + unit};
+    box-sizing: border-box;
+    position: relative;
+    border: 3px solid transparent;
+    border-top-color: ${colorOuter};
+    border-radius: 50%;
+    animation: ${circleSpin} 2s linear infinite;
+    :before,
+    :after {
+      content: "";
+      box-sizing: border-box;
+      position: absolute;
+      border: 3px solid transparent;
+      border-radius: 50%;
+    }
+    &:after {
+      border-top-color: ${colorInner};
+      top: 9px;
+      left: 9px;
+      right: 9px;
+      bottom: 9px;
+      animation: ${circleSpin} 1.5s linear infinite;
+    }
+    :before {
+      border-top-color: ${colorCenter};
+      top: 3px;
+      left: 3px;
+      right: 3px;
+      bottom: 3px;
+      animation: ${circleSpin} 3s linear infinite;
+    }
+  `;
+
+    	$$self.$set = $$new_props => {
+    		$$invalidate(1, $$props = assign(assign({}, $$props), exclude_internal_props($$new_props)));
+    		if ("size" in $$new_props) $$invalidate(2, size = $$new_props.size);
+    		if ("unit" in $$new_props) $$invalidate(3, unit = $$new_props.unit);
+    		if ("colorOuter" in $$new_props) $$invalidate(4, colorOuter = $$new_props.colorOuter);
+    		if ("colorCenter" in $$new_props) $$invalidate(5, colorCenter = $$new_props.colorCenter);
+    		if ("colorInner" in $$new_props) $$invalidate(6, colorInner = $$new_props.colorInner);
+    	};
+
+    	$$props = exclude_internal_props($$props);
+    	return [circle, $$props, size, unit, colorOuter, colorCenter, colorInner];
+    }
+
+    class Circle2 extends SvelteComponent {
+    	constructor(options) {
+    		super();
+
+    		init(this, options, instance$6, create_fragment$9, safe_not_equal, {
+    			size: 2,
+    			unit: 3,
+    			colorOuter: 4,
+    			colorCenter: 5,
+    			colorInner: 6
+    		});
     	}
     }
 
     /* node_modules\svelte-select\src\Item.svelte generated by Svelte v3.23.0 */
 
-    function create_fragment$9(ctx) {
+    function create_fragment$a(ctx) {
     	let div;
     	let raw_value = /*getOptionLabel*/ ctx[0](/*item*/ ctx[1], /*filterText*/ ctx[2]) + "";
     	let div_class_value;
@@ -5940,7 +7942,7 @@
     	};
     }
 
-    function instance$6($$self, $$props, $$invalidate) {
+    function instance$7($$self, $$props, $$invalidate) {
     	let { isActive = false } = $$props;
     	let { isFirst = false } = $$props;
     	let { isHover = false } = $$props;
@@ -5995,7 +7997,7 @@
     	constructor(options) {
     		super();
 
-    		init(this, options, instance$6, create_fragment$9, safe_not_equal, {
+    		init(this, options, instance$7, create_fragment$a, safe_not_equal, {
     			isActive: 4,
     			isFirst: 5,
     			isHover: 6,
@@ -6109,7 +8111,7 @@
     	};
     }
 
-    function create_fragment$a(ctx) {
+    function create_fragment$b(ctx) {
     	let svelte_virtual_list_viewport;
     	let svelte_virtual_list_contents;
     	let each_blocks = [];
@@ -6230,7 +8232,7 @@
     	};
     }
 
-    function instance$7($$self, $$props, $$invalidate) {
+    function instance$8($$self, $$props, $$invalidate) {
     	let { items = undefined } = $$props;
     	let { height = "100%" } = $$props;
     	let { itemHeight = 40 } = $$props;
@@ -6414,7 +8416,7 @@
     	constructor(options) {
     		super();
 
-    		init(this, options, instance$7, create_fragment$a, safe_not_equal, {
+    		init(this, options, instance$8, create_fragment$b, safe_not_equal, {
     			items: 11,
     			height: 0,
     			itemHeight: 12,
@@ -6435,7 +8437,7 @@
     }
 
     // (210:0) {#if isVirtualList}
-    function create_if_block_3(ctx) {
+    function create_if_block_3$1(ctx) {
     	let div;
     	let current;
 
@@ -6641,7 +8643,7 @@
     	let each_1_else = null;
 
     	if (!each_value.length) {
-    		each_1_else = create_else_block_1(ctx);
+    		each_1_else = create_else_block_1$1(ctx);
     	}
 
     	return {
@@ -6720,7 +8722,7 @@
     				if (!each_value.length && each_1_else) {
     					each_1_else.p(ctx, dirty);
     				} else if (!each_value.length) {
-    					each_1_else = create_else_block_1(ctx);
+    					each_1_else = create_else_block_1$1(ctx);
     					each_1_else.c();
     					each_1_else.m(div, null);
     				} else if (each_1_else) {
@@ -6757,9 +8759,9 @@
     }
 
     // (254:2) {:else}
-    function create_else_block_1(ctx) {
+    function create_else_block_1$1(ctx) {
     	let if_block_anchor;
-    	let if_block = !/*hideEmptyState*/ ctx[10] && create_if_block_2(ctx);
+    	let if_block = !/*hideEmptyState*/ ctx[10] && create_if_block_2$1(ctx);
 
     	return {
     		c() {
@@ -6779,7 +8781,7 @@
     				if (if_block) {
     					if_block.p(ctx, dirty);
     				} else {
-    					if_block = create_if_block_2(ctx);
+    					if_block = create_if_block_2$1(ctx);
     					if_block.c();
     					if_block.m(if_block_anchor.parentNode, if_block_anchor);
     				}
@@ -6796,7 +8798,7 @@
     }
 
     // (255:4) {#if !hideEmptyState}
-    function create_if_block_2(ctx) {
+    function create_if_block_2$1(ctx) {
     	let div;
     	let t;
 
@@ -6952,7 +8954,7 @@
     }
 
     // (235:4) {#if item.isGroupHeader && !item.isSelectable}
-    function create_if_block_1$1(ctx) {
+    function create_if_block_1$2(ctx) {
     	let div;
     	let t_value = /*getGroupHeaderLabel*/ ctx[6](/*item*/ ctx[34]) + "";
     	let t;
@@ -6994,7 +8996,7 @@
     	let if_block;
     	let if_block_anchor;
     	let current;
-    	const if_block_creators = [create_if_block_1$1, create_else_block$2];
+    	const if_block_creators = [create_if_block_1$2, create_else_block$2];
     	const if_blocks = [];
 
     	function select_block_type(ctx, dirty) {
@@ -7060,13 +9062,13 @@
     	};
     }
 
-    function create_fragment$b(ctx) {
+    function create_fragment$c(ctx) {
     	let t;
     	let if_block1_anchor;
     	let current;
     	let mounted;
     	let dispose;
-    	let if_block0 = /*isVirtualList*/ ctx[3] && create_if_block_3(ctx);
+    	let if_block0 = /*isVirtualList*/ ctx[3] && create_if_block_3$1(ctx);
     	let if_block1 = !/*isVirtualList*/ ctx[3] && create_if_block$2(ctx);
 
     	return {
@@ -7103,7 +9105,7 @@
     						transition_in(if_block0, 1);
     					}
     				} else {
-    					if_block0 = create_if_block_3(ctx);
+    					if_block0 = create_if_block_3$1(ctx);
     					if_block0.c();
     					transition_in(if_block0, 1);
     					if_block0.m(t.parentNode, t);
@@ -7175,7 +9177,7 @@
     	return hoverItemIndex === itemIndex || items.length === 1;
     }
 
-    function instance$8($$self, $$props, $$invalidate) {
+    function instance$9($$self, $$props, $$invalidate) {
     	const dispatch = createEventDispatcher();
     	let { container = undefined } = $$props;
     	let { Item: Item$1 = Item } = $$props;
@@ -7440,8 +9442,8 @@
     		init(
     			this,
     			options,
-    			instance$8,
-    			create_fragment$b,
+    			instance$9,
+    			create_fragment$c,
     			safe_not_equal,
     			{
     				container: 0,
@@ -7467,7 +9469,7 @@
 
     /* node_modules\svelte-select\src\Selection.svelte generated by Svelte v3.23.0 */
 
-    function create_fragment$c(ctx) {
+    function create_fragment$d(ctx) {
     	let div;
     	let raw_value = /*getSelectionLabel*/ ctx[0](/*item*/ ctx[1]) + "";
 
@@ -7499,7 +9501,7 @@
     	};
     }
 
-    function instance$9($$self, $$props, $$invalidate) {
+    function instance$a($$self, $$props, $$invalidate) {
     	let { getSelectionLabel = undefined } = $$props;
     	let { item = undefined } = $$props;
 
@@ -7514,7 +9516,7 @@
     class Selection extends SvelteComponent {
     	constructor(options) {
     		super();
-    		init(this, options, instance$9, create_fragment$c, safe_not_equal, { getSelectionLabel: 0, item: 1 });
+    		init(this, options, instance$a, create_fragment$d, safe_not_equal, { getSelectionLabel: 0, item: 1 });
     	}
     }
 
@@ -7676,7 +9678,7 @@
     	};
     }
 
-    function create_fragment$d(ctx) {
+    function create_fragment$e(ctx) {
     	let each_1_anchor;
     	let each_value = /*selectedValue*/ ctx[0];
     	let each_blocks = [];
@@ -7740,7 +9742,7 @@
     	};
     }
 
-    function instance$a($$self, $$props, $$invalidate) {
+    function instance$b($$self, $$props, $$invalidate) {
     	const dispatch = createEventDispatcher();
     	let { selectedValue = [] } = $$props;
     	let { activeSelectedValue = undefined } = $$props;
@@ -7776,7 +9778,7 @@
     	constructor(options) {
     		super();
 
-    		init(this, options, instance$a, create_fragment$d, safe_not_equal, {
+    		init(this, options, instance$b, create_fragment$e, safe_not_equal, {
     			selectedValue: 0,
     			activeSelectedValue: 1,
     			isDisabled: 2,
@@ -8122,7 +10124,7 @@
     }
 
     // (828:2) {#if !isMulti && showSelectedItem}
-    function create_if_block_3$1(ctx) {
+    function create_if_block_3$2(ctx) {
     	let div;
     	let current;
     	let mounted;
@@ -8220,7 +10222,7 @@
     }
 
     // (837:2) {#if showSelectedItem && isClearable && !isDisabled && !isWaiting}
-    function create_if_block_2$1(ctx) {
+    function create_if_block_2$2(ctx) {
     	let div;
     	let svg;
     	let path;
@@ -8290,7 +10292,7 @@
     }
 
     // (853:2) {#if showChevron && !selectedValue || (!isSearchable && !isDisabled && !isWaiting && ((showSelectedItem && !isClearable) || !showSelectedItem))}
-    function create_if_block_1$2(ctx) {
+    function create_if_block_1$3(ctx) {
     	let div;
     	let svg;
     	let path;
@@ -8410,7 +10412,7 @@
     	};
     }
 
-    function create_fragment$e(ctx) {
+    function create_fragment$f(ctx) {
     	let div;
     	let t0;
     	let t1;
@@ -8432,9 +10434,9 @@
 
     	let current_block_type = select_block_type(ctx);
     	let if_block2 = current_block_type(ctx);
-    	let if_block3 = !/*isMulti*/ ctx[8] && /*showSelectedItem*/ ctx[21] && create_if_block_3$1(ctx);
-    	let if_block4 = /*showSelectedItem*/ ctx[21] && /*isClearable*/ ctx[15] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && create_if_block_2$1(ctx);
-    	let if_block5 = (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) && create_if_block_1$2();
+    	let if_block3 = !/*isMulti*/ ctx[8] && /*showSelectedItem*/ ctx[21] && create_if_block_3$2(ctx);
+    	let if_block4 = /*showSelectedItem*/ ctx[21] && /*isClearable*/ ctx[15] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && create_if_block_2$2(ctx);
+    	let if_block5 = (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) && create_if_block_1$3();
     	let if_block6 = /*isWaiting*/ ctx[4] && create_if_block$4();
 
     	return {
@@ -8574,7 +10576,7 @@
     						transition_in(if_block3, 1);
     					}
     				} else {
-    					if_block3 = create_if_block_3$1(ctx);
+    					if_block3 = create_if_block_3$2(ctx);
     					if_block3.c();
     					transition_in(if_block3, 1);
     					if_block3.m(div, t3);
@@ -8593,7 +10595,7 @@
     				if (if_block4) {
     					if_block4.p(ctx, dirty);
     				} else {
-    					if_block4 = create_if_block_2$1(ctx);
+    					if_block4 = create_if_block_2$2(ctx);
     					if_block4.c();
     					if_block4.m(div, t4);
     				}
@@ -8604,7 +10606,7 @@
 
     			if (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) {
     				if (if_block5) ; else {
-    					if_block5 = create_if_block_1$2();
+    					if_block5 = create_if_block_1$3();
     					if_block5.c();
     					if_block5.m(div, t5);
     				}
@@ -8661,7 +10663,7 @@
     	};
     }
 
-    function instance$b($$self, $$props, $$invalidate) {
+    function instance$c($$self, $$props, $$invalidate) {
     	const dispatch = createEventDispatcher();
     	let { container = undefined } = $$props;
     	let { input = undefined } = $$props;
@@ -9411,8 +11413,8 @@
     		init(
     			this,
     			options,
-    			instance$b,
-    			create_fragment$e,
+    			instance$c,
+    			create_fragment$f,
     			safe_not_equal,
     			{
     				container: 0,
@@ -9643,7 +11645,7 @@
 
     /* node_modules\svelte-checkbox\Checkbox.svelte generated by Svelte v3.23.0 */
 
-    function create_fragment$f(ctx) {
+    function create_fragment$g(ctx) {
     	let div;
     	let input;
     	let t;
@@ -9779,7 +11781,7 @@
     	};
     }
 
-    function instance$c($$self, $$props, $$invalidate) {
+    function instance$d($$self, $$props, $$invalidate) {
     	let self,
     		canChange = true,
     		changeBg = false,
@@ -9900,7 +11902,7 @@
     	constructor(options) {
     		super();
 
-    		init(this, options, instance$c, create_fragment$f, safe_not_equal, {
+    		init(this, options, instance$d, create_fragment$g, safe_not_equal, {
     			checked: 0,
     			size: 1,
     			name: 2,
@@ -9943,7 +11945,7 @@
     	};
     }
 
-    function create_fragment$g(ctx) {
+    function create_fragment$h(ctx) {
     	let form;
     	let div2;
     	let div0;
@@ -10306,7 +12308,7 @@
     	};
     }
 
-    function instance$d($$self, $$props, $$invalidate) {
+    function instance$e($$self, $$props, $$invalidate) {
     	let { submit = () => console.log("Add button was clicked") } = $$props;
     	let { cancel = () => console.log("Cancel button was clicked") } = $$props;
     	let { rush = false } = $$props;
@@ -10432,7 +12434,7 @@
     	constructor(options) {
     		super();
 
-    		init(this, options, instance$d, create_fragment$g, safe_not_equal, {
+    		init(this, options, instance$e, create_fragment$h, safe_not_equal, {
     			submit: 5,
     			cancel: 6,
     			rush: 0,
@@ -10473,101 +12475,95 @@
     /* src\routes\Orders.svelte generated by Svelte v3.23.0 */
 
     function create_catch_block(ctx) {
-    	let t_value = console.log(/*error*/ ctx[18]) + "";
+    	let p;
     	let t;
 
     	return {
     		c() {
-    			t = text(t_value);
+    			p = element("p");
+    			t = text("An error occurred!");
     		},
     		l(nodes) {
-    			t = claim_text(nodes, t_value);
+    			p = claim_element(nodes, "P", {});
+    			var p_nodes = children(p);
+    			t = claim_text(p_nodes, "An error occurred!");
+    			p_nodes.forEach(detach);
     		},
     		m(target, anchor) {
-    			insert(target, t, anchor);
+    			insert(target, p, anchor);
+    			append(p, t);
     		},
-    		p: noop,
     		i: noop,
     		o: noop,
     		d(detaching) {
-    			if (detaching) detach(t);
+    			if (detaching) detach(p);
     		}
     	};
     }
 
-    // (128:0) {:then data}
+    // (154:2) {:then data}
     function create_then_block(ctx) {
-    	let current_block_type_index;
-    	let if_block;
-    	let if_block_anchor;
+    	return {
+    		c: noop,
+    		l: noop,
+    		m: noop,
+    		i: noop,
+    		o: noop,
+    		d: noop
+    	};
+    }
+
+    // (148:22)       <div class="flex flex-wrap absolute top-2 right-0">        <div class="px-4 py-10 m-2">          <Circle2 />        </div>      </div>    {:then data}
+    function create_pending_block(ctx) {
+    	let div1;
+    	let div0;
     	let current;
-    	const if_block_creators = [create_if_block$6, create_else_block$4];
-    	const if_blocks = [];
-
-    	function select_block_type(ctx, dirty) {
-    		if (!/*showEditForm*/ ctx[0]) return 0;
-    		return 1;
-    	}
-
-    	current_block_type_index = select_block_type(ctx);
-    	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
+    	const circle2 = new Circle2({});
 
     	return {
     		c() {
-    			if_block.c();
-    			if_block_anchor = empty();
+    			div1 = element("div");
+    			div0 = element("div");
+    			create_component(circle2.$$.fragment);
+    			this.h();
     		},
     		l(nodes) {
-    			if_block.l(nodes);
-    			if_block_anchor = empty();
+    			div1 = claim_element(nodes, "DIV", { class: true });
+    			var div1_nodes = children(div1);
+    			div0 = claim_element(div1_nodes, "DIV", { class: true });
+    			var div0_nodes = children(div0);
+    			claim_component(circle2.$$.fragment, div0_nodes);
+    			div0_nodes.forEach(detach);
+    			div1_nodes.forEach(detach);
+    			this.h();
+    		},
+    		h() {
+    			attr(div0, "class", "px-4 py-10 m-2");
+    			attr(div1, "class", "flex flex-wrap absolute top-2 right-0");
     		},
     		m(target, anchor) {
-    			if_blocks[current_block_type_index].m(target, anchor);
-    			insert(target, if_block_anchor, anchor);
+    			insert(target, div1, anchor);
+    			append(div1, div0);
+    			mount_component(circle2, div0, null);
     			current = true;
-    		},
-    		p(ctx, dirty) {
-    			let previous_block_index = current_block_type_index;
-    			current_block_type_index = select_block_type(ctx);
-
-    			if (current_block_type_index === previous_block_index) {
-    				if_blocks[current_block_type_index].p(ctx, dirty);
-    			} else {
-    				group_outros();
-
-    				transition_out(if_blocks[previous_block_index], 1, 1, () => {
-    					if_blocks[previous_block_index] = null;
-    				});
-
-    				check_outros();
-    				if_block = if_blocks[current_block_type_index];
-
-    				if (!if_block) {
-    					if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
-    					if_block.c();
-    				}
-
-    				transition_in(if_block, 1);
-    				if_block.m(if_block_anchor.parentNode, if_block_anchor);
-    			}
     		},
     		i(local) {
     			if (current) return;
-    			transition_in(if_block);
+    			transition_in(circle2.$$.fragment, local);
     			current = true;
     		},
     		o(local) {
-    			transition_out(if_block);
+    			transition_out(circle2.$$.fragment, local);
     			current = false;
     		},
     		d(detaching) {
-    			if_blocks[current_block_type_index].d(detaching);
-    			if (detaching) detach(if_block_anchor);
+    			if (detaching) detach(div1);
+    			destroy_component(circle2);
     		}
     	};
     }
 
-    // (139:2) {:else}
+    // (173:2) {:else}
     function create_else_block$4(ctx) {
     	let div;
     	let updating_orderName;
@@ -10575,51 +12571,52 @@
     	let updating_selectedClient;
     	let updating_selectedVendor;
     	let updating_rush;
+    	let div_transition;
     	let current;
 
     	function form_orderName_binding(value) {
-    		/*form_orderName_binding*/ ctx[12].call(null, value);
+    		/*form_orderName_binding*/ ctx[14].call(null, value);
     	}
 
     	function form_price_binding(value) {
-    		/*form_price_binding*/ ctx[13].call(null, value);
+    		/*form_price_binding*/ ctx[15].call(null, value);
     	}
 
     	function form_selectedClient_binding(value) {
-    		/*form_selectedClient_binding*/ ctx[14].call(null, value);
+    		/*form_selectedClient_binding*/ ctx[16].call(null, value);
     	}
 
     	function form_selectedVendor_binding(value) {
-    		/*form_selectedVendor_binding*/ ctx[15].call(null, value);
+    		/*form_selectedVendor_binding*/ ctx[17].call(null, value);
     	}
 
     	function form_rush_binding(value) {
-    		/*form_rush_binding*/ ctx[16].call(null, value);
+    		/*form_rush_binding*/ ctx[18].call(null, value);
     	}
 
     	let form_props = {
-    		cancel: /*cancel*/ ctx[8],
-    		submit: /*submit*/ ctx[7]
+    		cancel: /*cancel*/ ctx[10],
+    		submit: /*submit*/ ctx[9]
     	};
 
-    	if (/*orderName*/ ctx[1] !== void 0) {
-    		form_props.orderName = /*orderName*/ ctx[1];
+    	if (/*orderName*/ ctx[3] !== void 0) {
+    		form_props.orderName = /*orderName*/ ctx[3];
     	}
 
-    	if (/*price*/ ctx[2] !== void 0) {
-    		form_props.price = /*price*/ ctx[2];
+    	if (/*price*/ ctx[4] !== void 0) {
+    		form_props.price = /*price*/ ctx[4];
     	}
 
-    	if (/*selectedClient*/ ctx[3] !== void 0) {
-    		form_props.selectedClient = /*selectedClient*/ ctx[3];
+    	if (/*selectedClient*/ ctx[5] !== void 0) {
+    		form_props.selectedClient = /*selectedClient*/ ctx[5];
     	}
 
-    	if (/*selectedVendor*/ ctx[4] !== void 0) {
-    		form_props.selectedVendor = /*selectedVendor*/ ctx[4];
+    	if (/*selectedVendor*/ ctx[6] !== void 0) {
+    		form_props.selectedVendor = /*selectedVendor*/ ctx[6];
     	}
 
-    	if (/*rush*/ ctx[5] !== void 0) {
-    		form_props.rush = /*rush*/ ctx[5];
+    	if (/*rush*/ ctx[7] !== void 0) {
+    		form_props.rush = /*rush*/ ctx[7];
     	}
 
     	const form = new OrderEditForm({ props: form_props });
@@ -10648,33 +12645,33 @@
     		p(ctx, dirty) {
     			const form_changes = {};
 
-    			if (!updating_orderName && dirty & /*orderName*/ 2) {
+    			if (!updating_orderName && dirty & /*orderName*/ 8) {
     				updating_orderName = true;
-    				form_changes.orderName = /*orderName*/ ctx[1];
+    				form_changes.orderName = /*orderName*/ ctx[3];
     				add_flush_callback(() => updating_orderName = false);
     			}
 
-    			if (!updating_price && dirty & /*price*/ 4) {
+    			if (!updating_price && dirty & /*price*/ 16) {
     				updating_price = true;
-    				form_changes.price = /*price*/ ctx[2];
+    				form_changes.price = /*price*/ ctx[4];
     				add_flush_callback(() => updating_price = false);
     			}
 
-    			if (!updating_selectedClient && dirty & /*selectedClient*/ 8) {
+    			if (!updating_selectedClient && dirty & /*selectedClient*/ 32) {
     				updating_selectedClient = true;
-    				form_changes.selectedClient = /*selectedClient*/ ctx[3];
+    				form_changes.selectedClient = /*selectedClient*/ ctx[5];
     				add_flush_callback(() => updating_selectedClient = false);
     			}
 
-    			if (!updating_selectedVendor && dirty & /*selectedVendor*/ 16) {
+    			if (!updating_selectedVendor && dirty & /*selectedVendor*/ 64) {
     				updating_selectedVendor = true;
-    				form_changes.selectedVendor = /*selectedVendor*/ ctx[4];
+    				form_changes.selectedVendor = /*selectedVendor*/ ctx[6];
     				add_flush_callback(() => updating_selectedVendor = false);
     			}
 
-    			if (!updating_rush && dirty & /*rush*/ 32) {
+    			if (!updating_rush && dirty & /*rush*/ 128) {
     				updating_rush = true;
-    				form_changes.rush = /*rush*/ ctx[5];
+    				form_changes.rush = /*rush*/ ctx[7];
     				add_flush_callback(() => updating_rush = false);
     			}
 
@@ -10683,20 +12680,29 @@
     		i(local) {
     			if (current) return;
     			transition_in(form.$$.fragment, local);
+
+    			add_render_callback(() => {
+    				if (!div_transition) div_transition = create_bidirectional_transition(div, slide, { duration: 100 }, true);
+    				div_transition.run(1);
+    			});
+
     			current = true;
     		},
     		o(local) {
     			transition_out(form.$$.fragment, local);
+    			if (!div_transition) div_transition = create_bidirectional_transition(div, slide, { duration: 100 }, false);
+    			div_transition.run(0);
     			current = false;
     		},
     		d(detaching) {
     			if (detaching) detach(div);
     			destroy_component(form);
+    			if (detaching && div_transition) div_transition.end();
     		}
     	};
     }
 
-    // (129:2) {#if !showEditForm}
+    // (160:2) {#if !showEditForm}
     function create_if_block$6(ctx) {
     	let div;
     	let div_transition;
@@ -10704,14 +12710,21 @@
 
     	const datatable = new DataTable({
     			props: {
-    				rows: /*data*/ ctx[17],
+    				rows: /*ordersData*/ ctx[0],
     				title: "Orders",
-    				columns: /*columndata*/ ctx[10],
-    				process: "local"
+    				columns: /*columndata*/ ctx[12],
+    				process: "local",
+    				sortable,
+    				columnToCustomize: "stat",
+    				customizedTargetColor: {
+    					Pending: "orange",
+    					Done: "green",
+    					Overdue: "red"
+    				}
     			}
     		});
 
-    	datatable.$on("row-click", /*handleRowClick*/ ctx[9]);
+    	datatable.$on("row-click", /*handleRowClick*/ ctx[11]);
 
     	return {
     		c() {
@@ -10729,7 +12742,11 @@
     			mount_component(datatable, div, null);
     			current = true;
     		},
-    		p: noop,
+    		p(ctx, dirty) {
+    			const datatable_changes = {};
+    			if (dirty & /*ordersData*/ 1) datatable_changes.rows = /*ordersData*/ ctx[0];
+    			datatable.$set(datatable_changes);
+    		},
     		i(local) {
     			if (current) return;
     			transition_in(datatable.$$.fragment, local);
@@ -10755,42 +12772,16 @@
     	};
     }
 
-    // (126:20)     <h1>...waiting</h1>  {:then data}
-    function create_pending_block(ctx) {
-    	let h1;
-    	let t;
-
-    	return {
-    		c() {
-    			h1 = element("h1");
-    			t = text("...waiting");
-    		},
-    		l(nodes) {
-    			h1 = claim_element(nodes, "H1", {});
-    			var h1_nodes = children(h1);
-    			t = claim_text(h1_nodes, "...waiting");
-    			h1_nodes.forEach(detach);
-    		},
-    		m(target, anchor) {
-    			insert(target, h1, anchor);
-    			append(h1, t);
-    		},
-    		p: noop,
-    		i: noop,
-    		o: noop,
-    		d(detaching) {
-    			if (detaching) detach(h1);
-    		}
-    	};
-    }
-
-    function create_fragment$h(ctx) {
+    function create_fragment$i(ctx) {
     	let t0;
+    	let div;
     	let promise;
     	let t1;
-    	let p;
-    	let t2;
+    	let current_block_type_index;
+    	let if_block;
     	let current;
+    	let mounted;
+    	let dispose;
     	const tailwindcss = new Tailwindcss({});
 
     	let info = {
@@ -10800,58 +12791,91 @@
     		pending: create_pending_block,
     		then: create_then_block,
     		catch: create_catch_block,
-    		value: 17,
-    		error: 18,
+    		value: 19,
+    		error: 20,
     		blocks: [,,,]
     	};
 
-    	handle_promise(promise = /*fetchOrders*/ ctx[6], info);
+    	handle_promise(promise = /*fetchOrders*/ ctx[1], info);
+    	const if_block_creators = [create_if_block$6, create_else_block$4];
+    	const if_blocks = [];
+
+    	function select_block_type(ctx, dirty) {
+    		if (!/*showEditForm*/ ctx[2]) return 0;
+    		return 1;
+    	}
+
+    	current_block_type_index = select_block_type(ctx);
+    	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
 
     	return {
     		c() {
     			create_component(tailwindcss.$$.fragment);
     			t0 = space();
+    			div = element("div");
     			info.block.c();
     			t1 = space();
-    			p = element("p");
-    			t2 = text(/*orderName*/ ctx[1]);
+    			if_block.c();
     		},
     		l(nodes) {
     			claim_component(tailwindcss.$$.fragment, nodes);
     			t0 = claim_space(nodes);
-    			info.block.l(nodes);
-    			t1 = claim_space(nodes);
-    			p = claim_element(nodes, "P", {});
-    			var p_nodes = children(p);
-    			t2 = claim_text(p_nodes, /*orderName*/ ctx[1]);
-    			p_nodes.forEach(detach);
+    			div = claim_element(nodes, "DIV", {});
+    			var div_nodes = children(div);
+    			info.block.l(div_nodes);
+    			t1 = claim_space(div_nodes);
+    			if_block.l(div_nodes);
+    			div_nodes.forEach(detach);
     		},
     		m(target, anchor) {
     			mount_component(tailwindcss, target, anchor);
     			insert(target, t0, anchor);
-    			info.block.m(target, info.anchor = anchor);
-    			info.mount = () => t1.parentNode;
+    			insert(target, div, anchor);
+    			info.block.m(div, info.anchor = null);
+    			info.mount = () => div;
     			info.anchor = t1;
-    			insert(target, t1, anchor);
-    			insert(target, p, anchor);
-    			append(p, t2);
+    			append(div, t1);
+    			if_blocks[current_block_type_index].m(div, null);
     			current = true;
+
+    			if (!mounted) {
+    				dispose = listen(window, "keydown", /*handleKeydown*/ ctx[8]);
+    				mounted = true;
+    			}
     		},
     		p(new_ctx, [dirty]) {
     			ctx = new_ctx;
+    			info.ctx = ctx;
+    			dirty & /*fetchOrders*/ 2 && promise !== (promise = /*fetchOrders*/ ctx[1]) && handle_promise(promise, info);
+    			let previous_block_index = current_block_type_index;
+    			current_block_type_index = select_block_type(ctx);
 
-    			{
-    				const child_ctx = ctx.slice();
-    				child_ctx[17] = info.resolved;
-    				info.block.p(child_ctx, dirty);
+    			if (current_block_type_index === previous_block_index) {
+    				if_blocks[current_block_type_index].p(ctx, dirty);
+    			} else {
+    				group_outros();
+
+    				transition_out(if_blocks[previous_block_index], 1, 1, () => {
+    					if_blocks[previous_block_index] = null;
+    				});
+
+    				check_outros();
+    				if_block = if_blocks[current_block_type_index];
+
+    				if (!if_block) {
+    					if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
+    					if_block.c();
+    				}
+
+    				transition_in(if_block, 1);
+    				if_block.m(div, null);
     			}
-
-    			if (!current || dirty & /*orderName*/ 2) set_data(t2, /*orderName*/ ctx[1]);
     		},
     		i(local) {
     			if (current) return;
     			transition_in(tailwindcss.$$.fragment, local);
     			transition_in(info.block);
+    			transition_in(if_block);
     			current = true;
     		},
     		o(local) {
@@ -10862,33 +12886,45 @@
     				transition_out(block);
     			}
 
+    			transition_out(if_block);
     			current = false;
     		},
     		d(detaching) {
     			destroy_component(tailwindcss, detaching);
     			if (detaching) detach(t0);
-    			info.block.d(detaching);
+    			if (detaching) detach(div);
+    			info.block.d();
     			info.token = null;
     			info = null;
-    			if (detaching) detach(t1);
-    			if (detaching) detach(p);
+    			if_blocks[current_block_type_index].d();
+    			mounted = false;
+    			dispose();
     		}
     	};
     }
 
-    function instance$e($$self, $$props, $$invalidate) {
-    	const fetchOrders = (async () => {
-    		const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
-    		return response;
-    	})();
+    let sortable = true;
+
+    function instance$f($$self, $$props, $$invalidate) {
+    	let ordersData;
+
+    	const getData = () => {
+    		return (async () => {
+    			const response = await fetch("http://localhost/doc-api/order/read").then(response => response.json()).then(json => json);
+    			$$invalidate(0, ordersData = response);
+    			return ordersData;
+    		})();
+    	};
+
+    	let fetchOrders = getData();
 
     	const handleKeydown = e => {
-    		console.log(e.key);
+    		if (e.key === "Escape") {
+    			cancel();
+    		}
 
-    		if (e.keyCode === "27") {
-    			console.log("escape was called");
-    			searchInputRef.focus();
-    			searchInput = "";
+    		if (e.key === "a" && e.altKey) {
+    			$$invalidate(2, showEditForm = true);
     		}
     	};
 
@@ -10918,25 +12954,27 @@
     	let selectedClient;
     	let selectedVendor;
     	let rush;
-    	let cancel = () => $$invalidate(0, showEditForm = false);
+    	let cancel = () => $$invalidate(2, showEditForm = false);
 
     	const handleRowClick = e => {
     		if (e.detail.target.name === "editOrderBtn") {
-    			$$invalidate(1, orderName = e.detail.row.name);
-    			$$invalidate(2, price = e.detail.row.price);
+    			$$invalidate(3, orderName = e.detail.row.name);
+    			$$invalidate(4, price = e.detail.row.price);
 
-    			$$invalidate(3, selectedClient = {
+    			$$invalidate(5, selectedClient = {
     				value: e.detail.row.clientid,
     				label: e.detail.row.clientname
     			});
 
-    			$$invalidate(4, selectedVendor = {
+    			$$invalidate(6, selectedVendor = {
     				value: e.detail.row.vendorid,
     				label: e.detail.row.vendorname
     			});
 
-    			$$invalidate(0, showEditForm = true);
+    			$$invalidate(2, showEditForm = true);
     		}
+
+    		if (e.detail.target.name === "statusChangeBtn") $$invalidate(1, fetchOrders = getData());
     	};
 
     	let columndata = [
@@ -10964,7 +13002,13 @@
     		{
     			label: "Age",
     			field: "clientname",
-    			numeric: true,
+    			numeric: false,
+    			html: false
+    		},
+    		{
+    			label: "Age",
+    			field: "vendorname",
+    			numeric: false,
     			html: false
     		},
     		{
@@ -10975,9 +13019,11 @@
     		},
     		{
     			label: "Status",
-    			field: "stat",
+    			field(data) {
+    				return "<button name=\"statusChangeBtn\" class=\"outline-none\">" + data.stat + "</button>";
+    			},
     			numeric: false,
-    			html: false
+    			html: true
     		},
     		{
     			label: "Action",
@@ -10991,42 +13037,44 @@
 
     	function form_orderName_binding(value) {
     		orderName = value;
-    		$$invalidate(1, orderName);
+    		$$invalidate(3, orderName);
     	}
 
     	function form_price_binding(value) {
     		price = value;
-    		$$invalidate(2, price);
+    		$$invalidate(4, price);
     	}
 
     	function form_selectedClient_binding(value) {
     		selectedClient = value;
-    		$$invalidate(3, selectedClient);
+    		$$invalidate(5, selectedClient);
     	}
 
     	function form_selectedVendor_binding(value) {
     		selectedVendor = value;
-    		$$invalidate(4, selectedVendor);
+    		$$invalidate(6, selectedVendor);
     	}
 
     	function form_rush_binding(value) {
     		rush = value;
-    		$$invalidate(5, rush);
+    		$$invalidate(7, rush);
     	}
 
     	return [
+    		ordersData,
+    		fetchOrders,
     		showEditForm,
     		orderName,
     		price,
     		selectedClient,
     		selectedVendor,
     		rush,
-    		fetchOrders,
+    		handleKeydown,
     		submit,
     		cancel,
     		handleRowClick,
     		columndata,
-    		handleKeydown,
+    		getData,
     		form_orderName_binding,
     		form_price_binding,
     		form_selectedClient_binding,
@@ -11038,7 +13086,7 @@
     class Orders extends SvelteComponent {
     	constructor(options) {
     		super();
-    		init(this, options, instance$e, create_fragment$h, safe_not_equal, {});
+    		init(this, options, instance$f, create_fragment$i, safe_not_equal, {});
     	}
     }
 
@@ -11314,7 +13362,7 @@
     	};
     }
 
-    function create_fragment$i(ctx) {
+    function create_fragment$j(ctx) {
     	let current;
 
     	const router = new Router({
@@ -11361,7 +13409,7 @@
     	};
     }
 
-    function instance$f($$self, $$props, $$invalidate) {
+    function instance$g($$self, $$props, $$invalidate) {
     	let { url = "" } = $$props;
 
     	$$self.$set = $$props => {
@@ -11374,7 +13422,7 @@
     class App extends SvelteComponent {
     	constructor(options) {
     		super();
-    		init(this, options, instance$f, create_fragment$i, safe_not_equal, { url: 0 });
+    		init(this, options, instance$g, create_fragment$j, safe_not_equal, { url: 0 });
     	}
     }
 

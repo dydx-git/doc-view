@@ -1,24 +1,32 @@
 <script>
   import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
-  // import data from "../components/datatable/data/data.js";
+  import { Circle2 } from "svelte-loading-spinners";
   import Form from "../components/forms/OrderEditForm.svelte";
   import { slide } from "svelte/transition";
 
-  const fetchOrders = (async () => {
-    const response = await fetch("http://localhost/doc-api/order/read")
-      .then(response => response.json())
-      .then(json => json);
+  let ordersData;
 
-    return response;
-  })();
+  const getData = () => {
+    return (async () => {
+      const response = await fetch("http://localhost/doc-api/order/read")
+        .then(response => response.json())
+        .then(json => json);
+      ordersData = response;
+      return ordersData;
+    })();
+  };
+
+  let fetchOrders = getData();
+
+  let sortable = true;
 
   const handleKeydown = e => {
-    console.log(e.key);
-    if (e.keyCode === "27") {
-      console.log("escape was called");
-      searchInputRef.focus();
-      searchInput = "";
+    if (e.key === "Escape") {
+      cancel();
+    }
+    if (e.key === "a" && e.altKey) {
+      showEditForm = true;
     }
   };
 
@@ -66,6 +74,7 @@
       };
       showEditForm = true;
     }
+    if (e.detail.target.name === "statusChangeBtn") fetchOrders = getData();
   };
 
   let columndata = [
@@ -91,7 +100,13 @@
     {
       label: "Age",
       field: "clientname",
-      numeric: true,
+      numeric: false,
+      html: false
+    },
+    {
+      label: "Age",
+      field: "vendorname",
+      numeric: false,
       html: false
     },
     {
@@ -102,9 +117,15 @@
     },
     {
       label: "Status",
-      field: "stat",
+      field: function(data) {
+        return (
+          '<button name="statusChangeBtn" class="outline-none">' +
+          data.stat +
+          "</button>"
+        );
+      },
       numeric: false,
-      html: false
+      html: true
     },
     {
       label: "Action",
@@ -123,21 +144,34 @@
 
 <Tailwindcss />
 
-{#await fetchOrders}
-  <h1>...waiting</h1>
-{:then data}
+<div>
+  {#await fetchOrders}
+    <div class="flex flex-wrap absolute top-2 right-0">
+      <div class="px-4 py-10 m-2">
+        <Circle2 />
+      </div>
+    </div>
+  {:then data}
+
+  {:catch error}
+    <p>An error occurred!</p>
+  {/await}
+
   {#if !showEditForm}
     <div transition:slide="{{ duration: 100 }}">
       <Datatable
-        rows="{data}"
+        rows="{ordersData}"
         title="Orders"
         columns="{columndata}"
         process="local"
+        {sortable}
         on:row-click="{handleRowClick}"
+        columnToCustomize="stat"
+        customizedTargetColor="{{ Pending: 'orange', Done: 'green', Overdue: 'red' }}"
       />
     </div>
   {:else}
-    <div>
+    <div transition:slide="{{ duration: 100 }}">
       <Form
         {cancel}
         bind:orderName
@@ -149,8 +183,5 @@
       />
     </div>
   {/if}
-{:catch error}
-  {console.log(error)}
-{/await}
-
-<p>{orderName}</p>
+</div>
+<svelte:window on:keydown="{handleKeydown}" />
