@@ -1,0 +1,69 @@
+export default [
+    // Array of objects
+    {
+        label: "Serial", // Column name
+        field: "serial", // Field name from row
+        numeric: true, // Affects sorting
+        html: false // Escapes output if false.
+    },
+    {
+        label: "First Name", // Column name
+        field: "name", // Field name from row
+        numeric: false, // Affects sorting
+        html: false // Escapes output if false.
+    },
+    {
+        label: "Last Name",
+        field: "price",
+        numeric: false,
+        html: false
+    },
+    {
+        label: "Age",
+        field: "clientname",
+        numeric: false,
+        html: false
+    },
+    {
+        label: "Age",
+        field: "vendorname",
+        numeric: false,
+        html: false
+    },
+    {
+        label: "State",
+        field: "date",
+        numeric: false,
+        html: false
+    },
+    {
+        label: "Status",
+        field: function (data) {
+            return (
+                '<button name="statusChangeBtn" class="outline-none">' +
+                data.status +
+                "</button>"
+            );
+        },
+        numeric: false,
+        html: true
+    },
+    {
+        label: "Status",
+        field: "status",
+        numeric: true,
+        html: false
+    },
+    {
+        label: "Action",
+        field: function (data) {
+            return (
+                '<div class="py-2">' +
+                '<Button name="editOrderBtn" class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded" name="edit_button">Edit</Button>' +
+                "</div>"
+            );
+        },
+        numeric: false,
+        html: true
+    }
+]

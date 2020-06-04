@@ -3,22 +3,22 @@
   import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import { Circle2 } from "svelte-loading-spinners";
-  import Form from "../components/forms/OrderEditForm.svelte";
+  import Form from "../components/forms/OrderForm.svelte";
   import { slide } from "svelte/transition";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
+  import columns from "../components/datatable/column-data/orders.js";
 
   let showEditForm = false;
 
   let orderName;
   let price;
-  let selectedClient = { value: "", label: "" };
-  let selectedVendor = { value: "", label: "" };
+  let selectedClient = { value: "", label: "Select Client" };
+  let selectedVendor = { value: "", label: "Select Vendor" };
   let rush;
   let fetchOrders;
 
   let ordersData;
-  let sortable = true;
 
   let body = {
     name: orderName,
@@ -66,76 +66,6 @@
     }
     if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
-
-  let columndata = [
-    // Array of objects
-    {
-      label: "Serial", // Column name
-      field: "serial", // Field name from row
-      numeric: true, // Affects sorting
-      html: false // Escapes output if false.
-    },
-    {
-      label: "First Name", // Column name
-      field: "name", // Field name from row
-      numeric: false, // Affects sorting
-      html: false // Escapes output if false.
-    },
-    {
-      label: "Last Name",
-      field: "price",
-      numeric: false,
-      html: false
-    },
-    {
-      label: "Age",
-      field: "clientname",
-      numeric: false,
-      html: false
-    },
-    {
-      label: "Age",
-      field: "vendorname",
-      numeric: false,
-      html: false
-    },
-    {
-      label: "State",
-      field: "date",
-      numeric: false,
-      html: false
-    },
-    {
-      label: "Status",
-      field: function(data) {
-        return (
-          '<button name="statusChangeBtn" class="outline-none">' +
-          data.status +
-          "</button>"
-        );
-      },
-      numeric: false,
-      html: true
-    },
-    {
-      label: "Status",
-      field: "status",
-      numeric: true,
-      html: false
-    },
-    {
-      label: "Action",
-      field: function(data) {
-        return (
-          '<div class="py-2">' +
-          '<Button name="editOrderBtn" class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded" name="edit_button">Edit</Button>' +
-          "</div>"
-        );
-      },
-      numeric: false,
-      html: true
-    }
-  ];
 </script>
 
 <Tailwindcss />
@@ -158,9 +88,8 @@
       <Datatable
         rows="{ordersData}"
         title="Orders"
-        columns="{columndata}"
+        {columns}
         process="local"
-        {sortable}
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}"
