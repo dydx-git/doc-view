@@ -110,12 +110,18 @@
       field: function(data) {
         return (
           '<button name="statusChangeBtn" class="outline-none">' +
-          data.stat +
+          data.status +
           "</button>"
         );
       },
       numeric: false,
       html: true
+    },
+    {
+      label: "Status",
+      field: "status",
+      numeric: true,
+      html: false
     },
     {
       label: "Action",
@@ -156,8 +162,9 @@
         process="local"
         {sortable}
         on:row-click="{handleRowClick}"
-        columnToCustomize="stat"
-        customizedTargetColor="{{ Pending: 'orange', Done: 'green', Overdue: 'red' }}"
+        columnToCustomize="status"
+        customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}"
+        ,
       />
     </div>
   {:else}
