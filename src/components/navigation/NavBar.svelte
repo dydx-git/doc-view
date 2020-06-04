@@ -2,10 +2,11 @@
   import NavLink from "./NavLink.svelte";
   import { slide } from "svelte/transition";
 
-  let profileDropdown = "hidden";
-  let ismobileMenuOpen = 0; // 0 means false
+  // 0 means false
+  let isprofileDropdown = 0;
+  let ismobileMenuOpen = 0;
 
-  let mobileMenuToggle = { 0: "hidden", 1: "block" };
+  let toggleDisplay = { 0: "hidden", 1: "block" };
 </script>
 
 <nav class="bg-gray-100 shadow">
@@ -23,7 +24,7 @@
         >
           <!-- Icon when menu is closed. -->
           <svg
-            class="{mobileMenuToggle[+!ismobileMenuOpen]} h-6 w-6"
+            class="{toggleDisplay[+!ismobileMenuOpen]} h-6 w-6"
             stroke="currentColor"
             fill="none"
             viewBox="0 0 24 24"
@@ -37,7 +38,7 @@
           </svg>
           <!-- Icon when menu is open. -->
           <svg
-            class="{mobileMenuToggle[ismobileMenuOpen]} h-6 w-6"
+            class="{toggleDisplay[ismobileMenuOpen]} h-6 w-6"
             stroke="currentColor"
             fill="none"
             viewBox="0 0 24 24"
@@ -58,12 +59,12 @@
         <div class="flex-shrink-0">
           <img
             class="block lg:hidden h-12 w-auto"
-            src="img/doc-logo-dark.png"
+            src="img/doc-logo-light.png"
             alt="Workflow logo"
           />
           <img
             class="hidden lg:block h-12 w-auto"
-            src="img/doc-logo-dark.png"
+            src="img/doc-logo-light.png"
             alt="Workflow logo"
           />
         </div>
@@ -94,6 +95,7 @@
               id="user-menu"
               aria-label="User menu"
               aria-haspopup="true"
+              on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}"
             >
               <img
                 class="h-8 w-8 rounded-full"
@@ -114,7 +116,7 @@
           -->
           <div
             class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
-            shadow-lg {profileDropdown}"
+            shadow-lg {toggleDisplay[isprofileDropdown]}"
           >
             <div
               class="py-1 rounded-md bg-white shadow-xs"

@@ -375,18 +375,8 @@
               nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800
               font-semibold py-2 px-4 rounded-r"
             >
-              <button
-                class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800
-                font-semibold py-2 px-4 rounded-l"
-              >
-                Prev
-              </button>
-              <button
-                class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800
-                font-semibold py-2 px-4 rounded-r"
-              >
-                Next
-              </button>
+              <button>Prev</button>
+              <button>Next</button>
             </Paginate>
           </div>
         </div>

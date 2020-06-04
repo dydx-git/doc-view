@@ -7,31 +7,31 @@ export default [
         html: false // Escapes output if false.
     },
     {
-        label: "First Name", // Column name
+        label: "Name", // Column name
         field: "name", // Field name from row
         numeric: false, // Affects sorting
         html: false // Escapes output if false.
     },
     {
-        label: "Last Name",
+        label: "Price",
         field: "price",
         numeric: false,
         html: false
     },
     {
-        label: "Age",
+        label: "Client",
         field: "clientname",
         numeric: false,
         html: false
     },
     {
-        label: "Age",
+        label: "Vendor",
         field: "vendorname",
         numeric: false,
         html: false
     },
     {
-        label: "State",
+        label: "Time",
         field: "date",
         numeric: false,
         html: false
