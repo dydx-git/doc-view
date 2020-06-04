@@ -35,10 +35,6 @@
     })();
   };
 
-  onMount(() => {
-    fetchData();
-  });
-
   const handleKeydown = e => {
     if (e.key === "a" && e.altKey) {
       showEditForm = true;
@@ -66,6 +62,10 @@
     }
     if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
+
+  onMount(() => {
+    fetchData();
+  });
 </script>
 
 <Tailwindcss />
