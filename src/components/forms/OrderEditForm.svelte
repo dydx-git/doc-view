@@ -2,10 +2,14 @@
   import Select from "svelte-select";
   import Checkbox from "svelte-checkbox";
 
-  export let submit = () => console.log("Add button was clicked");
-  export let cancel = () => console.log("Cancel button was clicked");
+  export let submit = () => (showForm = false);
+  export let cancel = () => (showForm = false);
+
+  export let showForm = false;
 
   export let rush = false;
+
+  export let title = "Form";
 
   let handleSelectClient = selectedVal => console.log(selectedClient);
 
@@ -29,17 +33,28 @@
 
   export let selectedVendor = undefined;
 
+  const handleKeydown = e => {
+    if (e.key === "Escape") {
+      cancel();
+    }
+  };
+
   export let orderName = "";
   export let price = "";
 </script>
 
-<form class="container mx-auto my-64 w-full max-w-lg">
+<svelte:window on:keydown="{handleKeydown}" />
+
+<form class="container mx-auto my-48 w-full max-w-lg">
+  <div>
+    <h2 class="text-2xl my-6 font-semibold leading-tight">{title}</h2>
+  </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <input
         bind:value="{orderName}"
-        class="appearance-none block w-full text-gray-700 border
-        border-black-400 rounded py-3 px-4 leading-tight focus:outline-none
+        class="appearance-none block w-full text-gray-900 border
+        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
         focus:bg-white focus:border-gray-500"
         type="text"
         placeholder="Order Name"
@@ -51,7 +66,7 @@
     <div class="w-full md:w-1/2 px-3">
       <input
         bind:value="{price}"
-        class="appearance-none block w-32 text-gray-700 border border-black-400
+        class="appearance-none block w-32 text-gray-900 border border-black-900
         rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
         focus:border-gray-500"
         type="number"
@@ -62,8 +77,6 @@
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
-        class="appearance-none block w-full text-gray-700 rounded py-3 px-4 mb-3
-        leading-tight focus:outline-none focus:bg-white"
         items="{clients}"
         bind:selectedValue="{selectedClient}"
         on:select="{handleSelectClient}"
@@ -74,8 +87,6 @@
   <div class="flex flex-wrap -mx-3 mb-2">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
-        class="appearance-none block w-full text-gray-700 rounded py-3 px-4 mb-3
-        leading-tight focus:outline-none focus:bg-white"
         items="{vendors}"
         bind:selectedValue="{selectedVendor}"
         placeholder="Select Vendor"

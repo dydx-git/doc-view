@@ -1,67 +1,54 @@
 <script>
+  import { onMount } from "svelte";
   import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import { Circle2 } from "svelte-loading-spinners";
   import Form from "../components/forms/OrderEditForm.svelte";
   import { slide } from "svelte/transition";
+  import { getData } from "../services/fetchData.js";
+  import { submitData } from "../services/postData.js";
+
+  let showEditForm = false;
+
+  let orderName;
+  let price;
+  let selectedClient = { value: "", label: "" };
+  let selectedVendor = { value: "", label: "" };
+  let rush;
+  let fetchOrders;
 
   let ordersData;
+  let sortable = true;
 
-  const getData = () => {
-    return (async () => {
-      const response = await fetch("http://localhost/doc-api/order/read")
-        .then(response => response.json())
-        .then(json => json)
-        .catch(error => {
-          return error;
-        });
-      ordersData = response;
-      return ordersData;
+  let body = {
+    name: orderName,
+    price: price,
+    clientid: selectedClient.value,
+    vendorid: selectedClient.value,
+    rush: rush
+  };
+
+  const fetchData = () => {
+    fetchOrders = getData("http://localhost/doc-api/order/read");
+    (async function() {
+      ordersData = await fetchOrders;
     })();
   };
 
-  let fetchOrders = getData();
-
-  let sortable = true;
+  onMount(() => {
+    fetchData();
+  });
 
   const handleKeydown = e => {
-    if (e.key === "Escape") {
-      cancel();
-    }
     if (e.key === "a" && e.altKey) {
       showEditForm = true;
     }
   };
 
   let submit = () => {
-    let body = {
-      name: orderName,
-      price: price,
-      clientid: selectedClient.value,
-      vendorid: selectedVendor.value,
-      rush: rush
-    };
-
-    (async () => {
-      const response = await fetch("http://localhost/doc-api/order/create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: JSON.stringify(body)
-      });
-    })();
+    submitData("http://localhost/doc-api/order/read", body);
+    showEditForm = false;
   };
-
-  let showEditForm = false;
-
-  let orderName;
-  let price;
-  let selectedClient;
-  let selectedVendor;
-  let rush;
-
-  let cancel = () => (showEditForm = false);
 
   const handleRowClick = e => {
     if (e.detail.target.name === "editOrderBtn") {
@@ -77,7 +64,7 @@
       };
       showEditForm = true;
     }
-    if (e.detail.target.name === "statusChangeBtn") fetchOrders = getData();
+    if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
 
   let columndata = [
@@ -176,13 +163,14 @@
   {:else}
     <div transition:slide="{{ duration: 100 }}">
       <Form
-        {cancel}
         bind:orderName
         bind:price
         bind:selectedClient
         bind:selectedVendor
         bind:rush
         {submit}
+        bind:showForm="{showEditForm}"
+        title="Edit Order"
       />
     </div>
   {/if}
