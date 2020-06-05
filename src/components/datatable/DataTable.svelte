@@ -7,11 +7,10 @@
   import { debounce } from "./debounce";
   import * as local from "./local";
   import { collect, exportExcel, print, extractContent } from "./data-grid";
-
   import { immerStore } from "./stores";
+  import { writable } from "../../helpers/localStorageStore.js";
 
   export let title = "";
-  export let customButtons = [];
   export let clickable = true;
   export let printable = true;
   export let exportable = true;
@@ -25,18 +24,18 @@
 
   export let sortable = true;
   export let sortColumn = -1;
-  export let sortIndex = -1;
   export let sortType = "desc";
 
-  export let currentPerPage = 10;
+  export let defaultPerPageStore = writable("defaultPerPageStore", 0);
+  export let currentPerPage = 15;
   export let perPageOptions = [];
   export let currentPage = 1;
   export let rowCount = 0;
   export let pageCount = 0;
   export let selected = 0;
-  export let perPage = [10, 20, 30, 40, 50];
+  export let perPage = [15, 20, 30, 40, 50];
   export let paginate = { size: perPage[0], page: 1 };
-  export let defaultPerPage = null;
+  export let defaultPerPage = $defaultPerPageStore;
   export let exactSearch = false;
 
   export let columns = [];
@@ -180,6 +179,7 @@
 
   function getPaged(props, pred) {
     console.log("props", props);
+
     if (isServerProcess) {
       getPagedServer(props, pred, { paginate, getList }, updatePaged);
     } else {
@@ -206,6 +206,7 @@
       }
       if (currentPerPage !== previous.size) {
         getPaged({ size: currentPerPage });
+        defaultPerPageStore.set(currentPerPage);
       }
       if (selectedPage !== previous.page) {
         getPaged({ page: selectedPage }, x => x.page != selectedPage);
@@ -233,6 +234,8 @@
       }, 400)();
     }
   });
+
+  console.log($defaultPerPageStore);
 </script>
 
 <!-- component starts here -->
