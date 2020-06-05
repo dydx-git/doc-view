@@ -10,7 +10,7 @@
     if (isActive) {
       return {
         class:
-          "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 bg-gray-300 focus:outline-none focus:text-white focus:bg-gray-400 transition duration-150 ease-in-out"
+          "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 bg-gray-300 focus:outline-orange focus:text-white focus:bg-gray-400 transition duration-150 ease-in-out"
       };
     }
     return {

@@ -145,23 +145,19 @@
   }
 </script>
 
-<style>
-  a {
-    cursor: pointer;
-  }
-</style>
-
-<div class={containerClass}>
+<div class="{containerClass}">
   <button
     class="{prevClass}
     {firstPageSelected(selected) ? disabledClass : ''}"
-    on:click={prevPage}>
+    on:click="{prevPage}"
+  >
     Prev
   </button>
   <button
     class="{nextClass}
     {lastPageSelected(selected, pageCount) ? disabledClass : ''}"
-    on:click={nextPage}>
+    on:click="{nextPage}"
+  >
     Next
   </button>
 </div>

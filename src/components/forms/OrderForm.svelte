@@ -55,11 +55,10 @@
         bind:value="{orderName}"
         class="appearance-none block w-full text-gray-900 border
         border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
-        focus:bg-white focus:border-gray-500"
+        focus:bg-white focus:border-blue-600"
         type="text"
-        placeholder="Order Name"
-      />
-      {#if orderName.length == 0}
+        placeholder="Order Name" />
+      {#if orderName.length == 1}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
@@ -70,8 +69,7 @@
         rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
         focus:border-gray-500"
         type="number"
-        placeholder="Price"
-      />
+        placeholder="Price" />
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
@@ -80,8 +78,7 @@
         items="{clients}"
         bind:selectedValue="{selectedClient}"
         on:select="{handleSelectClient}"
-        placeholder="Select Client"
-      />
+        placeholder="Select Client" />
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-2">
@@ -89,8 +86,7 @@
       <Select
         items="{vendors}"
         bind:selectedValue="{selectedVendor}"
-        placeholder="Select Vendor"
-      />
+        placeholder="Select Vendor" />
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <div class="flex mb-2">
@@ -105,23 +101,20 @@
   </div>
   <div
     class="px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center
-    xs:justify-between "
-  >
+    xs:justify-between ">
     <div class="mt-2 px-2 xs:mt-0 items-center">
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
-        py-2 px-4 rounded-l"
+        py-2 px-4 rounded-l shadow"
         on:click="{submit}"
-        type="button"
-      >
+        type="button">
         Add
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
-        py-2 px-4 rounded-r"
+        py-2 px-4 rounded-r shadow"
         on:click="{cancel}"
-        type="button"
-      >
+        type="button">
         Cancel
       </button>
     </div>

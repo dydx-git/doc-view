@@ -14,9 +14,11 @@ export default [
     },
     {
         label: "Price",
-        field: "price",
+        field: function (data) {
+            return "$" + data.price;
+        },
         numeric: false,
-        html: false
+        html: true
     },
     {
         label: "Client",
@@ -59,7 +61,7 @@ export default [
         field: function (data) {
             return (
                 '<div class="py-2">' +
-                '<Button name="editOrderBtn" class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded" name="edit_button">Edit</Button>' +
+                '<Button name="editOrderBtn" class="text-sm bg-gray-300 hover:bg-gray-400 shadow text-gray-800 font-semibold py-2 px-4 rounded" name="edit_button">Edit</Button>' +
                 "</div>"
             );
         },

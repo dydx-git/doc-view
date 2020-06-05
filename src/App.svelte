@@ -6,6 +6,7 @@
   import About from "./routes/About.svelte";
   import Blog from "./routes/Blog.svelte";
   import Orders from "./routes/Orders.svelte";
+  import AllOrders from "./routes/AllOrders.svelte";
 
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
@@ -19,6 +20,7 @@
     <Route path="blog/*" component="{Blog}" />
     <Route path="orders" component="{Orders}" />
     <Route path="/" component="{Home}" />
+    <Route path="/all-orders" component="{AllOrders}" />
   </div>
 
 </Router>

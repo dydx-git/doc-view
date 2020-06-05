@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import { Circle2 } from "svelte-loading-spinners";
@@ -16,9 +16,21 @@
   let selectedClient = { value: "", label: "Select Client" };
   let selectedVendor = { value: "", label: "Select Vendor" };
   let rush;
-  let fetchOrders;
 
+  let fetchOrders;
   let ordersData;
+  let isMounted;
+
+  let formTitle = "Add Order";
+  let postURL;
+
+  const clearFormInputs = () => {
+    orderName = "";
+    price = "";
+    selectedClient = { value: "", label: "Select Client" };
+    selectedVendor = { value: "", label: "Select Vendor" };
+    rush = false;
+  };
 
   let body = {
     name: orderName,
@@ -29,10 +41,12 @@
   };
 
   const fetchData = () => {
-    fetchOrders = getData("http://localhost/doc-api/order/read");
-    (async function() {
-      ordersData = await fetchOrders;
-    })();
+    if (isMounted) {
+      fetchOrders = getData("http://localhost/doc-api/order/read");
+      (async function() {
+        ordersData = await fetchOrders;
+      })();
+    }
   };
 
   const handleKeydown = e => {
@@ -42,8 +56,12 @@
   };
 
   let submit = () => {
-    submitData("http://localhost/doc-api/order/read", body);
-    showEditForm = false;
+    console.log(postURL);
+
+    if (isMounted) {
+      submitData(postURL, body);
+      showEditForm = false;
+    }
   };
 
   const handleRowClick = e => {
@@ -58,13 +76,27 @@
         value: e.detail.row.vendorid,
         label: e.detail.row.vendorname
       };
+      formTitle = "Edit Order";
       showEditForm = true;
+      postURL = "http://localhost/doc-api/order/update";
     }
     if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
 
+  const handleNewOrder = () => {
+    postURL = "http://localhost/doc-api/order/create";
+    clearFormInputs();
+    showEditForm = true;
+  };
+
   onMount(() => {
+    isMounted = true;
     fetchData();
+    clearFormInputs();
+  });
+
+  onDestroy(() => {
+    isMounted = false;
   });
 </script>
 
@@ -77,10 +109,8 @@
         <Circle2 />
       </div>
     </div>
-  {:then data}
+  {:then}
 
-  {:catch error}
-    <p>An error occurred!</p>
   {/await}
 
   {#if !showEditForm}
@@ -92,9 +122,14 @@
         process="local"
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
-        customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}"
-        ,
-      />
+        customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
+        <button
+          class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800
+          font-semibold shadow py-2 px-4 rounded"
+          on:click="{handleNewOrder}">
+          Add new design
+        </button>
+      </Datatable>
     </div>
   {:else}
     <div transition:slide="{{ duration: 100 }}">
@@ -106,8 +141,7 @@
         bind:rush
         {submit}
         bind:showForm="{showEditForm}"
-        title="Edit Order"
-      />
+        title="{formTitle}" />
     </div>
   {/if}
 </div>

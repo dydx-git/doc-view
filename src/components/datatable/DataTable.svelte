@@ -1,7 +1,8 @@
 <script>
   import { beforeUpdate, createEventDispatcher, onMount } from "svelte";
   import Fuse from "fuse.js";
-
+  import FaPrint from "svelte-icons/fa/FaPrint.svelte";
+  import FaRegFileExcel from "svelte-icons/fa/FaRegFileExcel.svelte";
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
@@ -46,8 +47,6 @@
   // server
   export let paged = { paginate: paginate };
   export let getList = null;
-
-  console.log(rows);
 
   const dispatch = createEventDispatcher();
   const isServerProcess = process === "server";
@@ -201,7 +200,6 @@
   }
 
   $: {
-    // console.log('$paginated - previous - selectedPage ', $paginated.page, previous ? previous.page : -1, selectedPage);
     if (previous) {
       if (!isServerProcess && rows !== previous.rows) {
         getPaged({ rows });
@@ -221,7 +219,6 @@
   $: if (paged.rows && paged !== prevPaged) {
     updatePaged(paged);
     prevPaged = paged;
-    console.log("paged !== prevPaged ", $paginated);
   }
 
   let prevSearchInput = "";
@@ -251,8 +248,7 @@
             class="h-10 rounded-l border block w-full bg-white border-gray-400
             border-dotted text-gray-700 py-2 px-2 leading-tight
             focus:outline-none focus:bg-white focus:border-gray-500"
-            bind:value="{currentPerPage}"
-          >
+            bind:value="{currentPerPage}">
             {#each perPageOptions as option, x}
               <option value="{option}">{option === -1 ? 'All' : option}</option>
             {/each}
@@ -264,8 +260,7 @@
           <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current text-gray-500">
             <path
               d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387
-              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"
-            ></path>
+              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"></path>
           </svg>
         </span>
         <input
@@ -277,21 +272,34 @@
           class="appearance-none rounded-r rounded-l sm:rounded-l-none border
           border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full
           bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white
-          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none"
-        />
+          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none" />
       </div>
+      {#if printable}
+        <div class="mx-2 h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded">
+          <a href="#!" on:click="{() => print(columns, rows)}">
+            <div class="h-6 w-6 mx-auto my-2 text-gray-800">
+              <FaPrint />
+            </div>
+          </a>
+        </div>
+      {/if}
+      {#if exportable}
+        <div class="h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded">
+          <a href="#!" on:click="{() => exportExcel(columns, rows, title)}">
+            <div class="h-6 w-6 mx-auto my-2 text-gray-800">
+              <FaRegFileExcel />
+            </div>
+          </a>
+        </div>
+      {/if}
+
       <div class="flex ml-auto">
-        <button
-          class="text-sm mr-6 bg-gray-300 hover:bg-gray-400 text-gray-800
-          font-semibold py-2 px-4 rounded"
-        >
-          Add new design
-        </button>
+        <slot />
       </div>
     </div>
 
     <div class="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
-      <div class="inline-block min-w-full shadow rounded-lg overflow-hidden">
+      <div class="inline-block min-w-full shadow-md rounded-lg overflow-hidden">
         <table class="min-w-full leading-normal">
           <thead>
             <tr>
@@ -303,8 +311,7 @@
                   {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
                   border-gray-200 bg-gray-100 text-left text-xs font-semibold
                   text-gray-600 uppercase tracking-wider"
-                  style="width: {column.width ? column.width : 'auto'}"
-                >
+                  style="width: {column.width ? column.width : 'auto'}">
                   {column.label}
                 </th>
               {/each}
@@ -314,26 +321,22 @@
             {#each $paginated.paginatedRows as row, y}
               <tr
                 class="{clickable ? 'clickable' : ''}"
-                on:click="{e => click({ target: e.target, row })}"
-              >
+                on:click="{e => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
-                    class="px-2 py-1 border-b {column.numeric ? 'hidden numeric' : ''}
-                    border-gray-200 bg-white text-sm"
-                  >
+                    class="px-2 border-b {column.numeric ? 'hidden numeric' : ''}
+                    border-gray-200 bg-white text-sm">
                     <!-- {console.log(columnToCustomize)} -->
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
                         <span
                           class="relative inline-block px-3 py-1 font-semibold
                           text-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-900
-                          leading-tight"
-                        >
+                          leading-tight">
                           <span
                             aria-hidden
                             class="absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200
-                            opacity-50 rounded-full"
-                          ></span>
+                            opacity-50 rounded-full"></span>
                           <span class="relative">
                             {#if column.html}
                               {@html collect(row, column.field)}
@@ -356,8 +359,7 @@
         </table>
         <div
           class="px-5 py-5 bg-white border-t flex flex-col xs:flex-row
-          items-center xs:justify-between "
-        >
+          items-center xs:justify-between ">
           <span class="text-xs xs:text-sm text-gray-900">
             Showing {(currentPage - 1) * currentPerPage ? (currentPage - 1) * currentPerPage : 1}
             to {Math.min(rowCount, currentPerPage * currentPage)} of {rowCount}
@@ -370,11 +372,10 @@
               pageRange="4"
               bind:selected
               containerClass="inline-flex mt-2 xs:mt-0"
-              prevClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800
-              font-semibold py-2 px-4 rounded-l"
+              prevClass="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400
+              text-gray-800 font-semibold py-2 px-4 rounded-l"
               nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800
-              font-semibold py-2 px-4 rounded-r"
-            >
+              font-semibold py-2 px-4 shadow rounded-r">
               <button>Prev</button>
               <button>Next</button>
             </Paginate>
@@ -388,130 +389,10 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-<!-- <div class="container">
-  <div class="material-table">
-    <div class="table-header">
-      <span class="table-title">{title}</span>
-      <div class="actions">
-        {#each customButtons as button, x}
-          {#if !button.hide}
-            <a
-              href="#!"
-              class="waves-effect btn-flat nopadding"
-              on:click={click}>
-              <i class="material-icons">{button.icon}</i>
-            </a>
-          {/if}
-        {/each}
-        {#if printable}
-          <a
-            href="#!"
-            class="waves-effect btn-flat nopadding"
-            on:click={() => print(columns, rows)}>
-            <i class="material-icons">print</i>
-          </a>
-        {/if}
-        {#if exportable}
-          <a
-            href="#!"
-            class="waves-effect btn-flat nopadding"
-            v-if="this.exportable"
-            on:click={() => exportExcel(columns, rows, title)}>
-            <i class="material-icons">description</i>
-          </a>
-        {/if}
-        {#if searchable}
-          <a
-            href="#!"
-            class="waves-effect btn-flat nopadding"
-            on:click={search}>
-            <i class="material-icons">search</i>
-          </a>
-        {/if}
-      </div>
-    </div>
-    {#if searching}
-      <div>
-        <div id="search-input-container">
-          <label>
-            <input
-              type="search"
-              id="search-input"
-              bind:this={searchInputRef}
-              class="form-control"
-              placeholder="Search data"
-              bind:value={searchInput} />
-          </label>
-        </div>
-      </div>
-    {/if}
-
-    <table ref="table" class="table table-striped table-hover">
-      <thead>
-        <tr>
-          {#each columns as column, x}
-            <th
-              on:click={() => sort(x)}
-              class="{sortable ? 'sorting ' : ''}
-              {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
-              {column.numeric ? ' numeric' : ''}"
-              style="width: {column.width ? column.width : 'auto'}">
-              {column.label}
-            </th>
-          {/each}
-        </tr>
-      </thead>
-
-      <tbody>
-        {#each $paginated.paginatedRows as row, y}
-          <tr class="{ clickable ? 'clickable' : '' }" on:click="{(e) => click({target: e.target, row})}">
-            {#each columns as column, x}
-              <td>
-                {#if column.html}
-                  {@html collect(row, column.field)}
-                {:else}{collect(row, column.field)}{/if}
-              </td>
-            {/each}
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    {#if paginate}
-      <div class="table-footer">
-        <div class="datatable-length">
-          <label>
-            <span>Rows per page:</span>
-            <select class="browser-default" bind:value={currentPerPage}>
-              {#each perPageOptions as option, x}
-                <option value={option}>{option === -1 ? 'All' : option}</option>
-              {/each}
-            </select>
-          </label>
-        </div>
-        <div class="datatable-info">
-          {(currentPage - 1) * currentPerPage ? (currentPage - 1) * currentPerPage : 1}
-          -{Math.min(rowCount, currentPerPage * currentPage)} of {rowCount}
-        </div>
-        <div>
-          <Paginate
-            bind:pageCount
-            marginPages="2"
-            pageRange="4"
-            containerClass="pagination material-pagination"
-            pageLinkClass="waves-effect btn-flat"
-            prevLinkClass="waves-effect btn-flat nopadding"
-            nextLinkClass="waves-effect btn-flat nopadding"
-            bind:selected
-            activeClass="active">
-            <i class="material-icons" slot="prevContent">chevron_left</i>
-            <i class="material-icons" slot="nextContent">chevron_right</i>
-          </Paginate>
-        </div>
-      </div>
-    {/if}
-  </div>
-</div> -->
-
 <style>
-
+  .icon {
+    color: black;
+    width: 16px;
+    height: 16px;
+  }
 </style>

@@ -1,7 +1,7 @@
 <script>
   import NavLink from "./NavLink.svelte";
   import { slide } from "svelte/transition";
-
+  import ClickOutside from "svelte-click-outside";
   // 0 means false
   let isprofileDropdown = 0;
   let ismobileMenuOpen = 0;
@@ -85,26 +85,27 @@
         sm:inset-auto sm:ml-6 sm:pr-0"
       >
 
-        <!-- Profile dropdown -->
-        <div class="ml-3 relative">
-          <div>
-            <button
-              class="flex text-sm border-2 border-black rounded-full
-              focus:outline-none focus:border-red-500 transition duration-150
-              ease-in-out"
-              id="user-menu"
-              aria-label="User menu"
-              aria-haspopup="true"
-              on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}"
-            >
-              <img
-                class="h-8 w-8 rounded-full"
-                src="img/avatars/p5.png"
-                alt=""
-              />
-            </button>
-          </div>
-          <!--
+        <ClickOutside on:clickoutside="{() => (isprofileDropdown = 0)}">
+          <!-- Profile dropdown -->
+          <div class="ml-3 relative">
+            <div>
+              <button
+                class="flex text-sm border-2 border-black rounded-full
+                focus:outline-none focus:border-red-500 transition duration-150
+                ease-in-out"
+                id="user-menu"
+                aria-label="User menu"
+                aria-haspopup="true"
+                on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}"
+              >
+                <img
+                  class="h-8 w-8 rounded-full"
+                  src="img/avatars/p5.png"
+                  alt=""
+                />
+              </button>
+            </div>
+            <!--
             Profile dropdown panel, show/hide based on dropdown state.
 
             Entering: "transition ease-out duration-100"
@@ -114,43 +115,45 @@
               From: "transform opacity-100 scale-100"
               To: "transform opacity-0 scale-95"
           -->
-          <div
-            class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
-            shadow-lg {toggleDisplay[isprofileDropdown]}"
-          >
             <div
-              class="py-1 rounded-md bg-white shadow-xs"
-              role="menu"
-              aria-orientation="vertical"
-              aria-labelledby="user-menu"
+              class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
+              shadow-lg {toggleDisplay[isprofileDropdown]}"
             >
-              <a
-                href="#"
-                class="block px-4 py-2 text-sm leading-5 text-gray-700
-                hover:bg-gray-100 focus:outline-none focus:bg-gray-100
-                transition duration-150 ease-in-out"
+              <div
+                class="py-1 rounded-md bg-white shadow-xs"
+                role="menu"
+                aria-orientation="vertical"
+                aria-labelledby="user-menu"
               >
-                Your Profile
-              </a>
-              <a
-                href="#"
-                class="block px-4 py-2 text-sm leading-5 text-gray-700
-                hover:bg-gray-100 focus:outline-none focus:bg-gray-100
-                transition duration-150 ease-in-out"
-              >
-                Settings
-              </a>
-              <a
-                href="#"
-                class="block px-4 py-2 text-sm leading-5 text-gray-700
-                hover:bg-gray-100 focus:outline-none focus:bg-gray-100
-                transition duration-150 ease-in-out"
-              >
-                Sign out
-              </a>
+                <a
+                  href="#"
+                  class="block px-4 py-2 text-sm leading-5 text-gray-700
+                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100
+                  transition duration-150 ease-in-out"
+                >
+                  Your Profile
+                </a>
+                <a
+                  href="#"
+                  class="block px-4 py-2 text-sm leading-5 text-gray-700
+                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100
+                  transition duration-150 ease-in-out"
+                >
+                  Settings
+                </a>
+                <a
+                  href="#"
+                  class="block px-4 py-2 text-sm leading-5 text-gray-700
+                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100
+                  transition duration-150 ease-in-out"
+                >
+                  Sign out
+                </a>
+              </div>
             </div>
+
           </div>
-        </div>
+        </ClickOutside>
       </div>
     </div>
   </div>
