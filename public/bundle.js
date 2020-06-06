@@ -17116,7 +17116,133 @@
     const { console: console_1$1 } = globals;
     const file$j = "src\\components\\forms\\OrderForm.svelte";
 
-    // (61:6) {#if orderName.length == 1}
+    // (98:6) {#if isOrderNameInvalid}
+    function create_if_block_3$3(ctx) {
+    	let p;
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			p = element("p");
+    			t = text("Please fill out this field.");
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			t = claim_text(p_nodes, "Please fill out this field.");
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(p, "class", "text-red-500 text-xs italic");
+    			add_location(p, file$j, 98, 8, 2907);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_3$3.name,
+    		type: "if",
+    		source: "(98:6) {#if isOrderNameInvalid}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (114:6) {#if isPriceEmpty}
+    function create_if_block_2$3(ctx) {
+    	let p;
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			p = element("p");
+    			t = text("Please fill out this field.");
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			t = claim_text(p_nodes, "Please fill out this field.");
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(p, "class", "text-red-500 text-xs italic");
+    			add_location(p, file$j, 114, 8, 3510);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_2$3.name,
+    		type: "if",
+    		source: "(114:6) {#if isPriceEmpty}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (127:6) {#if isClientEmpty}
+    function create_if_block_1$4(ctx) {
+    	let p;
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			p = element("p");
+    			t = text("Please fill out this field.");
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			t = claim_text(p_nodes, "Please fill out this field.");
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(p, "class", "text-red-500 text-xs italic");
+    			add_location(p, file$j, 127, 8, 3963);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(p);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_1$4.name,
+    		type: "if",
+    		source: "(127:6) {#if isClientEmpty}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (143:6) {#if isVendorEmpty}
     function create_if_block$7(ctx) {
     	let p;
     	let t;
@@ -17136,7 +17262,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$j, 61, 8, 1932);
+    			add_location(p, file$j, 143, 8, 4530);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17151,7 +17277,7 @@
     		block,
     		id: create_if_block$7.name,
     		type: "if",
-    		source: "(61:6) {#if orderName.length == 1}",
+    		source: "(143:6) {#if isVendorEmpty}",
     		ctx
     	});
 
@@ -17172,70 +17298,98 @@
     	let div2;
     	let input1;
     	let t4;
+    	let t5;
     	let div5;
     	let div4;
     	let updating_selectedValue;
-    	let t5;
+    	let updating_isFocused;
+    	let t6;
+    	let t7;
     	let div11;
     	let div6;
     	let updating_selectedValue_1;
-    	let t6;
+    	let updating_isFocused_1;
+    	let t8;
+    	let t9;
     	let div10;
     	let div9;
     	let div7;
     	let updating_checked;
-    	let t7;
+    	let t10;
     	let div8;
     	let label;
-    	let t8;
-    	let t9;
+    	let t11;
+    	let t12;
     	let div13;
     	let div12;
     	let button0;
-    	let t10;
-    	let t11;
+    	let t13;
+    	let t14;
     	let button1;
-    	let t12;
+    	let t15;
     	let current;
     	let mounted;
     	let dispose;
-    	let if_block = /*orderName*/ ctx[3].length == 1 && create_if_block$7(ctx);
+    	let if_block0 = /*isOrderNameInvalid*/ ctx[8] && create_if_block_3$3(ctx);
+    	let if_block1 = /*isPriceEmpty*/ ctx[9] && create_if_block_2$3(ctx);
 
     	function select0_selectedValue_binding(value) {
-    		/*select0_selectedValue_binding*/ ctx[15].call(null, value);
+    		/*select0_selectedValue_binding*/ ctx[29].call(null, value);
+    	}
+
+    	function select0_isFocused_binding(value) {
+    		/*select0_isFocused_binding*/ ctx[30].call(null, value);
     	}
 
     	let select0_props = {
-    		items: /*clients*/ ctx[9],
+    		items: /*clients*/ ctx[15],
     		placeholder: "Select Client"
     	};
 
-    	if (/*selectedClient*/ ctx[1] !== void 0) {
-    		select0_props.selectedValue = /*selectedClient*/ ctx[1];
+    	if (/*selectedClient*/ ctx[3] !== void 0) {
+    		select0_props.selectedValue = /*selectedClient*/ ctx[3];
+    	}
+
+    	if (/*isClientFocused*/ ctx[10] !== void 0) {
+    		select0_props.isFocused = /*isClientFocused*/ ctx[10];
     	}
 
     	const select0 = new Select({ props: select0_props, $$inline: true });
     	binding_callbacks.push(() => bind(select0, "selectedValue", select0_selectedValue_binding));
-    	select0.$on("select", /*handleSelectClient*/ ctx[8]);
+    	binding_callbacks.push(() => bind(select0, "isFocused", select0_isFocused_binding));
+    	select0.$on("select", /*handleSelectClient*/ ctx[14]);
+    	let if_block2 = /*isClientEmpty*/ ctx[12] && create_if_block_1$4(ctx);
 
     	function select1_selectedValue_binding(value) {
-    		/*select1_selectedValue_binding*/ ctx[16].call(null, value);
+    		/*select1_selectedValue_binding*/ ctx[31].call(null, value);
+    	}
+
+    	function select1_isFocused_binding(value) {
+    		/*select1_isFocused_binding*/ ctx[32].call(null, value);
     	}
 
     	let select1_props = {
-    		items: /*vendors*/ ctx[10],
+    		items: /*vendors*/ ctx[16],
     		placeholder: "Select Vendor"
     	};
 
-    	if (/*selectedVendor*/ ctx[2] !== void 0) {
-    		select1_props.selectedValue = /*selectedVendor*/ ctx[2];
+    	if (/*selectedVendor*/ ctx[4] !== void 0) {
+    		select1_props.selectedValue = /*selectedVendor*/ ctx[4];
+    	}
+
+    	if (/*isVendorFocused*/ ctx[11] !== void 0) {
+    		select1_props.isFocused = /*isVendorFocused*/ ctx[11];
     	}
 
     	const select1 = new Select({ props: select1_props, $$inline: true });
     	binding_callbacks.push(() => bind(select1, "selectedValue", select1_selectedValue_binding));
+    	binding_callbacks.push(() => bind(select1, "isFocused", select1_isFocused_binding));
+    	select1.$on("blur", /*blur_handler_2*/ ctx[33]);
+    	select1.$on("focus", /*focus_handler_2*/ ctx[34]);
+    	let if_block3 = /*isVendorEmpty*/ ctx[13] && create_if_block$7(ctx);
 
     	function checkbox_checked_binding(value) {
-    		/*checkbox_checked_binding*/ ctx[17].call(null, value);
+    		/*checkbox_checked_binding*/ ctx[35].call(null, value);
     	}
 
     	let checkbox_props = { size: "2rem" };
@@ -17258,35 +17412,41 @@
     			div1 = element("div");
     			input0 = element("input");
     			t2 = space();
-    			if (if_block) if_block.c();
+    			if (if_block0) if_block0.c();
     			t3 = space();
     			div2 = element("div");
     			input1 = element("input");
     			t4 = space();
+    			if (if_block1) if_block1.c();
+    			t5 = space();
     			div5 = element("div");
     			div4 = element("div");
     			create_component(select0.$$.fragment);
-    			t5 = space();
+    			t6 = space();
+    			if (if_block2) if_block2.c();
+    			t7 = space();
     			div11 = element("div");
     			div6 = element("div");
     			create_component(select1.$$.fragment);
-    			t6 = space();
+    			t8 = space();
+    			if (if_block3) if_block3.c();
+    			t9 = space();
     			div10 = element("div");
     			div9 = element("div");
     			div7 = element("div");
     			create_component(checkbox.$$.fragment);
-    			t7 = space();
+    			t10 = space();
     			div8 = element("div");
     			label = element("label");
-    			t8 = text("Rush?");
-    			t9 = space();
+    			t11 = text("Rush?");
+    			t12 = space();
     			div13 = element("div");
     			div12 = element("div");
     			button0 = element("button");
-    			t10 = text("Add");
-    			t11 = space();
+    			t13 = text("Add");
+    			t14 = space();
     			button1 = element("button");
-    			t12 = text("Cancel");
+    			t15 = text("Cancel");
     			this.h();
     		},
     		l: function claim(nodes) {
@@ -17312,7 +17472,7 @@
     			});
 
     			t2 = claim_space(div1_nodes);
-    			if (if_block) if_block.l(div1_nodes);
+    			if (if_block0) if_block0.l(div1_nodes);
     			div1_nodes.forEach(detach_dev);
     			t3 = claim_space(div3_nodes);
     			div2 = claim_element(div3_nodes, "DIV", { class: true });
@@ -17324,24 +17484,30 @@
     				placeholder: true
     			});
 
+    			t4 = claim_space(div2_nodes);
+    			if (if_block1) if_block1.l(div2_nodes);
     			div2_nodes.forEach(detach_dev);
     			div3_nodes.forEach(detach_dev);
-    			t4 = claim_space(form_nodes);
+    			t5 = claim_space(form_nodes);
     			div5 = claim_element(form_nodes, "DIV", { class: true });
     			var div5_nodes = children(div5);
     			div4 = claim_element(div5_nodes, "DIV", { class: true });
     			var div4_nodes = children(div4);
     			claim_component(select0.$$.fragment, div4_nodes);
+    			t6 = claim_space(div4_nodes);
+    			if (if_block2) if_block2.l(div4_nodes);
     			div4_nodes.forEach(detach_dev);
     			div5_nodes.forEach(detach_dev);
-    			t5 = claim_space(form_nodes);
+    			t7 = claim_space(form_nodes);
     			div11 = claim_element(form_nodes, "DIV", { class: true });
     			var div11_nodes = children(div11);
     			div6 = claim_element(div11_nodes, "DIV", { class: true });
     			var div6_nodes = children(div6);
     			claim_component(select1.$$.fragment, div6_nodes);
+    			t8 = claim_space(div6_nodes);
+    			if (if_block3) if_block3.l(div6_nodes);
     			div6_nodes.forEach(detach_dev);
-    			t6 = claim_space(div11_nodes);
+    			t9 = claim_space(div11_nodes);
     			div10 = claim_element(div11_nodes, "DIV", { class: true });
     			var div10_nodes = children(div10);
     			div9 = claim_element(div10_nodes, "DIV", { class: true });
@@ -17350,30 +17516,30 @@
     			var div7_nodes = children(div7);
     			claim_component(checkbox.$$.fragment, div7_nodes);
     			div7_nodes.forEach(detach_dev);
-    			t7 = claim_space(div9_nodes);
+    			t10 = claim_space(div9_nodes);
     			div8 = claim_element(div9_nodes, "DIV", { class: true });
     			var div8_nodes = children(div8);
     			label = claim_element(div8_nodes, "LABEL", {});
     			var label_nodes = children(label);
-    			t8 = claim_text(label_nodes, "Rush?");
+    			t11 = claim_text(label_nodes, "Rush?");
     			label_nodes.forEach(detach_dev);
     			div8_nodes.forEach(detach_dev);
     			div9_nodes.forEach(detach_dev);
     			div10_nodes.forEach(detach_dev);
     			div11_nodes.forEach(detach_dev);
-    			t9 = claim_space(form_nodes);
+    			t12 = claim_space(form_nodes);
     			div13 = claim_element(form_nodes, "DIV", { class: true });
     			var div13_nodes = children(div13);
     			div12 = claim_element(div13_nodes, "DIV", { class: true });
     			var div12_nodes = children(div12);
     			button0 = claim_element(div12_nodes, "BUTTON", { class: true, type: true });
     			var button0_nodes = children(button0);
-    			t10 = claim_text(button0_nodes, "Add");
+    			t13 = claim_text(button0_nodes, "Add");
     			button0_nodes.forEach(detach_dev);
-    			t11 = claim_space(div12_nodes);
+    			t14 = claim_space(div12_nodes);
     			button1 = claim_element(div12_nodes, "BUTTON", { class: true, type: true });
     			var button1_nodes = children(button1);
-    			t12 = claim_text(button1_nodes, "Cancel");
+    			t15 = claim_text(button1_nodes, "Cancel");
     			button1_nodes.forEach(detach_dev);
     			div12_nodes.forEach(detach_dev);
     			div13_nodes.forEach(detach_dev);
@@ -17382,51 +17548,51 @@
     		},
     		h: function hydrate() {
     			attr_dev(h2, "class", "text-2xl my-6 font-semibold leading-tight");
-    			add_location(h2, file$j, 49, 4, 1419);
-    			add_location(div0, file$j, 48, 2, 1408);
+    			add_location(h2, file$j, 82, 4, 2236);
+    			add_location(div0, file$j, 81, 2, 2225);
     			attr_dev(input0, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input0, "type", "text");
     			attr_dev(input0, "placeholder", "Order Name");
-    			add_location(input0, file$j, 53, 6, 1599);
+    			add_location(input0, file$j, 86, 6, 2416);
     			attr_dev(div1, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div1, file$j, 52, 4, 1544);
+    			add_location(div1, file$j, 85, 4, 2361);
     			attr_dev(input1, "class", "appearance-none block w-32 text-gray-900 border border-black-900\r\n        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white\r\n        focus:border-gray-500");
     			attr_dev(input1, "type", "number");
     			attr_dev(input1, "placeholder", "Price");
-    			add_location(input1, file$j, 65, 6, 2075);
+    			add_location(input1, file$j, 102, 6, 3050);
     			attr_dev(div2, "class", "w-full md:w-1/2 px-3");
-    			add_location(div2, file$j, 64, 4, 2033);
+    			add_location(div2, file$j, 101, 4, 3008);
     			attr_dev(div3, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div3, file$j, 51, 2, 1499);
+    			add_location(div3, file$j, 84, 2, 2316);
     			attr_dev(div4, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div4, file$j, 75, 4, 2425);
+    			add_location(div4, file$j, 119, 4, 3664);
     			attr_dev(div5, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div5, file$j, 74, 2, 2380);
+    			add_location(div5, file$j, 118, 2, 3619);
     			attr_dev(div6, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div6, file$j, 84, 4, 2714);
+    			add_location(div6, file$j, 132, 4, 4117);
     			attr_dev(div7, "class", "w-1/12> my-1");
-    			add_location(div7, file$j, 92, 8, 2996);
-    			add_location(label, file$j, 96, 10, 3156);
+    			add_location(div7, file$j, 148, 8, 4719);
+    			add_location(label, file$j, 152, 10, 4879);
     			attr_dev(div8, "class", "w-1/12 my-1 mx-2 text-xl");
-    			add_location(div8, file$j, 95, 8, 3106);
+    			add_location(div8, file$j, 151, 8, 4829);
     			attr_dev(div9, "class", "flex mb-2");
-    			add_location(div9, file$j, 91, 6, 2963);
+    			add_location(div9, file$j, 147, 6, 4686);
     			attr_dev(div10, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div10, file$j, 90, 4, 2908);
+    			add_location(div10, file$j, 146, 4, 4631);
     			attr_dev(div11, "class", "flex flex-wrap -mx-3 mb-2");
-    			add_location(div11, file$j, 83, 2, 2669);
+    			add_location(div11, file$j, 131, 2, 4072);
     			attr_dev(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-l shadow");
     			attr_dev(button0, "type", "button");
-    			add_location(button0, file$j, 105, 6, 3400);
+    			add_location(button0, file$j, 161, 6, 5123);
     			attr_dev(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-r shadow");
     			attr_dev(button1, "type", "button");
-    			add_location(button1, file$j, 112, 6, 3617);
+    			add_location(button1, file$j, 168, 6, 5340);
     			attr_dev(div12, "class", "mt-2 px-2 xs:mt-0 items-center");
-    			add_location(div12, file$j, 104, 4, 3348);
+    			add_location(div12, file$j, 160, 4, 5071);
     			attr_dev(div13, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center\r\n    xs:justify-between ");
-    			add_location(div13, file$j, 101, 2, 3232);
+    			add_location(div13, file$j, 157, 2, 4955);
     			attr_dev(form, "class", "container mx-auto my-48 w-full max-w-lg");
-    			add_location(form, file$j, 47, 0, 1350);
+    			add_location(form, file$j, 80, 0, 2167);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, form, anchor);
@@ -17437,45 +17603,55 @@
     			append_dev(form, div3);
     			append_dev(div3, div1);
     			append_dev(div1, input0);
-    			set_input_value(input0, /*orderName*/ ctx[3]);
+    			set_input_value(input0, /*orderName*/ ctx[1]);
     			append_dev(div1, t2);
-    			if (if_block) if_block.m(div1, null);
+    			if (if_block0) if_block0.m(div1, null);
     			append_dev(div3, t3);
     			append_dev(div3, div2);
     			append_dev(div2, input1);
-    			set_input_value(input1, /*price*/ ctx[4]);
-    			append_dev(form, t4);
+    			set_input_value(input1, /*price*/ ctx[2]);
+    			append_dev(div2, t4);
+    			if (if_block1) if_block1.m(div2, null);
+    			append_dev(form, t5);
     			append_dev(form, div5);
     			append_dev(div5, div4);
     			mount_component(select0, div4, null);
-    			append_dev(form, t5);
+    			append_dev(div4, t6);
+    			if (if_block2) if_block2.m(div4, null);
+    			append_dev(form, t7);
     			append_dev(form, div11);
     			append_dev(div11, div6);
     			mount_component(select1, div6, null);
-    			append_dev(div11, t6);
+    			append_dev(div6, t8);
+    			if (if_block3) if_block3.m(div6, null);
+    			append_dev(div11, t9);
     			append_dev(div11, div10);
     			append_dev(div10, div9);
     			append_dev(div9, div7);
     			mount_component(checkbox, div7, null);
-    			append_dev(div9, t7);
+    			append_dev(div9, t10);
     			append_dev(div9, div8);
     			append_dev(div8, label);
-    			append_dev(label, t8);
-    			append_dev(form, t9);
+    			append_dev(label, t11);
+    			append_dev(form, t12);
     			append_dev(form, div13);
     			append_dev(div13, div12);
     			append_dev(div12, button0);
-    			append_dev(button0, t10);
-    			append_dev(div12, t11);
+    			append_dev(button0, t13);
+    			append_dev(div12, t14);
     			append_dev(div12, button1);
-    			append_dev(button1, t12);
+    			append_dev(button1, t15);
     			current = true;
 
     			if (!mounted) {
     				dispose = [
-    					listen_dev(window, "keydown", /*handleKeydown*/ ctx[11], false, false, false),
-    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[13]),
-    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[14]),
+    					listen_dev(window, "keydown", /*handleKeydown*/ ctx[17], false, false, false),
+    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[23]),
+    					listen_dev(input0, "blur", /*blur_handler*/ ctx[24], false, false, false),
+    					listen_dev(input0, "focus", /*focus_handler*/ ctx[25], false, false, false),
+    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[26]),
+    					listen_dev(input1, "blur", /*blur_handler_1*/ ctx[27], false, false, false),
+    					listen_dev(input1, "focus", /*focus_handler_1*/ ctx[28], false, false, false),
     					listen_dev(
     						button0,
     						"click",
@@ -17501,50 +17677,97 @@
     				mounted = true;
     			}
     		},
-    		p: function update(new_ctx, [dirty]) {
+    		p: function update(new_ctx, dirty) {
     			ctx = new_ctx;
-    			if (!current || dirty & /*title*/ 128) set_data_dev(t0, /*title*/ ctx[7]);
+    			if (!current || dirty[0] & /*title*/ 128) set_data_dev(t0, /*title*/ ctx[7]);
 
-    			if (dirty & /*orderName*/ 8 && input0.value !== /*orderName*/ ctx[3]) {
-    				set_input_value(input0, /*orderName*/ ctx[3]);
+    			if (dirty[0] & /*orderName*/ 2 && input0.value !== /*orderName*/ ctx[1]) {
+    				set_input_value(input0, /*orderName*/ ctx[1]);
     			}
 
-    			if (/*orderName*/ ctx[3].length == 1) {
-    				if (if_block) ; else {
-    					if_block = create_if_block$7(ctx);
-    					if_block.c();
-    					if_block.m(div1, null);
+    			if (/*isOrderNameInvalid*/ ctx[8]) {
+    				if (if_block0) ; else {
+    					if_block0 = create_if_block_3$3(ctx);
+    					if_block0.c();
+    					if_block0.m(div1, null);
     				}
-    			} else if (if_block) {
-    				if_block.d(1);
-    				if_block = null;
+    			} else if (if_block0) {
+    				if_block0.d(1);
+    				if_block0 = null;
     			}
 
-    			if (dirty & /*price*/ 16 && to_number(input1.value) !== /*price*/ ctx[4]) {
-    				set_input_value(input1, /*price*/ ctx[4]);
+    			if (dirty[0] & /*price*/ 4 && to_number(input1.value) !== /*price*/ ctx[2]) {
+    				set_input_value(input1, /*price*/ ctx[2]);
+    			}
+
+    			if (/*isPriceEmpty*/ ctx[9]) {
+    				if (if_block1) ; else {
+    					if_block1 = create_if_block_2$3(ctx);
+    					if_block1.c();
+    					if_block1.m(div2, null);
+    				}
+    			} else if (if_block1) {
+    				if_block1.d(1);
+    				if_block1 = null;
     			}
 
     			const select0_changes = {};
 
-    			if (!updating_selectedValue && dirty & /*selectedClient*/ 2) {
+    			if (!updating_selectedValue && dirty[0] & /*selectedClient*/ 8) {
     				updating_selectedValue = true;
-    				select0_changes.selectedValue = /*selectedClient*/ ctx[1];
+    				select0_changes.selectedValue = /*selectedClient*/ ctx[3];
     				add_flush_callback(() => updating_selectedValue = false);
     			}
 
+    			if (!updating_isFocused && dirty[0] & /*isClientFocused*/ 1024) {
+    				updating_isFocused = true;
+    				select0_changes.isFocused = /*isClientFocused*/ ctx[10];
+    				add_flush_callback(() => updating_isFocused = false);
+    			}
+
     			select0.$set(select0_changes);
+
+    			if (/*isClientEmpty*/ ctx[12]) {
+    				if (if_block2) ; else {
+    					if_block2 = create_if_block_1$4(ctx);
+    					if_block2.c();
+    					if_block2.m(div4, null);
+    				}
+    			} else if (if_block2) {
+    				if_block2.d(1);
+    				if_block2 = null;
+    			}
+
     			const select1_changes = {};
 
-    			if (!updating_selectedValue_1 && dirty & /*selectedVendor*/ 4) {
+    			if (!updating_selectedValue_1 && dirty[0] & /*selectedVendor*/ 16) {
     				updating_selectedValue_1 = true;
-    				select1_changes.selectedValue = /*selectedVendor*/ ctx[2];
+    				select1_changes.selectedValue = /*selectedVendor*/ ctx[4];
     				add_flush_callback(() => updating_selectedValue_1 = false);
     			}
 
+    			if (!updating_isFocused_1 && dirty[0] & /*isVendorFocused*/ 2048) {
+    				updating_isFocused_1 = true;
+    				select1_changes.isFocused = /*isVendorFocused*/ ctx[11];
+    				add_flush_callback(() => updating_isFocused_1 = false);
+    			}
+
     			select1.$set(select1_changes);
+
+    			if (/*isVendorEmpty*/ ctx[13]) {
+    				if (if_block3) ; else {
+    					if_block3 = create_if_block$7(ctx);
+    					if_block3.c();
+    					if_block3.m(div6, null);
+    				}
+    			} else if (if_block3) {
+    				if_block3.d(1);
+    				if_block3 = null;
+    			}
+
     			const checkbox_changes = {};
 
-    			if (!updating_checked && dirty & /*rush*/ 1) {
+    			if (!updating_checked && dirty[0] & /*rush*/ 1) {
     				updating_checked = true;
     				checkbox_changes.checked = /*rush*/ ctx[0];
     				add_flush_callback(() => updating_checked = false);
@@ -17567,9 +17790,12 @@
     		},
     		d: function destroy(detaching) {
     			if (detaching) detach_dev(form);
-    			if (if_block) if_block.d();
+    			if (if_block0) if_block0.d();
+    			if (if_block1) if_block1.d();
     			destroy_component(select0);
+    			if (if_block2) if_block2.d();
     			destroy_component(select1);
+    			if (if_block3) if_block3.d();
     			destroy_component(checkbox);
     			mounted = false;
     			run_all(dispose);
@@ -17588,11 +17814,23 @@
     }
 
     function instance$n($$self, $$props, $$invalidate) {
-    	let { submit = () => $$invalidate(12, showForm = false) } = $$props;
-    	let { cancel = () => $$invalidate(12, showForm = false) } = $$props;
+    	let { submit } = $$props;
+    	let { cancel = () => $$invalidate(18, showForm = false) } = $$props;
     	let { showForm = false } = $$props;
-    	let { rush = false } = $$props;
+    	let { rush } = $$props;
     	let { title = "Form" } = $$props;
+    	let { orderName } = $$props;
+    	let { price } = $$props;
+
+    	// for validation
+    	let isOrderNameInvalid = false;
+
+    	let isPriceEmpty = false;
+    	let isClientFocused = false;
+    	let isVendorFocused = false;
+    	let isClientSelectDirty = false;
+    	let isVendorSelectDirty = false;
+    	let { isFormInvalid } = $$props;
     	let handleSelectClient = selectedVal => console.log(selectedClient);
 
     	let clients = [
@@ -17623,7 +17861,7 @@
     		}
     	];
 
-    	let { selectedClient = 3 } = $$props;
+    	let { selectedClient } = $$props;
 
     	let vendors = [
     		{
@@ -17653,7 +17891,11 @@
     		}
     	];
 
-    	let { selectedVendor = undefined } = $$props;
+    	let { selectedVendor } = $$props;
+
+    	const validate = () => {
+    		if (orderName.length < 1) $$invalidate(8, isOrderNameInvalid = true);
+    	};
 
     	const handleKeydown = e => {
     		if (e.key === "Escape") {
@@ -17661,19 +17903,17 @@
     		}
     	};
 
-    	let { orderName = "" } = $$props;
-    	let { price = "" } = $$props;
-
     	const writable_props = [
     		"submit",
     		"cancel",
     		"showForm",
     		"rush",
     		"title",
-    		"selectedClient",
-    		"selectedVendor",
     		"orderName",
-    		"price"
+    		"price",
+    		"isFormInvalid",
+    		"selectedClient",
+    		"selectedVendor"
     	];
 
     	Object.keys($$props).forEach(key => {
@@ -17685,23 +17925,51 @@
 
     	function input0_input_handler() {
     		orderName = this.value;
-    		$$invalidate(3, orderName);
+    		$$invalidate(1, orderName);
     	}
+
+    	const blur_handler = () => {
+    		if (orderName.length < 1) $$invalidate(8, isOrderNameInvalid = true);
+    	};
+
+    	const focus_handler = () => $$invalidate(8, isOrderNameInvalid = false);
 
     	function input1_input_handler() {
     		price = to_number(this.value);
-    		$$invalidate(4, price);
+    		$$invalidate(2, price);
     	}
+
+    	const blur_handler_1 = () => {
+    		if (price.length < 1) $$invalidate(9, isPriceEmpty = true);
+    	};
+
+    	const focus_handler_1 = () => $$invalidate(9, isPriceEmpty = false);
 
     	function select0_selectedValue_binding(value) {
     		selectedClient = value;
-    		$$invalidate(1, selectedClient);
+    		$$invalidate(3, selectedClient);
+    	}
+
+    	function select0_isFocused_binding(value) {
+    		isClientFocused = value;
+    		$$invalidate(10, isClientFocused);
     	}
 
     	function select1_selectedValue_binding(value) {
     		selectedVendor = value;
-    		$$invalidate(2, selectedVendor);
+    		$$invalidate(4, selectedVendor);
     	}
+
+    	function select1_isFocused_binding(value) {
+    		isVendorFocused = value;
+    		$$invalidate(11, isVendorFocused);
+    	}
+
+    	const blur_handler_2 = () => {
+    		if (selectedVendor.value < 1) $$invalidate(13, isVendorEmpty = true);
+    	};
+
+    	const focus_handler_2 = () => console.log("got focus");
 
     	function checkbox_checked_binding(value) {
     		rush = value;
@@ -17711,13 +17979,14 @@
     	$$self.$set = $$props => {
     		if ("submit" in $$props) $$invalidate(5, submit = $$props.submit);
     		if ("cancel" in $$props) $$invalidate(6, cancel = $$props.cancel);
-    		if ("showForm" in $$props) $$invalidate(12, showForm = $$props.showForm);
+    		if ("showForm" in $$props) $$invalidate(18, showForm = $$props.showForm);
     		if ("rush" in $$props) $$invalidate(0, rush = $$props.rush);
     		if ("title" in $$props) $$invalidate(7, title = $$props.title);
-    		if ("selectedClient" in $$props) $$invalidate(1, selectedClient = $$props.selectedClient);
-    		if ("selectedVendor" in $$props) $$invalidate(2, selectedVendor = $$props.selectedVendor);
-    		if ("orderName" in $$props) $$invalidate(3, orderName = $$props.orderName);
-    		if ("price" in $$props) $$invalidate(4, price = $$props.price);
+    		if ("orderName" in $$props) $$invalidate(1, orderName = $$props.orderName);
+    		if ("price" in $$props) $$invalidate(2, price = $$props.price);
+    		if ("isFormInvalid" in $$props) $$invalidate(19, isFormInvalid = $$props.isFormInvalid);
+    		if ("selectedClient" in $$props) $$invalidate(3, selectedClient = $$props.selectedClient);
+    		if ("selectedVendor" in $$props) $$invalidate(4, selectedVendor = $$props.selectedVendor);
     	};
 
     	$$self.$capture_state = () => ({
@@ -17728,53 +17997,119 @@
     		showForm,
     		rush,
     		title,
+    		orderName,
+    		price,
+    		isOrderNameInvalid,
+    		isPriceEmpty,
+    		isClientFocused,
+    		isVendorFocused,
+    		isClientSelectDirty,
+    		isVendorSelectDirty,
+    		isFormInvalid,
     		handleSelectClient,
     		clients,
     		selectedClient,
     		vendors,
     		selectedVendor,
+    		validate,
     		handleKeydown,
-    		orderName,
-    		price
+    		isClientEmpty,
+    		isVendorEmpty
     	});
 
     	$$self.$inject_state = $$props => {
     		if ("submit" in $$props) $$invalidate(5, submit = $$props.submit);
     		if ("cancel" in $$props) $$invalidate(6, cancel = $$props.cancel);
-    		if ("showForm" in $$props) $$invalidate(12, showForm = $$props.showForm);
+    		if ("showForm" in $$props) $$invalidate(18, showForm = $$props.showForm);
     		if ("rush" in $$props) $$invalidate(0, rush = $$props.rush);
     		if ("title" in $$props) $$invalidate(7, title = $$props.title);
-    		if ("handleSelectClient" in $$props) $$invalidate(8, handleSelectClient = $$props.handleSelectClient);
-    		if ("clients" in $$props) $$invalidate(9, clients = $$props.clients);
-    		if ("selectedClient" in $$props) $$invalidate(1, selectedClient = $$props.selectedClient);
-    		if ("vendors" in $$props) $$invalidate(10, vendors = $$props.vendors);
-    		if ("selectedVendor" in $$props) $$invalidate(2, selectedVendor = $$props.selectedVendor);
-    		if ("orderName" in $$props) $$invalidate(3, orderName = $$props.orderName);
-    		if ("price" in $$props) $$invalidate(4, price = $$props.price);
+    		if ("orderName" in $$props) $$invalidate(1, orderName = $$props.orderName);
+    		if ("price" in $$props) $$invalidate(2, price = $$props.price);
+    		if ("isOrderNameInvalid" in $$props) $$invalidate(8, isOrderNameInvalid = $$props.isOrderNameInvalid);
+    		if ("isPriceEmpty" in $$props) $$invalidate(9, isPriceEmpty = $$props.isPriceEmpty);
+    		if ("isClientFocused" in $$props) $$invalidate(10, isClientFocused = $$props.isClientFocused);
+    		if ("isVendorFocused" in $$props) $$invalidate(11, isVendorFocused = $$props.isVendorFocused);
+    		if ("isClientSelectDirty" in $$props) $$invalidate(20, isClientSelectDirty = $$props.isClientSelectDirty);
+    		if ("isVendorSelectDirty" in $$props) $$invalidate(21, isVendorSelectDirty = $$props.isVendorSelectDirty);
+    		if ("isFormInvalid" in $$props) $$invalidate(19, isFormInvalid = $$props.isFormInvalid);
+    		if ("handleSelectClient" in $$props) $$invalidate(14, handleSelectClient = $$props.handleSelectClient);
+    		if ("clients" in $$props) $$invalidate(15, clients = $$props.clients);
+    		if ("selectedClient" in $$props) $$invalidate(3, selectedClient = $$props.selectedClient);
+    		if ("vendors" in $$props) $$invalidate(16, vendors = $$props.vendors);
+    		if ("selectedVendor" in $$props) $$invalidate(4, selectedVendor = $$props.selectedVendor);
+    		if ("isClientEmpty" in $$props) $$invalidate(12, isClientEmpty = $$props.isClientEmpty);
+    		if ("isVendorEmpty" in $$props) $$invalidate(13, isVendorEmpty = $$props.isVendorEmpty);
     	};
+
+    	let isClientEmpty;
+    	let isVendorEmpty;
 
     	if ($$props && "$$inject" in $$props) {
     		$$self.$inject_state($$props.$$inject);
     	}
 
+    	$$self.$$.update = () => {
+    		if ($$self.$$.dirty[0] & /*isClientFocused*/ 1024) {
+    			 if (isClientFocused) $$invalidate(20, isClientSelectDirty = true);
+    		}
+
+    		if ($$self.$$.dirty[0] & /*isClientFocused, isClientSelectDirty, selectedClient*/ 1049608) {
+    			 $$invalidate(12, isClientEmpty = !isClientFocused && isClientSelectDirty && selectedClient == null
+    			? true
+    			: false);
+    		}
+
+    		if ($$self.$$.dirty[0] & /*isVendorFocused*/ 2048) {
+    			 if (isVendorFocused) $$invalidate(21, isVendorSelectDirty = true);
+    		}
+
+    		if ($$self.$$.dirty[0] & /*isVendorFocused, selectedVendor, isVendorSelectDirty*/ 2099216) {
+    			 $$invalidate(13, isVendorEmpty = !isVendorFocused && selectedVendor == null && isVendorSelectDirty
+    			? true
+    			: false);
+    		}
+
+    		if ($$self.$$.dirty[0] & /*isOrderNameInvalid, isPriceEmpty, isClientEmpty, isVendorEmpty, isClientSelectDirty, isVendorSelectDirty*/ 3158784) {
+    			 $$invalidate(19, isFormInvalid = isOrderNameInvalid || isPriceEmpty || isClientEmpty || isVendorEmpty || !isClientSelectDirty || !isVendorSelectDirty);
+    		}
+    	};
+
     	return [
     		rush,
-    		selectedClient,
-    		selectedVendor,
     		orderName,
     		price,
+    		selectedClient,
+    		selectedVendor,
     		submit,
     		cancel,
     		title,
+    		isOrderNameInvalid,
+    		isPriceEmpty,
+    		isClientFocused,
+    		isVendorFocused,
+    		isClientEmpty,
+    		isVendorEmpty,
     		handleSelectClient,
     		clients,
     		vendors,
     		handleKeydown,
     		showForm,
+    		isFormInvalid,
+    		isClientSelectDirty,
+    		isVendorSelectDirty,
+    		validate,
     		input0_input_handler,
+    		blur_handler,
+    		focus_handler,
     		input1_input_handler,
+    		blur_handler_1,
+    		focus_handler_1,
     		select0_selectedValue_binding,
+    		select0_isFocused_binding,
     		select1_selectedValue_binding,
+    		select1_isFocused_binding,
+    		blur_handler_2,
+    		focus_handler_2,
     		checkbox_checked_binding
     	];
     }
@@ -17783,17 +18118,26 @@
     	constructor(options) {
     		super(options);
 
-    		init(this, options, instance$n, create_fragment$n, safe_not_equal, {
-    			submit: 5,
-    			cancel: 6,
-    			showForm: 12,
-    			rush: 0,
-    			title: 7,
-    			selectedClient: 1,
-    			selectedVendor: 2,
-    			orderName: 3,
-    			price: 4
-    		});
+    		init(
+    			this,
+    			options,
+    			instance$n,
+    			create_fragment$n,
+    			safe_not_equal,
+    			{
+    				submit: 5,
+    				cancel: 6,
+    				showForm: 18,
+    				rush: 0,
+    				title: 7,
+    				orderName: 1,
+    				price: 2,
+    				isFormInvalid: 19,
+    				selectedClient: 3,
+    				selectedVendor: 4
+    			},
+    			[-1, -1]
+    		);
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
@@ -17801,6 +18145,37 @@
     			options,
     			id: create_fragment$n.name
     		});
+
+    		const { ctx } = this.$$;
+    		const props = options.props || {};
+
+    		if (/*submit*/ ctx[5] === undefined && !("submit" in props)) {
+    			console_1$1.warn("<OrderForm> was created without expected prop 'submit'");
+    		}
+
+    		if (/*rush*/ ctx[0] === undefined && !("rush" in props)) {
+    			console_1$1.warn("<OrderForm> was created without expected prop 'rush'");
+    		}
+
+    		if (/*orderName*/ ctx[1] === undefined && !("orderName" in props)) {
+    			console_1$1.warn("<OrderForm> was created without expected prop 'orderName'");
+    		}
+
+    		if (/*price*/ ctx[2] === undefined && !("price" in props)) {
+    			console_1$1.warn("<OrderForm> was created without expected prop 'price'");
+    		}
+
+    		if (/*isFormInvalid*/ ctx[19] === undefined && !("isFormInvalid" in props)) {
+    			console_1$1.warn("<OrderForm> was created without expected prop 'isFormInvalid'");
+    		}
+
+    		if (/*selectedClient*/ ctx[3] === undefined && !("selectedClient" in props)) {
+    			console_1$1.warn("<OrderForm> was created without expected prop 'selectedClient'");
+    		}
+
+    		if (/*selectedVendor*/ ctx[4] === undefined && !("selectedVendor" in props)) {
+    			console_1$1.warn("<OrderForm> was created without expected prop 'selectedVendor'");
+    		}
     	}
 
     	get submit() {
@@ -17843,22 +18218,6 @@
     		throw new Error("<OrderForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get selectedClient() {
-    		throw new Error("<OrderForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set selectedClient(value) {
-    		throw new Error("<OrderForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get selectedVendor() {
-    		throw new Error("<OrderForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set selectedVendor(value) {
-    		throw new Error("<OrderForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
     	get orderName() {
     		throw new Error("<OrderForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
@@ -17872,6 +18231,30 @@
     	}
 
     	set price(value) {
+    		throw new Error("<OrderForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get isFormInvalid() {
+    		throw new Error("<OrderForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set isFormInvalid(value) {
+    		throw new Error("<OrderForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get selectedClient() {
+    		throw new Error("<OrderForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selectedClient(value) {
+    		throw new Error("<OrderForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	get selectedVendor() {
+    		throw new Error("<OrderForm>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
+    	}
+
+    	set selectedVendor(value) {
     		throw new Error("<OrderForm>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
@@ -17999,7 +18382,7 @@
     	return block;
     }
 
-    // (113:2) {:then}
+    // (119:2) {:then}
     function create_then_block(ctx) {
     	const block = {
     		c: noop,
@@ -18014,14 +18397,14 @@
     		block,
     		id: create_then_block.name,
     		type: "then",
-    		source: "(113:2) {:then}",
+    		source: "(119:2) {:then}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (107:22)       <div class="flex flex-wrap absolute top-2 right-0">        <div class="px-4 py-10 m-2">          <Circle2 />        </div>      </div>    {:then}
+    // (113:22)       <div class="flex flex-wrap absolute top-2 right-0">        <div class="px-4 py-10 m-2">          <Circle2 />        </div>      </div>    {:then}
     function create_pending_block(ctx) {
     	let div1;
     	let div0;
@@ -18047,9 +18430,9 @@
     		},
     		h: function hydrate() {
     			attr_dev(div0, "class", "px-4 py-10 m-2");
-    			add_location(div0, file$k, 108, 6, 2778);
+    			add_location(div0, file$k, 114, 6, 2779);
     			attr_dev(div1, "class", "flex flex-wrap absolute top-2 right-0");
-    			add_location(div1, file$k, 107, 4, 2719);
+    			add_location(div1, file$k, 113, 4, 2720);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div1, anchor);
@@ -18076,14 +18459,14 @@
     		block,
     		id: create_pending_block.name,
     		type: "pending",
-    		source: "(107:22)       <div class=\\\"flex flex-wrap absolute top-2 right-0\\\">        <div class=\\\"px-4 py-10 m-2\\\">          <Circle2 />        </div>      </div>    {:then}",
+    		source: "(113:22)       <div class=\\\"flex flex-wrap absolute top-2 right-0\\\">        <div class=\\\"px-4 py-10 m-2\\\">          <Circle2 />        </div>      </div>    {:then}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (135:2) {:else}
+    // (141:2) {:else}
     function create_else_block$4(ctx) {
     	let div;
     	let updating_orderName;
@@ -18091,36 +18474,40 @@
     	let updating_selectedClient;
     	let updating_selectedVendor;
     	let updating_rush;
+    	let updating_isFormInvalid;
     	let updating_showForm;
-    	let div_transition;
     	let current;
 
     	function form_orderName_binding(value) {
-    		/*form_orderName_binding*/ ctx[18].call(null, value);
+    		/*form_orderName_binding*/ ctx[20].call(null, value);
     	}
 
     	function form_price_binding(value) {
-    		/*form_price_binding*/ ctx[19].call(null, value);
+    		/*form_price_binding*/ ctx[21].call(null, value);
     	}
 
     	function form_selectedClient_binding(value) {
-    		/*form_selectedClient_binding*/ ctx[20].call(null, value);
+    		/*form_selectedClient_binding*/ ctx[22].call(null, value);
     	}
 
     	function form_selectedVendor_binding(value) {
-    		/*form_selectedVendor_binding*/ ctx[21].call(null, value);
+    		/*form_selectedVendor_binding*/ ctx[23].call(null, value);
     	}
 
     	function form_rush_binding(value) {
-    		/*form_rush_binding*/ ctx[22].call(null, value);
+    		/*form_rush_binding*/ ctx[24].call(null, value);
+    	}
+
+    	function form_isFormInvalid_binding(value) {
+    		/*form_isFormInvalid_binding*/ ctx[25].call(null, value);
     	}
 
     	function form_showForm_binding(value) {
-    		/*form_showForm_binding*/ ctx[23].call(null, value);
+    		/*form_showForm_binding*/ ctx[26].call(null, value);
     	}
 
     	let form_props = {
-    		submit: /*submit*/ ctx[10],
+    		submit: /*submit*/ ctx[11],
     		title: /*formTitle*/ ctx[8]
     	};
 
@@ -18144,6 +18531,10 @@
     		form_props.rush = /*rush*/ ctx[5];
     	}
 
+    	if (/*isFormInvalid*/ ctx[9] !== void 0) {
+    		form_props.isFormInvalid = /*isFormInvalid*/ ctx[9];
+    	}
+
     	if (/*showEditForm*/ ctx[0] !== void 0) {
     		form_props.showForm = /*showEditForm*/ ctx[0];
     	}
@@ -18154,6 +18545,7 @@
     	binding_callbacks.push(() => bind(form, "selectedClient", form_selectedClient_binding));
     	binding_callbacks.push(() => bind(form, "selectedVendor", form_selectedVendor_binding));
     	binding_callbacks.push(() => bind(form, "rush", form_rush_binding));
+    	binding_callbacks.push(() => bind(form, "isFormInvalid", form_isFormInvalid_binding));
     	binding_callbacks.push(() => bind(form, "showForm", form_showForm_binding));
 
     	const block = {
@@ -18170,7 +18562,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$k, 135, 4, 3527);
+    			add_location(div, file$k, 141, 4, 3528);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -18211,6 +18603,12 @@
     				add_flush_callback(() => updating_rush = false);
     			}
 
+    			if (!updating_isFormInvalid && dirty & /*isFormInvalid*/ 512) {
+    				updating_isFormInvalid = true;
+    				form_changes.isFormInvalid = /*isFormInvalid*/ ctx[9];
+    				add_flush_callback(() => updating_isFormInvalid = false);
+    			}
+
     			if (!updating_showForm && dirty & /*showEditForm*/ 1) {
     				updating_showForm = true;
     				form_changes.showForm = /*showEditForm*/ ctx[0];
@@ -18222,24 +18620,15 @@
     		i: function intro(local) {
     			if (current) return;
     			transition_in(form.$$.fragment, local);
-
-    			add_render_callback(() => {
-    				if (!div_transition) div_transition = create_bidirectional_transition(div, slide, { duration: 100 }, true);
-    				div_transition.run(1);
-    			});
-
     			current = true;
     		},
     		o: function outro(local) {
     			transition_out(form.$$.fragment, local);
-    			if (!div_transition) div_transition = create_bidirectional_transition(div, slide, { duration: 100 }, false);
-    			div_transition.run(0);
     			current = false;
     		},
     		d: function destroy(detaching) {
     			if (detaching) detach_dev(div);
     			destroy_component(form);
-    			if (detaching && div_transition) div_transition.end();
     		}
     	};
 
@@ -18247,14 +18636,14 @@
     		block,
     		id: create_else_block$4.name,
     		type: "else",
-    		source: "(135:2) {:else}",
+    		source: "(141:2) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (117:2) {#if !showEditForm}
+    // (123:2) {#if !showEditForm}
     function create_if_block$8(ctx) {
     	let div;
     	let div_transition;
@@ -18279,7 +18668,7 @@
     			$$inline: true
     		});
 
-    	datatable.$on("row-click", /*handleRowClick*/ ctx[11]);
+    	datatable.$on("row-click", /*handleRowClick*/ ctx[12]);
 
     	const block = {
     		c: function create() {
@@ -18295,7 +18684,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$k, 117, 4, 2909);
+    			add_location(div, file$k, 123, 4, 2910);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -18306,7 +18695,7 @@
     			const datatable_changes = {};
     			if (dirty & /*ordersData*/ 128) datatable_changes.rows = /*ordersData*/ ctx[7];
 
-    			if (dirty & /*$$scope*/ 16777216) {
+    			if (dirty & /*$$scope*/ 134217728) {
     				datatable_changes.$$scope = { dirty, ctx };
     			}
 
@@ -18340,14 +18729,14 @@
     		block,
     		id: create_if_block$8.name,
     		type: "if",
-    		source: "(117:2) {#if !showEditForm}",
+    		source: "(123:2) {#if !showEditForm}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (119:6) <Datatable          rows="{ordersData}"          title="Orders"          {columns}          process="local"          on:row-click="{handleRowClick}"          columnToCustomize="status"          customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
+    // (125:6) <Datatable          rows="{ordersData}"          title="Orders"          {columns}          process="local"          on:row-click="{handleRowClick}"          columnToCustomize="status"          customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
     function create_default_slot$7(ctx) {
     	let button;
     	let t;
@@ -18369,14 +18758,14 @@
     		},
     		h: function hydrate() {
     			attr_dev(button, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold shadow py-2 px-4 rounded");
-    			add_location(button, file$k, 126, 8, 3265);
+    			add_location(button, file$k, 132, 8, 3266);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, button, anchor);
     			append_dev(button, t);
 
     			if (!mounted) {
-    				dispose = listen_dev(button, "click", /*handleNewOrder*/ ctx[12], false, false, false);
+    				dispose = listen_dev(button, "click", /*handleNewOrder*/ ctx[13], false, false, false);
     				mounted = true;
     			}
     		},
@@ -18392,7 +18781,7 @@
     		block,
     		id: create_default_slot$7.name,
     		type: "slot",
-    		source: "(119:6) <Datatable          rows=\\\"{ordersData}\\\"          title=\\\"Orders\\\"          {columns}          process=\\\"local\\\"          on:row-click=\\\"{handleRowClick}\\\"          columnToCustomize=\\\"status\\\"          customizedTargetColor=\\\"{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}\\\">",
+    		source: "(125:6) <Datatable          rows=\\\"{ordersData}\\\"          title=\\\"Orders\\\"          {columns}          process=\\\"local\\\"          on:row-click=\\\"{handleRowClick}\\\"          columnToCustomize=\\\"status\\\"          customizedTargetColor=\\\"{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}\\\">",
     		ctx
     	});
 
@@ -18455,7 +18844,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$k, 105, 0, 2684);
+    			add_location(div, file$k, 111, 0, 2685);
     		},
     		m: function mount(target, anchor) {
     			mount_component(tailwindcss, target, anchor);
@@ -18469,7 +18858,7 @@
     			current = true;
 
     			if (!mounted) {
-    				dispose = listen_dev(window, "keydown", /*handleKeydown*/ ctx[9], false, false, false);
+    				dispose = listen_dev(window, "keydown", /*handleKeydown*/ ctx[10], false, false, false);
     				mounted = true;
     			}
     		},
@@ -18547,29 +18936,33 @@
     	let showEditForm = false;
     	let orderName;
     	let price;
-    	let selectedClient = { value: "", label: "Select Client" };
-    	let selectedVendor = { value: "", label: "Select Vendor" };
+    	let selectedClient;
+    	let selectedVendor;
     	let rush;
     	let fetchOrders;
     	let ordersData;
     	let isMounted;
     	let formTitle = "Add Order";
     	let postURL;
+    	let isFormInvalid;
+    	let body;
 
     	const clearFormInputs = () => {
     		$$invalidate(1, orderName = "");
     		$$invalidate(2, price = "");
-    		$$invalidate(3, selectedClient = { value: "", label: "Select Client" });
-    		$$invalidate(4, selectedVendor = { value: "", label: "Select Vendor" });
+    		$$invalidate(3, selectedClient = null);
+    		$$invalidate(4, selectedVendor = null);
     		$$invalidate(5, rush = false);
     	};
 
-    	let body = {
-    		name: orderName,
-    		price,
-    		clientid: selectedClient.value,
-    		vendorid: selectedClient.value,
-    		rush
+    	const prepareBody = () => {
+    		body = {
+    			name: orderName,
+    			price,
+    			clientid: selectedClient ? selectedClient.value : selectedClient,
+    			vendorid: selectedVendor ? selectedVendor.value : selectedVendor,
+    			rush
+    		};
     	};
 
     	const fetchData = () => {
@@ -18589,7 +18982,9 @@
     	};
 
     	let submit = () => {
-    		console.log(postURL);
+    		if (isFormInvalid) return;
+    		console.log(isFormInvalid);
+    		prepareBody();
 
     		if (isMounted) {
     			submitData(postURL, body);
@@ -18670,6 +19065,11 @@
     		$$invalidate(5, rush);
     	}
 
+    	function form_isFormInvalid_binding(value) {
+    		isFormInvalid = value;
+    		$$invalidate(9, isFormInvalid);
+    	}
+
     	function form_showForm_binding(value) {
     		showEditForm = value;
     		$$invalidate(0, showEditForm);
@@ -18686,7 +19086,6 @@
     		getData,
     		submitData,
     		columns,
-    		writable: writable$1,
     		showEditForm,
     		orderName,
     		price,
@@ -18698,8 +19097,10 @@
     		isMounted,
     		formTitle,
     		postURL,
-    		clearFormInputs,
+    		isFormInvalid,
     		body,
+    		clearFormInputs,
+    		prepareBody,
     		fetchData,
     		handleKeydown,
     		submit,
@@ -18719,8 +19120,9 @@
     		if ("isMounted" in $$props) isMounted = $$props.isMounted;
     		if ("formTitle" in $$props) $$invalidate(8, formTitle = $$props.formTitle);
     		if ("postURL" in $$props) postURL = $$props.postURL;
+    		if ("isFormInvalid" in $$props) $$invalidate(9, isFormInvalid = $$props.isFormInvalid);
     		if ("body" in $$props) body = $$props.body;
-    		if ("submit" in $$props) $$invalidate(10, submit = $$props.submit);
+    		if ("submit" in $$props) $$invalidate(11, submit = $$props.submit);
     	};
 
     	if ($$props && "$$inject" in $$props) {
@@ -18737,20 +19139,23 @@
     		fetchOrders,
     		ordersData,
     		formTitle,
+    		isFormInvalid,
     		handleKeydown,
     		submit,
     		handleRowClick,
     		handleNewOrder,
     		isMounted,
     		postURL,
-    		clearFormInputs,
     		body,
+    		clearFormInputs,
+    		prepareBody,
     		fetchData,
     		form_orderName_binding,
     		form_price_binding,
     		form_selectedClient_binding,
     		form_selectedVendor_binding,
     		form_rush_binding,
+    		form_isFormInvalid_binding,
     		form_showForm_binding
     	];
     }

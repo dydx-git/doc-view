@@ -2,14 +2,46 @@
   import Select from "svelte-select";
   import Checkbox from "svelte-checkbox";
 
-  export let submit = () => (showForm = false);
+  export let submit;
   export let cancel = () => (showForm = false);
 
   export let showForm = false;
-
-  export let rush = false;
-
+  export let rush;
   export let title = "Form";
+  export let orderName;
+  export let price;
+
+  // for validation
+  let isOrderNameInvalid = false;
+  let isPriceEmpty = false;
+
+  let isClientFocused = false;
+  let isVendorFocused = false;
+  let isClientSelectDirty = false;
+  let isVendorSelectDirty = false;
+
+  export let isFormInvalid;
+
+  $: isFormInvalid =
+    isOrderNameInvalid ||
+    isPriceEmpty ||
+    isClientEmpty ||
+    isVendorEmpty ||
+    !isClientSelectDirty ||
+    !isVendorSelectDirty;
+
+  $: isClientEmpty =
+    !isClientFocused && isClientSelectDirty && selectedClient == null
+      ? true
+      : false;
+
+  $: isVendorEmpty =
+    !isVendorFocused && selectedVendor == null && isVendorSelectDirty
+      ? true
+      : false;
+
+  $: if (isClientFocused) isClientSelectDirty = true;
+  $: if (isVendorFocused) isVendorSelectDirty = true;
 
   let handleSelectClient = selectedVal => console.log(selectedClient);
 
@@ -21,7 +53,7 @@
     { value: "ice-cream", label: "🍦 Ice Cream", group: "Sweet" }
   ];
 
-  export let selectedClient = 3;
+  export let selectedClient;
 
   let vendors = [
     { value: "chocolate", label: "🍫 Chocolate", group: "Sweet" },
@@ -31,16 +63,17 @@
     { value: "ice-cream", label: "🍦 Ice Cream", group: "Sweet" }
   ];
 
-  export let selectedVendor = undefined;
+  export let selectedVendor;
+
+  const validate = () => {
+    if (orderName.length < 1) isOrderNameInvalid = true;
+  };
 
   const handleKeydown = e => {
     if (e.key === "Escape") {
       cancel();
     }
   };
-
-  export let orderName = "";
-  export let price = "";
 </script>
 
 <svelte:window on:keydown="{handleKeydown}" />
@@ -57,8 +90,12 @@
         border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
         focus:bg-white focus:border-blue-600"
         type="text"
-        placeholder="Order Name" />
-      {#if orderName.length == 1}
+        placeholder="Order Name"
+        on:blur="{() => {
+          if (orderName.length < 1) isOrderNameInvalid = true;
+        }}"
+        on:focus="{() => (isOrderNameInvalid = false)}" />
+      {#if isOrderNameInvalid}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
@@ -69,7 +106,14 @@
         rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
         focus:border-gray-500"
         type="number"
-        placeholder="Price" />
+        placeholder="Price"
+        on:blur="{() => {
+          if (price.length < 1) isPriceEmpty = true;
+        }}"
+        on:focus="{() => (isPriceEmpty = false)}" />
+      {#if isPriceEmpty}
+        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
+      {/if}
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
@@ -77,8 +121,12 @@
       <Select
         items="{clients}"
         bind:selectedValue="{selectedClient}"
+        bind:isFocused="{isClientFocused}"
         on:select="{handleSelectClient}"
         placeholder="Select Client" />
+      {#if isClientEmpty}
+        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
+      {/if}
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-2">
@@ -86,7 +134,15 @@
       <Select
         items="{vendors}"
         bind:selectedValue="{selectedVendor}"
-        placeholder="Select Vendor" />
+        bind:isFocused="{isVendorFocused}"
+        placeholder="Select Vendor"
+        on:blur="{() => {
+          if (selectedVendor.value < 1) isVendorEmpty = true;
+        }}"
+        on:focus="{() => console.log('got focus')}" />
+      {#if isVendorEmpty}
+        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
+      {/if}
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <div class="flex mb-2">

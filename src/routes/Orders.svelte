@@ -8,14 +8,13 @@
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/orders.js";
-  import { writable } from "../helpers/localStorageStore.js";
 
   let showEditForm = false;
 
   let orderName;
   let price;
-  let selectedClient = { value: "", label: "Select Client" };
-  let selectedVendor = { value: "", label: "Select Vendor" };
+  let selectedClient;
+  let selectedVendor;
   let rush;
 
   let fetchOrders;
@@ -24,21 +23,26 @@
 
   let formTitle = "Add Order";
   let postURL;
+  let isFormInvalid;
+
+  let body;
 
   const clearFormInputs = () => {
     orderName = "";
     price = "";
-    selectedClient = { value: "", label: "Select Client" };
-    selectedVendor = { value: "", label: "Select Vendor" };
+    selectedClient = null;
+    selectedVendor = null;
     rush = false;
   };
 
-  let body = {
-    name: orderName,
-    price: price,
-    clientid: selectedClient.value,
-    vendorid: selectedClient.value,
-    rush: rush
+  const prepareBody = () => {
+    body = {
+      name: orderName,
+      price: price,
+      clientid: selectedClient ? selectedClient.value : selectedClient,
+      vendorid: selectedVendor ? selectedVendor.value : selectedVendor,
+      rush: rush
+    };
   };
 
   const fetchData = () => {
@@ -57,7 +61,9 @@
   };
 
   let submit = () => {
-    console.log(postURL);
+    if (isFormInvalid) return;
+    console.log(isFormInvalid);
+    prepareBody();
 
     if (isMounted) {
       submitData(postURL, body);
@@ -133,13 +139,14 @@
       </Datatable>
     </div>
   {:else}
-    <div transition:slide="{{ duration: 100 }}">
+    <div>
       <Form
         bind:orderName
         bind:price
         bind:selectedClient
         bind:selectedVendor
         bind:rush
+        bind:isFormInvalid
         {submit}
         bind:showForm="{showEditForm}"
         title="{formTitle}" />
