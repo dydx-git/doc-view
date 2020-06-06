@@ -12,23 +12,17 @@
   export let price;
 
   // for validation
-  let isOrderNameInvalid = false;
-  let isPriceEmpty = false;
+  export let isFormInvalid;
+
+  let isOrderNameDirty = false;
+  let isPriceDirty = false;
+  $: isOrderNameEmpty = isOrderNameDirty && orderName.length < 1 ? true : false;
+  $: isPriceEmpty = isPriceDirty && (!price || price.length < 1) ? true : false;
 
   let isClientFocused = false;
   let isVendorFocused = false;
   let isClientSelectDirty = false;
   let isVendorSelectDirty = false;
-
-  export let isFormInvalid;
-
-  $: isFormInvalid =
-    isOrderNameInvalid ||
-    isPriceEmpty ||
-    isClientEmpty ||
-    isVendorEmpty ||
-    !isClientSelectDirty ||
-    !isVendorSelectDirty;
 
   $: isClientEmpty =
     !isClientFocused && isClientSelectDirty && selectedClient == null
@@ -42,6 +36,18 @@
 
   $: if (isClientFocused) isClientSelectDirty = true;
   $: if (isVendorFocused) isVendorSelectDirty = true;
+
+  $: isFormInvalid =
+    isOrderNameEmpty ||
+    isPriceEmpty ||
+    isClientEmpty ||
+    isVendorEmpty ||
+    !isOrderNameDirty ||
+    !isPriceDirty ||
+    !isClientSelectDirty ||
+    !isVendorSelectDirty;
+
+  $: console.log(isFormInvalid);
 
   let handleSelectClient = selectedVal => console.log(selectedClient);
 
@@ -65,10 +71,6 @@
 
   export let selectedVendor;
 
-  const validate = () => {
-    if (orderName.length < 1) isOrderNameInvalid = true;
-  };
-
   const handleKeydown = e => {
     if (e.key === "Escape") {
       cancel();
@@ -91,11 +93,8 @@
         focus:bg-white focus:border-blue-600"
         type="text"
         placeholder="Order Name"
-        on:blur="{() => {
-          if (orderName.length < 1) isOrderNameInvalid = true;
-        }}"
-        on:focus="{() => (isOrderNameInvalid = false)}" />
-      {#if isOrderNameInvalid}
+        on:focus="{() => (isOrderNameDirty = true)}" />
+      {#if isOrderNameEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
@@ -107,10 +106,7 @@
         focus:border-gray-500"
         type="number"
         placeholder="Price"
-        on:blur="{() => {
-          if (price.length < 1) isPriceEmpty = true;
-        }}"
-        on:focus="{() => (isPriceEmpty = false)}" />
+        on:focus="{() => (isPriceDirty = true)}" />
       {#if isPriceEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
@@ -135,11 +131,7 @@
         items="{vendors}"
         bind:selectedValue="{selectedVendor}"
         bind:isFocused="{isVendorFocused}"
-        placeholder="Select Vendor"
-        on:blur="{() => {
-          if (selectedVendor.value < 1) isVendorEmpty = true;
-        }}"
-        on:focus="{() => console.log('got focus')}" />
+        placeholder="Select Vendor" />
       {#if isVendorEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
