@@ -1,6 +1,7 @@
 <script>
   import Select from "svelte-select";
   import Checkbox from "svelte-checkbox";
+  import { getData } from "../../services/fetchData.js";
 
   export let submit;
   export let cancel = () => (showForm = false);
@@ -11,45 +12,47 @@
   export let orderName;
   export let price;
 
+  export let clientsData;
+  export let vendorsData;
+  let isMounted;
+
   // for validation
   export let isFormInvalid;
 
   let isOrderNameDirty = false;
   let isPriceDirty = false;
-  $: isOrderNameEmpty = isOrderNameDirty && orderName.length < 1 ? true : false;
-  $: isPriceEmpty = isPriceDirty && (!price || price.length < 1) ? true : false;
+  $: isOrderNameEmpty = orderName.length < 1 ? true : false;
+  $: isPriceEmpty = !price || price.length < 1 ? true : false;
 
   let isClientFocused = false;
   let isVendorFocused = false;
   let isClientSelectDirty = false;
   let isVendorSelectDirty = false;
 
-  $: isClientEmpty =
-    !isClientFocused && isClientSelectDirty && selectedClient == null
-      ? true
-      : false;
+  $: isClientEmpty = selectedClient == null ? true : false;
 
-  $: isVendorEmpty =
-    !isVendorFocused && selectedVendor == null && isVendorSelectDirty
-      ? true
-      : false;
+  $: isVendorEmpty = selectedVendor == null ? true : false;
 
   $: if (isClientFocused) isClientSelectDirty = true;
   $: if (isVendorFocused) isVendorSelectDirty = true;
 
   $: isFormInvalid =
-    isOrderNameEmpty ||
-    isPriceEmpty ||
-    isClientEmpty ||
-    isVendorEmpty ||
-    !isOrderNameDirty ||
-    !isPriceDirty ||
-    !isClientSelectDirty ||
-    !isVendorSelectDirty;
+    isOrderNameEmpty || isPriceEmpty || isClientEmpty || isVendorEmpty;
 
-  $: console.log(isFormInvalid);
+  // validation portion complete
 
-  let handleSelectClient = selectedVal => console.log(selectedClient);
+  const fetchData = () => {
+    if (isMounted) {
+      let fetchClients = getData("http://localhost/doc-api/entity/read/client");
+      let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
+      (async function() {
+        clientsData = await fetchClients;
+        vendorsData = await fetchVendors;
+      })();
+
+      console.log(typeof fetchClients);
+    }
+  };
 
   let clients = [
     { value: "chocolate", label: "🍫 Chocolate", group: "Sweet" },
@@ -94,7 +97,7 @@
         type="text"
         placeholder="Order Name"
         on:focus="{() => (isOrderNameDirty = true)}" />
-      {#if isOrderNameEmpty}
+      {#if isOrderNameDirty && isOrderNameEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
@@ -107,7 +110,7 @@
         type="number"
         placeholder="Price"
         on:focus="{() => (isPriceDirty = true)}" />
-      {#if isPriceEmpty}
+      {#if isPriceDirty && isPriceEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
@@ -115,12 +118,11 @@
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
-        items="{clients}"
+        items="{clientsData}"
         bind:selectedValue="{selectedClient}"
         bind:isFocused="{isClientFocused}"
-        on:select="{handleSelectClient}"
         placeholder="Select Client" />
-      {#if isClientEmpty}
+      {#if isClientSelectDirty && !isClientFocused && isClientEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
@@ -128,11 +130,11 @@
   <div class="flex flex-wrap -mx-3 mb-2">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
-        items="{vendors}"
+        items="{vendorsData}"
         bind:selectedValue="{selectedVendor}"
         bind:isFocused="{isVendorFocused}"
         placeholder="Select Vendor" />
-      {#if isVendorEmpty}
+      {#if !isVendorFocused && isVendorSelectDirty && isVendorEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>

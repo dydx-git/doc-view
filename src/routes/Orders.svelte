@@ -2,8 +2,8 @@
   import { onMount, onDestroy } from "svelte";
   import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
-  import { Circle2 } from "svelte-loading-spinners";
-  import Form from "../components/forms/OrderForm.svelte";
+  import Spinner from "../components/Spinner.svelte";
+  import Form from "../components/forms/ClientForm.svelte";
   import { slide } from "svelte/transition";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
@@ -83,6 +83,7 @@
         value: e.detail.row.vendorid,
         label: e.detail.row.vendorname
       };
+      rush = e.detail.row.status == "Rush" ? true : false;
       formTitle = "Edit Order";
       showEditForm = true;
       postURL = "http://localhost/doc-api/order/update";
@@ -111,11 +112,7 @@
 
 <div>
   {#await fetchOrders}
-    <div class="flex flex-wrap absolute top-2 right-0">
-      <div class="px-4 py-10 m-2">
-        <Circle2 />
-      </div>
-    </div>
+    <Spinner />
   {:then}
 
   {/await}
