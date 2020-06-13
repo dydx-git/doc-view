@@ -1,5 +1,7 @@
-☐ Get the mobile menu to work
-☐ Remove old datatable comment
-☐ Fix the datatable export function to work
-☐ Make the component more customizable
+✔ Get the mobile menu to work @done(20-06-10 11:18)
+✔ Remove old datatable comment @done(20-06-10 11:18)
+✔ Fix the datatable export function to work @done(20-06-10 11:18)
+✔ Make the component more customizable @done(20-06-10 11:18)
+☐ Suggest customer price in form
+☐ Fix payment method select
 ☐ Clean up the code

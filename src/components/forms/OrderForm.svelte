@@ -1,6 +1,8 @@
 <script>
+  import { onMount, onDestroy } from "svelte";
   import Select from "svelte-select";
   import Checkbox from "svelte-checkbox";
+  import Spinner from "../Spinner.svelte";
   import { getData } from "../../services/fetchData.js";
 
   export let submit;
@@ -15,8 +17,9 @@
   export let clientsData;
   export let vendorsData;
   let isMounted;
+  let allPromises;
 
-  // for validation
+  // form validation
   export let isFormInvalid;
 
   let isOrderNameDirty = false;
@@ -45,32 +48,17 @@
     if (isMounted) {
       let fetchClients = getData("http://localhost/doc-api/entity/read/client");
       let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
+
+      allPromises = Promise.all([fetchClients, fetchVendors]);
+
       (async function() {
         clientsData = await fetchClients;
         vendorsData = await fetchVendors;
       })();
-
-      console.log(typeof fetchClients);
     }
   };
 
-  let clients = [
-    { value: "chocolate", label: "🍫 Chocolate", group: "Sweet" },
-    { value: "pizza", label: "🍕 Pizza", group: "Savory" },
-    { value: "cake", label: "🎂 Cake", group: "Sweet" },
-    { value: "cookies", label: "🍪 Cookies", group: "Savory" },
-    { value: "ice-cream", label: "🍦 Ice Cream", group: "Sweet" }
-  ];
-
   export let selectedClient;
-
-  let vendors = [
-    { value: "chocolate", label: "🍫 Chocolate", group: "Sweet" },
-    { value: "pizza", label: "🍕 Pizza", group: "Savory" },
-    { value: "cake", label: "🎂 Cake", group: "Sweet" },
-    { value: "cookies", label: "🍪 Cookies", group: "Savory" },
-    { value: "ice-cream", label: "🍦 Ice Cream", group: "Sweet" }
-  ];
 
   export let selectedVendor;
 
@@ -79,9 +67,24 @@
       cancel();
     }
   };
+
+  onMount(() => {
+    isMounted = true;
+    fetchData();
+  });
+
+  onDestroy(() => {
+    isMounted = false;
+  });
 </script>
 
 <svelte:window on:keydown="{handleKeydown}" />
+
+{#await allPromises}
+  <Spinner />
+{:then}
+
+{/await}
 
 <form class="container mx-auto my-48 w-full max-w-lg">
   <div>

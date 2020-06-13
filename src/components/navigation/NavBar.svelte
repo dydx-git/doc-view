@@ -20,70 +20,86 @@
           focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out"
           aria-label="Main menu"
           aria-expanded="false"
-          on:click="{() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}"
-        >
+          on:click="{() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}">
           <!-- Icon when menu is closed. -->
           <svg
             class="{toggleDisplay[+!ismobileMenuOpen]} h-6 w-6"
             stroke="currentColor"
             fill="none"
-            viewBox="0 0 24 24"
-          >
+            viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M4 6h16M4 12h16M4 18h16"
-            ></path>
+              d="M4 6h16M4 12h16M4 18h16"></path>
           </svg>
           <!-- Icon when menu is open. -->
           <svg
             class="{toggleDisplay[ismobileMenuOpen]} h-6 w-6"
             stroke="currentColor"
             fill="none"
-            viewBox="0 0 24 24"
-          >
+            viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
-            ></path>
+              d="M6 18L18 6M6 6l12 12"></path>
           </svg>
         </button>
       </div>
       <div
         class="flex-1 flex items-center justify-center sm:items-stretch
-        sm:justify-start"
-      >
+        sm:justify-start">
         <div class="flex-shrink-0">
           <img
             class="block lg:hidden h-12 w-auto"
             src="img/doc-logo-light.png"
-            alt="Workflow logo"
-          />
+            alt="Workflow logo" />
           <img
             class="hidden lg:block h-12 w-auto"
             src="img/doc-logo-light.png"
-            alt="Workflow logo"
-          />
+            alt="Workflow logo" />
         </div>
         <div class="hidden sm:block sm:ml-6">
           <div class="flex">
             <NavLink to="orders">Orders</NavLink>
 
-            <NavLink to="/">Clients</NavLink>
+            <NavLink to="clients">Clients</NavLink>
 
-            <NavLink to="/">Leads</NavLink>
+            <NavLink to="orders">Leads</NavLink>
 
-            <NavLink to="orders">Revenue + Stats</NavLink>
+            <NavLink to="clients">Revenue + Stats</NavLink>
+
+            <div
+              class="dropdown inline-block relative py-3"
+              style="margin-top: -2px">
+              <span
+                class="ml-4 px-3 py-3 rounded-md text-base font-medium leading-5
+                text-gray-900 hover:bg-gray-200 focus:outline-none
+                focus:text-white focus:bg-gray-400 transition duration-150
+                ease-in-out">
+                Collection
+              </span>
+              <ul
+                class="dropdown-menu px-3 pt-4 absolute hidden text-gray-900
+                rounded">
+                <li class="py-2 pr-3 bg-gray-100">
+                  <NavLink to="collections/bww">Buffalo</NavLink>
+                </li>
+                <li class="py-2 bg-gray-100">
+                  <NavLink to="collections/itec">iTec</NavLink>
+                </li>
+                <li class="py-2 bg-gray-100">
+                  <NavLink to="collections/thread">Thread</NavLink>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
       <div
         class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static
-        sm:inset-auto sm:ml-6 sm:pr-0"
-      >
+        sm:inset-auto sm:ml-6 sm:pr-0">
 
         <ClickOutside on:clickoutside="{() => (isprofileDropdown = 0)}">
           <!-- Profile dropdown -->
@@ -96,13 +112,11 @@
                 id="user-menu"
                 aria-label="User menu"
                 aria-haspopup="true"
-                on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}"
-              >
+                on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
                   src="img/avatars/p5.png"
-                  alt=""
-                />
+                  alt="" />
               </button>
             </div>
             <!--
@@ -117,36 +131,31 @@
           -->
             <div
               class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
-              shadow-lg {toggleDisplay[isprofileDropdown]}"
-            >
+              shadow-lg {toggleDisplay[isprofileDropdown]}">
               <div
                 class="py-1 rounded-md bg-white shadow-xs"
                 role="menu"
                 aria-orientation="vertical"
-                aria-labelledby="user-menu"
-              >
+                aria-labelledby="user-menu">
                 <a
                   href="#"
                   class="block px-4 py-2 text-sm leading-5 text-gray-700
                   hover:bg-gray-100 focus:outline-none focus:bg-gray-100
-                  transition duration-150 ease-in-out"
-                >
+                  transition duration-150 ease-in-out">
                   Your Profile
                 </a>
                 <a
                   href="#"
                   class="block px-4 py-2 text-sm leading-5 text-gray-700
                   hover:bg-gray-100 focus:outline-none focus:bg-gray-100
-                  transition duration-150 ease-in-out"
-                >
+                  transition duration-150 ease-in-out">
                   Settings
                 </a>
                 <a
                   href="#"
                   class="block px-4 py-2 text-sm leading-5 text-gray-700
                   hover:bg-gray-100 focus:outline-none focus:bg-gray-100
-                  transition duration-150 ease-in-out"
-                >
+                  transition duration-150 ease-in-out">
                   Sign out
                 </a>
               </div>
@@ -161,8 +170,7 @@
   {#if ismobileMenuOpen}
     <div
       class="px-2 pt-2 pb-3 sm:hidden"
-      transition:slide="{{ duration: 100 }}"
-    >
+      transition:slide="{{ duration: 100 }}">
       <p class="block px-3 py-2 rounded-md text-sm">
         <NavLink to="orders">Orders</NavLink>
       </p>
@@ -178,3 +186,10 @@
     </div>
   {/if}
 </nav>
+
+<style>
+  .dropdown:hover .dropdown-menu {
+    display: block;
+    z-index: 100;
+  }
+</style>

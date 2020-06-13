@@ -61,8 +61,10 @@ export default [
         field: function (data) {
             return (
                 '<div class="py-2">' +
-                '<Button name="editOrderBtn" class="text-sm bg-gray-300 hover:bg-gray-400 shadow text-gray-800 font-semibold py-2 px-4 rounded" name="edit_button">Edit</Button>' +
-                "</div>"
+                '<Button name="editOrderBtn" class="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded">Edit</Button>'
+                +
+                '<Button name="deleteOrderBtn" class="text-sm mr-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Delete</Button>'
+                + '</div>'
             );
         },
         numeric: false,

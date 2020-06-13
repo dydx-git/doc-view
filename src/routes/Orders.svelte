@@ -3,13 +3,13 @@
   import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
-  import Form from "../components/forms/ClientForm.svelte";
+  import Form from "../components/forms/OrderForm.svelte";
   import { slide } from "svelte/transition";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/orders.js";
 
-  let showEditForm = false;
+  let showForm = false;
 
   let orderName;
   let price;
@@ -56,18 +56,17 @@
 
   const handleKeydown = e => {
     if (e.key === "a" && e.altKey) {
-      showEditForm = true;
+      showForm = true;
     }
   };
 
   let submit = () => {
     if (isFormInvalid) return;
-    console.log(isFormInvalid);
     prepareBody();
 
     if (isMounted) {
       submitData(postURL, body);
-      showEditForm = false;
+      showForm = false;
     }
   };
 
@@ -85,7 +84,7 @@
       };
       rush = e.detail.row.status == "Rush" ? true : false;
       formTitle = "Edit Order";
-      showEditForm = true;
+      showForm = true;
       postURL = "http://localhost/doc-api/order/update";
     }
     if (e.detail.target.name === "statusChangeBtn") fetchData();
@@ -94,7 +93,7 @@
   const handleNewOrder = () => {
     postURL = "http://localhost/doc-api/order/create";
     clearFormInputs();
-    showEditForm = true;
+    showForm = true;
   };
 
   onMount(() => {
@@ -117,11 +116,11 @@
 
   {/await}
 
-  {#if !showEditForm}
+  {#if !showForm}
     <div transition:slide="{{ duration: 100 }}">
       <Datatable
-        rows="{ordersData}"
         title="Orders"
+        rows="{ordersData}"
         {columns}
         process="local"
         on:row-click="{handleRowClick}"
@@ -145,7 +144,7 @@
         bind:rush
         bind:isFormInvalid
         {submit}
-        bind:showForm="{showEditForm}"
+        bind:showForm
         title="{formTitle}" />
     </div>
   {/if}

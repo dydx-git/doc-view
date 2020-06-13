@@ -234,8 +234,6 @@
       }, 400)();
     }
   });
-
-  console.log($defaultPerPageStore);
 </script>
 
 <!-- component starts here -->
@@ -327,9 +325,8 @@
                 on:click="{e => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
-                    class="px-2 border-b {column.numeric ? 'hidden numeric' : ''}
+                    class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
                     border-gray-200 bg-white text-sm">
-                    <!-- {console.log(columnToCustomize)} -->
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
                         <span
@@ -340,15 +337,15 @@
                             aria-hidden
                             class="absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200
                             opacity-50 rounded-full"></span>
-                          <span class="relative">
+                          <p class=" truncate relative">
                             {#if column.html}
                               {@html collect(row, column.field)}
                             {:else}{collect(row, column.field)}{/if}
-                          </span>
+                          </p>
                         </span>
                       {/if}
                     {:else}
-                      <p class="text-gray-900 whitespace-no-wrap">
+                      <p class="truncate text-gray-900 whitespace-no-wrap">
                         {#if column.html}
                           {@html collect(row, column.field)}
                         {:else}{collect(row, column.field)}{/if}
@@ -397,5 +394,12 @@
     color: black;
     width: 16px;
     height: 16px;
+  }
+
+  .truncate {
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>

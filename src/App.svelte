@@ -3,8 +3,8 @@
   import Tailwindcss from "./components/Tailwindcss.svelte";
   import NavBar from "./components/navigation/NavBar.svelte";
   import Home from "./routes/Home.svelte";
-  import About from "./routes/About.svelte";
-  import Blog from "./routes/Blog.svelte";
+  import Clients from "./routes/Clients.svelte";
+  import Collections from "./routes/Collections.svelte";
   import Orders from "./routes/Orders.svelte";
   import AllOrders from "./routes/AllOrders.svelte";
 
@@ -16,8 +16,8 @@
   <NavBar />
 
   <div>
-    <Route path="about" component="{About}" />
-    <Route path="blog/*" component="{Blog}" />
+    <Route path="clients" component="{Clients}" />
+    <Route path="collections/*" component="{Collections}" />
     <Route path="orders" component="{Orders}" />
     <Route path="/" component="{Home}" />
     <Route path="/all-orders" component="{AllOrders}" />
