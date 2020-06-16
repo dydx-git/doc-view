@@ -5,7 +5,7 @@ import livereload from "rollup-plugin-livereload";
 import { terser } from "rollup-plugin-terser";
 import sveltePreprocess from "svelte-preprocess";
 
-import replace from '@rollup/plugin-replace';
+import replace from "@rollup/plugin-replace";
 
 const isDev = Boolean(process.env.ROLLUP_WATCH);
 
@@ -36,10 +36,10 @@ export default [
       // App.js will be built after bundle.js, so we only need to watch that.
       // By setting a small delay the Node server has a chance to restart before reloading.
       isDev &&
-      livereload({
-        watch: "public/App.js",
-        delay: 200,
-      }),
+        livereload({
+          watch: "public/App.js",
+          delay: 200,
+        }),
       !isDev && terser(),
     ],
   },

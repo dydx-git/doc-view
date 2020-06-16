@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from "svelte";
   import { getData } from "../../services/fetchData.js";
   import Spinner from "../Spinner.svelte";
-  import Select from "svelte-select";
+  import Select from "../select/Select.svelte";
   import Checkbox from "svelte-checkbox";
 
   export let submit;

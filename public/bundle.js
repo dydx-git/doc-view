@@ -97,6 +97,9 @@
                 result[k] = props[k];
         return result;
     }
+    function action_destroyer(action_result) {
+        return action_result && is_function(action_result.destroy) ? action_result.destroy : noop;
+    }
 
     const is_client = typeof window !== 'undefined';
     let now = is_client
@@ -166,13 +169,6 @@
     function listen(node, event, handler, options) {
         node.addEventListener(event, handler, options);
         return () => node.removeEventListener(event, handler, options);
-    }
-    function prevent_default(fn) {
-        return function (event) {
-            event.preventDefault();
-            // @ts-ignore
-            return fn.call(this, event);
-        };
     }
     function attr(node, attribute, value) {
         if (value == null)
@@ -5693,83 +5689,89 @@
     }
 
     function getPaged(props, pred, paginated) {
-    	const { selectedPage } = paginated;           
-    	if (!pred || pred({page: selectedPage})) {
-    		if (props.page) {
-    			props.currentPage = props.page;
-    		}
-    		paginated = Object.assign(paginated, props);
-    		processRows(props.rows || paginated.rows, props.searchText, paginated);
-    		return paginated;
-    	}
-    } 
+      const { selectedPage } = paginated;
+      if (!pred || pred({ page: selectedPage })) {
+        if (props.page) {
+          props.currentPage = props.page;
+        }
+        paginated = Object.assign(paginated, props);
+        processRows(props.rows || paginated.rows, props.searchText, paginated);
+        return paginated;
+      }
+    }
 
     function paginateRows(rows, paginated) {
-    	let paginatedRows = rows;
-    	const { currentPerPage, currentPage, paginate } = paginated;
-    	if (paginate) {
-    		paginatedRows = paginatedRows.slice((currentPage - 1) * currentPerPage, currentPerPage === -1 ? 
-    			paginatedRows.length + 1 : 
-    			currentPage * currentPerPage);
-    	}
-    	paginated.paginatedRows = paginatedRows;
+      let paginatedRows = rows;
+      const { currentPerPage, currentPage, paginate } = paginated;
+      if (paginate) {
+        paginatedRows = paginatedRows.slice(
+          (currentPage - 1) * currentPerPage,
+          currentPerPage === -1
+            ? paginatedRows.length + 1
+            : currentPage * currentPerPage
+        );
+      }
+      paginated.paginatedRows = paginatedRows;
     }
 
     function processRows(rows, searchText, paginated) {
-    	let computedRows = rows;
-    	const { currentPerPage, columns,
-    		sortable, sortColumn, sortType, 
-    		searchInput, exactSearch } = paginated;	
+      let computedRows = rows;
+      const {
+        currentPerPage,
+        columns,
+        sortable,
+        sortColumn,
+        sortType,
+        searchInput,
+        exactSearch,
+      } = paginated;
 
-    	if (!searchText) {
-    		searchText = searchInput;
-    	}
+      if (!searchText) {
+        searchText = searchInput;
+      }
 
-    	if (sortable !== false && sortColumn > -1 && columns) {
-    		computedRows = computedRows.sort((x, y) => {
-    			if (!columns[sortColumn])
-    				return 0;
+      if (sortable !== false && sortColumn > -1 && columns) {
+        computedRows = computedRows.sort((x, y) => {
+          if (!columns[sortColumn]) return 0;
 
-    			const cook = (x) => {
-    				x = collect(x, columns[sortColumn].field);
-    				if (typeof(x) === 'string') {
-    					x = x.toLowerCase();
-    						if (columns[sortColumn].numeric)
-    						x = x.indexOf('.') >= 0 ? parseFloat(x) : parseInt(x);
-    				}
-    				return x;
-    			};
+          const cook = (x) => {
+            x = collect(x, columns[sortColumn].field);
+            if (typeof x === "string") {
+              x = x.toLowerCase();
+              if (columns[sortColumn].numeric)
+                x = x.indexOf(".") >= 0 ? parseFloat(x) : parseInt(x);
+            }
+            return x;
+          };
 
-    			x = cook(x);
-    			y = cook(y);
+          x = cook(x);
+          y = cook(y);
 
-    			return (x < y ? -1 : (x > y ? 1 : 0)) * (sortType === 'desc' ? -1 : 1);
-    		});
-    	}
+          return (x < y ? -1 : x > y ? 1 : 0) * (sortType === "desc" ? -1 : 1);
+        });
+      }
 
-    	if (searchText) {
-    		const searchConfig = { keys: columns.map(c => c.field) };
+      if (searchText) {
+        const searchConfig = { keys: columns.map((c) => c.field) };
 
-    		// Enable searching of numbers (non-string)
-    		// Temporary fix of https://github.com/krisk/Fuse/issues/144
-    		searchConfig.getFn = function (obj, path) {
-    			if(Number.isInteger(obj[path]))
-    			return JSON.stringify(obj[path]);
-    				return obj[path];
-    		};
+        // Enable searching of numbers (non-string)
+        // Temporary fix of https://github.com/krisk/Fuse/issues/144
+        searchConfig.getFn = function (obj, path) {
+          if (Number.isInteger(obj[path])) return JSON.stringify(obj[path]);
+          return obj[path];
+        };
 
-    		if (exactSearch) {
-    			//return only exact matches
-    			searchConfig.threshold = 0,
-    			searchConfig.distance = 0;
-    		}
+        if (exactSearch) {
+          //return only exact matches
+          (searchConfig.threshold = 0), (searchConfig.distance = 0);
+        }
 
-    		computedRows = (new Fuse(computedRows, searchConfig)).search(searchText);
-    	}
+        computedRows = new Fuse(computedRows, searchConfig).search(searchText);
+      }
 
-    	paginated.pageCount = Math.ceil(computedRows.length / currentPerPage);
-    	paginated.rowCount = computedRows.length;
-    	paginateRows(computedRows, paginated);
+      paginated.pageCount = Math.ceil(computedRows.length / currentPerPage);
+      paginated.rowCount = computedRows.length;
+      paginateRows(computedRows, paginated);
     }
 
     var local = /*#__PURE__*/Object.freeze({
@@ -7003,7 +7005,7 @@
     	return child_ctx;
     }
 
-    // (252:12) {#each perPageOptions as option, x}
+    // (253:12) {#each perPageOptions as option, x}
     function create_each_block_3(ctx) {
     	let option;
     	let t_value = (/*option*/ ctx[67] === -1 ? "All" : /*option*/ ctx[67]) + "";
@@ -7026,7 +7028,7 @@
     		h: function hydrate() {
     			option.__value = option_value_value = /*option*/ ctx[67];
     			option.value = option.__value;
-    			add_location(option, file$8, 252, 14, 7017);
+    			add_location(option, file$8, 253, 14, 7043);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, option, anchor);
@@ -7050,14 +7052,14 @@
     		block,
     		id: create_each_block_3.name,
     		type: "each",
-    		source: "(252:12) {#each perPageOptions as option, x}",
+    		source: "(253:12) {#each perPageOptions as option, x}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (277:6) {#if printable}
+    // (278:6) {#if printable}
     function create_if_block_5(ctx) {
     	let div1;
     	let a;
@@ -7090,11 +7092,11 @@
     		},
     		h: function hydrate() {
     			attr_dev(div0, "class", "h-6 w-6 mx-auto my-2 text-gray-800");
-    			add_location(div0, file$8, 279, 12, 8249);
+    			add_location(div0, file$8, 280, 12, 8275);
     			attr_dev(a, "href", "#!");
-    			add_location(a, file$8, 278, 10, 8182);
+    			add_location(a, file$8, 279, 10, 8208);
     			attr_dev(div1, "class", "mx-2 h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded");
-    			add_location(div1, file$8, 277, 8, 8104);
+    			add_location(div1, file$8, 278, 8, 8130);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div1, anchor);
@@ -7130,14 +7132,14 @@
     		block,
     		id: create_if_block_5.name,
     		type: "if",
-    		source: "(277:6) {#if printable}",
+    		source: "(278:6) {#if printable}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (286:6) {#if exportable}
+    // (287:6) {#if exportable}
     function create_if_block_4(ctx) {
     	let div1;
     	let a;
@@ -7170,11 +7172,11 @@
     		},
     		h: function hydrate() {
     			attr_dev(div0, "class", "h-6 w-6 mx-auto my-2 text-gray-800");
-    			add_location(div0, file$8, 288, 12, 8576);
+    			add_location(div0, file$8, 289, 12, 8602);
     			attr_dev(a, "href", "#!");
-    			add_location(a, file$8, 287, 10, 8496);
+    			add_location(a, file$8, 288, 10, 8522);
     			attr_dev(div1, "class", "h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded");
-    			add_location(div1, file$8, 286, 8, 8423);
+    			add_location(div1, file$8, 287, 8, 8449);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div1, anchor);
@@ -7210,14 +7212,14 @@
     		block,
     		id: create_if_block_4.name,
     		type: "if",
-    		source: "(286:6) {#if exportable}",
+    		source: "(287:6) {#if exportable}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (306:14) {#each columns as column, x}
+    // (307:14) {#each columns as column, x}
     function create_each_block_2(ctx) {
     	let th;
     	let t0_value = /*column*/ ctx[63].label + "";
@@ -7257,7 +7259,7 @@
     			? /*column*/ ctx[63].width
     			: "auto");
 
-    			add_location(th, file$8, 306, 16, 9105);
+    			add_location(th, file$8, 307, 16, 9131);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, th, anchor);
@@ -7298,14 +7300,14 @@
     		block,
     		id: create_each_block_2.name,
     		type: "each",
-    		source: "(306:14) {#each columns as column, x}",
+    		source: "(307:14) {#each columns as column, x}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (346:20) {:else}
+    // (347:20) {:else}
     function create_else_block_1(ctx) {
     	let p;
 
@@ -7332,7 +7334,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "truncate text-gray-900 whitespace-no-wrap svelte-pu2n73");
-    			add_location(p, file$8, 346, 22, 11226);
+    			add_location(p, file$8, 347, 22, 11252);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -7361,14 +7363,14 @@
     		block,
     		id: create_else_block_1.name,
     		type: "else",
-    		source: "(346:20) {:else}",
+    		source: "(347:20) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (329:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
+    // (330:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
     function create_if_block$3(ctx) {
     	let if_block_anchor;
     	let if_block = /*customizedTargetColor*/ ctx[17] && create_if_block_1$1(ctx);
@@ -7410,14 +7412,14 @@
     		block,
     		id: create_if_block$3.name,
     		type: "if",
-    		source: "(329:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}",
+    		source: "(330:20) {#if columnToCustomize && String(column.field).includes(columnToCustomize)}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (350:24) {:else}
+    // (351:24) {:else}
     function create_else_block_2(ctx) {
     	let t_value = collect(/*row*/ ctx[60], /*column*/ ctx[63].field) + "";
     	let t;
@@ -7444,14 +7446,14 @@
     		block,
     		id: create_else_block_2.name,
     		type: "else",
-    		source: "(350:24) {:else}",
+    		source: "(351:24) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (348:24) {#if column.html}
+    // (349:24) {#if column.html}
     function create_if_block_3(ctx) {
     	let html_tag;
     	let raw_value = collect(/*row*/ ctx[60], /*column*/ ctx[63].field) + "";
@@ -7481,14 +7483,14 @@
     		block,
     		id: create_if_block_3.name,
     		type: "if",
-    		source: "(348:24) {#if column.html}",
+    		source: "(349:24) {#if column.html}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (330:22) {#if customizedTargetColor}
+    // (331:22) {#if customizedTargetColor}
     function create_if_block_1$1(ctx) {
     	let span1;
     	let span0;
@@ -7530,11 +7532,11 @@
     		h: function hydrate() {
     			attr_dev(span0, "aria-hidden", "");
     			attr_dev(span0, "class", span0_class_value = "absolute inset-0 bg-" + collect(/*customizedTargetColor*/ ctx[17], extractContent(collect(/*row*/ ctx[60], /*column*/ ctx[63].field))) + "-200\r\n                            opacity-50 rounded-full" + " svelte-pu2n73");
-    			add_location(span0, file$8, 334, 26, 10593);
+    			add_location(span0, file$8, 335, 26, 10619);
     			attr_dev(p, "class", " truncate relative svelte-pu2n73");
-    			add_location(p, file$8, 338, 26, 10866);
+    			add_location(p, file$8, 339, 26, 10892);
     			attr_dev(span1, "class", span1_class_value = "relative inline-block px-3 py-1 font-semibold\r\n                          text-" + collect(/*customizedTargetColor*/ ctx[17], extractContent(collect(/*row*/ ctx[60], /*column*/ ctx[63].field))) + "-900\r\n                          leading-tight" + " svelte-pu2n73");
-    			add_location(span1, file$8, 330, 24, 10324);
+    			add_location(span1, file$8, 331, 24, 10350);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, span1, anchor);
@@ -7574,14 +7576,14 @@
     		block,
     		id: create_if_block_1$1.name,
     		type: "if",
-    		source: "(330:22) {#if customizedTargetColor}",
+    		source: "(331:22) {#if customizedTargetColor}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (342:28) {:else}
+    // (343:28) {:else}
     function create_else_block$1(ctx) {
     	let t_value = collect(/*row*/ ctx[60], /*column*/ ctx[63].field) + "";
     	let t;
@@ -7608,14 +7610,14 @@
     		block,
     		id: create_else_block$1.name,
     		type: "else",
-    		source: "(342:28) {:else}",
+    		source: "(343:28) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (340:28) {#if column.html}
+    // (341:28) {#if column.html}
     function create_if_block_2(ctx) {
     	let html_tag;
     	let raw_value = collect(/*row*/ ctx[60], /*column*/ ctx[63].field) + "";
@@ -7645,14 +7647,14 @@
     		block,
     		id: create_if_block_2.name,
     		type: "if",
-    		source: "(340:28) {#if column.html}",
+    		source: "(341:28) {#if column.html}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (325:16) {#each columns as column, x}
+    // (326:16) {#each columns as column, x}
     function create_each_block_1(ctx) {
     	let td;
     	let show_if;
@@ -7682,7 +7684,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(td, "class", td_class_value = "pl-5 border-b " + (/*column*/ ctx[63].numeric ? "hidden numeric" : "") + "\r\n                    border-gray-200 bg-white text-sm");
-    			add_location(td, file$8, 325, 18, 10008);
+    			add_location(td, file$8, 326, 18, 10034);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, td, anchor);
@@ -7715,14 +7717,14 @@
     		block,
     		id: create_each_block_1.name,
     		type: "each",
-    		source: "(325:16) {#each columns as column, x}",
+    		source: "(326:16) {#each columns as column, x}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (321:12) {#each $paginated.paginatedRows as row, y}
+    // (322:12) {#each $paginated.paginatedRows as row, y}
     function create_each_block(ctx) {
     	let tr;
     	let t;
@@ -7766,7 +7768,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(tr, "class", tr_class_value = /*clickable*/ ctx[13] ? "clickable" : "");
-    			add_location(tr, file$8, 321, 14, 9812);
+    			add_location(tr, file$8, 322, 14, 9838);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, tr, anchor);
@@ -7825,14 +7827,14 @@
     		block,
     		id: create_each_block.name,
     		type: "each",
-    		source: "(321:12) {#each $paginated.paginatedRows as row, y}",
+    		source: "(322:12) {#each $paginated.paginatedRows as row, y}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (368:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400                text-gray-800 font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 shadow rounded-r">
+    // (369:12) <Paginate                bind:pageCount                marginPages="2"                pageRange="4"                bind:selected                containerClass="inline-flex mt-2 xs:mt-0"                prevClass="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400                text-gray-800 font-semibold py-2 px-4 rounded-l"                nextClass="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 shadow rounded-r">
     function create_default_slot$4(ctx) {
     	let button0;
     	let t0;
@@ -7862,8 +7864,8 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(button0, file$8, 377, 14, 12587);
-    			add_location(button1, file$8, 378, 14, 12624);
+    			add_location(button0, file$8, 378, 14, 12613);
+    			add_location(button1, file$8, 379, 14, 12650);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, button0, anchor);
@@ -7883,7 +7885,7 @@
     		block,
     		id: create_default_slot$4.name,
     		type: "slot",
-    		source: "(368:12) <Paginate                bind:pageCount                marginPages=\\\"2\\\"                pageRange=\\\"4\\\"                bind:selected                containerClass=\\\"inline-flex mt-2 xs:mt-0\\\"                prevClass=\\\"text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400                text-gray-800 font-semibold py-2 px-4 rounded-l\\\"                nextClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 shadow rounded-r\\\">",
+    		source: "(369:12) <Paginate                bind:pageCount                marginPages=\\\"2\\\"                pageRange=\\\"4\\\"                bind:selected                containerClass=\\\"inline-flex mt-2 xs:mt-0\\\"                prevClass=\\\"text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400                text-gray-800 font-semibold py-2 px-4 rounded-l\\\"                nextClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800                font-semibold py-2 px-4 shadow rounded-r\\\">",
     		ctx
     	});
 
@@ -8180,52 +8182,52 @@
     		},
     		h: function hydrate() {
     			attr_dev(h2, "class", "text-2xl font-semibold leading-tight");
-    			add_location(h2, file$8, 241, 6, 6471);
-    			add_location(div0, file$8, 240, 4, 6458);
+    			add_location(h2, file$8, 242, 6, 6497);
+    			add_location(div0, file$8, 241, 4, 6484);
     			attr_dev(select, "class", "h-10 rounded-l border block w-full bg-white border-gray-400\r\n            border-dotted text-gray-700 py-2 px-2 leading-tight\r\n            focus:outline-none focus:bg-white focus:border-gray-500");
     			if (/*currentPerPage*/ ctx[5] === void 0) add_render_callback(() => /*select_change_handler*/ ctx[50].call(select));
-    			add_location(select, file$8, 246, 10, 6686);
+    			add_location(select, file$8, 247, 10, 6712);
     			attr_dev(div1, "class", "relative");
-    			add_location(div1, file$8, 245, 8, 6652);
+    			add_location(div1, file$8, 246, 8, 6678);
     			attr_dev(div2, "class", "flex flex-row mb-1 sm:mb-0");
-    			add_location(div2, file$8, 244, 6, 6602);
+    			add_location(div2, file$8, 245, 6, 6628);
     			attr_dev(path, "d", "M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\r\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z");
-    			add_location(path, file$8, 260, 12, 7365);
+    			add_location(path, file$8, 261, 12, 7391);
     			attr_dev(svg, "viewBox", "0 0 24 24");
     			attr_dev(svg, "class", "h-4 w-4 fill-current text-gray-500");
-    			add_location(svg, file$8, 259, 10, 7283);
+    			add_location(svg, file$8, 260, 10, 7309);
     			attr_dev(span0, "class", "h-full absolute inset-y-0 left-0 flex items-center pl-2");
-    			add_location(span0, file$8, 258, 8, 7201);
+    			add_location(span0, file$8, 259, 8, 7227);
     			attr_dev(input, "placeholder", "Search");
     			attr_dev(input, "type", "search");
     			attr_dev(input, "id", "search-input");
     			attr_dev(input, "class", "appearance-none rounded-r rounded-l sm:rounded-l-none border\r\n          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full\r\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\r\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none");
-    			add_location(input, file$8, 265, 8, 7575);
+    			add_location(input, file$8, 266, 8, 7601);
     			attr_dev(div3, "class", "block relative");
-    			add_location(div3, file$8, 257, 6, 7163);
+    			add_location(div3, file$8, 258, 6, 7189);
     			attr_dev(div4, "class", "flex ml-auto");
-    			add_location(div4, file$8, 295, 6, 8733);
+    			add_location(div4, file$8, 296, 6, 8759);
     			attr_dev(div5, "class", "my-2 flex sm:flex-row flex-col");
-    			add_location(div5, file$8, 243, 4, 6550);
-    			add_location(tr, file$8, 304, 12, 9039);
-    			add_location(thead, file$8, 303, 10, 9018);
-    			add_location(tbody, file$8, 319, 10, 9733);
+    			add_location(div5, file$8, 244, 4, 6576);
+    			add_location(tr, file$8, 305, 12, 9065);
+    			add_location(thead, file$8, 304, 10, 9044);
+    			add_location(tbody, file$8, 320, 10, 9759);
     			attr_dev(table, "class", "min-w-full leading-normal");
-    			add_location(table, file$8, 302, 8, 8965);
+    			add_location(table, file$8, 303, 8, 8991);
     			attr_dev(span1, "class", "text-xs xs:text-sm text-gray-900");
-    			add_location(span1, file$8, 361, 10, 11779);
+    			add_location(span1, file$8, 362, 10, 11805);
     			attr_dev(div6, "class", "inline-flex mt-2 xs:mt-0");
-    			add_location(div6, file$8, 366, 10, 12058);
+    			add_location(div6, file$8, 367, 10, 12084);
     			attr_dev(div7, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row\r\n          items-center xs:justify-between ");
-    			add_location(div7, file$8, 358, 8, 11645);
+    			add_location(div7, file$8, 359, 8, 11671);
     			attr_dev(div8, "class", "inline-block min-w-full shadow-md rounded-lg overflow-hidden");
-    			add_location(div8, file$8, 301, 6, 8881);
+    			add_location(div8, file$8, 302, 6, 8907);
     			attr_dev(div9, "class", "-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto");
-    			add_location(div9, file$8, 300, 4, 8811);
+    			add_location(div9, file$8, 301, 4, 8837);
     			attr_dev(div10, "class", "py-8");
-    			add_location(div10, file$8, 239, 2, 6434);
+    			add_location(div10, file$8, 240, 2, 6460);
     			attr_dev(div11, "class", "container mx-auto px-4 sm:px-8");
-    			add_location(div11, file$8, 238, 0, 6386);
+    			add_location(div11, file$8, 239, 0, 6412);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div11, anchor);
@@ -8645,6 +8647,7 @@
 
     	onMount(() => {
     		setPerPageOptions();
+    		sort(0); // fix this
     	});
 
     	function getPagedLocal(props, pred) {
@@ -11353,233 +11356,18 @@
         })();
     };
 
-    /* node_modules\svelte-select\src\Item.svelte generated by Svelte v3.23.0 */
-
-    const file$b = "node_modules\\svelte-select\\src\\Item.svelte";
-
-    function create_fragment$f(ctx) {
-    	let div;
-    	let raw_value = /*getOptionLabel*/ ctx[0](/*item*/ ctx[1], /*filterText*/ ctx[2]) + "";
-    	let div_class_value;
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", div_class_value = "item " + /*itemClasses*/ ctx[3] + " svelte-1ela2ac");
-    			add_location(div, file$b, 61, 0, 2928);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-    			div.innerHTML = raw_value;
-    		},
-    		p: function update(ctx, [dirty]) {
-    			if (dirty & /*getOptionLabel, item, filterText*/ 7 && raw_value !== (raw_value = /*getOptionLabel*/ ctx[0](/*item*/ ctx[1], /*filterText*/ ctx[2]) + "")) div.innerHTML = raw_value;
-    			if (dirty & /*itemClasses*/ 8 && div_class_value !== (div_class_value = "item " + /*itemClasses*/ ctx[3] + " svelte-1ela2ac")) {
-    				attr_dev(div, "class", div_class_value);
-    			}
-    		},
-    		i: noop,
-    		o: noop,
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_fragment$f.name,
-    		type: "component",
-    		source: "",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    function instance$f($$self, $$props, $$invalidate) {
-    	let { isActive = false } = $$props;
-    	let { isFirst = false } = $$props;
-    	let { isHover = false } = $$props;
-    	let { getOptionLabel = undefined } = $$props;
-    	let { item = undefined } = $$props;
-    	let { filterText = "" } = $$props;
-    	let itemClasses = "";
-    	const writable_props = ["isActive", "isFirst", "isHover", "getOptionLabel", "item", "filterText"];
-
-    	Object.keys($$props).forEach(key => {
-    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Item> was created with unknown prop '${key}'`);
-    	});
-
-    	let { $$slots = {}, $$scope } = $$props;
-    	validate_slots("Item", $$slots, []);
-
-    	$$self.$set = $$props => {
-    		if ("isActive" in $$props) $$invalidate(4, isActive = $$props.isActive);
-    		if ("isFirst" in $$props) $$invalidate(5, isFirst = $$props.isFirst);
-    		if ("isHover" in $$props) $$invalidate(6, isHover = $$props.isHover);
-    		if ("getOptionLabel" in $$props) $$invalidate(0, getOptionLabel = $$props.getOptionLabel);
-    		if ("item" in $$props) $$invalidate(1, item = $$props.item);
-    		if ("filterText" in $$props) $$invalidate(2, filterText = $$props.filterText);
-    	};
-
-    	$$self.$capture_state = () => ({
-    		isActive,
-    		isFirst,
-    		isHover,
-    		getOptionLabel,
-    		item,
-    		filterText,
-    		itemClasses
-    	});
-
-    	$$self.$inject_state = $$props => {
-    		if ("isActive" in $$props) $$invalidate(4, isActive = $$props.isActive);
-    		if ("isFirst" in $$props) $$invalidate(5, isFirst = $$props.isFirst);
-    		if ("isHover" in $$props) $$invalidate(6, isHover = $$props.isHover);
-    		if ("getOptionLabel" in $$props) $$invalidate(0, getOptionLabel = $$props.getOptionLabel);
-    		if ("item" in $$props) $$invalidate(1, item = $$props.item);
-    		if ("filterText" in $$props) $$invalidate(2, filterText = $$props.filterText);
-    		if ("itemClasses" in $$props) $$invalidate(3, itemClasses = $$props.itemClasses);
-    	};
-
-    	if ($$props && "$$inject" in $$props) {
-    		$$self.$inject_state($$props.$$inject);
-    	}
-
-    	$$self.$$.update = () => {
-    		if ($$self.$$.dirty & /*isActive, isFirst, isHover, item*/ 114) {
-    			 {
-    				const classes = [];
-
-    				if (isActive) {
-    					classes.push("active");
-    				}
-
-    				if (isFirst) {
-    					classes.push("first");
-    				}
-
-    				if (isHover) {
-    					classes.push("hover");
-    				}
-
-    				if (item.isGroupHeader) {
-    					classes.push("groupHeader");
-    				}
-
-    				if (item.isGroupItem) {
-    					classes.push("groupItem");
-    				}
-
-    				$$invalidate(3, itemClasses = classes.join(" "));
-    			}
-    		}
-    	};
-
-    	return [getOptionLabel, item, filterText, itemClasses, isActive, isFirst, isHover];
-    }
-
-    class Item extends SvelteComponentDev {
-    	constructor(options) {
-    		super(options);
-
-    		init(this, options, instance$f, create_fragment$f, safe_not_equal, {
-    			isActive: 4,
-    			isFirst: 5,
-    			isHover: 6,
-    			getOptionLabel: 0,
-    			item: 1,
-    			filterText: 2
-    		});
-
-    		dispatch_dev("SvelteRegisterComponent", {
-    			component: this,
-    			tagName: "Item",
-    			options,
-    			id: create_fragment$f.name
-    		});
-    	}
-
-    	get isActive() {
-    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isActive(value) {
-    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isFirst() {
-    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isFirst(value) {
-    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isHover() {
-    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isHover(value) {
-    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get getOptionLabel() {
-    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set getOptionLabel(value) {
-    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get item() {
-    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set item(value) {
-    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get filterText() {
-    		throw new Error("<Item>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set filterText(value) {
-    		throw new Error("<Item>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-    }
-
-    /* node_modules\svelte-select\src\VirtualList.svelte generated by Svelte v3.23.0 */
-    const file$c = "node_modules\\svelte-select\\src\\VirtualList.svelte";
-
-    const get_default_slot_changes$1 = dirty => ({
-    	item: dirty & /*visible*/ 32,
-    	i: dirty & /*visible*/ 32,
-    	hoverItemIndex: dirty & /*hoverItemIndex*/ 2
-    });
-
-    const get_default_slot_context$1 = ctx => ({
-    	item: /*row*/ ctx[23].data,
-    	i: /*row*/ ctx[23].index,
-    	hoverItemIndex: /*hoverItemIndex*/ ctx[1]
-    });
+    /* src\components\select\VirtualList.svelte generated by Svelte v3.23.0 */
+    const file$b = "src\\components\\select\\VirtualList.svelte";
+    const get_default_slot_changes$1 = dirty => ({ item: dirty & /*visible*/ 16 });
+    const get_default_slot_context$1 = ctx => ({ item: /*row*/ ctx[26].data });
 
     function get_each_context$1(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[23] = list[i];
+    	child_ctx[26] = list[i];
     	return child_ctx;
     }
 
-    // (160:57) Missing template
+    // (150:32) Missing template
     function fallback_block(ctx) {
     	let t;
 
@@ -11602,20 +11390,20 @@
     		block,
     		id: fallback_block.name,
     		type: "fallback",
-    		source: "(160:57) Missing template",
+    		source: "(150:32) Missing template",
     		ctx
     	});
 
     	return block;
     }
 
-    // (158:2) {#each visible as row (row.index)}
+    // (148:4) {#each visible as row (row.index)}
     function create_each_block$1(key_1, ctx) {
     	let svelte_virtual_list_row;
     	let t;
     	let current;
-    	const default_slot_template = /*$$slots*/ ctx[19].default;
-    	const default_slot = create_slot(default_slot_template, ctx, /*$$scope*/ ctx[18], get_default_slot_context$1);
+    	const default_slot_template = /*$$slots*/ ctx[22].default;
+    	const default_slot = create_slot(default_slot_template, ctx, /*$$scope*/ ctx[21], get_default_slot_context$1);
     	const default_slot_or_fallback = default_slot || fallback_block(ctx);
 
     	const block = {
@@ -11636,8 +11424,8 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			set_custom_element_data(svelte_virtual_list_row, "class", "svelte-c5stsi");
-    			add_location(svelte_virtual_list_row, file$c, 158, 3, 4308);
+    			set_custom_element_data(svelte_virtual_list_row, "class", "svelte-dnk8nr");
+    			add_location(svelte_virtual_list_row, file$b, 148, 6, 4185);
     			this.first = svelte_virtual_list_row;
     		},
     		m: function mount(target, anchor) {
@@ -11652,8 +11440,8 @@
     		},
     		p: function update(ctx, dirty) {
     			if (default_slot) {
-    				if (default_slot.p && dirty & /*$$scope, visible, hoverItemIndex*/ 262178) {
-    					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[18], dirty, get_default_slot_changes$1, get_default_slot_context$1);
+    				if (default_slot.p && dirty & /*$$scope, visible*/ 2097168) {
+    					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[21], dirty, get_default_slot_changes$1, get_default_slot_context$1);
     				}
     			}
     		},
@@ -11676,14 +11464,14 @@
     		block,
     		id: create_each_block$1.name,
     		type: "each",
-    		source: "(158:2) {#each visible as row (row.index)}",
+    		source: "(148:4) {#each visible as row (row.index)}",
     		ctx
     	});
 
     	return block;
     }
 
-    function create_fragment$g(ctx) {
+    function create_fragment$f(ctx) {
     	let svelte_virtual_list_viewport;
     	let svelte_virtual_list_contents;
     	let each_blocks = [];
@@ -11692,9 +11480,9 @@
     	let current;
     	let mounted;
     	let dispose;
-    	let each_value = /*visible*/ ctx[5];
+    	let each_value = /*visible*/ ctx[4];
     	validate_each_argument(each_value);
-    	const get_key = ctx => /*row*/ ctx[23].index;
+    	const get_key = ctx => /*row*/ ctx[26].index;
     	validate_each_keys(ctx, each_value, get_each_context$1, get_key);
 
     	for (let i = 0; i < each_value.length; i += 1) {
@@ -11729,14 +11517,14 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			set_style(svelte_virtual_list_contents, "padding-top", /*top*/ ctx[6] + "px");
-    			set_style(svelte_virtual_list_contents, "padding-bottom", /*bottom*/ ctx[7] + "px");
-    			set_custom_element_data(svelte_virtual_list_contents, "class", "svelte-c5stsi");
-    			add_location(svelte_virtual_list_contents, file$c, 156, 1, 4158);
+    			set_style(svelte_virtual_list_contents, "padding-top", /*top*/ ctx[5] + "px");
+    			set_style(svelte_virtual_list_contents, "padding-bottom", /*bottom*/ ctx[6] + "px");
+    			set_custom_element_data(svelte_virtual_list_contents, "class", "svelte-dnk8nr");
+    			add_location(svelte_virtual_list_contents, file$b, 144, 2, 4016);
     			set_style(svelte_virtual_list_viewport, "height", /*height*/ ctx[0]);
-    			set_custom_element_data(svelte_virtual_list_viewport, "class", "svelte-c5stsi");
-    			add_render_callback(() => /*svelte_virtual_list_viewport_elementresize_handler*/ ctx[22].call(svelte_virtual_list_viewport));
-    			add_location(svelte_virtual_list_viewport, file$c, 154, 0, 4016);
+    			set_custom_element_data(svelte_virtual_list_viewport, "class", "svelte-dnk8nr");
+    			add_render_callback(() => /*svelte_virtual_list_viewport_elementresize_handler*/ ctx[25].call(svelte_virtual_list_viewport));
+    			add_location(svelte_virtual_list_viewport, file$b, 139, 0, 3855);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, svelte_virtual_list_viewport, anchor);
@@ -11746,19 +11534,19 @@
     				each_blocks[i].m(svelte_virtual_list_contents, null);
     			}
 
-    			/*svelte_virtual_list_contents_binding*/ ctx[20](svelte_virtual_list_contents);
-    			/*svelte_virtual_list_viewport_binding*/ ctx[21](svelte_virtual_list_viewport);
-    			svelte_virtual_list_viewport_resize_listener = add_resize_listener(svelte_virtual_list_viewport, /*svelte_virtual_list_viewport_elementresize_handler*/ ctx[22].bind(svelte_virtual_list_viewport));
+    			/*svelte_virtual_list_contents_binding*/ ctx[23](svelte_virtual_list_contents);
+    			/*svelte_virtual_list_viewport_binding*/ ctx[24](svelte_virtual_list_viewport);
+    			svelte_virtual_list_viewport_resize_listener = add_resize_listener(svelte_virtual_list_viewport, /*svelte_virtual_list_viewport_elementresize_handler*/ ctx[25].bind(svelte_virtual_list_viewport));
     			current = true;
 
     			if (!mounted) {
-    				dispose = listen_dev(svelte_virtual_list_viewport, "scroll", /*handle_scroll*/ ctx[8], false, false, false);
+    				dispose = listen_dev(svelte_virtual_list_viewport, "scroll", /*handle_scroll*/ ctx[7], false, false, false);
     				mounted = true;
     			}
     		},
     		p: function update(ctx, [dirty]) {
-    			if (dirty & /*$$scope, visible, hoverItemIndex*/ 262178) {
-    				const each_value = /*visible*/ ctx[5];
+    			if (dirty & /*$$scope, visible*/ 2097168) {
+    				const each_value = /*visible*/ ctx[4];
     				validate_each_argument(each_value);
     				group_outros();
     				validate_each_keys(ctx, each_value, get_each_context$1, get_key);
@@ -11766,12 +11554,12 @@
     				check_outros();
     			}
 
-    			if (!current || dirty & /*top*/ 64) {
-    				set_style(svelte_virtual_list_contents, "padding-top", /*top*/ ctx[6] + "px");
+    			if (!current || dirty & /*top*/ 32) {
+    				set_style(svelte_virtual_list_contents, "padding-top", /*top*/ ctx[5] + "px");
     			}
 
-    			if (!current || dirty & /*bottom*/ 128) {
-    				set_style(svelte_virtual_list_contents, "padding-bottom", /*bottom*/ ctx[7] + "px");
+    			if (!current || dirty & /*bottom*/ 64) {
+    				set_style(svelte_virtual_list_contents, "padding-bottom", /*bottom*/ ctx[6] + "px");
     			}
 
     			if (!current || dirty & /*height*/ 1) {
@@ -11801,8 +11589,8 @@
     				each_blocks[i].d();
     			}
 
-    			/*svelte_virtual_list_contents_binding*/ ctx[20](null);
-    			/*svelte_virtual_list_viewport_binding*/ ctx[21](null);
+    			/*svelte_virtual_list_contents_binding*/ ctx[23](null);
+    			/*svelte_virtual_list_viewport_binding*/ ctx[24](null);
     			svelte_virtual_list_viewport_resize_listener();
     			mounted = false;
     			dispose();
@@ -11811,7 +11599,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$g.name,
+    		id: create_fragment$f.name,
     		type: "component",
     		source: "",
     		ctx
@@ -11820,11 +11608,11 @@
     	return block;
     }
 
-    function instance$g($$self, $$props, $$invalidate) {
-    	let { items = undefined } = $$props;
+    function instance$f($$self, $$props, $$invalidate) {
+    	let { items } = $$props;
     	let { height = "100%" } = $$props;
-    	let { itemHeight = 40 } = $$props;
-    	let { hoverItemIndex = 0 } = $$props;
+    	let { itemHeight = undefined } = $$props;
+    	let foo;
     	let { start = 0 } = $$props;
     	let { end = 0 } = $$props;
 
@@ -11840,10 +11628,37 @@
     	let top = 0;
     	let bottom = 0;
     	let average_height;
+    	let itemLength;
+    	let oldItemsLength = items.length;
 
-    	async function refresh(items, viewport_height, itemHeight) {
+    	async function refreshItems() {
+    		let itemsLength = items.length;
+    		rows = contents.getElementsByTagName("svelte-virtual-list-row");
+    		$$invalidate(5, top = 0);
+    		$$invalidate(6, bottom = 0);
+    		height_map = [];
+
+    		if (itemsLength == 0) {
+    			$$invalidate(8, start = 0);
+    			$$invalidate(9, end = 0);
+    			return;
+    		}
+
+    		if (start > items.length - 1) {
+    			$$invalidate(8, start = items.length - 1);
+    			$$invalidate(9, end = items.length - 1);
+    		}
+
+    		refresh();
+    		handle_scroll();
+    	}
+
+    	async function refresh() {
     		const { scrollTop } = viewport;
+
+    		// if items has changed, we have to check to see if start and end are still in range
     		await tick(); // wait until the DOM is up to date
+
     		let content_height = top - scrollTop;
     		let i = start;
 
@@ -11851,22 +11666,21 @@
     			let row = rows[i - start];
 
     			if (!row) {
-    				$$invalidate(10, end = i + 1);
+    				$$invalidate(9, end = i + 1);
     				await tick(); // render the newly visible row
     				row = rows[i - start];
     			}
 
-    			const row_height = height_map[i] = itemHeight || row.offsetHeight;
+    			const row_height = height_map[i] = itemHeight || row && row.offsetHeight;
     			content_height += row_height;
     			i += 1;
     		}
 
-    		$$invalidate(10, end = i);
+    		$$invalidate(9, end = i);
     		const remaining = items.length - end;
     		average_height = (top + content_height) / end;
-    		$$invalidate(7, bottom = remaining * average_height);
+    		$$invalidate(6, bottom = remaining * average_height);
     		height_map.length = items.length;
-    		$$invalidate(2, viewport.scrollTop = 0, viewport);
     	}
 
     	async function handle_scroll() {
@@ -11884,8 +11698,8 @@
     			const row_height = height_map[i] || average_height;
 
     			if (y + row_height > scrollTop) {
-    				$$invalidate(9, start = i);
-    				$$invalidate(6, top = y);
+    				$$invalidate(8, start = i);
+    				$$invalidate(5, top = y);
     				break;
     			}
 
@@ -11899,11 +11713,11 @@
     			if (y > scrollTop + viewport_height) break;
     		}
 
-    		$$invalidate(10, end = i);
+    		$$invalidate(9, end = i);
     		const remaining = items.length - end;
     		average_height = y / end;
     		while (i < items.length) height_map[i++] = average_height;
-    		$$invalidate(7, bottom = remaining * average_height);
+    		$$invalidate(6, bottom = remaining * average_height);
 
     		// prevent jumping if we scrolled up into unknown territory
     		if (start < old_start) {
@@ -11928,10 +11742,10 @@
     	// trigger initial refresh
     	onMount(() => {
     		rows = contents.getElementsByTagName("svelte-virtual-list-row");
-    		$$invalidate(15, mounted = true);
+    		$$invalidate(14, mounted = true);
     	});
 
-    	const writable_props = ["items", "height", "itemHeight", "hoverItemIndex", "start", "end"];
+    	const writable_props = ["items", "height", "itemHeight", "start", "end"];
 
     	Object.keys($$props).forEach(key => {
     		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<VirtualList> was created with unknown prop '${key}'`);
@@ -11942,29 +11756,28 @@
 
     	function svelte_virtual_list_contents_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
-    			$$invalidate(3, contents = $$value);
+    			$$invalidate(2, contents = $$value);
     		});
     	}
 
     	function svelte_virtual_list_viewport_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
-    			$$invalidate(2, viewport = $$value);
+    			$$invalidate(1, viewport = $$value);
     		});
     	}
 
     	function svelte_virtual_list_viewport_elementresize_handler() {
     		viewport_height = this.offsetHeight;
-    		$$invalidate(4, viewport_height);
+    		$$invalidate(3, viewport_height);
     	}
 
     	$$self.$set = $$props => {
-    		if ("items" in $$props) $$invalidate(11, items = $$props.items);
+    		if ("items" in $$props) $$invalidate(10, items = $$props.items);
     		if ("height" in $$props) $$invalidate(0, height = $$props.height);
-    		if ("itemHeight" in $$props) $$invalidate(12, itemHeight = $$props.itemHeight);
-    		if ("hoverItemIndex" in $$props) $$invalidate(1, hoverItemIndex = $$props.hoverItemIndex);
-    		if ("start" in $$props) $$invalidate(9, start = $$props.start);
-    		if ("end" in $$props) $$invalidate(10, end = $$props.end);
-    		if ("$$scope" in $$props) $$invalidate(18, $$scope = $$props.$$scope);
+    		if ("itemHeight" in $$props) $$invalidate(11, itemHeight = $$props.itemHeight);
+    		if ("start" in $$props) $$invalidate(8, start = $$props.start);
+    		if ("end" in $$props) $$invalidate(9, end = $$props.end);
+    		if ("$$scope" in $$props) $$invalidate(21, $$scope = $$props.$$scope);
     	};
 
     	$$self.$capture_state = () => ({
@@ -11973,7 +11786,7 @@
     		items,
     		height,
     		itemHeight,
-    		hoverItemIndex,
+    		foo,
     		start,
     		end,
     		height_map,
@@ -11986,27 +11799,32 @@
     		top,
     		bottom,
     		average_height,
+    		itemLength,
+    		oldItemsLength,
+    		refreshItems,
     		refresh,
     		handle_scroll
     	});
 
     	$$self.$inject_state = $$props => {
-    		if ("items" in $$props) $$invalidate(11, items = $$props.items);
+    		if ("items" in $$props) $$invalidate(10, items = $$props.items);
     		if ("height" in $$props) $$invalidate(0, height = $$props.height);
-    		if ("itemHeight" in $$props) $$invalidate(12, itemHeight = $$props.itemHeight);
-    		if ("hoverItemIndex" in $$props) $$invalidate(1, hoverItemIndex = $$props.hoverItemIndex);
-    		if ("start" in $$props) $$invalidate(9, start = $$props.start);
-    		if ("end" in $$props) $$invalidate(10, end = $$props.end);
+    		if ("itemHeight" in $$props) $$invalidate(11, itemHeight = $$props.itemHeight);
+    		if ("foo" in $$props) foo = $$props.foo;
+    		if ("start" in $$props) $$invalidate(8, start = $$props.start);
+    		if ("end" in $$props) $$invalidate(9, end = $$props.end);
     		if ("height_map" in $$props) height_map = $$props.height_map;
     		if ("rows" in $$props) rows = $$props.rows;
-    		if ("viewport" in $$props) $$invalidate(2, viewport = $$props.viewport);
-    		if ("contents" in $$props) $$invalidate(3, contents = $$props.contents);
-    		if ("viewport_height" in $$props) $$invalidate(4, viewport_height = $$props.viewport_height);
-    		if ("visible" in $$props) $$invalidate(5, visible = $$props.visible);
-    		if ("mounted" in $$props) $$invalidate(15, mounted = $$props.mounted);
-    		if ("top" in $$props) $$invalidate(6, top = $$props.top);
-    		if ("bottom" in $$props) $$invalidate(7, bottom = $$props.bottom);
+    		if ("viewport" in $$props) $$invalidate(1, viewport = $$props.viewport);
+    		if ("contents" in $$props) $$invalidate(2, contents = $$props.contents);
+    		if ("viewport_height" in $$props) $$invalidate(3, viewport_height = $$props.viewport_height);
+    		if ("visible" in $$props) $$invalidate(4, visible = $$props.visible);
+    		if ("mounted" in $$props) $$invalidate(14, mounted = $$props.mounted);
+    		if ("top" in $$props) $$invalidate(5, top = $$props.top);
+    		if ("bottom" in $$props) $$invalidate(6, bottom = $$props.bottom);
     		if ("average_height" in $$props) average_height = $$props.average_height;
+    		if ("itemLength" in $$props) itemLength = $$props.itemLength;
+    		if ("oldItemsLength" in $$props) oldItemsLength = $$props.oldItemsLength;
     	};
 
     	if ($$props && "$$inject" in $$props) {
@@ -12014,21 +11832,28 @@
     	}
 
     	$$self.$$.update = () => {
-    		if ($$self.$$.dirty & /*items, start, end*/ 3584) {
-    			 $$invalidate(5, visible = items.slice(start, end).map((data, i) => {
+    		if ($$self.$$.dirty & /*items, start, end*/ 1792) {
+    			 $$invalidate(4, visible = items.slice(start, end).map((data, i) => {
     				return { index: i + start, data };
     			}));
     		}
 
-    		if ($$self.$$.dirty & /*mounted, items, viewport_height, itemHeight*/ 38928) {
+    		if ($$self.$$.dirty & /*mounted, viewport_height, itemHeight*/ 18440) {
     			// whenever `items` changes, invalidate the current heightmap
-    			 if (mounted) refresh(items, viewport_height, itemHeight);
+    			 if (mounted && (viewport_height || true) && (itemHeight || true)) refresh();
+    		}
+
+    		if ($$self.$$.dirty & /*mounted, items*/ 17408) {
+    			 if (mounted && items) refreshItems();
+    		}
+
+    		if ($$self.$$.dirty & /*items*/ 1024) {
+    			 itemLength = items.length;
     		}
     	};
 
     	return [
     		height,
-    		hoverItemIndex,
     		viewport,
     		contents,
     		viewport_height,
@@ -12044,6 +11869,10 @@
     		rows,
     		mounted,
     		average_height,
+    		itemLength,
+    		foo,
+    		oldItemsLength,
+    		refreshItems,
     		refresh,
     		$$scope,
     		$$slots,
@@ -12057,21 +11886,27 @@
     	constructor(options) {
     		super(options);
 
-    		init(this, options, instance$g, create_fragment$g, safe_not_equal, {
-    			items: 11,
+    		init(this, options, instance$f, create_fragment$f, safe_not_equal, {
+    			items: 10,
     			height: 0,
-    			itemHeight: 12,
-    			hoverItemIndex: 1,
-    			start: 9,
-    			end: 10
+    			itemHeight: 11,
+    			start: 8,
+    			end: 9
     		});
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "VirtualList",
     			options,
-    			id: create_fragment$g.name
+    			id: create_fragment$f.name
     		});
+
+    		const { ctx } = this.$$;
+    		const props = options.props || {};
+
+    		if (/*items*/ ctx[10] === undefined && !("items" in props)) {
+    			console.warn("<VirtualList> was created without expected prop 'items'");
+    		}
     	}
 
     	get items() {
@@ -12098,14 +11933,6 @@
     		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get hoverItemIndex() {
-    		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set hoverItemIndex(value) {
-    		throw new Error("<VirtualList>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
     	get start() {
     		throw new Error("<VirtualList>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
@@ -12123,607 +11950,1844 @@
     	}
     }
 
-    /* node_modules\svelte-select\src\List.svelte generated by Svelte v3.23.0 */
-    const file$d = "node_modules\\svelte-select\\src\\List.svelte";
+    /** Dispatch event on click outside of node */
+    function clickOutside(node) {
+      const handleClick = (event) => {
+        if (node && !node.contains(event.target) && !event.defaultPrevented) {
+          node.dispatchEvent(new CustomEvent("click_outside", node));
+        }
+      };
 
-    function get_each_context$2(ctx, list, i) {
-    	const child_ctx = ctx.slice();
-    	child_ctx[34] = list[i];
-    	child_ctx[36] = i;
-    	return child_ctx;
+      document.addEventListener("click", handleClick, true);
+
+      return {
+        destroy() {
+          document.removeEventListener("click", handleClick, true);
+        },
+      };
     }
 
-    // (210:0) {#if isVirtualList}
-    function create_if_block_3$1(ctx) {
+    function getBoundingClientRect(element) {
+      var rect = element.getBoundingClientRect();
+      return {
+        width: rect.width,
+        height: rect.height,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        left: rect.left,
+        x: rect.left,
+        y: rect.top
+      };
+    }
+
+    /*:: import type { Window } from '../types'; */
+
+    /*:: declare function getWindow(node: Node | Window): Window; */
+    function getWindow(node) {
+      if (node.toString() !== '[object Window]') {
+        var ownerDocument = node.ownerDocument;
+        return ownerDocument ? ownerDocument.defaultView : window;
+      }
+
+      return node;
+    }
+
+    function getWindowScroll(node) {
+      var win = getWindow(node);
+      var scrollLeft = win.pageXOffset;
+      var scrollTop = win.pageYOffset;
+      return {
+        scrollLeft: scrollLeft,
+        scrollTop: scrollTop
+      };
+    }
+
+    /*:: declare function isElement(node: mixed): boolean %checks(node instanceof
+      Element); */
+
+    function isElement(node) {
+      var OwnElement = getWindow(node).Element;
+      return node instanceof OwnElement || node instanceof Element;
+    }
+    /*:: declare function isHTMLElement(node: mixed): boolean %checks(node instanceof
+      HTMLElement); */
+
+
+    function isHTMLElement(node) {
+      var OwnElement = getWindow(node).HTMLElement;
+      return node instanceof OwnElement || node instanceof HTMLElement;
+    }
+
+    function getHTMLElementScroll(element) {
+      return {
+        scrollLeft: element.scrollLeft,
+        scrollTop: element.scrollTop
+      };
+    }
+
+    function getNodeScroll(node) {
+      if (node === getWindow(node) || !isHTMLElement(node)) {
+        return getWindowScroll(node);
+      } else {
+        return getHTMLElementScroll(node);
+      }
+    }
+
+    function getNodeName(element) {
+      return element ? (element.nodeName || '').toLowerCase() : null;
+    }
+
+    function getDocumentElement(element) {
+      // $FlowFixMe: assume body is always available
+      return (isElement(element) ? element.ownerDocument : element.document).documentElement;
+    }
+
+    function getWindowScrollBarX(element) {
+      // If <html> has a CSS width greater than the viewport, then this will be
+      // incorrect for RTL.
+      // Popper 1 is broken in this case and never had a bug report so let's assume
+      // it's not an issue. I don't think anyone ever specifies width on <html>
+      // anyway.
+      // Browsers where the left scrollbar doesn't cause an issue report `0` for
+      // this (e.g. Edge 2019, IE11, Safari)
+      return getBoundingClientRect(getDocumentElement(element)).left + getWindowScroll(element).scrollLeft;
+    }
+
+    function getComputedStyle$1(element) {
+      return getWindow(element).getComputedStyle(element);
+    }
+
+    function isScrollParent(element) {
+      // Firefox wants us to check `-x` and `-y` variations as well
+      var _getComputedStyle = getComputedStyle$1(element),
+          overflow = _getComputedStyle.overflow,
+          overflowX = _getComputedStyle.overflowX,
+          overflowY = _getComputedStyle.overflowY;
+
+      return /auto|scroll|overlay|hidden/.test(overflow + overflowY + overflowX);
+    }
+
+    // Composite means it takes into account transforms as well as layout.
+
+    function getCompositeRect(elementOrVirtualElement, offsetParent, isFixed) {
+      if (isFixed === void 0) {
+        isFixed = false;
+      }
+
+      var documentElement = getDocumentElement(offsetParent);
+      var rect = getBoundingClientRect(elementOrVirtualElement);
+      var isOffsetParentAnElement = isHTMLElement(offsetParent);
+      var scroll = {
+        scrollLeft: 0,
+        scrollTop: 0
+      };
+      var offsets = {
+        x: 0,
+        y: 0
+      };
+
+      if (isOffsetParentAnElement || !isOffsetParentAnElement && !isFixed) {
+        if (getNodeName(offsetParent) !== 'body' || // https://github.com/popperjs/popper-core/issues/1078
+        isScrollParent(documentElement)) {
+          scroll = getNodeScroll(offsetParent);
+        }
+
+        if (isHTMLElement(offsetParent)) {
+          offsets = getBoundingClientRect(offsetParent);
+          offsets.x += offsetParent.clientLeft;
+          offsets.y += offsetParent.clientTop;
+        } else if (documentElement) {
+          offsets.x = getWindowScrollBarX(documentElement);
+        }
+      }
+
+      return {
+        x: rect.left + scroll.scrollLeft - offsets.x,
+        y: rect.top + scroll.scrollTop - offsets.y,
+        width: rect.width,
+        height: rect.height
+      };
+    }
+
+    // Returns the layout rect of an element relative to its offsetParent. Layout
+    // means it doesn't take into account transforms.
+    function getLayoutRect(element) {
+      return {
+        x: element.offsetLeft,
+        y: element.offsetTop,
+        width: element.offsetWidth,
+        height: element.offsetHeight
+      };
+    }
+
+    function getParentNode(element) {
+      if (getNodeName(element) === 'html') {
+        return element;
+      }
+
+      return (// $FlowFixMe: this is a quicker (but less type safe) way to save quite some bytes from the bundle
+        element.assignedSlot || // step into the shadow DOM of the parent of a slotted node
+        element.parentNode || // DOM Element detected
+        // $FlowFixMe: need a better way to handle this...
+        element.host || // ShadowRoot detected
+        // $FlowFixMe: HTMLElement is a Node
+        getDocumentElement(element) // fallback
+
+      );
+    }
+
+    function getScrollParent(node) {
+      if (['html', 'body', '#document'].indexOf(getNodeName(node)) >= 0) {
+        // $FlowFixMe: assume body is always available
+        return node.ownerDocument.body;
+      }
+
+      if (isHTMLElement(node) && isScrollParent(node)) {
+        return node;
+      }
+
+      return getScrollParent(getParentNode(node));
+    }
+
+    /*
+    given a DOM element, return the list of all scroll parents, up the list of ancesors
+    until we get to the top window object. This list is what we attach scroll listeners
+    to, because if any of these parent elements scroll, we'll need to re-calculate the 
+    reference element's position.
+    */
+
+    function listScrollParents(element, list) {
+      if (list === void 0) {
+        list = [];
+      }
+
+      var scrollParent = getScrollParent(element);
+      var isBody = getNodeName(scrollParent) === 'body';
+      var win = getWindow(scrollParent);
+      var target = isBody ? [win].concat(win.visualViewport || [], isScrollParent(scrollParent) ? scrollParent : []) : scrollParent;
+      var updatedList = list.concat(target);
+      return isBody ? updatedList : // $FlowFixMe: isBody tells us target will be an HTMLElement here
+      updatedList.concat(listScrollParents(getParentNode(target)));
+    }
+
+    function isTableElement(element) {
+      return ['table', 'td', 'th'].indexOf(getNodeName(element)) >= 0;
+    }
+
+    function getTrueOffsetParent(element) {
+      if (!isHTMLElement(element) || // https://github.com/popperjs/popper-core/issues/837
+      getComputedStyle$1(element).position === 'fixed') {
+        return null;
+      }
+
+      return element.offsetParent;
+    } // `.offsetParent` reports `null` for fixed elements, while absolute elements
+    // return the containing block
+
+
+    function getContainingBlock(element) {
+      var currentNode = getParentNode(element);
+
+      while (isHTMLElement(currentNode) && ['html', 'body'].indexOf(getNodeName(currentNode)) < 0) {
+        var css = getComputedStyle$1(currentNode); // This is non-exhaustive but covers the most common CSS properties that
+        // create a containing block.
+
+        if (css.transform !== 'none' || css.perspective !== 'none' || css.willChange !== 'auto') {
+          return currentNode;
+        } else {
+          currentNode = currentNode.parentNode;
+        }
+      }
+
+      return null;
+    } // Gets the closest ancestor positioned element. Handles some edge cases,
+    // such as table ancestors and cross browser bugs.
+
+
+    function getOffsetParent(element) {
+      var window = getWindow(element);
+      var offsetParent = getTrueOffsetParent(element);
+
+      while (offsetParent && isTableElement(offsetParent) && getComputedStyle$1(offsetParent).position === 'static') {
+        offsetParent = getTrueOffsetParent(offsetParent);
+      }
+
+      if (offsetParent && getNodeName(offsetParent) === 'body' && getComputedStyle$1(offsetParent).position === 'static') {
+        return window;
+      }
+
+      return offsetParent || getContainingBlock(element) || window;
+    }
+
+    var top = 'top';
+    var bottom = 'bottom';
+    var right = 'right';
+    var left = 'left';
+    var auto = 'auto';
+    var basePlacements = [top, bottom, right, left];
+    var start = 'start';
+    var end = 'end';
+    var clippingParents = 'clippingParents';
+    var viewport = 'viewport';
+    var popper = 'popper';
+    var reference = 'reference';
+    var variationPlacements = /*#__PURE__*/basePlacements.reduce(function (acc, placement) {
+      return acc.concat([placement + "-" + start, placement + "-" + end]);
+    }, []);
+    var placements = /*#__PURE__*/[].concat(basePlacements, [auto]).reduce(function (acc, placement) {
+      return acc.concat([placement, placement + "-" + start, placement + "-" + end]);
+    }, []); // modifiers that need to read the DOM
+
+    var beforeRead = 'beforeRead';
+    var read = 'read';
+    var afterRead = 'afterRead'; // pure-logic modifiers
+
+    var beforeMain = 'beforeMain';
+    var main = 'main';
+    var afterMain = 'afterMain'; // modifier with the purpose to write to the DOM (or write into a framework state)
+
+    var beforeWrite = 'beforeWrite';
+    var write = 'write';
+    var afterWrite = 'afterWrite';
+    var modifierPhases = [beforeRead, read, afterRead, beforeMain, main, afterMain, beforeWrite, write, afterWrite];
+
+    function order(modifiers) {
+      var map = new Map();
+      var visited = new Set();
+      var result = [];
+      modifiers.forEach(function (modifier) {
+        map.set(modifier.name, modifier);
+      }); // On visiting object, check for its dependencies and visit them recursively
+
+      function sort(modifier) {
+        visited.add(modifier.name);
+        var requires = [].concat(modifier.requires || [], modifier.requiresIfExists || []);
+        requires.forEach(function (dep) {
+          if (!visited.has(dep)) {
+            var depModifier = map.get(dep);
+
+            if (depModifier) {
+              sort(depModifier);
+            }
+          }
+        });
+        result.push(modifier);
+      }
+
+      modifiers.forEach(function (modifier) {
+        if (!visited.has(modifier.name)) {
+          // check for visited object
+          sort(modifier);
+        }
+      });
+      return result;
+    }
+
+    function orderModifiers(modifiers) {
+      // order based on dependencies
+      var orderedModifiers = order(modifiers); // order based on phase
+
+      return modifierPhases.reduce(function (acc, phase) {
+        return acc.concat(orderedModifiers.filter(function (modifier) {
+          return modifier.phase === phase;
+        }));
+      }, []);
+    }
+
+    function debounce$1(fn) {
+      var pending;
+      return function () {
+        if (!pending) {
+          pending = new Promise(function (resolve) {
+            Promise.resolve().then(function () {
+              pending = undefined;
+              resolve(fn());
+            });
+          });
+        }
+
+        return pending;
+      };
+    }
+
+    function format(str) {
+      for (var _len = arguments.length, args = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
+        args[_key - 1] = arguments[_key];
+      }
+
+      return [].concat(args).reduce(function (p, c) {
+        return p.replace(/%s/, c);
+      }, str);
+    }
+
+    var INVALID_MODIFIER_ERROR = 'Popper: modifier "%s" provided an invalid %s property, expected %s but got %s';
+    var MISSING_DEPENDENCY_ERROR = 'Popper: modifier "%s" requires "%s", but "%s" modifier is not available';
+    var VALID_PROPERTIES = ['name', 'enabled', 'phase', 'fn', 'effect', 'requires', 'options'];
+    function validateModifiers(modifiers) {
+      modifiers.forEach(function (modifier) {
+        Object.keys(modifier).forEach(function (key) {
+          switch (key) {
+            case 'name':
+              if (typeof modifier.name !== 'string') {
+                console.error(format(INVALID_MODIFIER_ERROR, String(modifier.name), '"name"', '"string"', "\"" + String(modifier.name) + "\""));
+              }
+
+              break;
+
+            case 'enabled':
+              if (typeof modifier.enabled !== 'boolean') {
+                console.error(format(INVALID_MODIFIER_ERROR, modifier.name, '"enabled"', '"boolean"', "\"" + String(modifier.enabled) + "\""));
+              }
+
+            case 'phase':
+              if (modifierPhases.indexOf(modifier.phase) < 0) {
+                console.error(format(INVALID_MODIFIER_ERROR, modifier.name, '"phase"', "either " + modifierPhases.join(', '), "\"" + String(modifier.phase) + "\""));
+              }
+
+              break;
+
+            case 'fn':
+              if (typeof modifier.fn !== 'function') {
+                console.error(format(INVALID_MODIFIER_ERROR, modifier.name, '"fn"', '"function"', "\"" + String(modifier.fn) + "\""));
+              }
+
+              break;
+
+            case 'effect':
+              if (typeof modifier.effect !== 'function') {
+                console.error(format(INVALID_MODIFIER_ERROR, modifier.name, '"effect"', '"function"', "\"" + String(modifier.fn) + "\""));
+              }
+
+              break;
+
+            case 'requires':
+              if (!Array.isArray(modifier.requires)) {
+                console.error(format(INVALID_MODIFIER_ERROR, modifier.name, '"requires"', '"array"', "\"" + String(modifier.requires) + "\""));
+              }
+
+              break;
+
+            case 'requiresIfExists':
+              if (!Array.isArray(modifier.requiresIfExists)) {
+                console.error(format(INVALID_MODIFIER_ERROR, modifier.name, '"requiresIfExists"', '"array"', "\"" + String(modifier.requiresIfExists) + "\""));
+              }
+
+              break;
+
+            case 'options':
+            case 'data':
+              break;
+
+            default:
+              console.error("PopperJS: an invalid property has been provided to the \"" + modifier.name + "\" modifier, valid properties are " + VALID_PROPERTIES.map(function (s) {
+                return "\"" + s + "\"";
+              }).join(', ') + "; but \"" + key + "\" was provided.");
+          }
+
+          modifier.requires && modifier.requires.forEach(function (requirement) {
+            if (modifiers.find(function (mod) {
+              return mod.name === requirement;
+            }) == null) {
+              console.error(format(MISSING_DEPENDENCY_ERROR, String(modifier.name), requirement, requirement));
+            }
+          });
+        });
+      });
+    }
+
+    function uniqueBy(arr, fn) {
+      var identifiers = new Set();
+      return arr.filter(function (item) {
+        var identifier = fn(item);
+
+        if (!identifiers.has(identifier)) {
+          identifiers.add(identifier);
+          return true;
+        }
+      });
+    }
+
+    function getBasePlacement(placement) {
+      return placement.split('-')[0];
+    }
+
+    function mergeByName(modifiers) {
+      var merged = modifiers.reduce(function (merged, current) {
+        var existing = merged[current.name];
+        merged[current.name] = existing ? Object.assign(Object.assign(Object.assign({}, existing), current), {}, {
+          options: Object.assign(Object.assign({}, existing.options), current.options),
+          data: Object.assign(Object.assign({}, existing.data), current.data)
+        }) : current;
+        return merged;
+      }, {}); // IE11 does not support Object.values
+
+      return Object.keys(merged).map(function (key) {
+        return merged[key];
+      });
+    }
+
+    var INVALID_ELEMENT_ERROR = 'Popper: Invalid reference or popper argument provided. They must be either a DOM element or virtual element.';
+    var INFINITE_LOOP_ERROR = 'Popper: An infinite loop in the modifiers cycle has been detected! The cycle has been interrupted to prevent a browser crash.';
+    var DEFAULT_OPTIONS = {
+      placement: 'bottom',
+      modifiers: [],
+      strategy: 'absolute'
+    };
+
+    function areValidElements() {
+      for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+        args[_key] = arguments[_key];
+      }
+
+      return !args.some(function (element) {
+        return !(element && typeof element.getBoundingClientRect === 'function');
+      });
+    }
+
+    function popperGenerator(generatorOptions) {
+      if (generatorOptions === void 0) {
+        generatorOptions = {};
+      }
+
+      var _generatorOptions = generatorOptions,
+          _generatorOptions$def = _generatorOptions.defaultModifiers,
+          defaultModifiers = _generatorOptions$def === void 0 ? [] : _generatorOptions$def,
+          _generatorOptions$def2 = _generatorOptions.defaultOptions,
+          defaultOptions = _generatorOptions$def2 === void 0 ? DEFAULT_OPTIONS : _generatorOptions$def2;
+      return function createPopper(reference, popper, options) {
+        if (options === void 0) {
+          options = defaultOptions;
+        }
+
+        var state = {
+          placement: 'bottom',
+          orderedModifiers: [],
+          options: Object.assign(Object.assign({}, DEFAULT_OPTIONS), defaultOptions),
+          modifiersData: {},
+          elements: {
+            reference: reference,
+            popper: popper
+          },
+          attributes: {},
+          styles: {}
+        };
+        var effectCleanupFns = [];
+        var isDestroyed = false;
+        var instance = {
+          state: state,
+          setOptions: function setOptions(options) {
+            cleanupModifierEffects();
+            state.options = Object.assign(Object.assign(Object.assign({}, defaultOptions), state.options), options);
+            state.scrollParents = {
+              reference: isElement(reference) ? listScrollParents(reference) : reference.contextElement ? listScrollParents(reference.contextElement) : [],
+              popper: listScrollParents(popper)
+            }; // Orders the modifiers based on their dependencies and `phase`
+            // properties
+
+            var orderedModifiers = orderModifiers(mergeByName([].concat(defaultModifiers, state.options.modifiers))); // Strip out disabled modifiers
+
+            state.orderedModifiers = orderedModifiers.filter(function (m) {
+              return m.enabled;
+            }); // Validate the provided modifiers so that the consumer will get warned
+            // if one of the modifiers is invalid for any reason
+
+            {
+              var modifiers = uniqueBy([].concat(orderedModifiers, state.options.modifiers), function (_ref) {
+                var name = _ref.name;
+                return name;
+              });
+              validateModifiers(modifiers);
+
+              if (getBasePlacement(state.options.placement) === auto) {
+                var flipModifier = state.orderedModifiers.find(function (_ref2) {
+                  var name = _ref2.name;
+                  return name === 'flip';
+                });
+
+                if (!flipModifier) {
+                  console.error(['Popper: "auto" placements require the "flip" modifier be', 'present and enabled to work.'].join(' '));
+                }
+              }
+
+              var _getComputedStyle = getComputedStyle$1(popper),
+                  marginTop = _getComputedStyle.marginTop,
+                  marginRight = _getComputedStyle.marginRight,
+                  marginBottom = _getComputedStyle.marginBottom,
+                  marginLeft = _getComputedStyle.marginLeft; // We no longer take into account `margins` on the popper, and it can
+              // cause bugs with positioning, so we'll warn the consumer
+
+
+              if ([marginTop, marginRight, marginBottom, marginLeft].some(function (margin) {
+                return parseFloat(margin);
+              })) {
+                console.warn(['Popper: CSS "margin" styles cannot be used to apply padding', 'between the popper and its reference element or boundary.', 'To replicate margin, use the `offset` modifier, as well as', 'the `padding` option in the `preventOverflow` and `flip`', 'modifiers.'].join(' '));
+              }
+            }
+
+            runModifierEffects();
+            return instance.update();
+          },
+          // Sync update – it will always be executed, even if not necessary. This
+          // is useful for low frequency updates where sync behavior simplifies the
+          // logic.
+          // For high frequency updates (e.g. `resize` and `scroll` events), always
+          // prefer the async Popper#update method
+          forceUpdate: function forceUpdate() {
+            if (isDestroyed) {
+              return;
+            }
+
+            var _state$elements = state.elements,
+                reference = _state$elements.reference,
+                popper = _state$elements.popper; // Don't proceed if `reference` or `popper` are not valid elements
+            // anymore
+
+            if (!areValidElements(reference, popper)) {
+              {
+                console.error(INVALID_ELEMENT_ERROR);
+              }
+
+              return;
+            } // Store the reference and popper rects to be read by modifiers
+
+
+            state.rects = {
+              reference: getCompositeRect(reference, getOffsetParent(popper), state.options.strategy === 'fixed'),
+              popper: getLayoutRect(popper)
+            }; // Modifiers have the ability to reset the current update cycle. The
+            // most common use case for this is the `flip` modifier changing the
+            // placement, which then needs to re-run all the modifiers, because the
+            // logic was previously ran for the previous placement and is therefore
+            // stale/incorrect
+
+            state.reset = false;
+            state.placement = state.options.placement; // On each update cycle, the `modifiersData` property for each modifier
+            // is filled with the initial data specified by the modifier. This means
+            // it doesn't persist and is fresh on each update.
+            // To ensure persistent data, use `${name}#persistent`
+
+            state.orderedModifiers.forEach(function (modifier) {
+              return state.modifiersData[modifier.name] = Object.assign({}, modifier.data);
+            });
+            var __debug_loops__ = 0;
+
+            for (var index = 0; index < state.orderedModifiers.length; index++) {
+              {
+                __debug_loops__ += 1;
+
+                if (__debug_loops__ > 100) {
+                  console.error(INFINITE_LOOP_ERROR);
+                  break;
+                }
+              }
+
+              if (state.reset === true) {
+                state.reset = false;
+                index = -1;
+                continue;
+              }
+
+              var _state$orderedModifie = state.orderedModifiers[index],
+                  fn = _state$orderedModifie.fn,
+                  _state$orderedModifie2 = _state$orderedModifie.options,
+                  _options = _state$orderedModifie2 === void 0 ? {} : _state$orderedModifie2,
+                  name = _state$orderedModifie.name;
+
+              if (typeof fn === 'function') {
+                state = fn({
+                  state: state,
+                  options: _options,
+                  name: name,
+                  instance: instance
+                }) || state;
+              }
+            }
+          },
+          // Async and optimistically optimized update – it will not be executed if
+          // not necessary (debounced to run at most once-per-tick)
+          update: debounce$1(function () {
+            return new Promise(function (resolve) {
+              instance.forceUpdate();
+              resolve(state);
+            });
+          }),
+          destroy: function destroy() {
+            cleanupModifierEffects();
+            isDestroyed = true;
+          }
+        };
+
+        if (!areValidElements(reference, popper)) {
+          {
+            console.error(INVALID_ELEMENT_ERROR);
+          }
+
+          return instance;
+        }
+
+        instance.setOptions(options).then(function (state) {
+          if (!isDestroyed && options.onFirstUpdate) {
+            options.onFirstUpdate(state);
+          }
+        }); // Modifiers have the ability to execute arbitrary code before the first
+        // update cycle runs. They will be executed in the same order as the update
+        // cycle. This is useful when a modifier adds some persistent data that
+        // other modifiers need to use, but the modifier is run after the dependent
+        // one.
+
+        function runModifierEffects() {
+          state.orderedModifiers.forEach(function (_ref3) {
+            var name = _ref3.name,
+                _ref3$options = _ref3.options,
+                options = _ref3$options === void 0 ? {} : _ref3$options,
+                effect = _ref3.effect;
+
+            if (typeof effect === 'function') {
+              var cleanupFn = effect({
+                state: state,
+                name: name,
+                instance: instance,
+                options: options
+              });
+
+              var noopFn = function noopFn() {};
+
+              effectCleanupFns.push(cleanupFn || noopFn);
+            }
+          });
+        }
+
+        function cleanupModifierEffects() {
+          effectCleanupFns.forEach(function (fn) {
+            return fn();
+          });
+          effectCleanupFns = [];
+        }
+
+        return instance;
+      };
+    }
+
+    var passive = {
+      passive: true
+    };
+
+    function effect(_ref) {
+      var state = _ref.state,
+          instance = _ref.instance,
+          options = _ref.options;
+      var _options$scroll = options.scroll,
+          scroll = _options$scroll === void 0 ? true : _options$scroll,
+          _options$resize = options.resize,
+          resize = _options$resize === void 0 ? true : _options$resize;
+      var window = getWindow(state.elements.popper);
+      var scrollParents = [].concat(state.scrollParents.reference, state.scrollParents.popper);
+
+      if (scroll) {
+        scrollParents.forEach(function (scrollParent) {
+          scrollParent.addEventListener('scroll', instance.update, passive);
+        });
+      }
+
+      if (resize) {
+        window.addEventListener('resize', instance.update, passive);
+      }
+
+      return function () {
+        if (scroll) {
+          scrollParents.forEach(function (scrollParent) {
+            scrollParent.removeEventListener('scroll', instance.update, passive);
+          });
+        }
+
+        if (resize) {
+          window.removeEventListener('resize', instance.update, passive);
+        }
+      };
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var eventListeners = {
+      name: 'eventListeners',
+      enabled: true,
+      phase: 'write',
+      fn: function fn() {},
+      effect: effect,
+      data: {}
+    };
+
+    function getVariation(placement) {
+      return placement.split('-')[1];
+    }
+
+    function getMainAxisFromPlacement(placement) {
+      return ['top', 'bottom'].indexOf(placement) >= 0 ? 'x' : 'y';
+    }
+
+    function computeOffsets(_ref) {
+      var reference = _ref.reference,
+          element = _ref.element,
+          placement = _ref.placement;
+      var basePlacement = placement ? getBasePlacement(placement) : null;
+      var variation = placement ? getVariation(placement) : null;
+      var commonX = reference.x + reference.width / 2 - element.width / 2;
+      var commonY = reference.y + reference.height / 2 - element.height / 2;
+      var offsets;
+
+      switch (basePlacement) {
+        case top:
+          offsets = {
+            x: commonX,
+            y: reference.y - element.height
+          };
+          break;
+
+        case bottom:
+          offsets = {
+            x: commonX,
+            y: reference.y + reference.height
+          };
+          break;
+
+        case right:
+          offsets = {
+            x: reference.x + reference.width,
+            y: commonY
+          };
+          break;
+
+        case left:
+          offsets = {
+            x: reference.x - element.width,
+            y: commonY
+          };
+          break;
+
+        default:
+          offsets = {
+            x: reference.x,
+            y: reference.y
+          };
+      }
+
+      var mainAxis = basePlacement ? getMainAxisFromPlacement(basePlacement) : null;
+
+      if (mainAxis != null) {
+        var len = mainAxis === 'y' ? 'height' : 'width';
+
+        switch (variation) {
+          case start:
+            offsets[mainAxis] = Math.floor(offsets[mainAxis]) - Math.floor(reference[len] / 2 - element[len] / 2);
+            break;
+
+          case end:
+            offsets[mainAxis] = Math.floor(offsets[mainAxis]) + Math.ceil(reference[len] / 2 - element[len] / 2);
+            break;
+        }
+      }
+
+      return offsets;
+    }
+
+    function popperOffsets(_ref) {
+      var state = _ref.state,
+          name = _ref.name;
+      // Offsets are the actual position the popper needs to have to be
+      // properly positioned near its reference element
+      // This is the most basic placement, and will be adjusted by
+      // the modifiers in the next step
+      state.modifiersData[name] = computeOffsets({
+        reference: state.rects.reference,
+        element: state.rects.popper,
+        strategy: 'absolute',
+        placement: state.placement
+      });
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var popperOffsets$1 = {
+      name: 'popperOffsets',
+      enabled: true,
+      phase: 'read',
+      fn: popperOffsets,
+      data: {}
+    };
+
+    var unsetSides = {
+      top: 'auto',
+      right: 'auto',
+      bottom: 'auto',
+      left: 'auto'
+    }; // Round the offsets to the nearest suitable subpixel based on the DPR.
+    // Zooming can change the DPR, but it seems to report a value that will
+    // cleanly divide the values into the appropriate subpixels.
+
+    function roundOffsets(_ref) {
+      var x = _ref.x,
+          y = _ref.y;
+      var win = window;
+      var dpr = win.devicePixelRatio || 1;
+      return {
+        x: Math.round(x * dpr) / dpr || 0,
+        y: Math.round(y * dpr) / dpr || 0
+      };
+    }
+
+    function mapToStyles(_ref2) {
+      var _Object$assign2;
+
+      var popper = _ref2.popper,
+          popperRect = _ref2.popperRect,
+          placement = _ref2.placement,
+          offsets = _ref2.offsets,
+          position = _ref2.position,
+          gpuAcceleration = _ref2.gpuAcceleration,
+          adaptive = _ref2.adaptive;
+
+      var _roundOffsets = roundOffsets(offsets),
+          x = _roundOffsets.x,
+          y = _roundOffsets.y;
+
+      var hasX = offsets.hasOwnProperty('x');
+      var hasY = offsets.hasOwnProperty('y');
+      var sideX = left;
+      var sideY = top;
+      var win = window;
+
+      if (adaptive) {
+        var offsetParent = getOffsetParent(popper);
+
+        if (offsetParent === getWindow(popper)) {
+          offsetParent = getDocumentElement(popper);
+        } // $FlowFixMe: force type refinement, we compare offsetParent with window above, but Flow doesn't detect it
+
+        /*:: offsetParent = (offsetParent: Element); */
+
+
+        if (placement === top) {
+          sideY = bottom;
+          y -= offsetParent.clientHeight - popperRect.height;
+          y *= gpuAcceleration ? 1 : -1;
+        }
+
+        if (placement === left) {
+          sideX = right;
+          x -= offsetParent.clientWidth - popperRect.width;
+          x *= gpuAcceleration ? 1 : -1;
+        }
+      }
+
+      var commonStyles = Object.assign({
+        position: position
+      }, adaptive && unsetSides);
+
+      if (gpuAcceleration) {
+        var _Object$assign;
+
+        return Object.assign(Object.assign({}, commonStyles), {}, (_Object$assign = {}, _Object$assign[sideY] = hasY ? '0' : '', _Object$assign[sideX] = hasX ? '0' : '', _Object$assign.transform = (win.devicePixelRatio || 1) < 2 ? "translate(" + x + "px, " + y + "px)" : "translate3d(" + x + "px, " + y + "px, 0)", _Object$assign));
+      }
+
+      return Object.assign(Object.assign({}, commonStyles), {}, (_Object$assign2 = {}, _Object$assign2[sideY] = hasY ? y + "px" : '', _Object$assign2[sideX] = hasX ? x + "px" : '', _Object$assign2.transform = '', _Object$assign2));
+    }
+
+    function computeStyles(_ref3) {
+      var state = _ref3.state,
+          options = _ref3.options;
+      var _options$gpuAccelerat = options.gpuAcceleration,
+          gpuAcceleration = _options$gpuAccelerat === void 0 ? true : _options$gpuAccelerat,
+          _options$adaptive = options.adaptive,
+          adaptive = _options$adaptive === void 0 ? true : _options$adaptive;
+
+      {
+        var transitionProperty = getComputedStyle$1(state.elements.popper).transitionProperty || '';
+
+        if (adaptive && ['transform', 'top', 'right', 'bottom', 'left'].some(function (property) {
+          return transitionProperty.indexOf(property) >= 0;
+        })) {
+          console.warn(['Popper: Detected CSS transitions on at least one of the following', 'CSS properties: "transform", "top", "right", "bottom", "left".', '\n\n', 'Disable the "computeStyles" modifier\'s `adaptive` option to allow', 'for smooth transitions, or remove these properties from the CSS', 'transition declaration on the popper element if only transitioning', 'opacity or background-color for example.', '\n\n', 'We recommend using the popper element as a wrapper around an inner', 'element that can have any CSS property transitioned for animations.'].join(' '));
+        }
+      }
+
+      var commonStyles = {
+        placement: getBasePlacement(state.placement),
+        popper: state.elements.popper,
+        popperRect: state.rects.popper,
+        gpuAcceleration: gpuAcceleration
+      };
+
+      if (state.modifiersData.popperOffsets != null) {
+        state.styles.popper = Object.assign(Object.assign({}, state.styles.popper), mapToStyles(Object.assign(Object.assign({}, commonStyles), {}, {
+          offsets: state.modifiersData.popperOffsets,
+          position: state.options.strategy,
+          adaptive: adaptive
+        })));
+      }
+
+      if (state.modifiersData.arrow != null) {
+        state.styles.arrow = Object.assign(Object.assign({}, state.styles.arrow), mapToStyles(Object.assign(Object.assign({}, commonStyles), {}, {
+          offsets: state.modifiersData.arrow,
+          position: 'absolute',
+          adaptive: false
+        })));
+      }
+
+      state.attributes.popper = Object.assign(Object.assign({}, state.attributes.popper), {}, {
+        'data-popper-placement': state.placement
+      });
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var computeStyles$1 = {
+      name: 'computeStyles',
+      enabled: true,
+      phase: 'beforeWrite',
+      fn: computeStyles,
+      data: {}
+    };
+
+    // and applies them to the HTMLElements such as popper and arrow
+
+    function applyStyles(_ref) {
+      var state = _ref.state;
+      Object.keys(state.elements).forEach(function (name) {
+        var style = state.styles[name] || {};
+        var attributes = state.attributes[name] || {};
+        var element = state.elements[name]; // arrow is optional + virtual elements
+
+        if (!isHTMLElement(element) || !getNodeName(element)) {
+          return;
+        } // Flow doesn't support to extend this property, but it's the most
+        // effective way to apply styles to an HTMLElement
+        // $FlowFixMe
+
+
+        Object.assign(element.style, style);
+        Object.keys(attributes).forEach(function (name) {
+          var value = attributes[name];
+
+          if (value === false) {
+            element.removeAttribute(name);
+          } else {
+            element.setAttribute(name, value === true ? '' : value);
+          }
+        });
+      });
+    }
+
+    function effect$1(_ref2) {
+      var state = _ref2.state;
+      var initialStyles = {
+        popper: {
+          position: state.options.strategy,
+          left: '0',
+          top: '0',
+          margin: '0'
+        },
+        arrow: {
+          position: 'absolute'
+        },
+        reference: {}
+      };
+      Object.assign(state.elements.popper.style, initialStyles.popper);
+
+      if (state.elements.arrow) {
+        Object.assign(state.elements.arrow.style, initialStyles.arrow);
+      }
+
+      return function () {
+        Object.keys(state.elements).forEach(function (name) {
+          var element = state.elements[name];
+          var attributes = state.attributes[name] || {};
+          var styleProperties = Object.keys(state.styles.hasOwnProperty(name) ? state.styles[name] : initialStyles[name]); // Set all values to an empty string to unset them
+
+          var style = styleProperties.reduce(function (style, property) {
+            style[property] = '';
+            return style;
+          }, {}); // arrow is optional + virtual elements
+
+          if (!isHTMLElement(element) || !getNodeName(element)) {
+            return;
+          } // Flow doesn't support to extend this property, but it's the most
+          // effective way to apply styles to an HTMLElement
+          // $FlowFixMe
+
+
+          Object.assign(element.style, style);
+          Object.keys(attributes).forEach(function (attribute) {
+            element.removeAttribute(attribute);
+          });
+        });
+      };
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var applyStyles$1 = {
+      name: 'applyStyles',
+      enabled: true,
+      phase: 'write',
+      fn: applyStyles,
+      effect: effect$1,
+      requires: ['computeStyles']
+    };
+
+    function distanceAndSkiddingToXY(placement, rects, offset) {
+      var basePlacement = getBasePlacement(placement);
+      var invertDistance = [left, top].indexOf(basePlacement) >= 0 ? -1 : 1;
+
+      var _ref = typeof offset === 'function' ? offset(Object.assign(Object.assign({}, rects), {}, {
+        placement: placement
+      })) : offset,
+          skidding = _ref[0],
+          distance = _ref[1];
+
+      skidding = skidding || 0;
+      distance = (distance || 0) * invertDistance;
+      return [left, right].indexOf(basePlacement) >= 0 ? {
+        x: distance,
+        y: skidding
+      } : {
+        x: skidding,
+        y: distance
+      };
+    }
+
+    function offset(_ref2) {
+      var state = _ref2.state,
+          options = _ref2.options,
+          name = _ref2.name;
+      var _options$offset = options.offset,
+          offset = _options$offset === void 0 ? [0, 0] : _options$offset;
+      var data = placements.reduce(function (acc, placement) {
+        acc[placement] = distanceAndSkiddingToXY(placement, state.rects, offset);
+        return acc;
+      }, {});
+      var _data$state$placement = data[state.placement],
+          x = _data$state$placement.x,
+          y = _data$state$placement.y;
+
+      if (state.modifiersData.popperOffsets != null) {
+        state.modifiersData.popperOffsets.x += x;
+        state.modifiersData.popperOffsets.y += y;
+      }
+
+      state.modifiersData[name] = data;
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var offset$1 = {
+      name: 'offset',
+      enabled: true,
+      phase: 'main',
+      requires: ['popperOffsets'],
+      fn: offset
+    };
+
+    var hash$1 = {
+      left: 'right',
+      right: 'left',
+      bottom: 'top',
+      top: 'bottom'
+    };
+    function getOppositePlacement(placement) {
+      return placement.replace(/left|right|bottom|top/g, function (matched) {
+        return hash$1[matched];
+      });
+    }
+
+    var hash$2 = {
+      start: 'end',
+      end: 'start'
+    };
+    function getOppositeVariationPlacement(placement) {
+      return placement.replace(/start|end/g, function (matched) {
+        return hash$2[matched];
+      });
+    }
+
+    function getViewportRect(element) {
+      var win = getWindow(element);
+      var html = getDocumentElement(element);
+      var visualViewport = win.visualViewport;
+      var width = html.clientWidth;
+      var height = html.clientHeight;
+      var x = 0;
+      var y = 0; // NB: This isn't supported on iOS <= 12. If the keyboard is open, the popper
+      // can be obscured underneath it.
+      // Also, `html.clientHeight` adds the bottom bar height in Safari iOS, even
+      // if it isn't open, so if this isn't available, the popper will be detected
+      // to overflow the bottom of the screen too early.
+
+      if (visualViewport) {
+        width = visualViewport.width;
+        height = visualViewport.height; // Uses Layout Viewport (like Chrome; Safari does not currently)
+        // In Chrome, it returns a value very close to 0 (+/-) but contains rounding
+        // errors due to floating point numbers, so we need to check precision.
+        // Safari returns a number <= 0, usually < -1 when pinch-zoomed
+        // Feature detection fails in mobile emulation mode in Chrome.
+        // Math.abs(win.innerWidth / visualViewport.scale - visualViewport.width) <
+        // 0.001
+        // Fallback here: "Not Safari" userAgent
+
+        if (!/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
+          x = visualViewport.offsetLeft;
+          y = visualViewport.offsetTop;
+        }
+      }
+
+      return {
+        width: width,
+        height: height,
+        x: x + getWindowScrollBarX(element),
+        y: y
+      };
+    }
+
+    // of the `<html>` and `<body>` rect bounds if horizontally scrollable
+
+    function getDocumentRect(element) {
+      var html = getDocumentElement(element);
+      var winScroll = getWindowScroll(element);
+      var body = element.ownerDocument.body;
+      var width = Math.max(html.scrollWidth, html.clientWidth, body ? body.scrollWidth : 0, body ? body.clientWidth : 0);
+      var height = Math.max(html.scrollHeight, html.clientHeight, body ? body.scrollHeight : 0, body ? body.clientHeight : 0);
+      var x = -winScroll.scrollLeft + getWindowScrollBarX(element);
+      var y = -winScroll.scrollTop;
+
+      if (getComputedStyle$1(body || html).direction === 'rtl') {
+        x += Math.max(html.clientWidth, body ? body.clientWidth : 0) - width;
+      }
+
+      return {
+        width: width,
+        height: height,
+        x: x,
+        y: y
+      };
+    }
+
+    function contains(parent, child) {
+      // $FlowFixMe: hasOwnProperty doesn't seem to work in tests
+      var isShadow = Boolean(child.getRootNode && child.getRootNode().host); // First, attempt with faster native method
+
+      if (parent.contains(child)) {
+        return true;
+      } // then fallback to custom implementation with Shadow DOM support
+      else if (isShadow) {
+          var next = child;
+
+          do {
+            if (next && parent.isSameNode(next)) {
+              return true;
+            } // $FlowFixMe: need a better way to handle this...
+
+
+            next = next.parentNode || next.host;
+          } while (next);
+        } // Give up, the result is false
+
+
+      return false;
+    }
+
+    function rectToClientRect(rect) {
+      return Object.assign(Object.assign({}, rect), {}, {
+        left: rect.x,
+        top: rect.y,
+        right: rect.x + rect.width,
+        bottom: rect.y + rect.height
+      });
+    }
+
+    function getInnerBoundingClientRect(element) {
+      var rect = getBoundingClientRect(element);
+      rect.top = rect.top + element.clientTop;
+      rect.left = rect.left + element.clientLeft;
+      rect.bottom = rect.top + element.clientHeight;
+      rect.right = rect.left + element.clientWidth;
+      rect.width = element.clientWidth;
+      rect.height = element.clientHeight;
+      rect.x = rect.left;
+      rect.y = rect.top;
+      return rect;
+    }
+
+    function getClientRectFromMixedType(element, clippingParent) {
+      return clippingParent === viewport ? rectToClientRect(getViewportRect(element)) : isHTMLElement(clippingParent) ? getInnerBoundingClientRect(clippingParent) : rectToClientRect(getDocumentRect(getDocumentElement(element)));
+    } // A "clipping parent" is an overflowable container with the characteristic of
+    // clipping (or hiding) overflowing elements with a position different from
+    // `initial`
+
+
+    function getClippingParents(element) {
+      var clippingParents = listScrollParents(element);
+      var canEscapeClipping = ['absolute', 'fixed'].indexOf(getComputedStyle$1(element).position) >= 0;
+      var clipperElement = canEscapeClipping && isHTMLElement(element) ? getOffsetParent(element) : element;
+
+      if (!isElement(clipperElement)) {
+        return [];
+      } // $FlowFixMe: https://github.com/facebook/flow/issues/1414
+
+
+      return clippingParents.filter(function (clippingParent) {
+        return isElement(clippingParent) && contains(clippingParent, clipperElement);
+      });
+    } // Gets the maximum area that the element is visible in due to any number of
+    // clipping parents
+
+
+    function getClippingRect(element, boundary, rootBoundary) {
+      var mainClippingParents = boundary === 'clippingParents' ? getClippingParents(element) : [].concat(boundary);
+      var clippingParents = [].concat(mainClippingParents, [rootBoundary]);
+      var firstClippingParent = clippingParents[0];
+      var clippingRect = clippingParents.reduce(function (accRect, clippingParent) {
+        var rect = getClientRectFromMixedType(element, clippingParent);
+        accRect.top = Math.max(rect.top, accRect.top);
+        accRect.right = Math.min(rect.right, accRect.right);
+        accRect.bottom = Math.min(rect.bottom, accRect.bottom);
+        accRect.left = Math.max(rect.left, accRect.left);
+        return accRect;
+      }, getClientRectFromMixedType(element, firstClippingParent));
+      clippingRect.width = clippingRect.right - clippingRect.left;
+      clippingRect.height = clippingRect.bottom - clippingRect.top;
+      clippingRect.x = clippingRect.left;
+      clippingRect.y = clippingRect.top;
+      return clippingRect;
+    }
+
+    function getFreshSideObject() {
+      return {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
+      };
+    }
+
+    function mergePaddingObject(paddingObject) {
+      return Object.assign(Object.assign({}, getFreshSideObject()), paddingObject);
+    }
+
+    function expandToHashMap(value, keys) {
+      return keys.reduce(function (hashMap, key) {
+        hashMap[key] = value;
+        return hashMap;
+      }, {});
+    }
+
+    function detectOverflow(state, options) {
+      if (options === void 0) {
+        options = {};
+      }
+
+      var _options = options,
+          _options$placement = _options.placement,
+          placement = _options$placement === void 0 ? state.placement : _options$placement,
+          _options$boundary = _options.boundary,
+          boundary = _options$boundary === void 0 ? clippingParents : _options$boundary,
+          _options$rootBoundary = _options.rootBoundary,
+          rootBoundary = _options$rootBoundary === void 0 ? viewport : _options$rootBoundary,
+          _options$elementConte = _options.elementContext,
+          elementContext = _options$elementConte === void 0 ? popper : _options$elementConte,
+          _options$altBoundary = _options.altBoundary,
+          altBoundary = _options$altBoundary === void 0 ? false : _options$altBoundary,
+          _options$padding = _options.padding,
+          padding = _options$padding === void 0 ? 0 : _options$padding;
+      var paddingObject = mergePaddingObject(typeof padding !== 'number' ? padding : expandToHashMap(padding, basePlacements));
+      var altContext = elementContext === popper ? reference : popper;
+      var referenceElement = state.elements.reference;
+      var popperRect = state.rects.popper;
+      var element = state.elements[altBoundary ? altContext : elementContext];
+      var clippingClientRect = getClippingRect(isElement(element) ? element : element.contextElement || getDocumentElement(state.elements.popper), boundary, rootBoundary);
+      var referenceClientRect = getBoundingClientRect(referenceElement);
+      var popperOffsets = computeOffsets({
+        reference: referenceClientRect,
+        element: popperRect,
+        strategy: 'absolute',
+        placement: placement
+      });
+      var popperClientRect = rectToClientRect(Object.assign(Object.assign({}, popperRect), popperOffsets));
+      var elementClientRect = elementContext === popper ? popperClientRect : referenceClientRect; // positive = overflowing the clipping rect
+      // 0 or negative = within the clipping rect
+
+      var overflowOffsets = {
+        top: clippingClientRect.top - elementClientRect.top + paddingObject.top,
+        bottom: elementClientRect.bottom - clippingClientRect.bottom + paddingObject.bottom,
+        left: clippingClientRect.left - elementClientRect.left + paddingObject.left,
+        right: elementClientRect.right - clippingClientRect.right + paddingObject.right
+      };
+      var offsetData = state.modifiersData.offset; // Offsets can be applied only to the popper element
+
+      if (elementContext === popper && offsetData) {
+        var offset = offsetData[placement];
+        Object.keys(overflowOffsets).forEach(function (key) {
+          var multiply = [right, bottom].indexOf(key) >= 0 ? 1 : -1;
+          var axis = [top, bottom].indexOf(key) >= 0 ? 'y' : 'x';
+          overflowOffsets[key] += offset[axis] * multiply;
+        });
+      }
+
+      return overflowOffsets;
+    }
+
+    /*:: type OverflowsMap = { [ComputedPlacement]: number }; */
+
+    /*;; type OverflowsMap = { [key in ComputedPlacement]: number }; */
+    function computeAutoPlacement(state, options) {
+      if (options === void 0) {
+        options = {};
+      }
+
+      var _options = options,
+          placement = _options.placement,
+          boundary = _options.boundary,
+          rootBoundary = _options.rootBoundary,
+          padding = _options.padding,
+          flipVariations = _options.flipVariations,
+          _options$allowedAutoP = _options.allowedAutoPlacements,
+          allowedAutoPlacements = _options$allowedAutoP === void 0 ? placements : _options$allowedAutoP;
+      var variation = getVariation(placement);
+      var placements$1 = (variation ? flipVariations ? variationPlacements : variationPlacements.filter(function (placement) {
+        return getVariation(placement) === variation;
+      }) : basePlacements).filter(function (placement) {
+        return allowedAutoPlacements.indexOf(placement) >= 0;
+      }); // $FlowFixMe: Flow seems to have problems with two array unions...
+
+      var overflows = placements$1.reduce(function (acc, placement) {
+        acc[placement] = detectOverflow(state, {
+          placement: placement,
+          boundary: boundary,
+          rootBoundary: rootBoundary,
+          padding: padding
+        })[getBasePlacement(placement)];
+        return acc;
+      }, {});
+      return Object.keys(overflows).sort(function (a, b) {
+        return overflows[a] - overflows[b];
+      });
+    }
+
+    function getExpandedFallbackPlacements(placement) {
+      if (getBasePlacement(placement) === auto) {
+        return [];
+      }
+
+      var oppositePlacement = getOppositePlacement(placement);
+      return [getOppositeVariationPlacement(placement), oppositePlacement, getOppositeVariationPlacement(oppositePlacement)];
+    }
+
+    function flip(_ref) {
+      var state = _ref.state,
+          options = _ref.options,
+          name = _ref.name;
+
+      if (state.modifiersData[name]._skip) {
+        return;
+      }
+
+      var _options$mainAxis = options.mainAxis,
+          checkMainAxis = _options$mainAxis === void 0 ? true : _options$mainAxis,
+          _options$altAxis = options.altAxis,
+          checkAltAxis = _options$altAxis === void 0 ? true : _options$altAxis,
+          specifiedFallbackPlacements = options.fallbackPlacements,
+          padding = options.padding,
+          boundary = options.boundary,
+          rootBoundary = options.rootBoundary,
+          altBoundary = options.altBoundary,
+          _options$flipVariatio = options.flipVariations,
+          flipVariations = _options$flipVariatio === void 0 ? true : _options$flipVariatio,
+          allowedAutoPlacements = options.allowedAutoPlacements;
+      var preferredPlacement = state.options.placement;
+      var basePlacement = getBasePlacement(preferredPlacement);
+      var isBasePlacement = basePlacement === preferredPlacement;
+      var fallbackPlacements = specifiedFallbackPlacements || (isBasePlacement || !flipVariations ? [getOppositePlacement(preferredPlacement)] : getExpandedFallbackPlacements(preferredPlacement));
+      var placements = [preferredPlacement].concat(fallbackPlacements).reduce(function (acc, placement) {
+        return acc.concat(getBasePlacement(placement) === auto ? computeAutoPlacement(state, {
+          placement: placement,
+          boundary: boundary,
+          rootBoundary: rootBoundary,
+          padding: padding,
+          flipVariations: flipVariations,
+          allowedAutoPlacements: allowedAutoPlacements
+        }) : placement);
+      }, []);
+      var referenceRect = state.rects.reference;
+      var popperRect = state.rects.popper;
+      var checksMap = new Map();
+      var makeFallbackChecks = true;
+      var firstFittingPlacement = placements[0];
+
+      for (var i = 0; i < placements.length; i++) {
+        var placement = placements[i];
+
+        var _basePlacement = getBasePlacement(placement);
+
+        var isStartVariation = getVariation(placement) === start;
+        var isVertical = [top, bottom].indexOf(_basePlacement) >= 0;
+        var len = isVertical ? 'width' : 'height';
+        var overflow = detectOverflow(state, {
+          placement: placement,
+          boundary: boundary,
+          rootBoundary: rootBoundary,
+          altBoundary: altBoundary,
+          padding: padding
+        });
+        var mainVariationSide = isVertical ? isStartVariation ? right : left : isStartVariation ? bottom : top;
+
+        if (referenceRect[len] > popperRect[len]) {
+          mainVariationSide = getOppositePlacement(mainVariationSide);
+        }
+
+        var altVariationSide = getOppositePlacement(mainVariationSide);
+        var checks = [];
+
+        if (checkMainAxis) {
+          checks.push(overflow[_basePlacement] <= 0);
+        }
+
+        if (checkAltAxis) {
+          checks.push(overflow[mainVariationSide] <= 0, overflow[altVariationSide] <= 0);
+        }
+
+        if (checks.every(function (check) {
+          return check;
+        })) {
+          firstFittingPlacement = placement;
+          makeFallbackChecks = false;
+          break;
+        }
+
+        checksMap.set(placement, checks);
+      }
+
+      if (makeFallbackChecks) {
+        // `2` may be desired in some cases – research later
+        var numberOfChecks = flipVariations ? 3 : 1;
+
+        var _loop = function _loop(_i) {
+          var fittingPlacement = placements.find(function (placement) {
+            var checks = checksMap.get(placement);
+
+            if (checks) {
+              return checks.slice(0, _i).every(function (check) {
+                return check;
+              });
+            }
+          });
+
+          if (fittingPlacement) {
+            firstFittingPlacement = fittingPlacement;
+            return "break";
+          }
+        };
+
+        for (var _i = numberOfChecks; _i > 0; _i--) {
+          var _ret = _loop(_i);
+
+          if (_ret === "break") break;
+        }
+      }
+
+      if (state.placement !== firstFittingPlacement) {
+        state.modifiersData[name]._skip = true;
+        state.placement = firstFittingPlacement;
+        state.reset = true;
+      }
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var flip$1 = {
+      name: 'flip',
+      enabled: true,
+      phase: 'main',
+      fn: flip,
+      requiresIfExists: ['offset'],
+      data: {
+        _skip: false
+      }
+    };
+
+    function getAltAxis(axis) {
+      return axis === 'x' ? 'y' : 'x';
+    }
+
+    function within(min, value, max) {
+      return Math.max(min, Math.min(value, max));
+    }
+
+    function preventOverflow(_ref) {
+      var state = _ref.state,
+          options = _ref.options,
+          name = _ref.name;
+      var _options$mainAxis = options.mainAxis,
+          checkMainAxis = _options$mainAxis === void 0 ? true : _options$mainAxis,
+          _options$altAxis = options.altAxis,
+          checkAltAxis = _options$altAxis === void 0 ? false : _options$altAxis,
+          boundary = options.boundary,
+          rootBoundary = options.rootBoundary,
+          altBoundary = options.altBoundary,
+          padding = options.padding,
+          _options$tether = options.tether,
+          tether = _options$tether === void 0 ? true : _options$tether,
+          _options$tetherOffset = options.tetherOffset,
+          tetherOffset = _options$tetherOffset === void 0 ? 0 : _options$tetherOffset;
+      var overflow = detectOverflow(state, {
+        boundary: boundary,
+        rootBoundary: rootBoundary,
+        padding: padding,
+        altBoundary: altBoundary
+      });
+      var basePlacement = getBasePlacement(state.placement);
+      var variation = getVariation(state.placement);
+      var isBasePlacement = !variation;
+      var mainAxis = getMainAxisFromPlacement(basePlacement);
+      var altAxis = getAltAxis(mainAxis);
+      var popperOffsets = state.modifiersData.popperOffsets;
+      var referenceRect = state.rects.reference;
+      var popperRect = state.rects.popper;
+      var tetherOffsetValue = typeof tetherOffset === 'function' ? tetherOffset(Object.assign(Object.assign({}, state.rects), {}, {
+        placement: state.placement
+      })) : tetherOffset;
+      var data = {
+        x: 0,
+        y: 0
+      };
+
+      if (!popperOffsets) {
+        return;
+      }
+
+      if (checkMainAxis) {
+        var mainSide = mainAxis === 'y' ? top : left;
+        var altSide = mainAxis === 'y' ? bottom : right;
+        var len = mainAxis === 'y' ? 'height' : 'width';
+        var offset = popperOffsets[mainAxis];
+        var min = popperOffsets[mainAxis] + overflow[mainSide];
+        var max = popperOffsets[mainAxis] - overflow[altSide];
+        var additive = tether ? -popperRect[len] / 2 : 0;
+        var minLen = variation === start ? referenceRect[len] : popperRect[len];
+        var maxLen = variation === start ? -popperRect[len] : -referenceRect[len]; // We need to include the arrow in the calculation so the arrow doesn't go
+        // outside the reference bounds
+
+        var arrowElement = state.elements.arrow;
+        var arrowRect = tether && arrowElement ? getLayoutRect(arrowElement) : {
+          width: 0,
+          height: 0
+        };
+        var arrowPaddingObject = state.modifiersData['arrow#persistent'] ? state.modifiersData['arrow#persistent'].padding : getFreshSideObject();
+        var arrowPaddingMin = arrowPaddingObject[mainSide];
+        var arrowPaddingMax = arrowPaddingObject[altSide]; // If the reference length is smaller than the arrow length, we don't want
+        // to include its full size in the calculation. If the reference is small
+        // and near the edge of a boundary, the popper can overflow even if the
+        // reference is not overflowing as well (e.g. virtual elements with no
+        // width or height)
+
+        var arrowLen = within(0, referenceRect[len], arrowRect[len]);
+        var minOffset = isBasePlacement ? referenceRect[len] / 2 - additive - arrowLen - arrowPaddingMin - tetherOffsetValue : minLen - arrowLen - arrowPaddingMin - tetherOffsetValue;
+        var maxOffset = isBasePlacement ? -referenceRect[len] / 2 + additive + arrowLen + arrowPaddingMax + tetherOffsetValue : maxLen + arrowLen + arrowPaddingMax + tetherOffsetValue;
+        var arrowOffsetParent = state.elements.arrow && getOffsetParent(state.elements.arrow);
+        var clientOffset = arrowOffsetParent ? mainAxis === 'y' ? arrowOffsetParent.clientTop || 0 : arrowOffsetParent.clientLeft || 0 : 0;
+        var offsetModifierValue = state.modifiersData.offset ? state.modifiersData.offset[state.placement][mainAxis] : 0;
+        var tetherMin = popperOffsets[mainAxis] + minOffset - offsetModifierValue - clientOffset;
+        var tetherMax = popperOffsets[mainAxis] + maxOffset - offsetModifierValue;
+        var preventedOffset = within(tether ? Math.min(min, tetherMin) : min, offset, tether ? Math.max(max, tetherMax) : max);
+        popperOffsets[mainAxis] = preventedOffset;
+        data[mainAxis] = preventedOffset - offset;
+      }
+
+      if (checkAltAxis) {
+        var _mainSide = mainAxis === 'x' ? top : left;
+
+        var _altSide = mainAxis === 'x' ? bottom : right;
+
+        var _offset = popperOffsets[altAxis];
+
+        var _min = _offset + overflow[_mainSide];
+
+        var _max = _offset - overflow[_altSide];
+
+        var _preventedOffset = within(_min, _offset, _max);
+
+        popperOffsets[altAxis] = _preventedOffset;
+        data[altAxis] = _preventedOffset - _offset;
+      }
+
+      state.modifiersData[name] = data;
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var preventOverflow$1 = {
+      name: 'preventOverflow',
+      enabled: true,
+      phase: 'main',
+      fn: preventOverflow,
+      requiresIfExists: ['offset']
+    };
+
+    function arrow(_ref) {
+      var _state$modifiersData$;
+
+      var state = _ref.state,
+          name = _ref.name;
+      var arrowElement = state.elements.arrow;
+      var popperOffsets = state.modifiersData.popperOffsets;
+      var basePlacement = getBasePlacement(state.placement);
+      var axis = getMainAxisFromPlacement(basePlacement);
+      var isVertical = [left, right].indexOf(basePlacement) >= 0;
+      var len = isVertical ? 'height' : 'width';
+
+      if (!arrowElement || !popperOffsets) {
+        return;
+      }
+
+      var paddingObject = state.modifiersData[name + "#persistent"].padding;
+      var arrowRect = getLayoutRect(arrowElement);
+      var minProp = axis === 'y' ? top : left;
+      var maxProp = axis === 'y' ? bottom : right;
+      var endDiff = state.rects.reference[len] + state.rects.reference[axis] - popperOffsets[axis] - state.rects.popper[len];
+      var startDiff = popperOffsets[axis] - state.rects.reference[axis];
+      var arrowOffsetParent = getOffsetParent(arrowElement);
+      var clientSize = arrowOffsetParent ? axis === 'y' ? arrowOffsetParent.clientHeight || 0 : arrowOffsetParent.clientWidth || 0 : 0;
+      var centerToReference = endDiff / 2 - startDiff / 2; // Make sure the arrow doesn't overflow the popper if the center point is
+      // outside of the popper bounds
+
+      var min = paddingObject[minProp];
+      var max = clientSize - arrowRect[len] - paddingObject[maxProp];
+      var center = clientSize / 2 - arrowRect[len] / 2 + centerToReference;
+      var offset = within(min, center, max); // Prevents breaking syntax highlighting...
+
+      var axisProp = axis;
+      state.modifiersData[name] = (_state$modifiersData$ = {}, _state$modifiersData$[axisProp] = offset, _state$modifiersData$.centerOffset = offset - center, _state$modifiersData$);
+    }
+
+    function effect$2(_ref2) {
+      var state = _ref2.state,
+          options = _ref2.options,
+          name = _ref2.name;
+      var _options$element = options.element,
+          arrowElement = _options$element === void 0 ? '[data-popper-arrow]' : _options$element,
+          _options$padding = options.padding,
+          padding = _options$padding === void 0 ? 0 : _options$padding;
+
+      if (arrowElement == null) {
+        return;
+      } // CSS selector
+
+
+      if (typeof arrowElement === 'string') {
+        arrowElement = state.elements.popper.querySelector(arrowElement);
+
+        if (!arrowElement) {
+          return;
+        }
+      }
+
+      {
+        if (!isHTMLElement(arrowElement)) {
+          console.error(['Popper: "arrow" element must be an HTMLElement (not an SVGElement).', 'To use an SVG arrow, wrap it in an HTMLElement that will be used as', 'the arrow.'].join(' '));
+        }
+      }
+
+      if (!contains(state.elements.popper, arrowElement)) {
+        {
+          console.error(['Popper: "arrow" modifier\'s `element` must be a child of the popper', 'element.'].join(' '));
+        }
+
+        return;
+      }
+
+      state.elements.arrow = arrowElement;
+      state.modifiersData[name + "#persistent"] = {
+        padding: mergePaddingObject(typeof padding !== 'number' ? padding : expandToHashMap(padding, basePlacements))
+      };
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var arrow$1 = {
+      name: 'arrow',
+      enabled: true,
+      phase: 'main',
+      fn: arrow,
+      effect: effect$2,
+      requires: ['popperOffsets'],
+      requiresIfExists: ['preventOverflow']
+    };
+
+    function getSideOffsets(overflow, rect, preventedOffsets) {
+      if (preventedOffsets === void 0) {
+        preventedOffsets = {
+          x: 0,
+          y: 0
+        };
+      }
+
+      return {
+        top: overflow.top - rect.height - preventedOffsets.y,
+        right: overflow.right - rect.width + preventedOffsets.x,
+        bottom: overflow.bottom - rect.height + preventedOffsets.y,
+        left: overflow.left - rect.width - preventedOffsets.x
+      };
+    }
+
+    function isAnySideFullyClipped(overflow) {
+      return [top, right, bottom, left].some(function (side) {
+        return overflow[side] >= 0;
+      });
+    }
+
+    function hide(_ref) {
+      var state = _ref.state,
+          name = _ref.name;
+      var referenceRect = state.rects.reference;
+      var popperRect = state.rects.popper;
+      var preventedOffsets = state.modifiersData.preventOverflow;
+      var referenceOverflow = detectOverflow(state, {
+        elementContext: 'reference'
+      });
+      var popperAltOverflow = detectOverflow(state, {
+        altBoundary: true
+      });
+      var referenceClippingOffsets = getSideOffsets(referenceOverflow, referenceRect);
+      var popperEscapeOffsets = getSideOffsets(popperAltOverflow, popperRect, preventedOffsets);
+      var isReferenceHidden = isAnySideFullyClipped(referenceClippingOffsets);
+      var hasPopperEscaped = isAnySideFullyClipped(popperEscapeOffsets);
+      state.modifiersData[name] = {
+        referenceClippingOffsets: referenceClippingOffsets,
+        popperEscapeOffsets: popperEscapeOffsets,
+        isReferenceHidden: isReferenceHidden,
+        hasPopperEscaped: hasPopperEscaped
+      };
+      state.attributes.popper = Object.assign(Object.assign({}, state.attributes.popper), {}, {
+        'data-popper-reference-hidden': isReferenceHidden,
+        'data-popper-escaped': hasPopperEscaped
+      });
+    } // eslint-disable-next-line import/no-unused-modules
+
+
+    var hide$1 = {
+      name: 'hide',
+      enabled: true,
+      phase: 'main',
+      requiresIfExists: ['preventOverflow'],
+      fn: hide
+    };
+
+    var defaultModifiers = [eventListeners, popperOffsets$1, computeStyles$1, applyStyles$1, offset$1, flip$1, preventOverflow$1, arrow$1, hide$1];
+    var createPopper = /*#__PURE__*/popperGenerator({
+      defaultModifiers: defaultModifiers
+    }); // eslint-disable-next-line import/no-unused-modules
+
+    /* src\components\select\Select.svelte generated by Svelte v3.23.0 */
+
+    const { console: console_1$1 } = globals;
+    const file$c = "src\\components\\select\\Select.svelte";
+    const get_default_slot_changes$2 = dirty => ({ prop: dirty[1] & /*item*/ 1024 });
+    const get_default_slot_context$2 = ctx => ({ prop: /*item*/ ctx[41] });
+
+    // (196:4) {#if !search && !listIsOpen && selectedItemObj && selectedItemObj[labelField]}
+    function create_if_block_4$1(ctx) {
     	let div;
-    	let current;
-
-    	const virtuallist = new VirtualList({
-    			props: {
-    				items: /*items*/ ctx[4],
-    				itemHeight: /*itemHeight*/ ctx[7],
-    				$$slots: {
-    					default: [
-    						create_default_slot$5,
-    						({ item, i }) => ({ 34: item, 36: i }),
-    						({ item, i }) => [0, (item ? 8 : 0) | (i ? 32 : 0)]
-    					]
-    				},
-    				$$scope: { ctx }
-    			},
-    			$$inline: true
-    		});
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			create_component(virtuallist.$$.fragment);
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			claim_component(virtuallist.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", "listContainer virtualList svelte-1cfz9f9");
-    			add_location(div, file$d, 210, 0, 5850);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-    			mount_component(virtuallist, div, null);
-    			/*div_binding*/ ctx[30](div);
-    			current = true;
-    		},
-    		p: function update(ctx, dirty) {
-    			const virtuallist_changes = {};
-    			if (dirty[0] & /*items*/ 16) virtuallist_changes.items = /*items*/ ctx[4];
-    			if (dirty[0] & /*itemHeight*/ 128) virtuallist_changes.itemHeight = /*itemHeight*/ ctx[7];
-
-    			if (dirty[0] & /*Item, filterText, getOptionLabel, selectedValue, optionIdentifier, hoverItemIndex, items*/ 4918 | dirty[1] & /*$$scope, item, i*/ 104) {
-    				virtuallist_changes.$$scope = { dirty, ctx };
-    			}
-
-    			virtuallist.$set(virtuallist_changes);
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			transition_in(virtuallist.$$.fragment, local);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			transition_out(virtuallist.$$.fragment, local);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    			destroy_component(virtuallist);
-    			/*div_binding*/ ctx[30](null);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block_3$1.name,
-    		type: "if",
-    		source: "(210:0) {#if isVirtualList}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (213:2) <VirtualList {items} {itemHeight} let:item let:i>
-    function create_default_slot$5(ctx) {
-    	let div;
-    	let current;
-    	let mounted;
-    	let dispose;
-    	var switch_value = /*Item*/ ctx[2];
-
-    	function switch_props(ctx) {
-    		return {
-    			props: {
-    				item: /*item*/ ctx[34],
-    				filterText: /*filterText*/ ctx[12],
-    				getOptionLabel: /*getOptionLabel*/ ctx[5],
-    				isFirst: isItemFirst(/*i*/ ctx[36]),
-    				isActive: isItemActive(/*item*/ ctx[34], /*selectedValue*/ ctx[8], /*optionIdentifier*/ ctx[9]),
-    				isHover: isItemHover(/*hoverItemIndex*/ ctx[1], /*item*/ ctx[34], /*i*/ ctx[36], /*items*/ ctx[4])
-    			},
-    			$$inline: true
-    		};
-    	}
-
-    	if (switch_value) {
-    		var switch_instance = new switch_value(switch_props(ctx));
-    	}
-
-    	function mouseover_handler(...args) {
-    		return /*mouseover_handler*/ ctx[28](/*i*/ ctx[36], ...args);
-    	}
-
-    	function click_handler(...args) {
-    		return /*click_handler*/ ctx[29](/*item*/ ctx[34], /*i*/ ctx[36], ...args);
-    	}
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			if (switch_instance) create_component(switch_instance.$$.fragment);
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			if (switch_instance) claim_component(switch_instance.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", "listItem");
-    			add_location(div, file$d, 214, 4, 5972);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-
-    			if (switch_instance) {
-    				mount_component(switch_instance, div, null);
-    			}
-
-    			current = true;
-
-    			if (!mounted) {
-    				dispose = [
-    					listen_dev(div, "mouseover", mouseover_handler, false, false, false),
-    					listen_dev(div, "click", click_handler, false, false, false)
-    				];
-
-    				mounted = true;
-    			}
-    		},
-    		p: function update(new_ctx, dirty) {
-    			ctx = new_ctx;
-    			const switch_instance_changes = {};
-    			if (dirty[1] & /*item*/ 8) switch_instance_changes.item = /*item*/ ctx[34];
-    			if (dirty[0] & /*filterText*/ 4096) switch_instance_changes.filterText = /*filterText*/ ctx[12];
-    			if (dirty[0] & /*getOptionLabel*/ 32) switch_instance_changes.getOptionLabel = /*getOptionLabel*/ ctx[5];
-    			if (dirty[1] & /*i*/ 32) switch_instance_changes.isFirst = isItemFirst(/*i*/ ctx[36]);
-    			if (dirty[0] & /*selectedValue, optionIdentifier*/ 768 | dirty[1] & /*item*/ 8) switch_instance_changes.isActive = isItemActive(/*item*/ ctx[34], /*selectedValue*/ ctx[8], /*optionIdentifier*/ ctx[9]);
-    			if (dirty[0] & /*hoverItemIndex, items*/ 18 | dirty[1] & /*item, i*/ 40) switch_instance_changes.isHover = isItemHover(/*hoverItemIndex*/ ctx[1], /*item*/ ctx[34], /*i*/ ctx[36], /*items*/ ctx[4]);
-
-    			if (switch_value !== (switch_value = /*Item*/ ctx[2])) {
-    				if (switch_instance) {
-    					group_outros();
-    					const old_component = switch_instance;
-
-    					transition_out(old_component.$$.fragment, 1, 0, () => {
-    						destroy_component(old_component, 1);
-    					});
-
-    					check_outros();
-    				}
-
-    				if (switch_value) {
-    					switch_instance = new switch_value(switch_props(ctx));
-    					create_component(switch_instance.$$.fragment);
-    					transition_in(switch_instance.$$.fragment, 1);
-    					mount_component(switch_instance, div, null);
-    				} else {
-    					switch_instance = null;
-    				}
-    			} else if (switch_value) {
-    				switch_instance.$set(switch_instance_changes);
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    			if (switch_instance) destroy_component(switch_instance);
-    			mounted = false;
-    			run_all(dispose);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_default_slot$5.name,
-    		type: "slot",
-    		source: "(213:2) <VirtualList {items} {itemHeight} let:item let:i>",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (232:0) {#if !isVirtualList}
-    function create_if_block$4(ctx) {
-    	let div;
-    	let current;
-    	let each_value = /*items*/ ctx[4];
-    	validate_each_argument(each_value);
-    	let each_blocks = [];
-
-    	for (let i = 0; i < each_value.length; i += 1) {
-    		each_blocks[i] = create_each_block$2(get_each_context$2(ctx, each_value, i));
-    	}
-
-    	const out = i => transition_out(each_blocks[i], 1, 1, () => {
-    		each_blocks[i] = null;
-    	});
-
-    	let each_1_else = null;
-
-    	if (!each_value.length) {
-    		each_1_else = create_else_block_1$1(ctx);
-    	}
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				each_blocks[i].c();
-    			}
-
-    			if (each_1_else) {
-    				each_1_else.c();
-    			}
-
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				each_blocks[i].l(div_nodes);
-    			}
-
-    			if (each_1_else) {
-    				each_1_else.l(div_nodes);
-    			}
-
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", "listContainer svelte-1cfz9f9");
-    			add_location(div, file$d, 232, 0, 6482);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				each_blocks[i].m(div, null);
-    			}
-
-    			if (each_1_else) {
-    				each_1_else.m(div, null);
-    			}
-
-    			/*div_binding_1*/ ctx[33](div);
-    			current = true;
-    		},
-    		p: function update(ctx, dirty) {
-    			if (dirty[0] & /*getGroupHeaderLabel, items, handleHover, handleClick, Item, filterText, getOptionLabel, selectedValue, optionIdentifier, hoverItemIndex, noOptionsMessage, hideEmptyState*/ 32630) {
-    				each_value = /*items*/ ctx[4];
-    				validate_each_argument(each_value);
-    				let i;
-
-    				for (i = 0; i < each_value.length; i += 1) {
-    					const child_ctx = get_each_context$2(ctx, each_value, i);
-
-    					if (each_blocks[i]) {
-    						each_blocks[i].p(child_ctx, dirty);
-    						transition_in(each_blocks[i], 1);
-    					} else {
-    						each_blocks[i] = create_each_block$2(child_ctx);
-    						each_blocks[i].c();
-    						transition_in(each_blocks[i], 1);
-    						each_blocks[i].m(div, null);
-    					}
-    				}
-
-    				group_outros();
-
-    				for (i = each_value.length; i < each_blocks.length; i += 1) {
-    					out(i);
-    				}
-
-    				check_outros();
-
-    				if (!each_value.length && each_1_else) {
-    					each_1_else.p(ctx, dirty);
-    				} else if (!each_value.length) {
-    					each_1_else = create_else_block_1$1(ctx);
-    					each_1_else.c();
-    					each_1_else.m(div, null);
-    				} else if (each_1_else) {
-    					each_1_else.d(1);
-    					each_1_else = null;
-    				}
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-
-    			for (let i = 0; i < each_value.length; i += 1) {
-    				transition_in(each_blocks[i]);
-    			}
-
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			each_blocks = each_blocks.filter(Boolean);
-
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				transition_out(each_blocks[i]);
-    			}
-
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    			destroy_each(each_blocks, detaching);
-    			if (each_1_else) each_1_else.d();
-    			/*div_binding_1*/ ctx[33](null);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block$4.name,
-    		type: "if",
-    		source: "(232:0) {#if !isVirtualList}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (254:2) {:else}
-    function create_else_block_1$1(ctx) {
-    	let if_block_anchor;
-    	let if_block = !/*hideEmptyState*/ ctx[10] && create_if_block_2$1(ctx);
-
-    	const block = {
-    		c: function create() {
-    			if (if_block) if_block.c();
-    			if_block_anchor = empty();
-    		},
-    		l: function claim(nodes) {
-    			if (if_block) if_block.l(nodes);
-    			if_block_anchor = empty();
-    		},
-    		m: function mount(target, anchor) {
-    			if (if_block) if_block.m(target, anchor);
-    			insert_dev(target, if_block_anchor, anchor);
-    		},
-    		p: function update(ctx, dirty) {
-    			if (!/*hideEmptyState*/ ctx[10]) {
-    				if (if_block) {
-    					if_block.p(ctx, dirty);
-    				} else {
-    					if_block = create_if_block_2$1(ctx);
-    					if_block.c();
-    					if_block.m(if_block_anchor.parentNode, if_block_anchor);
-    				}
-    			} else if (if_block) {
-    				if_block.d(1);
-    				if_block = null;
-    			}
-    		},
-    		d: function destroy(detaching) {
-    			if (if_block) if_block.d(detaching);
-    			if (detaching) detach_dev(if_block_anchor);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_else_block_1$1.name,
-    		type: "else",
-    		source: "(254:2) {:else}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (255:4) {#if !hideEmptyState}
-    function create_if_block_2$1(ctx) {
-    	let div;
-    	let t;
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			t = text(/*noOptionsMessage*/ ctx[11]);
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			t = claim_text(div_nodes, /*noOptionsMessage*/ ctx[11]);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", "empty svelte-1cfz9f9");
-    			add_location(div, file$d, 255, 6, 7186);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-    			append_dev(div, t);
-    		},
-    		p: function update(ctx, dirty) {
-    			if (dirty[0] & /*noOptionsMessage*/ 2048) set_data_dev(t, /*noOptionsMessage*/ ctx[11]);
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block_2$1.name,
-    		type: "if",
-    		source: "(255:4) {#if !hideEmptyState}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (237:4) { :else }
-    function create_else_block$2(ctx) {
-    	let div;
-    	let t;
-    	let current;
-    	let mounted;
-    	let dispose;
-    	var switch_value = /*Item*/ ctx[2];
-
-    	function switch_props(ctx) {
-    		return {
-    			props: {
-    				item: /*item*/ ctx[34],
-    				filterText: /*filterText*/ ctx[12],
-    				getOptionLabel: /*getOptionLabel*/ ctx[5],
-    				isFirst: isItemFirst(/*i*/ ctx[36]),
-    				isActive: isItemActive(/*item*/ ctx[34], /*selectedValue*/ ctx[8], /*optionIdentifier*/ ctx[9]),
-    				isHover: isItemHover(/*hoverItemIndex*/ ctx[1], /*item*/ ctx[34], /*i*/ ctx[36], /*items*/ ctx[4])
-    			},
-    			$$inline: true
-    		};
-    	}
-
-    	if (switch_value) {
-    		var switch_instance = new switch_value(switch_props(ctx));
-    	}
-
-    	function mouseover_handler_1(...args) {
-    		return /*mouseover_handler_1*/ ctx[31](/*i*/ ctx[36], ...args);
-    	}
-
-    	function click_handler_1(...args) {
-    		return /*click_handler_1*/ ctx[32](/*item*/ ctx[34], /*i*/ ctx[36], ...args);
-    	}
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			if (switch_instance) create_component(switch_instance.$$.fragment);
-    			t = space();
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			if (switch_instance) claim_component(switch_instance.$$.fragment, div_nodes);
-    			t = claim_space(div_nodes);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", "listItem");
-    			add_location(div, file$d, 237, 4, 6696);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-
-    			if (switch_instance) {
-    				mount_component(switch_instance, div, null);
-    			}
-
-    			append_dev(div, t);
-    			current = true;
-
-    			if (!mounted) {
-    				dispose = [
-    					listen_dev(div, "mouseover", mouseover_handler_1, false, false, false),
-    					listen_dev(div, "click", click_handler_1, false, false, false)
-    				];
-
-    				mounted = true;
-    			}
-    		},
-    		p: function update(new_ctx, dirty) {
-    			ctx = new_ctx;
-    			const switch_instance_changes = {};
-    			if (dirty[0] & /*items*/ 16) switch_instance_changes.item = /*item*/ ctx[34];
-    			if (dirty[0] & /*filterText*/ 4096) switch_instance_changes.filterText = /*filterText*/ ctx[12];
-    			if (dirty[0] & /*getOptionLabel*/ 32) switch_instance_changes.getOptionLabel = /*getOptionLabel*/ ctx[5];
-    			if (dirty[0] & /*items, selectedValue, optionIdentifier*/ 784) switch_instance_changes.isActive = isItemActive(/*item*/ ctx[34], /*selectedValue*/ ctx[8], /*optionIdentifier*/ ctx[9]);
-    			if (dirty[0] & /*hoverItemIndex, items*/ 18) switch_instance_changes.isHover = isItemHover(/*hoverItemIndex*/ ctx[1], /*item*/ ctx[34], /*i*/ ctx[36], /*items*/ ctx[4]);
-
-    			if (switch_value !== (switch_value = /*Item*/ ctx[2])) {
-    				if (switch_instance) {
-    					group_outros();
-    					const old_component = switch_instance;
-
-    					transition_out(old_component.$$.fragment, 1, 0, () => {
-    						destroy_component(old_component, 1);
-    					});
-
-    					check_outros();
-    				}
-
-    				if (switch_value) {
-    					switch_instance = new switch_value(switch_props(ctx));
-    					create_component(switch_instance.$$.fragment);
-    					transition_in(switch_instance.$$.fragment, 1);
-    					mount_component(switch_instance, div, t);
-    				} else {
-    					switch_instance = null;
-    				}
-    			} else if (switch_value) {
-    				switch_instance.$set(switch_instance_changes);
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    			if (switch_instance) destroy_component(switch_instance);
-    			mounted = false;
-    			run_all(dispose);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_else_block$2.name,
-    		type: "else",
-    		source: "(237:4) { :else }",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (235:4) {#if item.isGroupHeader && !item.isSelectable}
-    function create_if_block_1$2(ctx) {
-    	let div;
-    	let t_value = /*getGroupHeaderLabel*/ ctx[6](/*item*/ ctx[34]) + "";
+    	let t_value = (/*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]] || /*placeholder*/ ctx[5]) + "";
     	let t;
 
     	const block = {
@@ -12740,1611 +13804,18 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			attr_dev(div, "class", "listGroupTitle svelte-1cfz9f9");
-    			add_location(div, file$d, 235, 6, 6616);
+    			attr_dev(div, "class", "text-gray-900 mb-2 ml-4 padding-top-2125 svelte-1m88jn");
+    			add_location(div, file$c, 196, 6, 6080);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
     			append_dev(div, t);
     		},
     		p: function update(ctx, dirty) {
-    			if (dirty[0] & /*getGroupHeaderLabel, items*/ 80 && t_value !== (t_value = /*getGroupHeaderLabel*/ ctx[6](/*item*/ ctx[34]) + "")) set_data_dev(t, t_value);
-    		},
-    		i: noop,
-    		o: noop,
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block_1$2.name,
-    		type: "if",
-    		source: "(235:4) {#if item.isGroupHeader && !item.isSelectable}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (234:2) {#each items as item, i}
-    function create_each_block$2(ctx) {
-    	let current_block_type_index;
-    	let if_block;
-    	let if_block_anchor;
-    	let current;
-    	const if_block_creators = [create_if_block_1$2, create_else_block$2];
-    	const if_blocks = [];
-
-    	function select_block_type(ctx, dirty) {
-    		if (/*item*/ ctx[34].isGroupHeader && !/*item*/ ctx[34].isSelectable) return 0;
-    		return 1;
-    	}
-
-    	current_block_type_index = select_block_type(ctx);
-    	if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
-
-    	const block = {
-    		c: function create() {
-    			if_block.c();
-    			if_block_anchor = empty();
-    		},
-    		l: function claim(nodes) {
-    			if_block.l(nodes);
-    			if_block_anchor = empty();
-    		},
-    		m: function mount(target, anchor) {
-    			if_blocks[current_block_type_index].m(target, anchor);
-    			insert_dev(target, if_block_anchor, anchor);
-    			current = true;
-    		},
-    		p: function update(ctx, dirty) {
-    			let previous_block_index = current_block_type_index;
-    			current_block_type_index = select_block_type(ctx);
-
-    			if (current_block_type_index === previous_block_index) {
-    				if_blocks[current_block_type_index].p(ctx, dirty);
-    			} else {
-    				group_outros();
-
-    				transition_out(if_blocks[previous_block_index], 1, 1, () => {
-    					if_blocks[previous_block_index] = null;
-    				});
-
-    				check_outros();
-    				if_block = if_blocks[current_block_type_index];
-
-    				if (!if_block) {
-    					if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
-    					if_block.c();
-    				}
-
-    				transition_in(if_block, 1);
-    				if_block.m(if_block_anchor.parentNode, if_block_anchor);
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			transition_in(if_block);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			transition_out(if_block);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if_blocks[current_block_type_index].d(detaching);
-    			if (detaching) detach_dev(if_block_anchor);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_each_block$2.name,
-    		type: "each",
-    		source: "(234:2) {#each items as item, i}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    function create_fragment$h(ctx) {
-    	let t;
-    	let if_block1_anchor;
-    	let current;
-    	let mounted;
-    	let dispose;
-    	let if_block0 = /*isVirtualList*/ ctx[3] && create_if_block_3$1(ctx);
-    	let if_block1 = !/*isVirtualList*/ ctx[3] && create_if_block$4(ctx);
-
-    	const block = {
-    		c: function create() {
-    			if (if_block0) if_block0.c();
-    			t = space();
-    			if (if_block1) if_block1.c();
-    			if_block1_anchor = empty();
-    		},
-    		l: function claim(nodes) {
-    			if (if_block0) if_block0.l(nodes);
-    			t = claim_space(nodes);
-    			if (if_block1) if_block1.l(nodes);
-    			if_block1_anchor = empty();
-    		},
-    		m: function mount(target, anchor) {
-    			if (if_block0) if_block0.m(target, anchor);
-    			insert_dev(target, t, anchor);
-    			if (if_block1) if_block1.m(target, anchor);
-    			insert_dev(target, if_block1_anchor, anchor);
-    			current = true;
-
-    			if (!mounted) {
-    				dispose = listen_dev(window, "keydown", /*handleKeyDown*/ ctx[15], false, false, false);
-    				mounted = true;
-    			}
-    		},
-    		p: function update(ctx, dirty) {
-    			if (/*isVirtualList*/ ctx[3]) {
-    				if (if_block0) {
-    					if_block0.p(ctx, dirty);
-
-    					if (dirty[0] & /*isVirtualList*/ 8) {
-    						transition_in(if_block0, 1);
-    					}
-    				} else {
-    					if_block0 = create_if_block_3$1(ctx);
-    					if_block0.c();
-    					transition_in(if_block0, 1);
-    					if_block0.m(t.parentNode, t);
-    				}
-    			} else if (if_block0) {
-    				group_outros();
-
-    				transition_out(if_block0, 1, 1, () => {
-    					if_block0 = null;
-    				});
-
-    				check_outros();
-    			}
-
-    			if (!/*isVirtualList*/ ctx[3]) {
-    				if (if_block1) {
-    					if_block1.p(ctx, dirty);
-
-    					if (dirty[0] & /*isVirtualList*/ 8) {
-    						transition_in(if_block1, 1);
-    					}
-    				} else {
-    					if_block1 = create_if_block$4(ctx);
-    					if_block1.c();
-    					transition_in(if_block1, 1);
-    					if_block1.m(if_block1_anchor.parentNode, if_block1_anchor);
-    				}
-    			} else if (if_block1) {
-    				group_outros();
-
-    				transition_out(if_block1, 1, 1, () => {
-    					if_block1 = null;
-    				});
-
-    				check_outros();
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			transition_in(if_block0);
-    			transition_in(if_block1);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			transition_out(if_block0);
-    			transition_out(if_block1);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (if_block0) if_block0.d(detaching);
-    			if (detaching) detach_dev(t);
-    			if (if_block1) if_block1.d(detaching);
-    			if (detaching) detach_dev(if_block1_anchor);
-    			mounted = false;
-    			dispose();
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_fragment$h.name,
-    		type: "component",
-    		source: "",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    function itemClasses(hoverItemIndex, item, itemIndex, items, selectedValue, optionIdentifier, isMulti) {
-    	return `${selectedValue && !isMulti && selectedValue[optionIdentifier] === item[optionIdentifier]
-	? "active "
-	: ""}${hoverItemIndex === itemIndex || items.length === 1
-	? "hover"
-	: ""}`;
-    }
-
-    function isItemActive(item, selectedValue, optionIdentifier) {
-    	return selectedValue && selectedValue[optionIdentifier] === item[optionIdentifier];
-    }
-
-    function isItemFirst(itemIndex) {
-    	return itemIndex === 0;
-    }
-
-    function isItemHover(hoverItemIndex, item, itemIndex, items) {
-    	return hoverItemIndex === itemIndex || items.length === 1;
-    }
-
-    function instance$h($$self, $$props, $$invalidate) {
-    	const dispatch = createEventDispatcher();
-    	let { container = undefined } = $$props;
-    	let { Item: Item$1 = Item } = $$props;
-    	let { isVirtualList = false } = $$props;
-    	let { items = [] } = $$props;
-
-    	let { getOptionLabel = (option, filterText) => {
-    		if (option) return option.isCreator
-    		? `Create \"${filterText}\"`
-    		: option.label;
-    	} } = $$props;
-
-    	let { getGroupHeaderLabel = option => {
-    		return option.label;
-    	} } = $$props;
-
-    	let { itemHeight = 40 } = $$props;
-    	let { hoverItemIndex = 0 } = $$props;
-    	let { selectedValue = undefined } = $$props;
-    	let { optionIdentifier = "value" } = $$props;
-    	let { hideEmptyState = false } = $$props;
-    	let { noOptionsMessage = "No options" } = $$props;
-    	let { isMulti = false } = $$props;
-    	let { activeItemIndex = 0 } = $$props;
-    	let { filterText = "" } = $$props;
-    	let isScrollingTimer = 0;
-    	let isScrolling = false;
-    	let prev_items;
-    	let prev_activeItemIndex;
-    	let prev_selectedValue;
-
-    	onMount(() => {
-    		if (items.length > 0 && !isMulti && selectedValue) {
-    			const _hoverItemIndex = items.findIndex(item => item[optionIdentifier] === selectedValue[optionIdentifier]);
-
-    			if (_hoverItemIndex) {
-    				$$invalidate(1, hoverItemIndex = _hoverItemIndex);
-    			}
-    		}
-
-    		scrollToActiveItem("active");
-
-    		container.addEventListener(
-    			"scroll",
-    			() => {
-    				clearTimeout(isScrollingTimer);
-
-    				isScrollingTimer = setTimeout(
-    					() => {
-    						isScrolling = false;
-    					},
-    					100
-    				);
-    			},
-    			false
-    		);
-    	});
-
-    	onDestroy(() => {
-    		
-    	}); // clearTimeout(isScrollingTimer);
-
-    	beforeUpdate(() => {
-    		if (items !== prev_items && items.length > 0) {
-    			$$invalidate(1, hoverItemIndex = 0);
-    		}
-
-    		// if (prev_activeItemIndex && activeItemIndex > -1) {
-    		//   hoverItemIndex = activeItemIndex;
-    		//   scrollToActiveItem('active');
-    		// }
-    		// if (prev_selectedValue && selectedValue) {
-    		//   scrollToActiveItem('active');
-    		//   if (items && !isMulti) {
-    		//     const hoverItemIndex = items.findIndex((item) => item[optionIdentifier] === selectedValue[optionIdentifier]);
-    		//     if (hoverItemIndex) {
-    		//       hoverItemIndex = hoverItemIndex;
-    		//     }
-    		//   }
-    		// }
-    		prev_items = items;
-
-    		prev_activeItemIndex = activeItemIndex;
-    		prev_selectedValue = selectedValue;
-    	});
-
-    	function handleSelect(item) {
-    		if (item.isCreator) return;
-    		dispatch("itemSelected", item);
-    	}
-
-    	function handleHover(i) {
-    		if (isScrolling) return;
-    		$$invalidate(1, hoverItemIndex = i);
-    	}
-
-    	function handleClick(args) {
-    		const { item, i, event } = args;
-    		event.stopPropagation();
-    		if (selectedValue && !isMulti && selectedValue[optionIdentifier] === item[optionIdentifier]) return closeList();
-
-    		if (item.isCreator) {
-    			dispatch("itemCreated", filterText);
-    		} else {
-    			$$invalidate(16, activeItemIndex = i);
-    			$$invalidate(1, hoverItemIndex = i);
-    			handleSelect(item);
-    		}
-    	}
-
-    	function closeList() {
-    		dispatch("closeList");
-    	}
-
-    	async function updateHoverItem(increment) {
-    		if (isVirtualList) return;
-    		let isNonSelectableItem = true;
-
-    		while (isNonSelectableItem) {
-    			if (increment > 0 && hoverItemIndex === items.length - 1) {
-    				$$invalidate(1, hoverItemIndex = 0);
-    			} else if (increment < 0 && hoverItemIndex === 0) {
-    				$$invalidate(1, hoverItemIndex = items.length - 1);
-    			} else {
-    				$$invalidate(1, hoverItemIndex = hoverItemIndex + increment);
-    			}
-
-    			isNonSelectableItem = items[hoverItemIndex].isGroupHeader && !items[hoverItemIndex].isSelectable;
-    		}
-
-    		await tick();
-    		scrollToActiveItem("hover");
-    	}
-
-    	function handleKeyDown(e) {
-    		switch (e.key) {
-    			case "ArrowDown":
-    				e.preventDefault();
-    				items.length && updateHoverItem(1);
-    				break;
-    			case "ArrowUp":
-    				e.preventDefault();
-    				items.length && updateHoverItem(-1);
-    				break;
-    			case "Enter":
-    				e.preventDefault();
-    				if (items.length === 0) break;
-    				const hoverItem = items[hoverItemIndex];
-    				if (selectedValue && !isMulti && selectedValue[optionIdentifier] === hoverItem[optionIdentifier]) {
-    					closeList();
-    					break;
-    				}
-    				if (hoverItem.isCreator) {
-    					dispatch("itemCreated", filterText);
-    				} else {
-    					$$invalidate(16, activeItemIndex = hoverItemIndex);
-    					handleSelect(items[hoverItemIndex]);
-    				}
-    				break;
-    			case "Tab":
-    				e.preventDefault();
-    				if (items.length === 0) break;
-    				if (selectedValue && selectedValue[optionIdentifier] === items[hoverItemIndex][optionIdentifier]) return closeList();
-    				$$invalidate(16, activeItemIndex = hoverItemIndex);
-    				handleSelect(items[hoverItemIndex]);
-    				break;
-    		}
-    	}
-
-    	function scrollToActiveItem(className) {
-    		if (isVirtualList || !container) return;
-    		let offsetBounding;
-    		const focusedElemBounding = container.querySelector(`.listItem .${className}`);
-
-    		if (focusedElemBounding) {
-    			offsetBounding = container.getBoundingClientRect().bottom - focusedElemBounding.getBoundingClientRect().bottom;
-    		}
-
-    		$$invalidate(0, container.scrollTop -= offsetBounding, container);
-    	}
-
-    	
-    	
-
-    	const writable_props = [
-    		"container",
-    		"Item",
-    		"isVirtualList",
-    		"items",
-    		"getOptionLabel",
-    		"getGroupHeaderLabel",
-    		"itemHeight",
-    		"hoverItemIndex",
-    		"selectedValue",
-    		"optionIdentifier",
-    		"hideEmptyState",
-    		"noOptionsMessage",
-    		"isMulti",
-    		"activeItemIndex",
-    		"filterText"
-    	];
-
-    	Object.keys($$props).forEach(key => {
-    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<List> was created with unknown prop '${key}'`);
-    	});
-
-    	let { $$slots = {}, $$scope } = $$props;
-    	validate_slots("List", $$slots, []);
-    	const mouseover_handler = i => handleHover(i);
-    	const click_handler = (item, i, event) => handleClick({ item, i, event });
-
-    	function div_binding($$value) {
-    		binding_callbacks[$$value ? "unshift" : "push"](() => {
-    			$$invalidate(0, container = $$value);
-    		});
-    	}
-
-    	const mouseover_handler_1 = i => handleHover(i);
-    	const click_handler_1 = (item, i, event) => handleClick({ item, i, event });
-
-    	function div_binding_1($$value) {
-    		binding_callbacks[$$value ? "unshift" : "push"](() => {
-    			$$invalidate(0, container = $$value);
-    		});
-    	}
-
-    	$$self.$set = $$props => {
-    		if ("container" in $$props) $$invalidate(0, container = $$props.container);
-    		if ("Item" in $$props) $$invalidate(2, Item$1 = $$props.Item);
-    		if ("isVirtualList" in $$props) $$invalidate(3, isVirtualList = $$props.isVirtualList);
-    		if ("items" in $$props) $$invalidate(4, items = $$props.items);
-    		if ("getOptionLabel" in $$props) $$invalidate(5, getOptionLabel = $$props.getOptionLabel);
-    		if ("getGroupHeaderLabel" in $$props) $$invalidate(6, getGroupHeaderLabel = $$props.getGroupHeaderLabel);
-    		if ("itemHeight" in $$props) $$invalidate(7, itemHeight = $$props.itemHeight);
-    		if ("hoverItemIndex" in $$props) $$invalidate(1, hoverItemIndex = $$props.hoverItemIndex);
-    		if ("selectedValue" in $$props) $$invalidate(8, selectedValue = $$props.selectedValue);
-    		if ("optionIdentifier" in $$props) $$invalidate(9, optionIdentifier = $$props.optionIdentifier);
-    		if ("hideEmptyState" in $$props) $$invalidate(10, hideEmptyState = $$props.hideEmptyState);
-    		if ("noOptionsMessage" in $$props) $$invalidate(11, noOptionsMessage = $$props.noOptionsMessage);
-    		if ("isMulti" in $$props) $$invalidate(17, isMulti = $$props.isMulti);
-    		if ("activeItemIndex" in $$props) $$invalidate(16, activeItemIndex = $$props.activeItemIndex);
-    		if ("filterText" in $$props) $$invalidate(12, filterText = $$props.filterText);
-    	};
-
-    	$$self.$capture_state = () => ({
-    		beforeUpdate,
-    		createEventDispatcher,
-    		onDestroy,
-    		onMount,
-    		tick,
-    		dispatch,
-    		container,
-    		ItemComponent: Item,
-    		VirtualList,
-    		Item: Item$1,
-    		isVirtualList,
-    		items,
-    		getOptionLabel,
-    		getGroupHeaderLabel,
-    		itemHeight,
-    		hoverItemIndex,
-    		selectedValue,
-    		optionIdentifier,
-    		hideEmptyState,
-    		noOptionsMessage,
-    		isMulti,
-    		activeItemIndex,
-    		filterText,
-    		isScrollingTimer,
-    		isScrolling,
-    		prev_items,
-    		prev_activeItemIndex,
-    		prev_selectedValue,
-    		itemClasses,
-    		handleSelect,
-    		handleHover,
-    		handleClick,
-    		closeList,
-    		updateHoverItem,
-    		handleKeyDown,
-    		scrollToActiveItem,
-    		isItemActive,
-    		isItemFirst,
-    		isItemHover
-    	});
-
-    	$$self.$inject_state = $$props => {
-    		if ("container" in $$props) $$invalidate(0, container = $$props.container);
-    		if ("Item" in $$props) $$invalidate(2, Item$1 = $$props.Item);
-    		if ("isVirtualList" in $$props) $$invalidate(3, isVirtualList = $$props.isVirtualList);
-    		if ("items" in $$props) $$invalidate(4, items = $$props.items);
-    		if ("getOptionLabel" in $$props) $$invalidate(5, getOptionLabel = $$props.getOptionLabel);
-    		if ("getGroupHeaderLabel" in $$props) $$invalidate(6, getGroupHeaderLabel = $$props.getGroupHeaderLabel);
-    		if ("itemHeight" in $$props) $$invalidate(7, itemHeight = $$props.itemHeight);
-    		if ("hoverItemIndex" in $$props) $$invalidate(1, hoverItemIndex = $$props.hoverItemIndex);
-    		if ("selectedValue" in $$props) $$invalidate(8, selectedValue = $$props.selectedValue);
-    		if ("optionIdentifier" in $$props) $$invalidate(9, optionIdentifier = $$props.optionIdentifier);
-    		if ("hideEmptyState" in $$props) $$invalidate(10, hideEmptyState = $$props.hideEmptyState);
-    		if ("noOptionsMessage" in $$props) $$invalidate(11, noOptionsMessage = $$props.noOptionsMessage);
-    		if ("isMulti" in $$props) $$invalidate(17, isMulti = $$props.isMulti);
-    		if ("activeItemIndex" in $$props) $$invalidate(16, activeItemIndex = $$props.activeItemIndex);
-    		if ("filterText" in $$props) $$invalidate(12, filterText = $$props.filterText);
-    		if ("isScrollingTimer" in $$props) isScrollingTimer = $$props.isScrollingTimer;
-    		if ("isScrolling" in $$props) isScrolling = $$props.isScrolling;
-    		if ("prev_items" in $$props) prev_items = $$props.prev_items;
-    		if ("prev_activeItemIndex" in $$props) prev_activeItemIndex = $$props.prev_activeItemIndex;
-    		if ("prev_selectedValue" in $$props) prev_selectedValue = $$props.prev_selectedValue;
-    	};
-
-    	if ($$props && "$$inject" in $$props) {
-    		$$self.$inject_state($$props.$$inject);
-    	}
-
-    	return [
-    		container,
-    		hoverItemIndex,
-    		Item$1,
-    		isVirtualList,
-    		items,
-    		getOptionLabel,
-    		getGroupHeaderLabel,
-    		itemHeight,
-    		selectedValue,
-    		optionIdentifier,
-    		hideEmptyState,
-    		noOptionsMessage,
-    		filterText,
-    		handleHover,
-    		handleClick,
-    		handleKeyDown,
-    		activeItemIndex,
-    		isMulti,
-    		isScrollingTimer,
-    		isScrolling,
-    		prev_items,
-    		prev_activeItemIndex,
-    		prev_selectedValue,
-    		dispatch,
-    		handleSelect,
-    		closeList,
-    		updateHoverItem,
-    		scrollToActiveItem,
-    		mouseover_handler,
-    		click_handler,
-    		div_binding,
-    		mouseover_handler_1,
-    		click_handler_1,
-    		div_binding_1
-    	];
-    }
-
-    class List extends SvelteComponentDev {
-    	constructor(options) {
-    		super(options);
-
-    		init(
-    			this,
-    			options,
-    			instance$h,
-    			create_fragment$h,
-    			safe_not_equal,
-    			{
-    				container: 0,
-    				Item: 2,
-    				isVirtualList: 3,
-    				items: 4,
-    				getOptionLabel: 5,
-    				getGroupHeaderLabel: 6,
-    				itemHeight: 7,
-    				hoverItemIndex: 1,
-    				selectedValue: 8,
-    				optionIdentifier: 9,
-    				hideEmptyState: 10,
-    				noOptionsMessage: 11,
-    				isMulti: 17,
-    				activeItemIndex: 16,
-    				filterText: 12
-    			},
-    			[-1, -1]
-    		);
-
-    		dispatch_dev("SvelteRegisterComponent", {
-    			component: this,
-    			tagName: "List",
-    			options,
-    			id: create_fragment$h.name
-    		});
-    	}
-
-    	get container() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set container(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get Item() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set Item(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isVirtualList() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isVirtualList(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get items() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set items(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get getOptionLabel() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set getOptionLabel(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get getGroupHeaderLabel() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set getGroupHeaderLabel(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get itemHeight() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set itemHeight(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get hoverItemIndex() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set hoverItemIndex(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get selectedValue() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set selectedValue(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get optionIdentifier() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set optionIdentifier(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get hideEmptyState() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set hideEmptyState(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get noOptionsMessage() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set noOptionsMessage(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isMulti() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isMulti(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get activeItemIndex() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set activeItemIndex(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get filterText() {
-    		throw new Error("<List>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set filterText(value) {
-    		throw new Error("<List>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-    }
-
-    /* node_modules\svelte-select\src\Selection.svelte generated by Svelte v3.23.0 */
-
-    const file$e = "node_modules\\svelte-select\\src\\Selection.svelte";
-
-    function create_fragment$i(ctx) {
-    	let div;
-    	let raw_value = /*getSelectionLabel*/ ctx[0](/*item*/ ctx[1]) + "";
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", "selection svelte-18wg064");
-    			add_location(div, file$e, 13, 0, 681);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-    			div.innerHTML = raw_value;
-    		},
-    		p: function update(ctx, [dirty]) {
-    			if (dirty & /*getSelectionLabel, item*/ 3 && raw_value !== (raw_value = /*getSelectionLabel*/ ctx[0](/*item*/ ctx[1]) + "")) div.innerHTML = raw_value;		},
-    		i: noop,
-    		o: noop,
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_fragment$i.name,
-    		type: "component",
-    		source: "",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    function instance$i($$self, $$props, $$invalidate) {
-    	let { getSelectionLabel = undefined } = $$props;
-    	let { item = undefined } = $$props;
-    	const writable_props = ["getSelectionLabel", "item"];
-
-    	Object.keys($$props).forEach(key => {
-    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Selection> was created with unknown prop '${key}'`);
-    	});
-
-    	let { $$slots = {}, $$scope } = $$props;
-    	validate_slots("Selection", $$slots, []);
-
-    	$$self.$set = $$props => {
-    		if ("getSelectionLabel" in $$props) $$invalidate(0, getSelectionLabel = $$props.getSelectionLabel);
-    		if ("item" in $$props) $$invalidate(1, item = $$props.item);
-    	};
-
-    	$$self.$capture_state = () => ({ getSelectionLabel, item });
-
-    	$$self.$inject_state = $$props => {
-    		if ("getSelectionLabel" in $$props) $$invalidate(0, getSelectionLabel = $$props.getSelectionLabel);
-    		if ("item" in $$props) $$invalidate(1, item = $$props.item);
-    	};
-
-    	if ($$props && "$$inject" in $$props) {
-    		$$self.$inject_state($$props.$$inject);
-    	}
-
-    	return [getSelectionLabel, item];
-    }
-
-    class Selection extends SvelteComponentDev {
-    	constructor(options) {
-    		super(options);
-    		init(this, options, instance$i, create_fragment$i, safe_not_equal, { getSelectionLabel: 0, item: 1 });
-
-    		dispatch_dev("SvelteRegisterComponent", {
-    			component: this,
-    			tagName: "Selection",
-    			options,
-    			id: create_fragment$i.name
-    		});
-    	}
-
-    	get getSelectionLabel() {
-    		throw new Error("<Selection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set getSelectionLabel(value) {
-    		throw new Error("<Selection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get item() {
-    		throw new Error("<Selection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set item(value) {
-    		throw new Error("<Selection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-    }
-
-    /* node_modules\svelte-select\src\MultiSelection.svelte generated by Svelte v3.23.0 */
-    const file$f = "node_modules\\svelte-select\\src\\MultiSelection.svelte";
-
-    function get_each_context$3(ctx, list, i) {
-    	const child_ctx = ctx.slice();
-    	child_ctx[7] = list[i];
-    	child_ctx[9] = i;
-    	return child_ctx;
-    }
-
-    // (22:2) {#if !isDisabled}
-    function create_if_block$5(ctx) {
-    	let div;
-    	let svg;
-    	let path;
-    	let mounted;
-    	let dispose;
-
-    	function click_handler(...args) {
-    		return /*click_handler*/ ctx[6](/*i*/ ctx[9], ...args);
-    	}
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			svg = svg_element("svg");
-    			path = svg_element("path");
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-
-    			svg = claim_element(
-    				div_nodes,
-    				"svg",
-    				{
-    					width: true,
-    					height: true,
-    					viewBox: true,
-    					focusable: true,
-    					role: true,
-    					class: true
-    				},
-    				1
-    			);
-
-    			var svg_nodes = children(svg);
-    			path = claim_element(svg_nodes, "path", { d: true }, 1);
-    			children(path).forEach(detach_dev);
-    			svg_nodes.forEach(detach_dev);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(path, "d", "M34.923,37.251L24,26.328L13.077,37.251L9.436,33.61l10.923-10.923L9.436,11.765l3.641-3.641L24,19.047L34.923,8.124 l3.641,3.641L27.641,22.688L38.564,33.61L34.923,37.251z");
-    			add_location(path, file$f, 24, 6, 806);
-    			attr_dev(svg, "width", "100%");
-    			attr_dev(svg, "height", "100%");
-    			attr_dev(svg, "viewBox", "-2 -2 50 50");
-    			attr_dev(svg, "focusable", "false");
-    			attr_dev(svg, "role", "presentation");
-    			attr_dev(svg, "class", "svelte-1vajfx3");
-    			add_location(svg, file$f, 23, 4, 707);
-    			attr_dev(div, "class", "multiSelectItem_clear svelte-1vajfx3");
-    			add_location(div, file$f, 22, 2, 623);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-    			append_dev(div, svg);
-    			append_dev(svg, path);
-
-    			if (!mounted) {
-    				dispose = listen_dev(div, "click", click_handler, false, false, false);
-    				mounted = true;
-    			}
-    		},
-    		p: function update(new_ctx, dirty) {
-    			ctx = new_ctx;
+    			if (dirty[0] & /*selectedItemObj, labelField, placeholder*/ 16424 && t_value !== (t_value = (/*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]] || /*placeholder*/ ctx[5]) + "")) set_data_dev(t, t_value);
     		},
     		d: function destroy(detaching) {
     			if (detaching) detach_dev(div);
-    			mounted = false;
-    			dispose();
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block$5.name,
-    		type: "if",
-    		source: "(22:2) {#if !isDisabled}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (17:0) {#each selectedValue as value, i}
-    function create_each_block$3(ctx) {
-    	let div1;
-    	let div0;
-    	let raw_value = /*getSelectionLabel*/ ctx[3](/*value*/ ctx[7]) + "";
-    	let t0;
-    	let t1;
-    	let div1_class_value;
-    	let if_block = !/*isDisabled*/ ctx[2] && create_if_block$5(ctx);
-
-    	const block = {
-    		c: function create() {
-    			div1 = element("div");
-    			div0 = element("div");
-    			t0 = space();
-    			if (if_block) if_block.c();
-    			t1 = space();
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div1 = claim_element(nodes, "DIV", { class: true });
-    			var div1_nodes = children(div1);
-    			div0 = claim_element(div1_nodes, "DIV", { class: true });
-    			var div0_nodes = children(div0);
-    			div0_nodes.forEach(detach_dev);
-    			t0 = claim_space(div1_nodes);
-    			if (if_block) if_block.l(div1_nodes);
-    			t1 = claim_space(div1_nodes);
-    			div1_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div0, "class", "multiSelectItem_label svelte-1vajfx3");
-    			add_location(div0, file$f, 18, 2, 519);
-
-    			attr_dev(div1, "class", div1_class_value = "multiSelectItem " + (/*activeSelectedValue*/ ctx[1] === /*i*/ ctx[9]
-    			? "active"
-    			: "") + " " + (/*isDisabled*/ ctx[2] ? "disabled" : "") + " svelte-1vajfx3");
-
-    			add_location(div1, file$f, 17, 0, 412);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div1, anchor);
-    			append_dev(div1, div0);
-    			div0.innerHTML = raw_value;
-    			append_dev(div1, t0);
-    			if (if_block) if_block.m(div1, null);
-    			append_dev(div1, t1);
-    		},
-    		p: function update(ctx, dirty) {
-    			if (dirty & /*getSelectionLabel, selectedValue*/ 9 && raw_value !== (raw_value = /*getSelectionLabel*/ ctx[3](/*value*/ ctx[7]) + "")) div0.innerHTML = raw_value;
-    			if (!/*isDisabled*/ ctx[2]) {
-    				if (if_block) {
-    					if_block.p(ctx, dirty);
-    				} else {
-    					if_block = create_if_block$5(ctx);
-    					if_block.c();
-    					if_block.m(div1, t1);
-    				}
-    			} else if (if_block) {
-    				if_block.d(1);
-    				if_block = null;
-    			}
-
-    			if (dirty & /*activeSelectedValue, isDisabled*/ 6 && div1_class_value !== (div1_class_value = "multiSelectItem " + (/*activeSelectedValue*/ ctx[1] === /*i*/ ctx[9]
-    			? "active"
-    			: "") + " " + (/*isDisabled*/ ctx[2] ? "disabled" : "") + " svelte-1vajfx3")) {
-    				attr_dev(div1, "class", div1_class_value);
-    			}
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div1);
-    			if (if_block) if_block.d();
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_each_block$3.name,
-    		type: "each",
-    		source: "(17:0) {#each selectedValue as value, i}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    function create_fragment$j(ctx) {
-    	let each_1_anchor;
-    	let each_value = /*selectedValue*/ ctx[0];
-    	validate_each_argument(each_value);
-    	let each_blocks = [];
-
-    	for (let i = 0; i < each_value.length; i += 1) {
-    		each_blocks[i] = create_each_block$3(get_each_context$3(ctx, each_value, i));
-    	}
-
-    	const block = {
-    		c: function create() {
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				each_blocks[i].c();
-    			}
-
-    			each_1_anchor = empty();
-    		},
-    		l: function claim(nodes) {
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				each_blocks[i].l(nodes);
-    			}
-
-    			each_1_anchor = empty();
-    		},
-    		m: function mount(target, anchor) {
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				each_blocks[i].m(target, anchor);
-    			}
-
-    			insert_dev(target, each_1_anchor, anchor);
-    		},
-    		p: function update(ctx, [dirty]) {
-    			if (dirty & /*activeSelectedValue, isDisabled, handleClear, getSelectionLabel, selectedValue*/ 31) {
-    				each_value = /*selectedValue*/ ctx[0];
-    				validate_each_argument(each_value);
-    				let i;
-
-    				for (i = 0; i < each_value.length; i += 1) {
-    					const child_ctx = get_each_context$3(ctx, each_value, i);
-
-    					if (each_blocks[i]) {
-    						each_blocks[i].p(child_ctx, dirty);
-    					} else {
-    						each_blocks[i] = create_each_block$3(child_ctx);
-    						each_blocks[i].c();
-    						each_blocks[i].m(each_1_anchor.parentNode, each_1_anchor);
-    					}
-    				}
-
-    				for (; i < each_blocks.length; i += 1) {
-    					each_blocks[i].d(1);
-    				}
-
-    				each_blocks.length = each_value.length;
-    			}
-    		},
-    		i: noop,
-    		o: noop,
-    		d: function destroy(detaching) {
-    			destroy_each(each_blocks, detaching);
-    			if (detaching) detach_dev(each_1_anchor);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_fragment$j.name,
-    		type: "component",
-    		source: "",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    function instance$j($$self, $$props, $$invalidate) {
-    	const dispatch = createEventDispatcher();
-    	let { selectedValue = [] } = $$props;
-    	let { activeSelectedValue = undefined } = $$props;
-    	let { isDisabled = false } = $$props;
-    	let { getSelectionLabel = undefined } = $$props;
-
-    	function handleClear(i, event) {
-    		event.stopPropagation();
-    		dispatch("multiItemClear", { i });
-    	}
-
-    	const writable_props = ["selectedValue", "activeSelectedValue", "isDisabled", "getSelectionLabel"];
-
-    	Object.keys($$props).forEach(key => {
-    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<MultiSelection> was created with unknown prop '${key}'`);
-    	});
-
-    	let { $$slots = {}, $$scope } = $$props;
-    	validate_slots("MultiSelection", $$slots, []);
-    	const click_handler = (i, event) => handleClear(i, event);
-
-    	$$self.$set = $$props => {
-    		if ("selectedValue" in $$props) $$invalidate(0, selectedValue = $$props.selectedValue);
-    		if ("activeSelectedValue" in $$props) $$invalidate(1, activeSelectedValue = $$props.activeSelectedValue);
-    		if ("isDisabled" in $$props) $$invalidate(2, isDisabled = $$props.isDisabled);
-    		if ("getSelectionLabel" in $$props) $$invalidate(3, getSelectionLabel = $$props.getSelectionLabel);
-    	};
-
-    	$$self.$capture_state = () => ({
-    		createEventDispatcher,
-    		dispatch,
-    		selectedValue,
-    		activeSelectedValue,
-    		isDisabled,
-    		getSelectionLabel,
-    		handleClear
-    	});
-
-    	$$self.$inject_state = $$props => {
-    		if ("selectedValue" in $$props) $$invalidate(0, selectedValue = $$props.selectedValue);
-    		if ("activeSelectedValue" in $$props) $$invalidate(1, activeSelectedValue = $$props.activeSelectedValue);
-    		if ("isDisabled" in $$props) $$invalidate(2, isDisabled = $$props.isDisabled);
-    		if ("getSelectionLabel" in $$props) $$invalidate(3, getSelectionLabel = $$props.getSelectionLabel);
-    	};
-
-    	if ($$props && "$$inject" in $$props) {
-    		$$self.$inject_state($$props.$$inject);
-    	}
-
-    	return [
-    		selectedValue,
-    		activeSelectedValue,
-    		isDisabled,
-    		getSelectionLabel,
-    		handleClear,
-    		dispatch,
-    		click_handler
-    	];
-    }
-
-    class MultiSelection extends SvelteComponentDev {
-    	constructor(options) {
-    		super(options);
-
-    		init(this, options, instance$j, create_fragment$j, safe_not_equal, {
-    			selectedValue: 0,
-    			activeSelectedValue: 1,
-    			isDisabled: 2,
-    			getSelectionLabel: 3
-    		});
-
-    		dispatch_dev("SvelteRegisterComponent", {
-    			component: this,
-    			tagName: "MultiSelection",
-    			options,
-    			id: create_fragment$j.name
-    		});
-    	}
-
-    	get selectedValue() {
-    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set selectedValue(value) {
-    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get activeSelectedValue() {
-    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set activeSelectedValue(value) {
-    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isDisabled() {
-    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isDisabled(value) {
-    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get getSelectionLabel() {
-    		throw new Error("<MultiSelection>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set getSelectionLabel(value) {
-    		throw new Error("<MultiSelection>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-    }
-
-    function isOutOfViewport(elem) {
-      const bounding = elem.getBoundingClientRect();
-      const out = {};
-
-      out.top = bounding.top < 0;
-      out.left = bounding.left < 0;
-      out.bottom = bounding.bottom > (window.innerHeight || document.documentElement.clientHeight);
-      out.right = bounding.right > (window.innerWidth || document.documentElement.clientWidth);
-      out.any = out.top || out.left || out.bottom || out.right;
-
-      return out;
-    }
-
-    function debounce$1(func, wait, immediate) {
-      let timeout;
-
-      return function executedFunction() {
-        let context = this;
-        let args = arguments;
-    	    
-        let later = function() {
-          timeout = null;
-          if (!immediate) func.apply(context, args);
-        };
-
-        let callNow = immediate && !timeout;
-    	
-        clearTimeout(timeout);
-
-        timeout = setTimeout(later, wait);
-    	
-        if (callNow) func.apply(context, args);
-      };
-    }
-
-    /* node_modules\svelte-select\src\Select.svelte generated by Svelte v3.23.0 */
-
-    const { Object: Object_1$2 } = globals;
-    const file$g = "node_modules\\svelte-select\\src\\Select.svelte";
-
-    // (794:2) {#if Icon}
-    function create_if_block_6(ctx) {
-    	let switch_instance_anchor;
-    	let current;
-    	var switch_value = /*Icon*/ ctx[16];
-
-    	function switch_props(ctx) {
-    		return { $$inline: true };
-    	}
-
-    	if (switch_value) {
-    		var switch_instance = new switch_value(switch_props());
-    	}
-
-    	const block = {
-    		c: function create() {
-    			if (switch_instance) create_component(switch_instance.$$.fragment);
-    			switch_instance_anchor = empty();
-    		},
-    		l: function claim(nodes) {
-    			if (switch_instance) claim_component(switch_instance.$$.fragment, nodes);
-    			switch_instance_anchor = empty();
-    		},
-    		m: function mount(target, anchor) {
-    			if (switch_instance) {
-    				mount_component(switch_instance, target, anchor);
-    			}
-
-    			insert_dev(target, switch_instance_anchor, anchor);
-    			current = true;
-    		},
-    		p: function update(ctx, dirty) {
-    			if (switch_value !== (switch_value = /*Icon*/ ctx[16])) {
-    				if (switch_instance) {
-    					group_outros();
-    					const old_component = switch_instance;
-
-    					transition_out(old_component.$$.fragment, 1, 0, () => {
-    						destroy_component(old_component, 1);
-    					});
-
-    					check_outros();
-    				}
-
-    				if (switch_value) {
-    					switch_instance = new switch_value(switch_props());
-    					create_component(switch_instance.$$.fragment);
-    					transition_in(switch_instance.$$.fragment, 1);
-    					mount_component(switch_instance, switch_instance_anchor.parentNode, switch_instance_anchor);
-    				} else {
-    					switch_instance = null;
-    				}
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(switch_instance_anchor);
-    			if (switch_instance) destroy_component(switch_instance, detaching);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block_6.name,
-    		type: "if",
-    		source: "(794:2) {#if Icon}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (798:2) {#if isMulti && selectedValue && selectedValue.length > 0}
-    function create_if_block_5$1(ctx) {
-    	let switch_instance_anchor;
-    	let current;
-    	var switch_value = /*MultiSelection*/ ctx[7];
-
-    	function switch_props(ctx) {
-    		return {
-    			props: {
-    				selectedValue: /*selectedValue*/ ctx[2],
-    				getSelectionLabel: /*getSelectionLabel*/ ctx[12],
-    				activeSelectedValue: /*activeSelectedValue*/ ctx[19],
-    				isDisabled: /*isDisabled*/ ctx[9]
-    			},
-    			$$inline: true
-    		};
-    	}
-
-    	if (switch_value) {
-    		var switch_instance = new switch_value(switch_props(ctx));
-    		switch_instance.$on("multiItemClear", /*handleMultiItemClear*/ ctx[23]);
-    		switch_instance.$on("focus", /*handleFocus*/ ctx[26]);
-    	}
-
-    	const block = {
-    		c: function create() {
-    			if (switch_instance) create_component(switch_instance.$$.fragment);
-    			switch_instance_anchor = empty();
-    		},
-    		l: function claim(nodes) {
-    			if (switch_instance) claim_component(switch_instance.$$.fragment, nodes);
-    			switch_instance_anchor = empty();
-    		},
-    		m: function mount(target, anchor) {
-    			if (switch_instance) {
-    				mount_component(switch_instance, target, anchor);
-    			}
-
-    			insert_dev(target, switch_instance_anchor, anchor);
-    			current = true;
-    		},
-    		p: function update(ctx, dirty) {
-    			const switch_instance_changes = {};
-    			if (dirty[0] & /*selectedValue*/ 4) switch_instance_changes.selectedValue = /*selectedValue*/ ctx[2];
-    			if (dirty[0] & /*getSelectionLabel*/ 4096) switch_instance_changes.getSelectionLabel = /*getSelectionLabel*/ ctx[12];
-    			if (dirty[0] & /*activeSelectedValue*/ 524288) switch_instance_changes.activeSelectedValue = /*activeSelectedValue*/ ctx[19];
-    			if (dirty[0] & /*isDisabled*/ 512) switch_instance_changes.isDisabled = /*isDisabled*/ ctx[9];
-
-    			if (switch_value !== (switch_value = /*MultiSelection*/ ctx[7])) {
-    				if (switch_instance) {
-    					group_outros();
-    					const old_component = switch_instance;
-
-    					transition_out(old_component.$$.fragment, 1, 0, () => {
-    						destroy_component(old_component, 1);
-    					});
-
-    					check_outros();
-    				}
-
-    				if (switch_value) {
-    					switch_instance = new switch_value(switch_props(ctx));
-    					switch_instance.$on("multiItemClear", /*handleMultiItemClear*/ ctx[23]);
-    					switch_instance.$on("focus", /*handleFocus*/ ctx[26]);
-    					create_component(switch_instance.$$.fragment);
-    					transition_in(switch_instance.$$.fragment, 1);
-    					mount_component(switch_instance, switch_instance_anchor.parentNode, switch_instance_anchor);
-    				} else {
-    					switch_instance = null;
-    				}
-    			} else if (switch_value) {
-    				switch_instance.$set(switch_instance_changes);
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(switch_instance_anchor);
-    			if (switch_instance) destroy_component(switch_instance, detaching);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block_5$1.name,
-    		type: "if",
-    		source: "(798:2) {#if isMulti && selectedValue && selectedValue.length > 0}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (818:2) {:else}
-    function create_else_block$3(ctx) {
-    	let input_1;
-    	let mounted;
-    	let dispose;
-
-    	let input_1_levels = [
-    		/*_inputAttributes*/ ctx[20],
-    		{ placeholder: /*placeholderText*/ ctx[22] },
-    		{ style: /*inputStyles*/ ctx[14] }
-    	];
-
-    	let input_1_data = {};
-
-    	for (let i = 0; i < input_1_levels.length; i += 1) {
-    		input_1_data = assign(input_1_data, input_1_levels[i]);
-    	}
-
-    	const block = {
-    		c: function create() {
-    			input_1 = element("input");
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			input_1 = claim_element(nodes, "INPUT", { placeholder: true, style: true });
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			set_attributes(input_1, input_1_data);
-    			toggle_class(input_1, "svelte-1e2xy8f", true);
-    			add_location(input_1, file$g, 818, 4, 26406);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, input_1, anchor);
-    			/*input_1_binding_1*/ ctx[74](input_1);
-    			set_input_value(input_1, /*filterText*/ ctx[3]);
-
-    			if (!mounted) {
-    				dispose = [
-    					listen_dev(input_1, "focus", /*handleFocus*/ ctx[26], false, false, false),
-    					listen_dev(input_1, "input", /*input_1_input_handler_1*/ ctx[75])
-    				];
-
-    				mounted = true;
-    			}
-    		},
-    		p: function update(ctx, dirty) {
-    			set_attributes(input_1, input_1_data = get_spread_update(input_1_levels, [
-    				dirty[0] & /*_inputAttributes*/ 1048576 && /*_inputAttributes*/ ctx[20],
-    				dirty[0] & /*placeholderText*/ 4194304 && { placeholder: /*placeholderText*/ ctx[22] },
-    				dirty[0] & /*inputStyles*/ 16384 && { style: /*inputStyles*/ ctx[14] }
-    			]));
-
-    			if (dirty[0] & /*filterText*/ 8 && input_1.value !== /*filterText*/ ctx[3]) {
-    				set_input_value(input_1, /*filterText*/ ctx[3]);
-    			}
-
-    			toggle_class(input_1, "svelte-1e2xy8f", true);
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(input_1);
-    			/*input_1_binding_1*/ ctx[74](null);
-    			mounted = false;
-    			run_all(dispose);
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_else_block$3.name,
-    		type: "else",
-    		source: "(818:2) {:else}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (809:2) {#if isDisabled}
-    function create_if_block_4$1(ctx) {
-    	let input_1;
-    	let mounted;
-    	let dispose;
-
-    	let input_1_levels = [
-    		/*_inputAttributes*/ ctx[20],
-    		{ placeholder: /*placeholderText*/ ctx[22] },
-    		{ style: /*inputStyles*/ ctx[14] },
-    		{ disabled: true }
-    	];
-
-    	let input_1_data = {};
-
-    	for (let i = 0; i < input_1_levels.length; i += 1) {
-    		input_1_data = assign(input_1_data, input_1_levels[i]);
-    	}
-
-    	const block = {
-    		c: function create() {
-    			input_1 = element("input");
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			input_1 = claim_element(nodes, "INPUT", {
-    				placeholder: true,
-    				style: true,
-    				disabled: true
-    			});
-
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			set_attributes(input_1, input_1_data);
-    			toggle_class(input_1, "svelte-1e2xy8f", true);
-    			add_location(input_1, file$g, 809, 4, 26194);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, input_1, anchor);
-    			/*input_1_binding*/ ctx[72](input_1);
-    			set_input_value(input_1, /*filterText*/ ctx[3]);
-
-    			if (!mounted) {
-    				dispose = [
-    					listen_dev(input_1, "focus", /*handleFocus*/ ctx[26], false, false, false),
-    					listen_dev(input_1, "input", /*input_1_input_handler*/ ctx[73])
-    				];
-
-    				mounted = true;
-    			}
-    		},
-    		p: function update(ctx, dirty) {
-    			set_attributes(input_1, input_1_data = get_spread_update(input_1_levels, [
-    				dirty[0] & /*_inputAttributes*/ 1048576 && /*_inputAttributes*/ ctx[20],
-    				dirty[0] & /*placeholderText*/ 4194304 && { placeholder: /*placeholderText*/ ctx[22] },
-    				dirty[0] & /*inputStyles*/ 16384 && { style: /*inputStyles*/ ctx[14] },
-    				{ disabled: true }
-    			]));
-
-    			if (dirty[0] & /*filterText*/ 8 && input_1.value !== /*filterText*/ ctx[3]) {
-    				set_input_value(input_1, /*filterText*/ ctx[3]);
-    			}
-
-    			toggle_class(input_1, "svelte-1e2xy8f", true);
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(input_1);
-    			/*input_1_binding*/ ctx[72](null);
-    			mounted = false;
-    			run_all(dispose);
     		}
     	};
 
@@ -14352,184 +13823,46 @@
     		block,
     		id: create_if_block_4$1.name,
     		type: "if",
-    		source: "(809:2) {#if isDisabled}",
+    		source: "(196:4) {#if !search && !listIsOpen && selectedItemObj && selectedItemObj[labelField]}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (828:2) {#if !isMulti && showSelectedItem}
-    function create_if_block_3$2(ctx) {
+    // (203:4) {#if selectedItemObj && selectedItemObj[labelField]}
+    function create_if_block_3$1(ctx) {
     	let div;
-    	let current;
-    	let mounted;
-    	let dispose;
-    	var switch_value = /*Selection*/ ctx[6];
-
-    	function switch_props(ctx) {
-    		return {
-    			props: {
-    				item: /*selectedValue*/ ctx[2],
-    				getSelectionLabel: /*getSelectionLabel*/ ctx[12]
-    			},
-    			$$inline: true
-    		};
-    	}
-
-    	if (switch_value) {
-    		var switch_instance = new switch_value(switch_props(ctx));
-    	}
-
-    	const block = {
-    		c: function create() {
-    			div = element("div");
-    			if (switch_instance) create_component(switch_instance.$$.fragment);
-    			this.h();
-    		},
-    		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			if (switch_instance) claim_component(switch_instance.$$.fragment, div_nodes);
-    			div_nodes.forEach(detach_dev);
-    			this.h();
-    		},
-    		h: function hydrate() {
-    			attr_dev(div, "class", "selectedItem svelte-1e2xy8f");
-    			add_location(div, file$g, 828, 4, 26639);
-    		},
-    		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-
-    			if (switch_instance) {
-    				mount_component(switch_instance, div, null);
-    			}
-
-    			current = true;
-
-    			if (!mounted) {
-    				dispose = listen_dev(div, "focus", /*handleFocus*/ ctx[26], false, false, false);
-    				mounted = true;
-    			}
-    		},
-    		p: function update(ctx, dirty) {
-    			const switch_instance_changes = {};
-    			if (dirty[0] & /*selectedValue*/ 4) switch_instance_changes.item = /*selectedValue*/ ctx[2];
-    			if (dirty[0] & /*getSelectionLabel*/ 4096) switch_instance_changes.getSelectionLabel = /*getSelectionLabel*/ ctx[12];
-
-    			if (switch_value !== (switch_value = /*Selection*/ ctx[6])) {
-    				if (switch_instance) {
-    					group_outros();
-    					const old_component = switch_instance;
-
-    					transition_out(old_component.$$.fragment, 1, 0, () => {
-    						destroy_component(old_component, 1);
-    					});
-
-    					check_outros();
-    				}
-
-    				if (switch_value) {
-    					switch_instance = new switch_value(switch_props(ctx));
-    					create_component(switch_instance.$$.fragment);
-    					transition_in(switch_instance.$$.fragment, 1);
-    					mount_component(switch_instance, div, null);
-    				} else {
-    					switch_instance = null;
-    				}
-    			} else if (switch_value) {
-    				switch_instance.$set(switch_instance_changes);
-    			}
-    		},
-    		i: function intro(local) {
-    			if (current) return;
-    			if (switch_instance) transition_in(switch_instance.$$.fragment, local);
-    			current = true;
-    		},
-    		o: function outro(local) {
-    			if (switch_instance) transition_out(switch_instance.$$.fragment, local);
-    			current = false;
-    		},
-    		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
-    			if (switch_instance) destroy_component(switch_instance);
-    			mounted = false;
-    			dispose();
-    		}
-    	};
-
-    	dispatch_dev("SvelteRegisterBlock", {
-    		block,
-    		id: create_if_block_3$2.name,
-    		type: "if",
-    		source: "(828:2) {#if !isMulti && showSelectedItem}",
-    		ctx
-    	});
-
-    	return block;
-    }
-
-    // (837:2) {#if showSelectedItem && isClearable && !isDisabled && !isWaiting}
-    function create_if_block_2$2(ctx) {
-    	let div;
-    	let svg;
-    	let path;
+    	let i;
     	let mounted;
     	let dispose;
 
     	const block = {
     		c: function create() {
     			div = element("div");
-    			svg = svg_element("svg");
-    			path = svg_element("path");
+    			i = element("i");
     			this.h();
     		},
     		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
-
-    			svg = claim_element(
-    				div_nodes,
-    				"svg",
-    				{
-    					width: true,
-    					height: true,
-    					viewBox: true,
-    					focusable: true,
-    					role: true,
-    					class: true
-    				},
-    				1
-    			);
-
-    			var svg_nodes = children(svg);
-    			path = claim_element(svg_nodes, "path", { fill: true, d: true }, 1);
-    			children(path).forEach(detach_dev);
-    			svg_nodes.forEach(detach_dev);
+    			i = claim_element(div_nodes, "I", { class: true });
+    			children(i).forEach(detach_dev);
     			div_nodes.forEach(detach_dev);
     			this.h();
     		},
     		h: function hydrate() {
-    			attr_dev(path, "fill", "currentColor");
-    			attr_dev(path, "d", "M34.923,37.251L24,26.328L13.077,37.251L9.436,33.61l10.923-10.923L9.436,11.765l3.641-3.641L24,19.047L34.923,8.124\n          l3.641,3.641L27.641,22.688L38.564,33.61L34.923,37.251z");
-    			add_location(path, file$g, 844, 8, 27102);
-    			attr_dev(svg, "width", "100%");
-    			attr_dev(svg, "height", "100%");
-    			attr_dev(svg, "viewBox", "-2 -2 50 50");
-    			attr_dev(svg, "focusable", "false");
-    			attr_dev(svg, "role", "presentation");
-    			attr_dev(svg, "class", "svelte-1e2xy8f");
-    			add_location(svg, file$g, 838, 6, 26961);
-    			attr_dev(div, "class", "clearSelect svelte-1e2xy8f");
-    			add_location(div, file$g, 837, 4, 26891);
+    			attr_dev(i, "class", "fas fa-times");
+    			add_location(i, file$c, 209, 8, 6498);
+    			attr_dev(div, "class", "form-control mb-0 close-icon svelte-1m88jn");
+    			add_location(div, file$c, 203, 6, 6336);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
-    			append_dev(div, svg);
-    			append_dev(svg, path);
+    			append_dev(div, i);
 
     			if (!mounted) {
-    				dispose = listen_dev(div, "click", prevent_default(/*handleClear*/ ctx[18]), false, true, false);
+    				dispose = listen_dev(div, "click", /*click_handler*/ ctx[35], false, false, false);
     				mounted = true;
     			}
     		},
@@ -14543,331 +13876,524 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_2$2.name,
+    		id: create_if_block_3$1.name,
     		type: "if",
-    		source: "(837:2) {#if showSelectedItem && isClearable && !isDisabled && !isWaiting}",
+    		source: "(203:4) {#if selectedItemObj && selectedItemObj[labelField]}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (853:2) {#if showChevron && !selectedValue || (!isSearchable && !isDisabled && !isWaiting && ((showSelectedItem && !isClearable) || !showSelectedItem))}
-    function create_if_block_1$3(ctx) {
+    // (215:4) {#if !listIsOpen && !(selectedItemObj && selectedItemObj[labelField])}
+    function create_if_block_2$1(ctx) {
     	let div;
-    	let svg;
-    	let path;
+    	let i;
+    	let mounted;
+    	let dispose;
 
     	const block = {
     		c: function create() {
     			div = element("div");
-    			svg = svg_element("svg");
-    			path = svg_element("path");
+    			i = element("i");
     			this.h();
     		},
     		l: function claim(nodes) {
     			div = claim_element(nodes, "DIV", { class: true });
     			var div_nodes = children(div);
-
-    			svg = claim_element(
-    				div_nodes,
-    				"svg",
-    				{
-    					width: true,
-    					height: true,
-    					viewBox: true,
-    					focusable: true,
-    					class: true
-    				},
-    				1
-    			);
-
-    			var svg_nodes = children(svg);
-    			path = claim_element(svg_nodes, "path", { d: true }, 1);
-    			children(path).forEach(detach_dev);
-    			svg_nodes.forEach(detach_dev);
+    			i = claim_element(div_nodes, "I", { class: true });
+    			children(i).forEach(detach_dev);
     			div_nodes.forEach(detach_dev);
     			this.h();
     		},
     		h: function hydrate() {
-    			attr_dev(path, "d", "M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747\n          3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0\n          1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502\n          0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0\n          0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z");
-    			add_location(path, file$g, 860, 8, 27686);
-    			attr_dev(svg, "width", "100%");
-    			attr_dev(svg, "height", "100%");
-    			attr_dev(svg, "viewBox", "0 0 20 20");
-    			attr_dev(svg, "focusable", "false");
-    			attr_dev(svg, "class", "css-19bqh2r svelte-1e2xy8f");
-    			add_location(svg, file$g, 854, 6, 27547);
-    			attr_dev(div, "class", "indicator svelte-1e2xy8f");
-    			add_location(div, file$g, 853, 4, 27517);
+    			attr_dev(i, "class", "fas fa-angle-down");
+    			add_location(i, file$c, 216, 8, 6748);
+    			attr_dev(div, "class", "form-control mb-0 close-icon svelte-1m88jn");
+    			add_location(div, file$c, 215, 6, 6674);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
-    			append_dev(div, svg);
-    			append_dev(svg, path);
+    			append_dev(div, i);
+
+    			if (!mounted) {
+    				dispose = listen_dev(div, "click", /*openList*/ ctx[18], false, false, false);
+    				mounted = true;
+    			}
     		},
+    		p: noop,
     		d: function destroy(detaching) {
     			if (detaching) detach_dev(div);
+    			mounted = false;
+    			dispose();
     		}
     	};
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_1$3.name,
+    		id: create_if_block_2$1.name,
     		type: "if",
-    		source: "(853:2) {#if showChevron && !selectedValue || (!isSearchable && !isDisabled && !isWaiting && ((showSelectedItem && !isClearable) || !showSelectedItem))}",
+    		source: "(215:4) {#if !listIsOpen && !(selectedItemObj && selectedItemObj[labelField])}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (871:2) {#if isWaiting}
-    function create_if_block$6(ctx) {
-    	let div;
-    	let svg;
-    	let circle;
+    // (221:4) {#if listIsOpen}
+    function create_if_block$4(ctx) {
+    	let ul;
+    	let t;
+    	let current;
+    	let if_block = (!/*items*/ ctx[2] || !/*items*/ ctx[2].length) && create_if_block_1$2(ctx);
+
+    	const virtuallist = new VirtualList({
+    			props: {
+    				items: /*filteredItems*/ ctx[12],
+    				itemHeight: /*itemHeight*/ ctx[8],
+    				$$slots: {
+    					default: [
+    						create_default_slot$5,
+    						({ item }) => ({ 41: item }),
+    						({ item }) => [0, item ? 1024 : 0]
+    					]
+    				},
+    				$$scope: { ctx }
+    			},
+    			$$inline: true
+    		});
 
     	const block = {
     		c: function create() {
-    			div = element("div");
-    			svg = svg_element("svg");
-    			circle = svg_element("circle");
+    			ul = element("ul");
+    			if (if_block) if_block.c();
+    			t = space();
+    			create_component(virtuallist.$$.fragment);
     			this.h();
     		},
     		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true });
-    			var div_nodes = children(div);
-    			svg = claim_element(div_nodes, "svg", { class: true, viewBox: true }, 1);
-    			var svg_nodes = children(svg);
-
-    			circle = claim_element(
-    				svg_nodes,
-    				"circle",
-    				{
-    					class: true,
-    					cx: true,
-    					cy: true,
-    					r: true,
-    					fill: true,
-    					stroke: true,
-    					"stroke-width": true,
-    					"stroke-miterlimit": true
-    				},
-    				1
-    			);
-
-    			children(circle).forEach(detach_dev);
-    			svg_nodes.forEach(detach_dev);
-    			div_nodes.forEach(detach_dev);
+    			ul = claim_element(nodes, "UL", { class: true, style: true, tabindex: true });
+    			var ul_nodes = children(ul);
+    			if (if_block) if_block.l(ul_nodes);
+    			t = claim_space(ul_nodes);
+    			claim_component(virtuallist.$$.fragment, ul_nodes);
+    			ul_nodes.forEach(detach_dev);
     			this.h();
     		},
     		h: function hydrate() {
-    			attr_dev(circle, "class", "spinner_path svelte-1e2xy8f");
-    			attr_dev(circle, "cx", "50");
-    			attr_dev(circle, "cy", "50");
-    			attr_dev(circle, "r", "20");
-    			attr_dev(circle, "fill", "none");
-    			attr_dev(circle, "stroke", "currentColor");
-    			attr_dev(circle, "stroke-width", "5");
-    			attr_dev(circle, "stroke-miterlimit", "10");
-    			add_location(circle, file$g, 873, 8, 28167);
-    			attr_dev(svg, "class", "spinner_icon svelte-1e2xy8f");
-    			attr_dev(svg, "viewBox", "25 25 50 50");
-    			add_location(svg, file$g, 872, 6, 28110);
-    			attr_dev(div, "class", "spinner svelte-1e2xy8f");
-    			add_location(div, file$g, 871, 4, 28082);
+    			attr_dev(ul, "class", "absolute text-gray-700 py-1 border border-black-900 rounded\r\n        search-list svelte-1m88jn");
+    			set_style(ul, "height", /*height*/ ctx[6]);
+    			attr_dev(ul, "tabindex", "-1");
+    			add_location(ul, file$c, 221, 6, 6838);
     		},
     		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-    			append_dev(div, svg);
-    			append_dev(svg, circle);
+    			insert_dev(target, ul, anchor);
+    			if (if_block) if_block.m(ul, null);
+    			append_dev(ul, t);
+    			mount_component(virtuallist, ul, null);
+    			/*ul_binding*/ ctx[38](ul);
+    			current = true;
+    		},
+    		p: function update(ctx, dirty) {
+    			if (!/*items*/ ctx[2] || !/*items*/ ctx[2].length) {
+    				if (if_block) ; else {
+    					if_block = create_if_block_1$2(ctx);
+    					if_block.c();
+    					if_block.m(ul, t);
+    				}
+    			} else if (if_block) {
+    				if_block.d(1);
+    				if_block = null;
+    			}
+
+    			const virtuallist_changes = {};
+    			if (dirty[0] & /*filteredItems*/ 4096) virtuallist_changes.items = /*filteredItems*/ ctx[12];
+    			if (dirty[0] & /*itemHeight*/ 256) virtuallist_changes.itemHeight = /*itemHeight*/ ctx[8];
+
+    			if (dirty[0] & /*selectedItemObj, valueField, highlightedItemObj, labelField*/ 24600 | dirty[1] & /*$$scope, item*/ 1536) {
+    				virtuallist_changes.$$scope = { dirty, ctx };
+    			}
+
+    			virtuallist.$set(virtuallist_changes);
+
+    			if (!current || dirty[0] & /*height*/ 64) {
+    				set_style(ul, "height", /*height*/ ctx[6]);
+    			}
+    		},
+    		i: function intro(local) {
+    			if (current) return;
+    			transition_in(virtuallist.$$.fragment, local);
+    			current = true;
+    		},
+    		o: function outro(local) {
+    			transition_out(virtuallist.$$.fragment, local);
+    			current = false;
     		},
     		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
+    			if (detaching) detach_dev(ul);
+    			if (if_block) if_block.d();
+    			destroy_component(virtuallist);
+    			/*ul_binding*/ ctx[38](null);
     		}
     	};
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block$6.name,
+    		id: create_if_block$4.name,
     		type: "if",
-    		source: "(871:2) {#if isWaiting}",
+    		source: "(221:4) {#if listIsOpen}",
     		ctx
     	});
 
     	return block;
     }
 
-    function create_fragment$k(ctx) {
-    	let div;
-    	let t0;
-    	let t1;
-    	let t2;
-    	let t3;
-    	let t4;
-    	let t5;
-    	let div_class_value;
+    // (228:8) {#if !items || !items.length}
+    function create_if_block_1$2(ctx) {
+    	let i;
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			i = element("i");
+    			t = text("No matches found");
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			i = claim_element(nodes, "I", {});
+    			var i_nodes = children(i);
+    			t = claim_text(i_nodes, "No matches found");
+    			i_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			add_location(i, file$c, 228, 10, 7080);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, i, anchor);
+    			append_dev(i, t);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(i);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_if_block_1$2.name,
+    		type: "if",
+    		source: "(228:8) {#if !items || !items.length}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (241:32) {item[labelField]}
+    function fallback_block$1(ctx) {
+    	let t_value = /*item*/ ctx[41][/*labelField*/ ctx[3]] + "";
+    	let t;
+
+    	const block = {
+    		c: function create() {
+    			t = text(t_value);
+    		},
+    		l: function claim(nodes) {
+    			t = claim_text(nodes, t_value);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, t, anchor);
+    		},
+    		p: function update(ctx, dirty) {
+    			if (dirty[0] & /*labelField*/ 8 | dirty[1] & /*item*/ 1024 && t_value !== (t_value = /*item*/ ctx[41][/*labelField*/ ctx[3]] + "")) set_data_dev(t, t_value);
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(t);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: fallback_block$1.name,
+    		type: "fallback",
+    		source: "(241:32) {item[labelField]}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (232:8) <VirtualList items="{filteredItems}" let:item {itemHeight}>
+    function create_default_slot$5(ctx) {
+    	let li;
     	let current;
     	let mounted;
     	let dispose;
-    	let if_block0 = /*Icon*/ ctx[16] && create_if_block_6(ctx);
-    	let if_block1 = /*isMulti*/ ctx[8] && /*selectedValue*/ ctx[2] && /*selectedValue*/ ctx[2].length > 0 && create_if_block_5$1(ctx);
+    	const default_slot_template = /*$$slots*/ ctx[31].default;
+    	const default_slot = create_slot(default_slot_template, ctx, /*$$scope*/ ctx[40], get_default_slot_context$2);
+    	const default_slot_or_fallback = default_slot || fallback_block$1(ctx);
 
-    	function select_block_type(ctx, dirty) {
-    		if (/*isDisabled*/ ctx[9]) return create_if_block_4$1;
-    		return create_else_block$3;
+    	function click_handler_1(...args) {
+    		return /*click_handler_1*/ ctx[36](/*item*/ ctx[41], ...args);
     	}
 
-    	let current_block_type = select_block_type(ctx);
-    	let if_block2 = current_block_type(ctx);
-    	let if_block3 = !/*isMulti*/ ctx[8] && /*showSelectedItem*/ ctx[21] && create_if_block_3$2(ctx);
-    	let if_block4 = /*showSelectedItem*/ ctx[21] && /*isClearable*/ ctx[15] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && create_if_block_2$2(ctx);
-    	let if_block5 = (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) && create_if_block_1$3(ctx);
-    	let if_block6 = /*isWaiting*/ ctx[4] && create_if_block$6(ctx);
+    	function mouseover_handler(...args) {
+    		return /*mouseover_handler*/ ctx[37](/*item*/ ctx[41], ...args);
+    	}
 
     	const block = {
     		c: function create() {
-    			div = element("div");
-    			if (if_block0) if_block0.c();
-    			t0 = space();
-    			if (if_block1) if_block1.c();
-    			t1 = space();
-    			if_block2.c();
-    			t2 = space();
-    			if (if_block3) if_block3.c();
-    			t3 = space();
-    			if (if_block4) if_block4.c();
-    			t4 = space();
-    			if (if_block5) if_block5.c();
-    			t5 = space();
-    			if (if_block6) if_block6.c();
+    			li = element("li");
+    			if (default_slot_or_fallback) default_slot_or_fallback.c();
     			this.h();
     		},
     		l: function claim(nodes) {
-    			div = claim_element(nodes, "DIV", { class: true, style: true });
-    			var div_nodes = children(div);
-    			if (if_block0) if_block0.l(div_nodes);
-    			t0 = claim_space(div_nodes);
-    			if (if_block1) if_block1.l(div_nodes);
-    			t1 = claim_space(div_nodes);
-    			if_block2.l(div_nodes);
-    			t2 = claim_space(div_nodes);
-    			if (if_block3) if_block3.l(div_nodes);
-    			t3 = claim_space(div_nodes);
-    			if (if_block4) if_block4.l(div_nodes);
-    			t4 = claim_space(div_nodes);
-    			if (if_block5) if_block5.l(div_nodes);
-    			t5 = claim_space(div_nodes);
-    			if (if_block6) if_block6.l(div_nodes);
-    			div_nodes.forEach(detach_dev);
+    			li = claim_element(nodes, "LI", { class: true });
+    			var li_nodes = children(li);
+    			if (default_slot_or_fallback) default_slot_or_fallback.l(li_nodes);
+    			li_nodes.forEach(detach_dev);
     			this.h();
     		},
     		h: function hydrate() {
-    			attr_dev(div, "class", div_class_value = "" + (/*containerClasses*/ ctx[5] + "\n  " + (/*hasError*/ ctx[10] ? "hasError" : "") + " svelte-1e2xy8f"));
-    			attr_dev(div, "style", /*containerStyles*/ ctx[11]);
-    			add_location(div, file$g, 786, 0, 25676);
+    			attr_dev(li, "class", "rounded hover:bg-gray-400 py-2 px-4 block whitespace-no-wrap");
+    			toggle_class(li, "bg-gray-400", /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*valueField*/ ctx[4]] == /*item*/ ctx[41][/*valueField*/ ctx[4]]);
+    			toggle_class(li, "list-group-item-primary", /*highlightedItemObj*/ ctx[13] && /*highlightedItemObj*/ ctx[13][/*valueField*/ ctx[4]] == /*item*/ ctx[41][/*valueField*/ ctx[4]]);
+    			add_location(li, file$c, 232, 10, 7256);
     		},
     		m: function mount(target, anchor) {
-    			insert_dev(target, div, anchor);
-    			if (if_block0) if_block0.m(div, null);
-    			append_dev(div, t0);
-    			if (if_block1) if_block1.m(div, null);
-    			append_dev(div, t1);
-    			if_block2.m(div, null);
-    			append_dev(div, t2);
-    			if (if_block3) if_block3.m(div, null);
-    			append_dev(div, t3);
-    			if (if_block4) if_block4.m(div, null);
-    			append_dev(div, t4);
-    			if (if_block5) if_block5.m(div, null);
-    			append_dev(div, t5);
-    			if (if_block6) if_block6.m(div, null);
-    			/*div_binding*/ ctx[76](div);
+    			insert_dev(target, li, anchor);
+
+    			if (default_slot_or_fallback) {
+    				default_slot_or_fallback.m(li, null);
+    			}
+
     			current = true;
 
     			if (!mounted) {
     				dispose = [
-    					listen_dev(window, "click", /*handleWindowClick*/ ctx[27], false, false, false),
-    					listen_dev(window, "keydown", /*handleKeyDown*/ ctx[25], false, false, false),
-    					listen_dev(window, "resize", /*getPosition*/ ctx[24], false, false, false),
-    					listen_dev(div, "click", /*handleClick*/ ctx[28], false, false, false)
+    					listen_dev(li, "click", click_handler_1, false, false, false),
+    					listen_dev(li, "mouseover", mouseover_handler, false, false, false)
+    				];
+
+    				mounted = true;
+    			}
+    		},
+    		p: function update(new_ctx, dirty) {
+    			ctx = new_ctx;
+
+    			if (default_slot) {
+    				if (default_slot.p && dirty[1] & /*$$scope, item*/ 1536) {
+    					update_slot(default_slot, default_slot_template, ctx, /*$$scope*/ ctx[40], dirty, get_default_slot_changes$2, get_default_slot_context$2);
+    				}
+    			} else {
+    				if (default_slot_or_fallback && default_slot_or_fallback.p && dirty[0] & /*labelField*/ 8 | dirty[1] & /*item*/ 1024) {
+    					default_slot_or_fallback.p(ctx, dirty);
+    				}
+    			}
+
+    			if (dirty[0] & /*selectedItemObj, valueField*/ 16400 | dirty[1] & /*item*/ 1024) {
+    				toggle_class(li, "bg-gray-400", /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*valueField*/ ctx[4]] == /*item*/ ctx[41][/*valueField*/ ctx[4]]);
+    			}
+
+    			if (dirty[0] & /*highlightedItemObj, valueField*/ 8208 | dirty[1] & /*item*/ 1024) {
+    				toggle_class(li, "list-group-item-primary", /*highlightedItemObj*/ ctx[13] && /*highlightedItemObj*/ ctx[13][/*valueField*/ ctx[4]] == /*item*/ ctx[41][/*valueField*/ ctx[4]]);
+    			}
+    		},
+    		i: function intro(local) {
+    			if (current) return;
+    			transition_in(default_slot_or_fallback, local);
+    			current = true;
+    		},
+    		o: function outro(local) {
+    			transition_out(default_slot_or_fallback, local);
+    			current = false;
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(li);
+    			if (default_slot_or_fallback) default_slot_or_fallback.d(detaching);
+    			mounted = false;
+    			run_all(dispose);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_default_slot$5.name,
+    		type: "slot",
+    		source: "(232:8) <VirtualList items=\\\"{filteredItems}\\\" let:item {itemHeight}>",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    function create_fragment$g(ctx) {
+    	let div1;
+    	let div0;
+    	let input;
+    	let input_placeholder_value;
+    	let t0;
+    	let t1;
+    	let t2;
+    	let t3;
+    	let clickOutside_action;
+    	let current;
+    	let mounted;
+    	let dispose;
+    	let if_block0 = !/*search*/ ctx[9] && !/*listIsOpen*/ ctx[0] && /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]] && create_if_block_4$1(ctx);
+    	let if_block1 = /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]] && create_if_block_3$1(ctx);
+    	let if_block2 = !/*listIsOpen*/ ctx[0] && !(/*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]]) && create_if_block_2$1(ctx);
+    	let if_block3 = /*listIsOpen*/ ctx[0] && create_if_block$4(ctx);
+
+    	const block = {
+    		c: function create() {
+    			div1 = element("div");
+    			div0 = element("div");
+    			input = element("input");
+    			t0 = space();
+    			if (if_block0) if_block0.c();
+    			t1 = space();
+    			if (if_block1) if_block1.c();
+    			t2 = space();
+    			if (if_block2) if_block2.c();
+    			t3 = space();
+    			if (if_block3) if_block3.c();
+    			this.h();
+    		},
+    		l: function claim(nodes) {
+    			div1 = claim_element(nodes, "DIV", { style: true });
+    			var div1_nodes = children(div1);
+    			div0 = claim_element(div1_nodes, "DIV", { class: true });
+    			var div0_nodes = children(div0);
+
+    			input = claim_element(div0_nodes, "INPUT", {
+    				type: true,
+    				style: true,
+    				class: true,
+    				placeholder: true
+    			});
+
+    			t0 = claim_space(div0_nodes);
+    			if (if_block0) if_block0.l(div0_nodes);
+    			t1 = claim_space(div0_nodes);
+    			if (if_block1) if_block1.l(div0_nodes);
+    			t2 = claim_space(div0_nodes);
+    			if (if_block2) if_block2.l(div0_nodes);
+    			t3 = claim_space(div0_nodes);
+    			if (if_block3) if_block3.l(div0_nodes);
+    			div0_nodes.forEach(detach_dev);
+    			div1_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(input, "type", "search");
+    			set_style(input, "padding-right", "2rem");
+    			attr_dev(input, "class", "appearance-none block w-full text-gray-900 border border-black-900\r\n      rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white\r\n      focus:border-blue-600");
+
+    			attr_dev(input, "placeholder", input_placeholder_value = /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]]
+    			? ""
+    			: /*placeholder*/ ctx[5]);
+
+    			add_location(input, file$c, 178, 4, 5344);
+    			attr_dev(div0, "class", "search-select svelte-1m88jn");
+    			add_location(div0, file$c, 176, 2, 5261);
+    			set_style(div1, "width", /*width*/ ctx[7]);
+    			add_location(div1, file$c, 172, 0, 5166);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div1, anchor);
+    			append_dev(div1, div0);
+    			append_dev(div0, input);
+    			/*input_binding*/ ctx[32](input);
+    			set_input_value(input, /*search*/ ctx[9]);
+    			append_dev(div0, t0);
+    			if (if_block0) if_block0.m(div0, null);
+    			append_dev(div0, t1);
+    			if (if_block1) if_block1.m(div0, null);
+    			append_dev(div0, t2);
+    			if (if_block2) if_block2.m(div0, null);
+    			append_dev(div0, t3);
+    			if (if_block3) if_block3.m(div0, null);
+    			/*div1_binding*/ ctx[39](div1);
+    			current = true;
+
+    			if (!mounted) {
+    				dispose = [
+    					listen_dev(input, "input", /*input_input_handler*/ ctx[33]),
+    					listen_dev(input, "focus", /*onFocus*/ ctx[20], false, false, false),
+    					listen_dev(input, "click", /*openList*/ ctx[18], false, false, false),
+    					listen_dev(input, "keydown", /*openList*/ ctx[18], false, false, false),
+    					listen_dev(input, "focusout", /*focusout_handler*/ ctx[34], false, false, false),
+    					action_destroyer(clickOutside_action = clickOutside.call(null, div0)),
+    					listen_dev(div0, "click_outside", /*closeList*/ ctx[17], false, false, false),
+    					listen_dev(div1, "keydown", /*handleKeydown*/ ctx[19], false, false, false)
     				];
 
     				mounted = true;
     			}
     		},
     		p: function update(ctx, dirty) {
-    			if (/*Icon*/ ctx[16]) {
+    			if (!current || dirty[0] & /*selectedItemObj, labelField, placeholder*/ 16424 && input_placeholder_value !== (input_placeholder_value = /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]]
+    			? ""
+    			: /*placeholder*/ ctx[5])) {
+    				attr_dev(input, "placeholder", input_placeholder_value);
+    			}
+
+    			if (dirty[0] & /*search*/ 512) {
+    				set_input_value(input, /*search*/ ctx[9]);
+    			}
+
+    			if (!/*search*/ ctx[9] && !/*listIsOpen*/ ctx[0] && /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]]) {
     				if (if_block0) {
     					if_block0.p(ctx, dirty);
-
-    					if (dirty[0] & /*Icon*/ 65536) {
-    						transition_in(if_block0, 1);
-    					}
     				} else {
-    					if_block0 = create_if_block_6(ctx);
+    					if_block0 = create_if_block_4$1(ctx);
     					if_block0.c();
-    					transition_in(if_block0, 1);
-    					if_block0.m(div, t0);
+    					if_block0.m(div0, t1);
     				}
     			} else if (if_block0) {
-    				group_outros();
-
-    				transition_out(if_block0, 1, 1, () => {
-    					if_block0 = null;
-    				});
-
-    				check_outros();
+    				if_block0.d(1);
+    				if_block0 = null;
     			}
 
-    			if (/*isMulti*/ ctx[8] && /*selectedValue*/ ctx[2] && /*selectedValue*/ ctx[2].length > 0) {
+    			if (/*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]]) {
     				if (if_block1) {
     					if_block1.p(ctx, dirty);
-
-    					if (dirty[0] & /*isMulti, selectedValue*/ 260) {
-    						transition_in(if_block1, 1);
-    					}
     				} else {
-    					if_block1 = create_if_block_5$1(ctx);
+    					if_block1 = create_if_block_3$1(ctx);
     					if_block1.c();
-    					transition_in(if_block1, 1);
-    					if_block1.m(div, t1);
+    					if_block1.m(div0, t2);
     				}
     			} else if (if_block1) {
-    				group_outros();
-
-    				transition_out(if_block1, 1, 1, () => {
-    					if_block1 = null;
-    				});
-
-    				check_outros();
+    				if_block1.d(1);
+    				if_block1 = null;
     			}
 
-    			if (current_block_type === (current_block_type = select_block_type(ctx)) && if_block2) {
-    				if_block2.p(ctx, dirty);
-    			} else {
-    				if_block2.d(1);
-    				if_block2 = current_block_type(ctx);
-
+    			if (!/*listIsOpen*/ ctx[0] && !(/*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*labelField*/ ctx[3]])) {
     				if (if_block2) {
+    					if_block2.p(ctx, dirty);
+    				} else {
+    					if_block2 = create_if_block_2$1(ctx);
     					if_block2.c();
-    					if_block2.m(div, t2);
+    					if_block2.m(div0, t3);
     				}
+    			} else if (if_block2) {
+    				if_block2.d(1);
+    				if_block2 = null;
     			}
 
-    			if (!/*isMulti*/ ctx[8] && /*showSelectedItem*/ ctx[21]) {
+    			if (/*listIsOpen*/ ctx[0]) {
     				if (if_block3) {
     					if_block3.p(ctx, dirty);
 
-    					if (dirty[0] & /*isMulti, showSelectedItem*/ 2097408) {
+    					if (dirty[0] & /*listIsOpen*/ 1) {
     						transition_in(if_block3, 1);
     					}
     				} else {
-    					if_block3 = create_if_block_3$2(ctx);
+    					if_block3 = create_if_block$4(ctx);
     					if_block3.c();
     					transition_in(if_block3, 1);
-    					if_block3.m(div, t3);
+    					if_block3.m(div0, null);
     				}
     			} else if (if_block3) {
     				group_outros();
@@ -14879,72 +14405,27 @@
     				check_outros();
     			}
 
-    			if (/*showSelectedItem*/ ctx[21] && /*isClearable*/ ctx[15] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4]) {
-    				if (if_block4) {
-    					if_block4.p(ctx, dirty);
-    				} else {
-    					if_block4 = create_if_block_2$2(ctx);
-    					if_block4.c();
-    					if_block4.m(div, t4);
-    				}
-    			} else if (if_block4) {
-    				if_block4.d(1);
-    				if_block4 = null;
-    			}
-
-    			if (/*showChevron*/ ctx[17] && !/*selectedValue*/ ctx[2] || !/*isSearchable*/ ctx[13] && !/*isDisabled*/ ctx[9] && !/*isWaiting*/ ctx[4] && (/*showSelectedItem*/ ctx[21] && !/*isClearable*/ ctx[15] || !/*showSelectedItem*/ ctx[21])) {
-    				if (if_block5) ; else {
-    					if_block5 = create_if_block_1$3(ctx);
-    					if_block5.c();
-    					if_block5.m(div, t5);
-    				}
-    			} else if (if_block5) {
-    				if_block5.d(1);
-    				if_block5 = null;
-    			}
-
-    			if (/*isWaiting*/ ctx[4]) {
-    				if (if_block6) ; else {
-    					if_block6 = create_if_block$6(ctx);
-    					if_block6.c();
-    					if_block6.m(div, null);
-    				}
-    			} else if (if_block6) {
-    				if_block6.d(1);
-    				if_block6 = null;
-    			}
-
-    			if (!current || dirty[0] & /*containerClasses, hasError*/ 1056 && div_class_value !== (div_class_value = "" + (/*containerClasses*/ ctx[5] + "\n  " + (/*hasError*/ ctx[10] ? "hasError" : "") + " svelte-1e2xy8f"))) {
-    				attr_dev(div, "class", div_class_value);
-    			}
-
-    			if (!current || dirty[0] & /*containerStyles*/ 2048) {
-    				attr_dev(div, "style", /*containerStyles*/ ctx[11]);
+    			if (!current || dirty[0] & /*width*/ 128) {
+    				set_style(div1, "width", /*width*/ ctx[7]);
     			}
     		},
     		i: function intro(local) {
     			if (current) return;
-    			transition_in(if_block0);
-    			transition_in(if_block1);
     			transition_in(if_block3);
     			current = true;
     		},
     		o: function outro(local) {
-    			transition_out(if_block0);
-    			transition_out(if_block1);
     			transition_out(if_block3);
     			current = false;
     		},
     		d: function destroy(detaching) {
-    			if (detaching) detach_dev(div);
+    			if (detaching) detach_dev(div1);
+    			/*input_binding*/ ctx[32](null);
     			if (if_block0) if_block0.d();
     			if (if_block1) if_block1.d();
-    			if_block2.d();
+    			if (if_block2) if_block2.d();
     			if (if_block3) if_block3.d();
-    			if (if_block4) if_block4.d();
-    			if (if_block5) if_block5.d();
-    			if (if_block6) if_block6.d();
-    			/*div_binding*/ ctx[76](null);
+    			/*div1_binding*/ ctx[39](null);
     			mounted = false;
     			run_all(dispose);
     		}
@@ -14952,7 +14433,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$k.name,
+    		id: create_fragment$g.name,
     		type: "component",
     		source: "",
     		ctx
@@ -14961,951 +14442,369 @@
     	return block;
     }
 
-    function instance$k($$self, $$props, $$invalidate) {
+    function instance$g($$self, $$props, $$invalidate) {
     	const dispatch = createEventDispatcher();
-    	let { container = undefined } = $$props;
-    	let { input = undefined } = $$props;
-    	let { Item: Item$1 = Item } = $$props;
-    	let { Selection: Selection$1 = Selection } = $$props;
-    	let { MultiSelection: MultiSelection$1 = MultiSelection } = $$props;
-    	let { isMulti = false } = $$props;
-    	let { isDisabled = false } = $$props;
-    	let { isCreatable = false } = $$props;
-    	let { isFocused = false } = $$props;
-    	let { selectedValue = undefined } = $$props;
-    	let { filterText = "" } = $$props;
-    	let { placeholder = "Select..." } = $$props;
     	let { items = [] } = $$props;
-    	let { itemFilter = (label, filterText, option) => label.toLowerCase().includes(filterText.toLowerCase()) } = $$props;
-    	let { groupBy = undefined } = $$props;
-    	let { groupFilter = groups => groups } = $$props;
-    	let { isGroupHeaderSelectable = false } = $$props;
+    	let { listIsOpen = false } = $$props;
+    	let { labelField = "label" } = $$props;
+    	let { valueField = "value" } = $$props;
+    	let { placeholder = "Select item" } = $$props;
+    	let { openOnFocus = true } = $$props;
+    	let { fuseShouldSort = true } = $$props;
+    	let { fuseThreshold = 0.6 } = $$props; //0.6
+    	let { fuseLocation = 0 } = $$props;
+    	let { fuseDistance = 90 } = $$props; //90
+    	let { searchFields = [labelField] } = $$props;
+    	let { height = "15rem" } = $$props;
+    	let { width = "100%" } = $$props;
+    	let { itemHeight = undefined } = $$props;
+    	let search = "";
+    	let search_element;
+    	let ulElement;
+    	let filteredItems = [];
+    	let popper;
 
-    	let { getGroupHeaderLabel = option => {
-    		return option.label;
-    	} } = $$props;
+    	let fuseOptions = {
+    		shouldSort: fuseShouldSort,
+    		threshold: fuseThreshold,
+    		location: fuseLocation,
+    		distance: fuseDistance,
+    		maxPatternLength: 32,
+    		minMatchCharLength: 1,
+    		keys: searchFields
+    	};
 
-    	let { getOptionLabel = (option, filterText) => {
-    		return option.isCreator
-    		? `Create \"${filterText}\"`
-    		: option.label;
-    	} } = $$props;
+    	let highlightedItemIndex = -1;
+    	let highlightedItemObj = {};
+    	let { selectedItemId = null } = $$props;
+    	let selectedItemObj = {};
+    	let mainElement; // DOM reference
 
-    	let { optionIdentifier = "value" } = $$props;
-    	let { loadOptions = undefined } = $$props;
-    	let { hasError = false } = $$props;
-    	let { containerStyles = "" } = $$props;
+    	function onSelect(item) {
+    		//		console.log('onSelect',item)
+    		//highlightedItemObj = item
+    		//selectedItemObj = item // clone?
+    		$$invalidate(1, selectedItemId = item[valueField]);
 
-    	let { getSelectionLabel = option => {
-    		if (option) return option.label;
-    	} } = $$props;
-
-    	let { createGroupHeaderItem = groupValue => {
-    		return { value: groupValue, label: groupValue };
-    	} } = $$props;
-
-    	let { createItem = filterText => {
-    		return { value: filterText, label: filterText };
-    	} } = $$props;
-
-    	let { isSearchable = true } = $$props;
-    	let { inputStyles = "" } = $$props;
-    	let { isClearable = true } = $$props;
-    	let { isWaiting = false } = $$props;
-    	let { listPlacement = "auto" } = $$props;
-    	let { listOpen = false } = $$props;
-    	let { list = undefined } = $$props;
-    	let { isVirtualList = false } = $$props;
-    	let { loadOptionsInterval = 300 } = $$props;
-    	let { noOptionsMessage = "No options" } = $$props;
-    	let { hideEmptyState = false } = $$props;
-    	let { filteredItems = [] } = $$props;
-    	let { inputAttributes = {} } = $$props;
-    	let { listAutoWidth = true } = $$props;
-    	let { itemHeight = 40 } = $$props;
-    	let { Icon = undefined } = $$props;
-    	let { showChevron = false } = $$props;
-    	let { containerClasses = "" } = $$props;
-    	let target;
-    	let activeSelectedValue;
-    	let _items = [];
-    	let originalItemsClone;
-    	let prev_selectedValue;
-    	let prev_listOpen;
-    	let prev_filterText;
-    	let prev_isFocused;
-    	let prev_filteredItems;
-
-    	async function resetFilter() {
-    		await tick();
-    		$$invalidate(3, filterText = "");
+    		$$invalidate(9, search = null); //item[labelField]
+    		closeList();
     	}
 
-    	let getItemsHasInvoked = false;
+    	function closeList() {
+    		if (popper) popper.destroy();
+    		$$invalidate(0, listIsOpen = false);
+    		$$invalidate(13, highlightedItemObj = null);
+    		highlightedItemIndex = -1;
+    		$$invalidate(9, search = null);
+    	}
 
-    	const getItems = debounce$1(
-    		async () => {
-    			getItemsHasInvoked = true;
-    			$$invalidate(4, isWaiting = true);
-    			$$invalidate(30, items = await loadOptions(filterText));
-    			$$invalidate(4, isWaiting = false);
-    			$$invalidate(29, isFocused = true);
-    			$$invalidate(31, listOpen = true);
-    		},
-    		loadOptionsInterval
-    	);
+    	async function openList(e) {
+    		//console.log('openList()', e)
+    		if (e.type != "keydown") search_element.select();
 
-    	let _inputAttributes = {};
+    		if (!listIsOpen) {
+    			$$invalidate(0, listIsOpen = true);
+    			await tick();
+    			console.log("createPopper");
+    			window.process = { env: { NODE_ENV: "production" } }; // Kretenizam, use https://github.com/rollup/plugins/tree/master/packages/replace
+    			$$invalidate(11, ulElement.style.width = search_element.offsetWidth + "px" || "20em", ulElement);
 
-    	beforeUpdate(() => {
-    		if (isMulti && selectedValue && selectedValue.length > 1) {
-    			checkSelectedValueForDuplicates();
-    		}
-
-    		if (!isMulti && selectedValue && prev_selectedValue !== selectedValue) {
-    			if (!prev_selectedValue || JSON.stringify(selectedValue[optionIdentifier]) !== JSON.stringify(prev_selectedValue[optionIdentifier])) {
-    				dispatch("select", selectedValue);
-    			}
-    		}
-
-    		if (isMulti && JSON.stringify(selectedValue) !== JSON.stringify(prev_selectedValue)) {
-    			if (checkSelectedValueForDuplicates()) {
-    				dispatch("select", selectedValue);
-    			}
-    		}
-
-    		if (container && listOpen !== prev_listOpen) {
-    			if (listOpen) {
-    				loadList();
-    			} else {
-    				removeList();
-    			}
-    		}
-
-    		if (filterText !== prev_filterText) {
-    			if (filterText.length > 0) {
-    				$$invalidate(29, isFocused = true);
-    				$$invalidate(31, listOpen = true);
-
-    				if (loadOptions) {
-    					getItems();
-    				} else {
-    					loadList();
-    					$$invalidate(31, listOpen = true);
-
-    					if (isMulti) {
-    						$$invalidate(19, activeSelectedValue = undefined);
-    					}
-    				}
-    			} else {
-    				setList([]);
-    			}
-
-    			if (list) {
-    				list.$set({ filterText });
-    			}
-    		}
-
-    		if (isFocused !== prev_isFocused) {
-    			if (isFocused || listOpen) {
-    				handleFocus();
-    			} else {
-    				resetFilter();
-    				if (input) input.blur();
-    			}
-    		}
-
-    		if (prev_filteredItems !== filteredItems) {
-    			let _filteredItems = [...filteredItems];
-
-    			if (isCreatable && filterText) {
-    				const itemToCreate = createItem(filterText);
-    				itemToCreate.isCreator = true;
-
-    				const existingItemWithFilterValue = _filteredItems.find(item => {
-    					return item[optionIdentifier] === itemToCreate[optionIdentifier];
-    				});
-
-    				let existingSelectionWithFilterValue;
-
-    				if (selectedValue) {
-    					if (isMulti) {
-    						existingSelectionWithFilterValue = selectedValue.find(selection => {
-    							return selection[optionIdentifier] === itemToCreate[optionIdentifier];
-    						});
-    					} else if (selectedValue[optionIdentifier] === itemToCreate[optionIdentifier]) {
-    						existingSelectionWithFilterValue = selectedValue;
-    					}
-    				}
-
-    				if (!existingItemWithFilterValue && !existingSelectionWithFilterValue) {
-    					_filteredItems = [..._filteredItems, itemToCreate];
-    				}
-    			}
-
-    			setList(_filteredItems);
-    		}
-
-    		prev_selectedValue = selectedValue;
-    		prev_listOpen = listOpen;
-    		prev_filterText = filterText;
-    		prev_isFocused = isFocused;
-    		prev_filteredItems = filteredItems;
-    	});
-
-    	function checkSelectedValueForDuplicates() {
-    		let noDuplicates = true;
-
-    		if (selectedValue) {
-    			const ids = [];
-    			const uniqueValues = [];
-
-    			selectedValue.forEach(val => {
-    				if (!ids.includes(val[optionIdentifier])) {
-    					ids.push(val[optionIdentifier]);
-    					uniqueValues.push(val);
-    				} else {
-    					noDuplicates = false;
-    				}
+    			popper = createPopper(search_element, ulElement, {
+    				placement: "bottom-start",
+    				strategy: "fixed"
     			});
 
-    			$$invalidate(2, selectedValue = uniqueValues);
-    		}
-
-    		return noDuplicates;
-    	}
-
-    	async function setList(items) {
-    		await tick();
-    		if (list) return list.$set({ items });
-    		if (loadOptions && getItemsHasInvoked && items.length > 0) loadList();
-    	}
-
-    	function handleMultiItemClear(event) {
-    		const { detail } = event;
-    		const itemToRemove = selectedValue[detail ? detail.i : selectedValue.length - 1];
-
-    		if (selectedValue.length === 1) {
-    			$$invalidate(2, selectedValue = undefined);
-    		} else {
-    			$$invalidate(2, selectedValue = selectedValue.filter(item => {
-    				return item !== itemToRemove;
-    			}));
-    		}
-
-    		dispatch("clear", itemToRemove);
-    		getPosition();
-    	}
-
-    	async function getPosition() {
-    		await tick();
-    		if (!target || !container) return;
-    		const { top, height, width } = container.getBoundingClientRect();
-    		target.style["min-width"] = `${width}px`;
-    		target.style.width = `${listAutoWidth ? "auto" : "100%"}`;
-    		target.style.left = "0";
-
-    		if (listPlacement === "top") {
-    			target.style.bottom = `${height + 5}px`;
-    		} else {
-    			target.style.top = `${height + 5}px`;
-    		}
-
-    		target = target;
-
-    		if (listPlacement === "auto" && isOutOfViewport(target).bottom) {
-    			target.style.top = ``;
-    			target.style.bottom = `${height + 5}px`;
-    		}
-
-    		target.style.visibility = "";
-    	}
-
-    	function handleKeyDown(e) {
-    		if (!isFocused) return;
-
-    		switch (e.key) {
-    			case "ArrowDown":
-    				e.preventDefault();
-    				$$invalidate(31, listOpen = true);
-    				$$invalidate(19, activeSelectedValue = undefined);
-    				break;
-    			case "ArrowUp":
-    				e.preventDefault();
-    				$$invalidate(31, listOpen = true);
-    				$$invalidate(19, activeSelectedValue = undefined);
-    				break;
-    			case "Tab":
-    				if (!listOpen) $$invalidate(29, isFocused = false);
-    				break;
-    			case "Backspace":
-    				if (!isMulti || filterText.length > 0) return;
-    				if (isMulti && selectedValue && selectedValue.length > 0) {
-    					handleMultiItemClear(activeSelectedValue !== undefined
-    					? activeSelectedValue
-    					: selectedValue.length - 1);
-
-    					if (activeSelectedValue === 0 || activeSelectedValue === undefined) break;
-
-    					$$invalidate(19, activeSelectedValue = selectedValue.length > activeSelectedValue
-    					? activeSelectedValue - 1
-    					: undefined);
-    				}
-    				break;
-    			case "ArrowLeft":
-    				if (list) list.$set({ hoverItemIndex: -1 });
-    				if (!isMulti || filterText.length > 0) return;
-    				if (activeSelectedValue === undefined) {
-    					$$invalidate(19, activeSelectedValue = selectedValue.length - 1);
-    				} else if (selectedValue.length > activeSelectedValue && activeSelectedValue !== 0) {
-    					$$invalidate(19, activeSelectedValue -= 1);
-    				}
-    				break;
-    			case "ArrowRight":
-    				if (list) list.$set({ hoverItemIndex: -1 });
-    				if (!isMulti || filterText.length > 0 || activeSelectedValue === undefined) return;
-    				if (activeSelectedValue === selectedValue.length - 1) {
-    					$$invalidate(19, activeSelectedValue = undefined);
-    				} else if (activeSelectedValue < selectedValue.length - 1) {
-    					$$invalidate(19, activeSelectedValue += 1);
-    				}
-    				break;
+    			await tick();
+    			popper.update();
     		}
     	}
 
-    	function handleFocus() {
-    		$$invalidate(29, isFocused = true);
-    		if (input) input.focus();
-    	}
+    	/*
+    	function highlight(item){
+    		highlightedItemObj = item
+    		//highlightedItemIndex = index
+    }
+    */
+    	function handleKeydown(event) {
+    		// console.log('$$props', $$props)
+    		//    console.log('$$rest', $$rest)
+    		//    console.log('$$restProps', $$restProps)
+    		// for (const key of Object.keys($$props)) {
+    		// console.log('key ', key, '=', $$props[key])
+    		//      if (key !== "children" && key !== "$$scope" && key !== "$$slots") {
+    		//        rest[key] = $$props[key];
+    		//    }
+    		//}
+    		if (!mainElement.contains(event.target)) return;
 
-    	function removeList() {
-    		resetFilter();
-    		$$invalidate(19, activeSelectedValue = undefined);
-    		if (!list) return;
-    		list.$destroy();
-    		$$invalidate(32, list = undefined);
-    		if (!target) return;
-    		if (target.parentNode) target.parentNode.removeChild(target);
-    		target = undefined;
-    		$$invalidate(32, list);
-    		target = target;
-    	}
+    		//console.log(listIsOpen, event)
+    		// Enter
+    		if (event.keyCode == 13 && listIsOpen && highlightedItemObj) {
+    			event.preventDefault();
 
-    	function handleWindowClick(event) {
-    		if (!container) return;
+    			//selectedItemObj = { ...highlightedItemObj }
+    			$$invalidate(1, selectedItemId = highlightedItemObj[valueField]);
 
-    		const eventTarget = event.path && event.path.length > 0
-    		? event.path[0]
-    		: event.target;
-
-    		if (container.contains(eventTarget)) return;
-    		$$invalidate(29, isFocused = false);
-    		$$invalidate(31, listOpen = false);
-    		$$invalidate(19, activeSelectedValue = undefined);
-    		if (input) input.blur();
-    	}
-
-    	function handleClick() {
-    		if (isDisabled) return;
-    		$$invalidate(29, isFocused = true);
-    		$$invalidate(31, listOpen = !listOpen);
-    	}
-
-    	function handleClear() {
-    		$$invalidate(2, selectedValue = undefined);
-    		$$invalidate(31, listOpen = false);
-    		dispatch("clear", selectedValue);
-    		handleFocus();
-    	}
-
-    	async function loadList() {
-    		await tick();
-    		if (target && list) return;
-
-    		const data = {
-    			Item: Item$1,
-    			filterText,
-    			optionIdentifier,
-    			noOptionsMessage,
-    			hideEmptyState,
-    			isVirtualList,
-    			selectedValue,
-    			isMulti,
-    			getGroupHeaderLabel,
-    			items: filteredItems,
-    			itemHeight
-    		};
-
-    		if (getOptionLabel) {
-    			data.getOptionLabel = getOptionLabel;
+    			$$invalidate(9, search = null); //selectedItemObj[labelField]
+    			closeList();
+    			return;
     		}
 
-    		target = document.createElement("div");
+    		// Escape
+    		if (event.keyCode == 27) {
+    			event.preventDefault();
+    			closeList();
+    			return;
+    		}
 
-    		Object.assign(target.style, {
-    			position: "absolute",
-    			"z-index": 2,
-    			visibility: "hidden"
-    		});
+    		// Key Down
+    		if (event.keyCode == 40) {
+    			highlightedItemIndex++;
+    			if (highlightedItemIndex >= filteredItems.length) highlightedItemIndex = 0;
+    			$$invalidate(13, highlightedItemObj = filteredItems[highlightedItemIndex]);
+    			event.preventDefault();
+    		}
 
-    		$$invalidate(32, list);
-    		target = target;
-    		if (container) container.appendChild(target);
-    		$$invalidate(32, list = new List({ target, props: data }));
+    		// Key Up
+    		if (event.keyCode == 38) {
+    			highlightedItemIndex--;
+    			if (highlightedItemIndex < 0) highlightedItemIndex = filteredItems.length - 1;
+    			$$invalidate(13, highlightedItemObj = filteredItems[highlightedItemIndex]);
+    			event.preventDefault();
+    		}
 
-    		list.$on("itemSelected", event => {
-    			const { detail } = event;
+    		let ulElement2 = ulElement && ulElement.firstElementChild;
+    		let clientHeight = ulElement2 && ulElement2.clientHeight;
+    		let scrollHeight = ulElement2 && ulElement2.scrollHeight;
 
-    			if (detail) {
-    				const item = Object.assign({}, detail);
-
-    				if (!item.isGroupHeader || item.isSelectable) {
-    					if (isMulti) {
-    						$$invalidate(2, selectedValue = selectedValue ? selectedValue.concat([item]) : [item]);
-    					} else {
-    						$$invalidate(2, selectedValue = item);
-    					}
-
-    					resetFilter();
-    					($$invalidate(2, selectedValue), $$invalidate(43, optionIdentifier));
-
-    					setTimeout(() => {
-    						$$invalidate(31, listOpen = false);
-    						$$invalidate(19, activeSelectedValue = undefined);
-    					});
-    				}
-    			}
-    		});
-
-    		list.$on("itemCreated", event => {
-    			const { detail } = event;
-
-    			if (isMulti) {
-    				$$invalidate(2, selectedValue = selectedValue || []);
-    				$$invalidate(2, selectedValue = [...selectedValue, createItem(detail)]);
-    			} else {
-    				$$invalidate(2, selectedValue = createItem(detail));
-    			}
-
-    			$$invalidate(3, filterText = "");
-    			$$invalidate(31, listOpen = false);
-    			$$invalidate(19, activeSelectedValue = undefined);
-    			resetFilter();
-    		});
-
-    		list.$on("closeList", () => {
-    			$$invalidate(31, listOpen = false);
-    		});
-
-    		($$invalidate(32, list), target = target);
-    		getPosition();
+    		if (clientHeight && scrollHeight && filteredItems && filteredItems.length) {
+    			ulElement2.scrollTop = scrollHeight / filteredItems.length * highlightedItemIndex - clientHeight / 2 + 20;
+    		} else ulElement2.scrollTop = 0;
     	}
 
-    	onMount(() => {
-    		if (isFocused) input.focus();
-    		if (listOpen) loadList();
-
-    		if (items && items.length > 0) {
-    			$$invalidate(56, originalItemsClone = JSON.stringify(items));
-    		}
-
-    		if (selectedValue) {
-    			if (isMulti) {
-    				$$invalidate(2, selectedValue = selectedValue.map(item => {
-    					if (typeof item === "string") {
-    						return { value: item, label: item };
-    					} else {
-    						return item;
-    					}
-    				}));
-    			}
-    		}
-    	});
-
-    	onDestroy(() => {
-    		removeList();
-    	});
+    	function onFocus(event) {
+    		if (openOnFocus) openList(event);
+    		dispatch("focus", event.detail);
+    	}
 
     	const writable_props = [
-    		"container",
-    		"input",
-    		"Item",
-    		"Selection",
-    		"MultiSelection",
-    		"isMulti",
-    		"isDisabled",
-    		"isCreatable",
-    		"isFocused",
-    		"selectedValue",
-    		"filterText",
-    		"placeholder",
     		"items",
-    		"itemFilter",
-    		"groupBy",
-    		"groupFilter",
-    		"isGroupHeaderSelectable",
-    		"getGroupHeaderLabel",
-    		"getOptionLabel",
-    		"optionIdentifier",
-    		"loadOptions",
-    		"hasError",
-    		"containerStyles",
-    		"getSelectionLabel",
-    		"createGroupHeaderItem",
-    		"createItem",
-    		"isSearchable",
-    		"inputStyles",
-    		"isClearable",
-    		"isWaiting",
-    		"listPlacement",
-    		"listOpen",
-    		"list",
-    		"isVirtualList",
-    		"loadOptionsInterval",
-    		"noOptionsMessage",
-    		"hideEmptyState",
-    		"filteredItems",
-    		"inputAttributes",
-    		"listAutoWidth",
+    		"listIsOpen",
+    		"labelField",
+    		"valueField",
+    		"placeholder",
+    		"openOnFocus",
+    		"fuseShouldSort",
+    		"fuseThreshold",
+    		"fuseLocation",
+    		"fuseDistance",
+    		"searchFields",
+    		"height",
+    		"width",
     		"itemHeight",
-    		"Icon",
-    		"showChevron",
-    		"containerClasses"
+    		"selectedItemId"
     	];
 
-    	Object_1$2.keys($$props).forEach(key => {
-    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Select> was created with unknown prop '${key}'`);
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console_1$1.warn(`<Select> was created with unknown prop '${key}'`);
     	});
 
     	let { $$slots = {}, $$scope } = $$props;
-    	validate_slots("Select", $$slots, []);
+    	validate_slots("Select", $$slots, ['default']);
 
-    	function input_1_binding($$value) {
+    	function input_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
-    			$$invalidate(1, input = $$value);
+    			$$invalidate(10, search_element = $$value);
     		});
     	}
 
-    	function input_1_input_handler() {
-    		filterText = this.value;
-    		$$invalidate(3, filterText);
+    	function input_input_handler() {
+    		search = this.value;
+    		$$invalidate(9, search);
     	}
 
-    	function input_1_binding_1($$value) {
+    	const focusout_handler = event => {
+    		if (!mainElement.contains(event.relatedTarget)) closeList();
+    	};
+
+    	const click_handler = () => {
+    		$$invalidate(9, search = null);
+    		$$invalidate(1, selectedItemId = null);
+    	};
+
+    	const click_handler_1 = item => onSelect(item);
+
+    	const mouseover_handler = item => {
+    		$$invalidate(13, highlightedItemObj = item);
+    	};
+
+    	function ul_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
-    			$$invalidate(1, input = $$value);
+    			$$invalidate(11, ulElement = $$value);
     		});
     	}
 
-    	function input_1_input_handler_1() {
-    		filterText = this.value;
-    		$$invalidate(3, filterText);
-    	}
-
-    	function div_binding($$value) {
+    	function div1_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
-    			$$invalidate(0, container = $$value);
+    			$$invalidate(15, mainElement = $$value);
     		});
     	}
 
     	$$self.$set = $$props => {
-    		if ("container" in $$props) $$invalidate(0, container = $$props.container);
-    		if ("input" in $$props) $$invalidate(1, input = $$props.input);
-    		if ("Item" in $$props) $$invalidate(34, Item$1 = $$props.Item);
-    		if ("Selection" in $$props) $$invalidate(6, Selection$1 = $$props.Selection);
-    		if ("MultiSelection" in $$props) $$invalidate(7, MultiSelection$1 = $$props.MultiSelection);
-    		if ("isMulti" in $$props) $$invalidate(8, isMulti = $$props.isMulti);
-    		if ("isDisabled" in $$props) $$invalidate(9, isDisabled = $$props.isDisabled);
-    		if ("isCreatable" in $$props) $$invalidate(35, isCreatable = $$props.isCreatable);
-    		if ("isFocused" in $$props) $$invalidate(29, isFocused = $$props.isFocused);
-    		if ("selectedValue" in $$props) $$invalidate(2, selectedValue = $$props.selectedValue);
-    		if ("filterText" in $$props) $$invalidate(3, filterText = $$props.filterText);
-    		if ("placeholder" in $$props) $$invalidate(36, placeholder = $$props.placeholder);
-    		if ("items" in $$props) $$invalidate(30, items = $$props.items);
-    		if ("itemFilter" in $$props) $$invalidate(37, itemFilter = $$props.itemFilter);
-    		if ("groupBy" in $$props) $$invalidate(38, groupBy = $$props.groupBy);
-    		if ("groupFilter" in $$props) $$invalidate(39, groupFilter = $$props.groupFilter);
-    		if ("isGroupHeaderSelectable" in $$props) $$invalidate(40, isGroupHeaderSelectable = $$props.isGroupHeaderSelectable);
-    		if ("getGroupHeaderLabel" in $$props) $$invalidate(41, getGroupHeaderLabel = $$props.getGroupHeaderLabel);
-    		if ("getOptionLabel" in $$props) $$invalidate(42, getOptionLabel = $$props.getOptionLabel);
-    		if ("optionIdentifier" in $$props) $$invalidate(43, optionIdentifier = $$props.optionIdentifier);
-    		if ("loadOptions" in $$props) $$invalidate(44, loadOptions = $$props.loadOptions);
-    		if ("hasError" in $$props) $$invalidate(10, hasError = $$props.hasError);
-    		if ("containerStyles" in $$props) $$invalidate(11, containerStyles = $$props.containerStyles);
-    		if ("getSelectionLabel" in $$props) $$invalidate(12, getSelectionLabel = $$props.getSelectionLabel);
-    		if ("createGroupHeaderItem" in $$props) $$invalidate(45, createGroupHeaderItem = $$props.createGroupHeaderItem);
-    		if ("createItem" in $$props) $$invalidate(46, createItem = $$props.createItem);
-    		if ("isSearchable" in $$props) $$invalidate(13, isSearchable = $$props.isSearchable);
-    		if ("inputStyles" in $$props) $$invalidate(14, inputStyles = $$props.inputStyles);
-    		if ("isClearable" in $$props) $$invalidate(15, isClearable = $$props.isClearable);
-    		if ("isWaiting" in $$props) $$invalidate(4, isWaiting = $$props.isWaiting);
-    		if ("listPlacement" in $$props) $$invalidate(47, listPlacement = $$props.listPlacement);
-    		if ("listOpen" in $$props) $$invalidate(31, listOpen = $$props.listOpen);
-    		if ("list" in $$props) $$invalidate(32, list = $$props.list);
-    		if ("isVirtualList" in $$props) $$invalidate(48, isVirtualList = $$props.isVirtualList);
-    		if ("loadOptionsInterval" in $$props) $$invalidate(49, loadOptionsInterval = $$props.loadOptionsInterval);
-    		if ("noOptionsMessage" in $$props) $$invalidate(50, noOptionsMessage = $$props.noOptionsMessage);
-    		if ("hideEmptyState" in $$props) $$invalidate(51, hideEmptyState = $$props.hideEmptyState);
-    		if ("filteredItems" in $$props) $$invalidate(33, filteredItems = $$props.filteredItems);
-    		if ("inputAttributes" in $$props) $$invalidate(52, inputAttributes = $$props.inputAttributes);
-    		if ("listAutoWidth" in $$props) $$invalidate(53, listAutoWidth = $$props.listAutoWidth);
-    		if ("itemHeight" in $$props) $$invalidate(54, itemHeight = $$props.itemHeight);
-    		if ("Icon" in $$props) $$invalidate(16, Icon = $$props.Icon);
-    		if ("showChevron" in $$props) $$invalidate(17, showChevron = $$props.showChevron);
-    		if ("containerClasses" in $$props) $$invalidate(5, containerClasses = $$props.containerClasses);
+    		if ("items" in $$props) $$invalidate(2, items = $$props.items);
+    		if ("listIsOpen" in $$props) $$invalidate(0, listIsOpen = $$props.listIsOpen);
+    		if ("labelField" in $$props) $$invalidate(3, labelField = $$props.labelField);
+    		if ("valueField" in $$props) $$invalidate(4, valueField = $$props.valueField);
+    		if ("placeholder" in $$props) $$invalidate(5, placeholder = $$props.placeholder);
+    		if ("openOnFocus" in $$props) $$invalidate(21, openOnFocus = $$props.openOnFocus);
+    		if ("fuseShouldSort" in $$props) $$invalidate(22, fuseShouldSort = $$props.fuseShouldSort);
+    		if ("fuseThreshold" in $$props) $$invalidate(23, fuseThreshold = $$props.fuseThreshold);
+    		if ("fuseLocation" in $$props) $$invalidate(24, fuseLocation = $$props.fuseLocation);
+    		if ("fuseDistance" in $$props) $$invalidate(25, fuseDistance = $$props.fuseDistance);
+    		if ("searchFields" in $$props) $$invalidate(26, searchFields = $$props.searchFields);
+    		if ("height" in $$props) $$invalidate(6, height = $$props.height);
+    		if ("width" in $$props) $$invalidate(7, width = $$props.width);
+    		if ("itemHeight" in $$props) $$invalidate(8, itemHeight = $$props.itemHeight);
+    		if ("selectedItemId" in $$props) $$invalidate(1, selectedItemId = $$props.selectedItemId);
+    		if ("$$scope" in $$props) $$invalidate(40, $$scope = $$props.$$scope);
     	};
 
     	$$self.$capture_state = () => ({
-    		beforeUpdate,
-    		createEventDispatcher,
-    		onDestroy,
-    		onMount,
+    		VirtualList,
+    		clickOutside,
+    		Fuse,
     		tick,
-    		List,
-    		ItemComponent: Item,
-    		SelectionComponent: Selection,
-    		MultiSelectionComponent: MultiSelection,
-    		isOutOfViewport,
-    		debounce: debounce$1,
+    		createPopper,
+    		createEventDispatcher,
     		dispatch,
-    		container,
-    		input,
-    		Item: Item$1,
-    		Selection: Selection$1,
-    		MultiSelection: MultiSelection$1,
-    		isMulti,
-    		isDisabled,
-    		isCreatable,
-    		isFocused,
-    		selectedValue,
-    		filterText,
-    		placeholder,
     		items,
-    		itemFilter,
-    		groupBy,
-    		groupFilter,
-    		isGroupHeaderSelectable,
-    		getGroupHeaderLabel,
-    		getOptionLabel,
-    		optionIdentifier,
-    		loadOptions,
-    		hasError,
-    		containerStyles,
-    		getSelectionLabel,
-    		createGroupHeaderItem,
-    		createItem,
-    		isSearchable,
-    		inputStyles,
-    		isClearable,
-    		isWaiting,
-    		listPlacement,
-    		listOpen,
-    		list,
-    		isVirtualList,
-    		loadOptionsInterval,
-    		noOptionsMessage,
-    		hideEmptyState,
-    		filteredItems,
-    		inputAttributes,
-    		listAutoWidth,
+    		listIsOpen,
+    		labelField,
+    		valueField,
+    		placeholder,
+    		openOnFocus,
+    		fuseShouldSort,
+    		fuseThreshold,
+    		fuseLocation,
+    		fuseDistance,
+    		searchFields,
+    		height,
+    		width,
     		itemHeight,
-    		Icon,
-    		showChevron,
-    		containerClasses,
-    		target,
-    		activeSelectedValue,
-    		_items,
-    		originalItemsClone,
-    		prev_selectedValue,
-    		prev_listOpen,
-    		prev_filterText,
-    		prev_isFocused,
-    		prev_filteredItems,
-    		resetFilter,
-    		getItemsHasInvoked,
-    		getItems,
-    		_inputAttributes,
-    		checkSelectedValueForDuplicates,
-    		setList,
-    		handleMultiItemClear,
-    		getPosition,
-    		handleKeyDown,
-    		handleFocus,
-    		removeList,
-    		handleWindowClick,
-    		handleClick,
-    		handleClear,
-    		loadList,
-    		disabled,
-    		showSelectedItem,
-    		placeholderText
+    		search,
+    		search_element,
+    		ulElement,
+    		filteredItems,
+    		popper,
+    		fuseOptions,
+    		highlightedItemIndex,
+    		highlightedItemObj,
+    		selectedItemId,
+    		selectedItemObj,
+    		mainElement,
+    		onSelect,
+    		closeList,
+    		openList,
+    		handleKeydown,
+    		onFocus
     	});
 
     	$$self.$inject_state = $$props => {
-    		if ("container" in $$props) $$invalidate(0, container = $$props.container);
-    		if ("input" in $$props) $$invalidate(1, input = $$props.input);
-    		if ("Item" in $$props) $$invalidate(34, Item$1 = $$props.Item);
-    		if ("Selection" in $$props) $$invalidate(6, Selection$1 = $$props.Selection);
-    		if ("MultiSelection" in $$props) $$invalidate(7, MultiSelection$1 = $$props.MultiSelection);
-    		if ("isMulti" in $$props) $$invalidate(8, isMulti = $$props.isMulti);
-    		if ("isDisabled" in $$props) $$invalidate(9, isDisabled = $$props.isDisabled);
-    		if ("isCreatable" in $$props) $$invalidate(35, isCreatable = $$props.isCreatable);
-    		if ("isFocused" in $$props) $$invalidate(29, isFocused = $$props.isFocused);
-    		if ("selectedValue" in $$props) $$invalidate(2, selectedValue = $$props.selectedValue);
-    		if ("filterText" in $$props) $$invalidate(3, filterText = $$props.filterText);
-    		if ("placeholder" in $$props) $$invalidate(36, placeholder = $$props.placeholder);
-    		if ("items" in $$props) $$invalidate(30, items = $$props.items);
-    		if ("itemFilter" in $$props) $$invalidate(37, itemFilter = $$props.itemFilter);
-    		if ("groupBy" in $$props) $$invalidate(38, groupBy = $$props.groupBy);
-    		if ("groupFilter" in $$props) $$invalidate(39, groupFilter = $$props.groupFilter);
-    		if ("isGroupHeaderSelectable" in $$props) $$invalidate(40, isGroupHeaderSelectable = $$props.isGroupHeaderSelectable);
-    		if ("getGroupHeaderLabel" in $$props) $$invalidate(41, getGroupHeaderLabel = $$props.getGroupHeaderLabel);
-    		if ("getOptionLabel" in $$props) $$invalidate(42, getOptionLabel = $$props.getOptionLabel);
-    		if ("optionIdentifier" in $$props) $$invalidate(43, optionIdentifier = $$props.optionIdentifier);
-    		if ("loadOptions" in $$props) $$invalidate(44, loadOptions = $$props.loadOptions);
-    		if ("hasError" in $$props) $$invalidate(10, hasError = $$props.hasError);
-    		if ("containerStyles" in $$props) $$invalidate(11, containerStyles = $$props.containerStyles);
-    		if ("getSelectionLabel" in $$props) $$invalidate(12, getSelectionLabel = $$props.getSelectionLabel);
-    		if ("createGroupHeaderItem" in $$props) $$invalidate(45, createGroupHeaderItem = $$props.createGroupHeaderItem);
-    		if ("createItem" in $$props) $$invalidate(46, createItem = $$props.createItem);
-    		if ("isSearchable" in $$props) $$invalidate(13, isSearchable = $$props.isSearchable);
-    		if ("inputStyles" in $$props) $$invalidate(14, inputStyles = $$props.inputStyles);
-    		if ("isClearable" in $$props) $$invalidate(15, isClearable = $$props.isClearable);
-    		if ("isWaiting" in $$props) $$invalidate(4, isWaiting = $$props.isWaiting);
-    		if ("listPlacement" in $$props) $$invalidate(47, listPlacement = $$props.listPlacement);
-    		if ("listOpen" in $$props) $$invalidate(31, listOpen = $$props.listOpen);
-    		if ("list" in $$props) $$invalidate(32, list = $$props.list);
-    		if ("isVirtualList" in $$props) $$invalidate(48, isVirtualList = $$props.isVirtualList);
-    		if ("loadOptionsInterval" in $$props) $$invalidate(49, loadOptionsInterval = $$props.loadOptionsInterval);
-    		if ("noOptionsMessage" in $$props) $$invalidate(50, noOptionsMessage = $$props.noOptionsMessage);
-    		if ("hideEmptyState" in $$props) $$invalidate(51, hideEmptyState = $$props.hideEmptyState);
-    		if ("filteredItems" in $$props) $$invalidate(33, filteredItems = $$props.filteredItems);
-    		if ("inputAttributes" in $$props) $$invalidate(52, inputAttributes = $$props.inputAttributes);
-    		if ("listAutoWidth" in $$props) $$invalidate(53, listAutoWidth = $$props.listAutoWidth);
-    		if ("itemHeight" in $$props) $$invalidate(54, itemHeight = $$props.itemHeight);
-    		if ("Icon" in $$props) $$invalidate(16, Icon = $$props.Icon);
-    		if ("showChevron" in $$props) $$invalidate(17, showChevron = $$props.showChevron);
-    		if ("containerClasses" in $$props) $$invalidate(5, containerClasses = $$props.containerClasses);
-    		if ("target" in $$props) target = $$props.target;
-    		if ("activeSelectedValue" in $$props) $$invalidate(19, activeSelectedValue = $$props.activeSelectedValue);
-    		if ("_items" in $$props) $$invalidate(65, _items = $$props._items);
-    		if ("originalItemsClone" in $$props) $$invalidate(56, originalItemsClone = $$props.originalItemsClone);
-    		if ("prev_selectedValue" in $$props) prev_selectedValue = $$props.prev_selectedValue;
-    		if ("prev_listOpen" in $$props) prev_listOpen = $$props.prev_listOpen;
-    		if ("prev_filterText" in $$props) prev_filterText = $$props.prev_filterText;
-    		if ("prev_isFocused" in $$props) prev_isFocused = $$props.prev_isFocused;
-    		if ("prev_filteredItems" in $$props) prev_filteredItems = $$props.prev_filteredItems;
-    		if ("getItemsHasInvoked" in $$props) getItemsHasInvoked = $$props.getItemsHasInvoked;
-    		if ("_inputAttributes" in $$props) $$invalidate(20, _inputAttributes = $$props._inputAttributes);
-    		if ("disabled" in $$props) disabled = $$props.disabled;
-    		if ("showSelectedItem" in $$props) $$invalidate(21, showSelectedItem = $$props.showSelectedItem);
-    		if ("placeholderText" in $$props) $$invalidate(22, placeholderText = $$props.placeholderText);
+    		if ("items" in $$props) $$invalidate(2, items = $$props.items);
+    		if ("listIsOpen" in $$props) $$invalidate(0, listIsOpen = $$props.listIsOpen);
+    		if ("labelField" in $$props) $$invalidate(3, labelField = $$props.labelField);
+    		if ("valueField" in $$props) $$invalidate(4, valueField = $$props.valueField);
+    		if ("placeholder" in $$props) $$invalidate(5, placeholder = $$props.placeholder);
+    		if ("openOnFocus" in $$props) $$invalidate(21, openOnFocus = $$props.openOnFocus);
+    		if ("fuseShouldSort" in $$props) $$invalidate(22, fuseShouldSort = $$props.fuseShouldSort);
+    		if ("fuseThreshold" in $$props) $$invalidate(23, fuseThreshold = $$props.fuseThreshold);
+    		if ("fuseLocation" in $$props) $$invalidate(24, fuseLocation = $$props.fuseLocation);
+    		if ("fuseDistance" in $$props) $$invalidate(25, fuseDistance = $$props.fuseDistance);
+    		if ("searchFields" in $$props) $$invalidate(26, searchFields = $$props.searchFields);
+    		if ("height" in $$props) $$invalidate(6, height = $$props.height);
+    		if ("width" in $$props) $$invalidate(7, width = $$props.width);
+    		if ("itemHeight" in $$props) $$invalidate(8, itemHeight = $$props.itemHeight);
+    		if ("search" in $$props) $$invalidate(9, search = $$props.search);
+    		if ("search_element" in $$props) $$invalidate(10, search_element = $$props.search_element);
+    		if ("ulElement" in $$props) $$invalidate(11, ulElement = $$props.ulElement);
+    		if ("filteredItems" in $$props) $$invalidate(12, filteredItems = $$props.filteredItems);
+    		if ("popper" in $$props) popper = $$props.popper;
+    		if ("fuseOptions" in $$props) $$invalidate(30, fuseOptions = $$props.fuseOptions);
+    		if ("highlightedItemIndex" in $$props) highlightedItemIndex = $$props.highlightedItemIndex;
+    		if ("highlightedItemObj" in $$props) $$invalidate(13, highlightedItemObj = $$props.highlightedItemObj);
+    		if ("selectedItemId" in $$props) $$invalidate(1, selectedItemId = $$props.selectedItemId);
+    		if ("selectedItemObj" in $$props) $$invalidate(14, selectedItemObj = $$props.selectedItemObj);
+    		if ("mainElement" in $$props) $$invalidate(15, mainElement = $$props.mainElement);
     	};
-
-    	let disabled;
-    	let showSelectedItem;
-    	let placeholderText;
 
     	if ($$props && "$$inject" in $$props) {
     		$$self.$inject_state($$props.$$inject);
     	}
 
     	$$self.$$.update = () => {
-    		if ($$self.$$.dirty[0] & /*isDisabled*/ 512) {
-    			 disabled = isDisabled;
+    		if ($$self.$$.dirty[0] & /*listIsOpen, search, items*/ 517) {
+    			 if (listIsOpen) if (!search) {
+    				//    console.log( 'filteredItems = items' )
+    				$$invalidate(12, filteredItems = items);
+    			} else {
+    				//      console.log( 'filteredItems = fuse.search(search)' )
+    				let fuse = new Fuse(items, fuseOptions);
+
+    				$$invalidate(12, filteredItems = fuse.search(search));
+    			} //      console.log('filteredItems.count = ', filteredItems.length)
     		}
 
-    		if ($$self.$$.dirty[0] & /*containerClasses, isMulti, isDisabled, isFocused*/ 536871712) {
-    			 {
-    				((($$invalidate(5, containerClasses), $$invalidate(8, isMulti)), $$invalidate(9, isDisabled)), $$invalidate(29, isFocused));
-    				$$invalidate(5, containerClasses += ` selectContainer`);
-    				$$invalidate(5, containerClasses += isMulti ? " multiSelect" : "");
-    				$$invalidate(5, containerClasses += isDisabled ? " disabled" : "");
-    				$$invalidate(5, containerClasses += isFocused ? " focused" : "");
-    				$$invalidate(5, containerClasses = containerClasses.trim());
-    			}
-    		}
-
-    		if ($$self.$$.dirty[0] & /*selectedValue*/ 4 | $$self.$$.dirty[1] & /*optionIdentifier*/ 4096) {
-    			 {
-    				if (typeof selectedValue === "string") {
-    					$$invalidate(2, selectedValue = {
-    						[optionIdentifier]: selectedValue,
-    						label: selectedValue
-    					});
-    				}
-    			}
-    		}
-
-    		if ($$self.$$.dirty[0] & /*selectedValue, filterText*/ 12) {
-    			 $$invalidate(21, showSelectedItem = selectedValue && filterText.length === 0);
-    		}
-
-    		if ($$self.$$.dirty[0] & /*selectedValue*/ 4 | $$self.$$.dirty[1] & /*placeholder*/ 32) {
-    			 $$invalidate(22, placeholderText = selectedValue ? "" : placeholder);
-    		}
-
-    		if ($$self.$$.dirty[0] & /*isSearchable*/ 8192 | $$self.$$.dirty[1] & /*inputAttributes*/ 2097152) {
-    			 {
-    				$$invalidate(20, _inputAttributes = Object.assign(inputAttributes, {
-    					autocomplete: "off",
-    					autocorrect: "off",
-    					spellcheck: false
-    				}));
-
-    				if (!isSearchable) {
-    					$$invalidate(20, _inputAttributes.readonly = true, _inputAttributes);
-    				}
-    			}
-    		}
-
-    		if ($$self.$$.dirty[0] & /*items, filterText, isMulti, selectedValue*/ 1073742092 | $$self.$$.dirty[1] & /*loadOptions, originalItemsClone, optionIdentifier, itemFilter, getOptionLabel, groupBy, createGroupHeaderItem, isGroupHeaderSelectable, groupFilter*/ 33586112) {
-    			 {
-    				let _filteredItems;
-    				let _items = items;
-
-    				if (items && items.length > 0 && typeof items[0] !== "object") {
-    					_items = items.map((item, index) => {
-    						return { index, value: item, label: item };
-    					});
-    				}
-
-    				if (loadOptions && filterText.length === 0 && originalItemsClone) {
-    					_filteredItems = JSON.parse(originalItemsClone);
-    					_items = JSON.parse(originalItemsClone);
-    				} else {
-    					_filteredItems = loadOptions
-    					? filterText.length === 0 ? [] : _items
-    					: _items.filter(item => {
-    							let keepItem = true;
-
-    							if (isMulti && selectedValue) {
-    								keepItem = !selectedValue.find(value => {
-    									return value[optionIdentifier] === item[optionIdentifier];
-    								});
-    							}
-
-    							if (!keepItem) return false;
-    							if (filterText.length < 1) return true;
-    							return itemFilter(getOptionLabel(item, filterText), filterText, item);
-    						});
-    				}
-
-    				if (groupBy) {
-    					const groupValues = [];
-    					const groups = {};
-
-    					_filteredItems.forEach(item => {
-    						const groupValue = groupBy(item);
-
-    						if (!groupValues.includes(groupValue)) {
-    							groupValues.push(groupValue);
-    							groups[groupValue] = [];
-
-    							if (groupValue) {
-    								groups[groupValue].push(Object.assign(createGroupHeaderItem(groupValue, item), {
-    									id: groupValue,
-    									isGroupHeader: true,
-    									isSelectable: isGroupHeaderSelectable
-    								}));
-    							}
-    						}
-
-    						groups[groupValue].push(Object.assign({ isGroupItem: !!groupValue }, item));
-    					});
-
-    					const sortedGroupedItems = [];
-
-    					groupFilter(groupValues).forEach(groupValue => {
-    						sortedGroupedItems.push(...groups[groupValue]);
-    					});
-
-    					$$invalidate(33, filteredItems = sortedGroupedItems);
-    				} else {
-    					$$invalidate(33, filteredItems = _filteredItems);
-    				}
-    			}
+    		if ($$self.$$.dirty[0] & /*selectedItemId, filteredItems, valueField, selectedItemObj*/ 20498) {
+    			 $$invalidate(14, selectedItemObj = !selectedItemId
+    			? {}
+    			: filteredItems.find(function (element) {
+    					return element[valueField] == selectedItemId;
+    				}) || selectedItemObj);
     		}
     	};
 
     	return [
-    		container,
-    		input,
-    		selectedValue,
-    		filterText,
-    		isWaiting,
-    		containerClasses,
-    		Selection$1,
-    		MultiSelection$1,
-    		isMulti,
-    		isDisabled,
-    		hasError,
-    		containerStyles,
-    		getSelectionLabel,
-    		isSearchable,
-    		inputStyles,
-    		isClearable,
-    		Icon,
-    		showChevron,
-    		handleClear,
-    		activeSelectedValue,
-    		_inputAttributes,
-    		showSelectedItem,
-    		placeholderText,
-    		handleMultiItemClear,
-    		getPosition,
-    		handleKeyDown,
-    		handleFocus,
-    		handleWindowClick,
-    		handleClick,
-    		isFocused,
+    		listIsOpen,
+    		selectedItemId,
     		items,
-    		listOpen,
-    		list,
-    		filteredItems,
-    		Item$1,
-    		isCreatable,
+    		labelField,
+    		valueField,
     		placeholder,
-    		itemFilter,
-    		groupBy,
-    		groupFilter,
-    		isGroupHeaderSelectable,
-    		getGroupHeaderLabel,
-    		getOptionLabel,
-    		optionIdentifier,
-    		loadOptions,
-    		createGroupHeaderItem,
-    		createItem,
-    		listPlacement,
-    		isVirtualList,
-    		loadOptionsInterval,
-    		noOptionsMessage,
-    		hideEmptyState,
-    		inputAttributes,
-    		listAutoWidth,
+    		height,
+    		width,
     		itemHeight,
-    		target,
-    		originalItemsClone,
-    		prev_selectedValue,
-    		prev_listOpen,
-    		prev_filterText,
-    		prev_isFocused,
-    		prev_filteredItems,
-    		getItemsHasInvoked,
-    		disabled,
+    		search,
+    		search_element,
+    		ulElement,
+    		filteredItems,
+    		highlightedItemObj,
+    		selectedItemObj,
+    		mainElement,
+    		onSelect,
+    		closeList,
+    		openList,
+    		handleKeydown,
+    		onFocus,
+    		openOnFocus,
+    		fuseShouldSort,
+    		fuseThreshold,
+    		fuseLocation,
+    		fuseDistance,
+    		searchFields,
+    		popper,
+    		highlightedItemIndex,
     		dispatch,
-    		_items,
-    		resetFilter,
-    		getItems,
-    		checkSelectedValueForDuplicates,
-    		setList,
-    		removeList,
-    		loadList,
-    		input_1_binding,
-    		input_1_input_handler,
-    		input_1_binding_1,
-    		input_1_input_handler_1,
-    		div_binding
+    		fuseOptions,
+    		$$slots,
+    		input_binding,
+    		input_input_handler,
+    		focusout_handler,
+    		click_handler,
+    		click_handler_1,
+    		mouseover_handler,
+    		ul_binding,
+    		div1_binding,
+    		$$scope
     	];
     }
 
@@ -15916,152 +14815,66 @@
     		init(
     			this,
     			options,
-    			instance$k,
-    			create_fragment$k,
+    			instance$g,
+    			create_fragment$g,
     			safe_not_equal,
     			{
-    				container: 0,
-    				input: 1,
-    				Item: 34,
-    				Selection: 6,
-    				MultiSelection: 7,
-    				isMulti: 8,
-    				isDisabled: 9,
-    				isCreatable: 35,
-    				isFocused: 29,
-    				selectedValue: 2,
-    				filterText: 3,
-    				placeholder: 36,
-    				items: 30,
-    				itemFilter: 37,
-    				groupBy: 38,
-    				groupFilter: 39,
-    				isGroupHeaderSelectable: 40,
-    				getGroupHeaderLabel: 41,
-    				getOptionLabel: 42,
-    				optionIdentifier: 43,
-    				loadOptions: 44,
-    				hasError: 10,
-    				containerStyles: 11,
-    				getSelectionLabel: 12,
-    				createGroupHeaderItem: 45,
-    				createItem: 46,
-    				isSearchable: 13,
-    				inputStyles: 14,
-    				isClearable: 15,
-    				isWaiting: 4,
-    				listPlacement: 47,
-    				listOpen: 31,
-    				list: 32,
-    				isVirtualList: 48,
-    				loadOptionsInterval: 49,
-    				noOptionsMessage: 50,
-    				hideEmptyState: 51,
-    				filteredItems: 33,
-    				inputAttributes: 52,
-    				listAutoWidth: 53,
-    				itemHeight: 54,
-    				Icon: 16,
-    				showChevron: 17,
-    				containerClasses: 5,
-    				handleClear: 18
+    				items: 2,
+    				listIsOpen: 0,
+    				labelField: 3,
+    				valueField: 4,
+    				placeholder: 5,
+    				openOnFocus: 21,
+    				fuseShouldSort: 22,
+    				fuseThreshold: 23,
+    				fuseLocation: 24,
+    				fuseDistance: 25,
+    				searchFields: 26,
+    				height: 6,
+    				width: 7,
+    				itemHeight: 8,
+    				selectedItemId: 1
     			},
-    			[-1, -1, -1]
+    			[-1, -1]
     		);
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "Select",
     			options,
-    			id: create_fragment$k.name
+    			id: create_fragment$g.name
     		});
     	}
 
-    	get container() {
+    	get items() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set container(value) {
+    	set items(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get input() {
+    	get listIsOpen() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set input(value) {
+    	set listIsOpen(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get Item() {
+    	get labelField() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set Item(value) {
+    	set labelField(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get Selection() {
+    	get valueField() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set Selection(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get MultiSelection() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set MultiSelection(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isMulti() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isMulti(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isDisabled() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isDisabled(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isCreatable() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isCreatable(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isFocused() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isFocused(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get selectedValue() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set selectedValue(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get filterText() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set filterText(value) {
+    	set valueField(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
@@ -16073,227 +14886,67 @@
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get items() {
+    	get openOnFocus() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set items(value) {
+    	set openOnFocus(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get itemFilter() {
+    	get fuseShouldSort() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set itemFilter(value) {
+    	set fuseShouldSort(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get groupBy() {
+    	get fuseThreshold() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set groupBy(value) {
+    	set fuseThreshold(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get groupFilter() {
+    	get fuseLocation() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set groupFilter(value) {
+    	set fuseLocation(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get isGroupHeaderSelectable() {
+    	get fuseDistance() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set isGroupHeaderSelectable(value) {
+    	set fuseDistance(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get getGroupHeaderLabel() {
+    	get searchFields() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set getGroupHeaderLabel(value) {
+    	set searchFields(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get getOptionLabel() {
+    	get height() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set getOptionLabel(value) {
+    	set height(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get optionIdentifier() {
+    	get width() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set optionIdentifier(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get loadOptions() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set loadOptions(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get hasError() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set hasError(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get containerStyles() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set containerStyles(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get getSelectionLabel() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set getSelectionLabel(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get createGroupHeaderItem() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set createGroupHeaderItem(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get createItem() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set createItem(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isSearchable() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isSearchable(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get inputStyles() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set inputStyles(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isClearable() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isClearable(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isWaiting() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isWaiting(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get listPlacement() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set listPlacement(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get listOpen() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set listOpen(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get list() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set list(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get isVirtualList() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set isVirtualList(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get loadOptionsInterval() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set loadOptionsInterval(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get noOptionsMessage() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set noOptionsMessage(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get hideEmptyState() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set hideEmptyState(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get filteredItems() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set filteredItems(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get inputAttributes() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set inputAttributes(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get listAutoWidth() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set listAutoWidth(value) {
+    	set width(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
@@ -16305,35 +14958,11 @@
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	get Icon() {
+    	get selectedItemId() {
     		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
 
-    	set Icon(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get showChevron() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set showChevron(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get containerClasses() {
-    		throw new Error("<Select>: Props cannot be read directly from the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	set containerClasses(value) {
-    		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
-    	}
-
-    	get handleClear() {
-    		return this.$$.ctx[18];
-    	}
-
-    	set handleClear(value) {
+    	set selectedItemId(value) {
     		throw new Error("<Select>: Props cannot be set directly on the component instance unless compiling with 'accessors: true' or '<svelte:options accessors/>'");
     	}
     }
@@ -16502,9 +15131,9 @@
     };
 
     /* node_modules\svelte-checkbox\Checkbox.svelte generated by Svelte v3.23.0 */
-    const file$h = "node_modules\\svelte-checkbox\\Checkbox.svelte";
+    const file$d = "node_modules\\svelte-checkbox\\Checkbox.svelte";
 
-    function create_fragment$l(ctx) {
+    function create_fragment$h(ctx) {
     	let div;
     	let input;
     	let t;
@@ -16559,29 +15188,29 @@
     			attr_dev(input, "type", "checkbox");
     			attr_dev(input, "name", /*name*/ ctx[2]);
     			attr_dev(input, "class", "svelte-1krq52k");
-    			add_location(input, file$h, 152, 2, 6270);
+    			add_location(input, file$d, 152, 2, 6270);
     			attr_dev(rect0, "class", "checkbox__border svelte-1krq52k");
     			attr_dev(rect0, "rx", "15%");
-    			add_location(rect0, file$h, 154, 4, 6411);
+    			add_location(rect0, file$d, 154, 4, 6411);
     			attr_dev(rect1, "class", "checkbox__border -active svelte-1krq52k");
     			attr_dev(rect1, "style", /*borderStyle*/ ctx[7]);
     			attr_dev(rect1, "rx", "15%");
-    			add_location(rect1, file$h, 155, 4, 6458);
+    			add_location(rect1, file$d, 155, 4, 6458);
     			attr_dev(path, "style", /*checkStyle*/ ctx[8]);
     			attr_dev(path, "class", "checkbox__check svelte-1krq52k");
     			attr_dev(path, "d", "M 89.5 13 L 46 71 L 28 54");
-    			add_location(path, file$h, 156, 4, 6533);
+    			add_location(path, file$d, 156, 4, 6533);
     			attr_dev(svg, "class", "checkbox__svg svelte-1krq52k");
     			attr_dev(svg, "preserveAspectRatio", "none");
     			attr_dev(svg, "viewBox", "0 0 100 100");
-    			add_location(svg, file$h, 153, 2, 6330);
+    			add_location(svg, file$d, 153, 2, 6330);
     			attr_dev(div, "id", /*id*/ ctx[3]);
     			attr_dev(div, "class", div_class_value = "checkbox " + /*$$props*/ ctx[10].class + " svelte-1krq52k");
     			set_style(div, "width", /*size*/ ctx[1]);
     			set_style(div, "height", /*size*/ ctx[1]);
     			toggle_class(div, "-changeBg", /*changeBg*/ ctx[6]);
     			toggle_class(div, "-checked", /*checked*/ ctx[0] || !/*canChange*/ ctx[5]);
-    			add_location(div, file$h, 145, 0, 6091);
+    			add_location(div, file$d, 145, 0, 6091);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -16647,7 +15276,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$l.name,
+    		id: create_fragment$h.name,
     		type: "component",
     		source: "",
     		ctx
@@ -16656,7 +15285,7 @@
     	return block;
     }
 
-    function instance$l($$self, $$props, $$invalidate) {
+    function instance$h($$self, $$props, $$invalidate) {
     	let self,
     		canChange = true,
     		changeBg = false,
@@ -16823,7 +15452,7 @@
     	constructor(options) {
     		super(options);
 
-    		init(this, options, instance$l, create_fragment$l, safe_not_equal, {
+    		init(this, options, instance$h, create_fragment$h, safe_not_equal, {
     			checked: 0,
     			size: 1,
     			name: 2,
@@ -16836,7 +15465,7 @@
     			component: this,
     			tagName: "Checkbox",
     			options,
-    			id: create_fragment$l.name
+    			id: create_fragment$h.name
     		});
     	}
 
@@ -16890,7 +15519,7 @@
     }
 
     /* src\components\forms\ClientForm.svelte generated by Svelte v3.23.0 */
-    const file$i = "src\\components\\forms\\ClientForm.svelte";
+    const file$e = "src\\components\\forms\\ClientForm.svelte";
 
     // (1:0) <script>    import { onMount, onDestroy }
     function create_catch_block(ctx) {
@@ -16978,7 +15607,7 @@
     }
 
     // (159:6) {#if isClientNameDirty && isClientNameEmpty}
-    function create_if_block_6$1(ctx) {
+    function create_if_block_6(ctx) {
     	let p;
     	let t;
 
@@ -16997,7 +15626,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$i, 159, 8, 4405);
+    			add_location(p, file$e, 159, 8, 4415);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17010,7 +15639,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_6$1.name,
+    		id: create_if_block_6.name,
     		type: "if",
     		source: "(159:6) {#if isClientNameDirty && isClientNameEmpty}",
     		ctx
@@ -17020,7 +15649,7 @@
     }
 
     // (172:6) {#if isEmailDirty && isEmailInvalid}
-    function create_if_block_5$2(ctx) {
+    function create_if_block_5$1(ctx) {
     	let p;
     	let t;
 
@@ -17039,7 +15668,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$i, 172, 8, 4952);
+    			add_location(p, file$e, 172, 8, 4962);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17052,7 +15681,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_5$2.name,
+    		id: create_if_block_5$1.name,
     		type: "if",
     		source: "(172:6) {#if isEmailDirty && isEmailInvalid}",
     		ctx
@@ -17081,7 +15710,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$i, 190, 8, 5590);
+    			add_location(p, file$e, 190, 8, 5600);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17104,7 +15733,7 @@
     }
 
     // (200:6) {#if isPaymentMethodDirty && isPaymentMethodEmpty}
-    function create_if_block_3$3(ctx) {
+    function create_if_block_3$2(ctx) {
     	let p;
     	let t;
 
@@ -17123,7 +15752,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$i, 200, 8, 6008);
+    			add_location(p, file$e, 200, 8, 6018);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17136,7 +15765,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_3$3.name,
+    		id: create_if_block_3$2.name,
     		type: "if",
     		source: "(200:6) {#if isPaymentMethodDirty && isPaymentMethodEmpty}",
     		ctx
@@ -17146,7 +15775,7 @@
     }
 
     // (216:6) {#if isAddressDirty && isAddressEmpty}
-    function create_if_block_2$3(ctx) {
+    function create_if_block_2$2(ctx) {
     	let p;
     	let t;
 
@@ -17165,7 +15794,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$i, 216, 8, 6630);
+    			add_location(p, file$e, 216, 8, 6640);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17178,7 +15807,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_2$3.name,
+    		id: create_if_block_2$2.name,
     		type: "if",
     		source: "(216:6) {#if isAddressDirty && isAddressEmpty}",
     		ctx
@@ -17188,7 +15817,7 @@
     }
 
     // (229:6) {#if isEmployeeDirty && isEmployeeEmpty}
-    function create_if_block_1$4(ctx) {
+    function create_if_block_1$3(ctx) {
     	let p;
     	let t;
 
@@ -17207,7 +15836,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$i, 229, 8, 7076);
+    			add_location(p, file$e, 229, 8, 7086);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17220,7 +15849,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_1$4.name,
+    		id: create_if_block_1$3.name,
     		type: "if",
     		source: "(229:6) {#if isEmployeeDirty && isEmployeeEmpty}",
     		ctx
@@ -17230,7 +15859,7 @@
     }
 
     // (239:6) {#if isCompanyDirty && isCompanyEmpty}
-    function create_if_block$7(ctx) {
+    function create_if_block$5(ctx) {
     	let p;
     	let t;
 
@@ -17249,7 +15878,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$i, 239, 8, 7462);
+    			add_location(p, file$e, 239, 8, 7472);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -17262,7 +15891,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block$7.name,
+    		id: create_if_block$5.name,
     		type: "if",
     		source: "(239:6) {#if isCompanyDirty && isCompanyEmpty}",
     		ctx
@@ -17271,7 +15900,7 @@
     	return block;
     }
 
-    function create_fragment$m(ctx) {
+    function create_fragment$i(ctx) {
     	let promise;
     	let t0;
     	let form;
@@ -17336,8 +15965,8 @@
     	};
 
     	handle_promise(promise = /*allPromises*/ ctx[12], info);
-    	let if_block0 = /*isClientNameDirty*/ ctx[13] && /*isClientNameEmpty*/ ctx[23] && create_if_block_6$1(ctx);
-    	let if_block1 = /*isEmailDirty*/ ctx[14] && /*isEmailInvalid*/ ctx[24] && create_if_block_5$2(ctx);
+    	let if_block0 = /*isClientNameDirty*/ ctx[13] && /*isClientNameEmpty*/ ctx[23] && create_if_block_6(ctx);
+    	let if_block1 = /*isEmailDirty*/ ctx[14] && /*isEmailInvalid*/ ctx[24] && create_if_block_5$1(ctx);
     	let if_block2 = /*isPhoneDirty*/ ctx[15] && /*isPhoneEmpty*/ ctx[25] && create_if_block_4$2(ctx);
 
     	function select0_selectedValue_binding(value) {
@@ -17364,8 +15993,8 @@
     	const select0 = new Select({ props: select0_props, $$inline: true });
     	binding_callbacks.push(() => bind(select0, "selectedValue", select0_selectedValue_binding));
     	binding_callbacks.push(() => bind(select0, "isFocused", select0_isFocused_binding));
-    	let if_block3 = /*isPaymentMethodDirty*/ ctx[17] && /*isPaymentMethodEmpty*/ ctx[27] && create_if_block_3$3(ctx);
-    	let if_block4 = /*isAddressDirty*/ ctx[16] && /*isAddressEmpty*/ ctx[26] && create_if_block_2$3(ctx);
+    	let if_block3 = /*isPaymentMethodDirty*/ ctx[17] && /*isPaymentMethodEmpty*/ ctx[27] && create_if_block_3$2(ctx);
+    	let if_block4 = /*isAddressDirty*/ ctx[16] && /*isAddressEmpty*/ ctx[26] && create_if_block_2$2(ctx);
 
     	function select1_selectedValue_binding(value) {
     		/*select1_selectedValue_binding*/ ctx[48].call(null, value);
@@ -17391,7 +16020,7 @@
     	const select1 = new Select({ props: select1_props, $$inline: true });
     	binding_callbacks.push(() => bind(select1, "selectedValue", select1_selectedValue_binding));
     	binding_callbacks.push(() => bind(select1, "isFocused", select1_isFocused_binding));
-    	let if_block5 = /*isEmployeeDirty*/ ctx[19] && /*isEmployeeEmpty*/ ctx[29] && create_if_block_1$4(ctx);
+    	let if_block5 = /*isEmployeeDirty*/ ctx[19] && /*isEmployeeEmpty*/ ctx[29] && create_if_block_1$3(ctx);
 
     	function select2_selectedValue_binding(value) {
     		/*select2_selectedValue_binding*/ ctx[50].call(null, value);
@@ -17417,7 +16046,7 @@
     	const select2 = new Select({ props: select2_props, $$inline: true });
     	binding_callbacks.push(() => bind(select2, "selectedValue", select2_selectedValue_binding));
     	binding_callbacks.push(() => bind(select2, "isFocused", select2_isFocused_binding));
-    	let if_block6 = /*isCompanyDirty*/ ctx[18] && /*isCompanyEmpty*/ ctx[28] && create_if_block$7(ctx);
+    	let if_block6 = /*isCompanyDirty*/ ctx[18] && /*isCompanyEmpty*/ ctx[28] && create_if_block$5(ctx);
 
     	const block = {
     		c: function create() {
@@ -17594,58 +16223,58 @@
     		},
     		h: function hydrate() {
     			attr_dev(h2, "class", "text-2xl my-6 font-semibold leading-tight");
-    			add_location(h2, file$i, 146, 4, 3818);
-    			add_location(div0, file$i, 145, 2, 3807);
+    			add_location(h2, file$e, 146, 4, 3828);
+    			add_location(div0, file$e, 145, 2, 3817);
     			attr_dev(input0, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input0, "type", "text");
     			attr_dev(input0, "placeholder", "Client Name");
-    			add_location(input0, file$i, 150, 6, 3998);
+    			add_location(input0, file$e, 150, 6, 4008);
     			attr_dev(div1, "class", "w-full md:w-2/5 px-3 mb-6 md:mb-0");
-    			add_location(div1, file$i, 149, 4, 3943);
+    			add_location(div1, file$e, 149, 4, 3953);
     			attr_dev(input1, "class", "appearance-none block text-gray-900 border border-black-900\r\n        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white\r\n        focus:border-gray-500 w-full");
     			attr_dev(input1, "type", "text");
     			attr_dev(input1, "placeholder", "Email Address");
-    			add_location(input1, file$i, 163, 6, 4561);
+    			add_location(input1, file$e, 163, 6, 4571);
     			attr_dev(div2, "class", "w-full md:w-3/5 px-3 mb-6 md:mb-0");
-    			add_location(div2, file$i, 162, 4, 4506);
+    			add_location(div2, file$e, 162, 4, 4516);
     			attr_dev(div3, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div3, file$i, 148, 2, 3898);
+    			add_location(div3, file$e, 148, 2, 3908);
     			attr_dev(input2, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded pb-3 pt-2 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input2, "type", "text");
     			attr_dev(input2, "placeholder", "(XXX) XXX-XXXX");
-    			add_location(input2, file$i, 181, 6, 5195);
+    			add_location(input2, file$e, 181, 6, 5205);
     			attr_dev(div4, "class", "w-full md:w-3/5 px-3 mb-6 md:mb-0");
-    			add_location(div4, file$i, 180, 4, 5140);
+    			add_location(div4, file$e, 180, 4, 5150);
     			attr_dev(div5, "class", "w-full md:w-2/5 px-3 mb-6 md:mb-0");
-    			add_location(div5, file$i, 193, 4, 5691);
+    			add_location(div5, file$e, 193, 4, 5701);
     			attr_dev(div6, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div6, file$i, 179, 2, 5095);
+    			add_location(div6, file$e, 179, 2, 5105);
     			attr_dev(input3, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input3, "type", "text");
     			attr_dev(input3, "placeholder", "Street Address, City, Zipcode, State");
-    			add_location(input3, file$i, 207, 6, 6210);
+    			add_location(input3, file$e, 207, 6, 6220);
     			attr_dev(div7, "class", "w-full px-3 mb-6 md:mb-0");
-    			add_location(div7, file$i, 206, 4, 6164);
+    			add_location(div7, file$e, 206, 4, 6174);
     			attr_dev(div8, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div8, file$i, 205, 2, 6119);
+    			add_location(div8, file$e, 205, 2, 6129);
     			attr_dev(div9, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div9, file$i, 222, 4, 6786);
+    			add_location(div9, file$e, 222, 4, 6796);
     			attr_dev(div10, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div10, file$i, 232, 4, 7177);
+    			add_location(div10, file$e, 232, 4, 7187);
     			attr_dev(div11, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div11, file$i, 221, 2, 6741);
+    			add_location(div11, file$e, 221, 2, 6751);
     			attr_dev(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-l shadow");
     			attr_dev(button0, "type", "button");
-    			add_location(button0, file$i, 248, 6, 7741);
+    			add_location(button0, file$e, 248, 6, 7751);
     			attr_dev(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-r shadow");
     			attr_dev(button1, "type", "button");
-    			add_location(button1, file$i, 255, 6, 7958);
+    			add_location(button1, file$e, 255, 6, 7968);
     			attr_dev(div12, "class", "mt-2 px-2 xs:mt-0 items-center");
-    			add_location(div12, file$i, 247, 4, 7689);
+    			add_location(div12, file$e, 247, 4, 7699);
     			attr_dev(div13, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center\r\n    xs:justify-between ");
-    			add_location(div13, file$i, 244, 2, 7573);
+    			add_location(div13, file$e, 244, 2, 7583);
     			attr_dev(form, "class", "container mx-auto my-48 w-full max-w-lg");
-    			add_location(form, file$i, 144, 0, 3749);
+    			add_location(form, file$e, 144, 0, 3759);
     		},
     		m: function mount(target, anchor) {
     			info.block.m(target, info.anchor = anchor);
@@ -17757,7 +16386,7 @@
 
     			if (/*isClientNameDirty*/ ctx[13] && /*isClientNameEmpty*/ ctx[23]) {
     				if (if_block0) ; else {
-    					if_block0 = create_if_block_6$1(ctx);
+    					if_block0 = create_if_block_6(ctx);
     					if_block0.c();
     					if_block0.m(div1, null);
     				}
@@ -17772,7 +16401,7 @@
 
     			if (/*isEmailDirty*/ ctx[14] && /*isEmailInvalid*/ ctx[24]) {
     				if (if_block1) ; else {
-    					if_block1 = create_if_block_5$2(ctx);
+    					if_block1 = create_if_block_5$1(ctx);
     					if_block1.c();
     					if_block1.m(div2, null);
     				}
@@ -17814,7 +16443,7 @@
 
     			if (/*isPaymentMethodDirty*/ ctx[17] && /*isPaymentMethodEmpty*/ ctx[27]) {
     				if (if_block3) ; else {
-    					if_block3 = create_if_block_3$3(ctx);
+    					if_block3 = create_if_block_3$2(ctx);
     					if_block3.c();
     					if_block3.m(div5, null);
     				}
@@ -17829,7 +16458,7 @@
 
     			if (/*isAddressDirty*/ ctx[16] && /*isAddressEmpty*/ ctx[26]) {
     				if (if_block4) ; else {
-    					if_block4 = create_if_block_2$3(ctx);
+    					if_block4 = create_if_block_2$2(ctx);
     					if_block4.c();
     					if_block4.m(div7, null);
     				}
@@ -17857,7 +16486,7 @@
 
     			if (/*isEmployeeDirty*/ ctx[19] && /*isEmployeeEmpty*/ ctx[29]) {
     				if (if_block5) ; else {
-    					if_block5 = create_if_block_1$4(ctx);
+    					if_block5 = create_if_block_1$3(ctx);
     					if_block5.c();
     					if_block5.m(div9, null);
     				}
@@ -17885,7 +16514,7 @@
 
     			if (/*isCompanyDirty*/ ctx[18] && /*isCompanyEmpty*/ ctx[28]) {
     				if (if_block6) ; else {
-    					if_block6 = create_if_block$7(ctx);
+    					if_block6 = create_if_block$5(ctx);
     					if_block6.c();
     					if_block6.m(div10, null);
     				}
@@ -17936,7 +16565,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$m.name,
+    		id: create_fragment$i.name,
     		type: "component",
     		source: "",
     		ctx
@@ -17949,7 +16578,7 @@
     	return value && !!value.match(/^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/) || false;
     }
 
-    function instance$m($$self, $$props, $$invalidate) {
+    function instance$i($$self, $$props, $$invalidate) {
     	let { submit } = $$props;
     	let { cancel = () => $$invalidate(32, showForm = false) } = $$props;
     	let { showForm = false } = $$props;
@@ -18329,8 +16958,8 @@
     		init(
     			this,
     			options,
-    			instance$m,
-    			create_fragment$m,
+    			instance$i,
+    			create_fragment$i,
     			safe_not_equal,
     			{
     				submit: 7,
@@ -18353,7 +16982,7 @@
     			component: this,
     			tagName: "ClientForm",
     			options,
-    			id: create_fragment$m.name
+    			id: create_fragment$i.name
     		});
 
     		const { ctx } = this.$$;
@@ -18550,7 +17179,7 @@
     ];
 
     /* src\routes\Clients.svelte generated by Svelte v3.23.0 */
-    const file$j = "src\\routes\\Clients.svelte";
+    const file$f = "src\\routes\\Clients.svelte";
 
     // (1:0) <script>    import { onMount, onDestroy }
     function create_catch_block$1(ctx) {
@@ -18638,7 +17267,7 @@
     }
 
     // (154:2) {:else}
-    function create_else_block$4(ctx) {
+    function create_else_block$2(ctx) {
     	let div;
     	let updating_clientName;
     	let updating_email;
@@ -18753,7 +17382,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$j, 154, 4, 3798);
+    			add_location(div, file$f, 154, 4, 3798);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -18837,7 +17466,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_else_block$4.name,
+    		id: create_else_block$2.name,
     		type: "else",
     		source: "(154:2) {:else}",
     		ctx
@@ -18847,7 +17476,7 @@
     }
 
     // (136:2) {#if !showForm}
-    function create_if_block$8(ctx) {
+    function create_if_block$6(ctx) {
     	let div;
     	let div_transition;
     	let current;
@@ -18882,7 +17511,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$j, 136, 4, 3279);
+    			add_location(div, file$f, 136, 4, 3279);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -18925,7 +17554,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block$8.name,
+    		id: create_if_block$6.name,
     		type: "if",
     		source: "(136:2) {#if !showForm}",
     		ctx
@@ -18956,7 +17585,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(button, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold shadow py-2 px-4 rounded");
-    			add_location(button, file$j, 145, 8, 3535);
+    			add_location(button, file$f, 145, 8, 3535);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, button, anchor);
@@ -18986,7 +17615,7 @@
     	return block;
     }
 
-    function create_fragment$n(ctx) {
+    function create_fragment$j(ctx) {
     	let t0;
     	let div;
     	let promise;
@@ -19009,7 +17638,7 @@
     	};
 
     	handle_promise(promise = /*fetchClients*/ ctx[8], info);
-    	const if_block_creators = [create_if_block$8, create_else_block$4];
+    	const if_block_creators = [create_if_block$6, create_else_block$2];
     	const if_blocks = [];
 
     	function select_block_type(ctx, dirty) {
@@ -19042,7 +17671,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$j, 128, 0, 3180);
+    			add_location(div, file$f, 128, 0, 3180);
     		},
     		m: function mount(target, anchor) {
     			mount_component(tailwindcss, target, anchor);
@@ -19121,7 +17750,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$n.name,
+    		id: create_fragment$j.name,
     		type: "component",
     		source: "",
     		ctx
@@ -19130,7 +17759,7 @@
     	return block;
     }
 
-    function instance$n($$self, $$props, $$invalidate) {
+    function instance$j($$self, $$props, $$invalidate) {
     	let printable = false;
     	let exportable = false;
     	let showForm = false;
@@ -19405,13 +18034,13 @@
     class Clients extends SvelteComponentDev {
     	constructor(options) {
     		super(options);
-    		init(this, options, instance$n, create_fragment$n, safe_not_equal, {}, [-1, -1]);
+    		init(this, options, instance$j, create_fragment$j, safe_not_equal, {}, [-1, -1]);
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "Clients",
     			options,
-    			id: create_fragment$n.name
+    			id: create_fragment$j.name
     		});
     	}
     }
@@ -19497,7 +18126,7 @@
     ];
 
     /* src\routes\Collections.svelte generated by Svelte v3.23.0 */
-    const file$k = "src\\routes\\Collections.svelte";
+    const file$g = "src\\routes\\Collections.svelte";
 
     // (81:2) <Route path="bww">
     function create_default_slot_4$1(ctx) {
@@ -19943,7 +18572,7 @@
     	return block;
     }
 
-    function create_fragment$o(ctx) {
+    function create_fragment$k(ctx) {
     	let t0;
     	let div1;
     	let promise;
@@ -20015,8 +18644,8 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div0, file$k, 90, 2, 2532);
-    			add_location(div1, file$k, 86, 0, 2468);
+    			add_location(div0, file$g, 90, 2, 2532);
+    			add_location(div1, file$g, 86, 0, 2468);
     		},
     		m: function mount(target, anchor) {
     			mount_component(router, target, anchor);
@@ -20077,7 +18706,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$o.name,
+    		id: create_fragment$k.name,
     		type: "component",
     		source: "",
     		ctx
@@ -20086,7 +18715,7 @@
     	return block;
     }
 
-    function instance$o($$self, $$props, $$invalidate) {
+    function instance$k($$self, $$props, $$invalidate) {
     	let isMounted;
     	let invoicesData;
     	let fetchInvoices;
@@ -20202,19 +18831,21 @@
     class Collections extends SvelteComponentDev {
     	constructor(options) {
     		super(options);
-    		init(this, options, instance$o, create_fragment$o, safe_not_equal, {});
+    		init(this, options, instance$k, create_fragment$k, safe_not_equal, {});
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "Collections",
     			options,
-    			id: create_fragment$o.name
+    			id: create_fragment$k.name
     		});
     	}
     }
 
     /* src\components\forms\OrderForm.svelte generated by Svelte v3.23.0 */
-    const file$l = "src\\components\\forms\\OrderForm.svelte";
+
+    const { console: console_1$2 } = globals;
+    const file$h = "src\\components\\forms\\OrderForm.svelte";
 
     // (1:0) <script>    import { onMount, onDestroy }
     function create_catch_block$3(ctx) {
@@ -20260,7 +18891,7 @@
     	return block;
     }
 
-    // (91:20)     <Spinner />  {/await}
+    // (88:20)     <Spinner />  {/await}
     function create_pending_block$3(ctx) {
     	let current;
     	const spinner = new Spinner({ $$inline: true });
@@ -20294,15 +18925,15 @@
     		block,
     		id: create_pending_block$3.name,
     		type: "pending",
-    		source: "(91:20)     <Spinner />  {/await}",
+    		source: "(88:20)     <Spinner />  {/await}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (109:6) {#if isOrderNameDirty && isOrderNameEmpty}
-    function create_if_block_3$4(ctx) {
+    // (106:6) {#if isOrderNameDirty && isOrderNameEmpty}
+    function create_if_block_3$3(ctx) {
     	let p;
     	let t;
 
@@ -20321,7 +18952,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$l, 109, 8, 3053);
+    			add_location(p, file$h, 106, 8, 2912);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -20334,17 +18965,17 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_3$4.name,
+    		id: create_if_block_3$3.name,
     		type: "if",
-    		source: "(109:6) {#if isOrderNameDirty && isOrderNameEmpty}",
+    		source: "(106:6) {#if isOrderNameDirty && isOrderNameEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (121:6) {#if isClientSelectDirty && !isClientFocused && isClientEmpty}
-    function create_if_block_2$4(ctx) {
+    // (118:6) {#if isClientSelectDirty && isClientEmpty}
+    function create_if_block_2$3(ctx) {
     	let p;
     	let t;
 
@@ -20363,7 +18994,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$l, 121, 8, 3511);
+    			add_location(p, file$h, 118, 8, 3364);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -20376,17 +19007,17 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_2$4.name,
+    		id: create_if_block_2$3.name,
     		type: "if",
-    		source: "(121:6) {#if isClientSelectDirty && !isClientFocused && isClientEmpty}",
+    		source: "(118:6) {#if isClientSelectDirty && isClientEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (134:6) {#if isPriceDirty && isPriceEmpty}
-    function create_if_block_1$5(ctx) {
+    // (131:6) {#if isPriceDirty && isPriceEmpty}
+    function create_if_block_1$4(ctx) {
     	let p;
     	let t;
 
@@ -20405,7 +19036,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$l, 134, 8, 4052);
+    			add_location(p, file$h, 131, 8, 3900);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -20418,17 +19049,17 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block_1$5.name,
+    		id: create_if_block_1$4.name,
     		type: "if",
-    		source: "(134:6) {#if isPriceDirty && isPriceEmpty}",
+    		source: "(131:6) {#if isPriceDirty && isPriceEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (146:6) {#if !isVendorFocused && isVendorSelectDirty && isVendorEmpty}
-    function create_if_block$9(ctx) {
+    // (143:6) {#if isVendorSelectDirty && isVendorEmpty}
+    function create_if_block$7(ctx) {
     	let p;
     	let t;
 
@@ -20447,7 +19078,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$l, 146, 8, 4510);
+    			add_location(p, file$h, 143, 8, 4352);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -20460,16 +19091,16 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block$9.name,
+    		id: create_if_block$7.name,
     		type: "if",
-    		source: "(146:6) {#if !isVendorFocused && isVendorSelectDirty && isVendorEmpty}",
+    		source: "(143:6) {#if isVendorSelectDirty && isVendorEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    function create_fragment$p(ctx) {
+    function create_fragment$l(ctx) {
     	let promise;
     	let t0;
     	let form;
@@ -20484,8 +19115,7 @@
     	let t4;
     	let div5;
     	let div3;
-    	let updating_selectedValue;
-    	let updating_isFocused;
+    	let updating_selectedItemId;
     	let t5;
     	let t6;
     	let div4;
@@ -20495,8 +19125,7 @@
     	let t8;
     	let div11;
     	let div6;
-    	let updating_selectedValue_1;
-    	let updating_isFocused_1;
+    	let updating_selectedItemId_1;
     	let t9;
     	let t10;
     	let div10;
@@ -20530,14 +19159,10 @@
     	};
 
     	handle_promise(promise = /*allPromises*/ ctx[10], info);
-    	let if_block0 = /*isOrderNameDirty*/ ctx[11] && /*isOrderNameEmpty*/ ctx[19] && create_if_block_3$4(ctx);
+    	let if_block0 = /*isOrderNameDirty*/ ctx[11] && /*isOrderNameEmpty*/ ctx[17] && create_if_block_3$3(ctx);
 
-    	function select0_selectedValue_binding(value) {
-    		/*select0_selectedValue_binding*/ ctx[30].call(null, value);
-    	}
-
-    	function select0_isFocused_binding(value) {
-    		/*select0_isFocused_binding*/ ctx[31].call(null, value);
+    	function select0_selectedItemId_binding(value) {
+    		/*select0_selectedItemId_binding*/ ctx[28].call(null, value);
     	}
 
     	let select0_props = {
@@ -20546,25 +19171,17 @@
     	};
 
     	if (/*selectedClient*/ ctx[3] !== void 0) {
-    		select0_props.selectedValue = /*selectedClient*/ ctx[3];
-    	}
-
-    	if (/*isClientFocused*/ ctx[13] !== void 0) {
-    		select0_props.isFocused = /*isClientFocused*/ ctx[13];
+    		select0_props.selectedItemId = /*selectedClient*/ ctx[3];
     	}
 
     	const select0 = new Select({ props: select0_props, $$inline: true });
-    	binding_callbacks.push(() => bind(select0, "selectedValue", select0_selectedValue_binding));
-    	binding_callbacks.push(() => bind(select0, "isFocused", select0_isFocused_binding));
-    	let if_block1 = /*isClientSelectDirty*/ ctx[15] && !/*isClientFocused*/ ctx[13] && /*isClientEmpty*/ ctx[18] && create_if_block_2$4(ctx);
-    	let if_block2 = /*isPriceDirty*/ ctx[12] && /*isPriceEmpty*/ ctx[20] && create_if_block_1$5(ctx);
+    	binding_callbacks.push(() => bind(select0, "selectedItemId", select0_selectedItemId_binding));
+    	select0.$on("focus", /*focus_handler_1*/ ctx[29]);
+    	let if_block1 = /*isClientSelectDirty*/ ctx[13] && /*isClientEmpty*/ ctx[16] && create_if_block_2$3(ctx);
+    	let if_block2 = /*isPriceDirty*/ ctx[12] && /*isPriceEmpty*/ ctx[18] && create_if_block_1$4(ctx);
 
-    	function select1_selectedValue_binding(value) {
-    		/*select1_selectedValue_binding*/ ctx[34].call(null, value);
-    	}
-
-    	function select1_isFocused_binding(value) {
-    		/*select1_isFocused_binding*/ ctx[35].call(null, value);
+    	function select1_selectedItemId_binding(value) {
+    		/*select1_selectedItemId_binding*/ ctx[32].call(null, value);
     	}
 
     	let select1_props = {
@@ -20573,20 +19190,16 @@
     	};
 
     	if (/*selectedVendor*/ ctx[4] !== void 0) {
-    		select1_props.selectedValue = /*selectedVendor*/ ctx[4];
-    	}
-
-    	if (/*isVendorFocused*/ ctx[14] !== void 0) {
-    		select1_props.isFocused = /*isVendorFocused*/ ctx[14];
+    		select1_props.selectedItemId = /*selectedVendor*/ ctx[4];
     	}
 
     	const select1 = new Select({ props: select1_props, $$inline: true });
-    	binding_callbacks.push(() => bind(select1, "selectedValue", select1_selectedValue_binding));
-    	binding_callbacks.push(() => bind(select1, "isFocused", select1_isFocused_binding));
-    	let if_block3 = !/*isVendorFocused*/ ctx[14] && /*isVendorSelectDirty*/ ctx[16] && /*isVendorEmpty*/ ctx[21] && create_if_block$9(ctx);
+    	binding_callbacks.push(() => bind(select1, "selectedItemId", select1_selectedItemId_binding));
+    	select1.$on("focus", /*focus_handler_3*/ ctx[33]);
+    	let if_block3 = /*isVendorSelectDirty*/ ctx[14] && /*isVendorEmpty*/ ctx[19] && create_if_block$7(ctx);
 
     	function checkbox_checked_binding(value) {
-    		/*checkbox_checked_binding*/ ctx[36].call(null, value);
+    		/*checkbox_checked_binding*/ ctx[34].call(null, value);
     	}
 
     	let checkbox_props = { size: "2rem" };
@@ -20749,51 +19362,51 @@
     		},
     		h: function hydrate() {
     			attr_dev(h2, "class", "text-2xl my-6 font-semibold leading-tight");
-    			add_location(h2, file$l, 96, 4, 2471);
-    			add_location(div0, file$l, 95, 2, 2460);
+    			add_location(h2, file$h, 93, 4, 2330);
+    			add_location(div0, file$h, 92, 2, 2319);
     			attr_dev(input0, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input0, "type", "text");
     			attr_dev(input0, "placeholder", "Order Name");
-    			add_location(input0, file$l, 100, 6, 2651);
+    			add_location(input0, file$h, 97, 6, 2510);
     			attr_dev(div1, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div1, file$l, 99, 4, 2596);
+    			add_location(div1, file$h, 96, 4, 2455);
     			attr_dev(div2, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div2, file$l, 98, 2, 2551);
+    			add_location(div2, file$h, 95, 2, 2410);
     			attr_dev(div3, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div3, file$l, 114, 4, 3207);
-    			attr_dev(input1, "class", "appearance-none block w-32 text-gray-900 border border-black-900\r\n        rounded pb-3 pt-2 px-4 leading-tight focus:outline-none focus:bg-white\r\n        focus:border-gray-500");
+    			add_location(div3, file$h, 111, 4, 3066);
+    			attr_dev(input1, "class", "appearance-none block w-32 text-gray-900 border border-black-900\r\n        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white\r\n        focus:border-gray-500");
     			attr_dev(input1, "type", "number");
-    			attr_dev(input1, "placeholder", input1_placeholder_value = "$" + /*suggestedPrice*/ ctx[17]);
-    			add_location(input1, file$l, 125, 6, 3654);
+    			attr_dev(input1, "placeholder", input1_placeholder_value = "$" + /*suggestedPrice*/ ctx[15]);
+    			add_location(input1, file$h, 122, 6, 3507);
     			attr_dev(div4, "class", "w-full md:w-1/2 px-3");
-    			add_location(div4, file$l, 124, 4, 3612);
+    			add_location(div4, file$h, 121, 4, 3465);
     			attr_dev(div5, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div5, file$l, 113, 2, 3162);
+    			add_location(div5, file$h, 110, 2, 3021);
     			attr_dev(div6, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div6, file$l, 139, 4, 4206);
+    			add_location(div6, file$h, 136, 4, 4054);
     			attr_dev(div7, "class", "w-1/12> my-1");
-    			add_location(div7, file$l, 151, 8, 4699);
-    			add_location(label, file$l, 155, 10, 4859);
+    			add_location(div7, file$h, 148, 8, 4541);
+    			add_location(label, file$h, 152, 10, 4701);
     			attr_dev(div8, "class", "w-1/12 my-1 mx-2 text-xl");
-    			add_location(div8, file$l, 154, 8, 4809);
+    			add_location(div8, file$h, 151, 8, 4651);
     			attr_dev(div9, "class", "flex mb-2");
-    			add_location(div9, file$l, 150, 6, 4666);
+    			add_location(div9, file$h, 147, 6, 4508);
     			attr_dev(div10, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div10, file$l, 149, 4, 4611);
+    			add_location(div10, file$h, 146, 4, 4453);
     			attr_dev(div11, "class", "flex flex-wrap -mx-3 mb-2");
-    			add_location(div11, file$l, 138, 2, 4161);
+    			add_location(div11, file$h, 135, 2, 4009);
     			attr_dev(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-l shadow");
     			attr_dev(button0, "type", "button");
-    			add_location(button0, file$l, 164, 6, 5103);
+    			add_location(button0, file$h, 161, 6, 4945);
     			attr_dev(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-r shadow");
     			attr_dev(button1, "type", "button");
-    			add_location(button1, file$l, 171, 6, 5320);
+    			add_location(button1, file$h, 168, 6, 5162);
     			attr_dev(div12, "class", "mt-2 px-2 xs:mt-0 items-center");
-    			add_location(div12, file$l, 163, 4, 5051);
+    			add_location(div12, file$h, 160, 4, 4893);
     			attr_dev(div13, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center\r\n    xs:justify-between ");
-    			add_location(div13, file$l, 160, 2, 4935);
+    			add_location(div13, file$h, 157, 2, 4777);
     			attr_dev(form, "class", "container mx-auto my-48 w-full max-w-lg");
-    			add_location(form, file$l, 94, 0, 2402);
+    			add_location(form, file$h, 91, 0, 2261);
     		},
     		m: function mount(target, anchor) {
     			info.block.m(target, info.anchor = anchor);
@@ -20850,11 +19463,11 @@
 
     			if (!mounted) {
     				dispose = [
-    					listen_dev(window, "keydown", /*handleKeydown*/ ctx[22], false, false, false),
-    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[28]),
-    					listen_dev(input0, "focus", /*focus_handler*/ ctx[29], false, false, false),
-    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[32]),
-    					listen_dev(input1, "focus", /*focus_handler_1*/ ctx[33], false, false, false),
+    					listen_dev(window, "keydown", /*handleKeydown*/ ctx[20], false, false, false),
+    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[26]),
+    					listen_dev(input0, "focus", /*focus_handler*/ ctx[27], false, false, false),
+    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[30]),
+    					listen_dev(input1, "focus", /*focus_handler_2*/ ctx[31], false, false, false),
     					listen_dev(
     						button0,
     						"click",
@@ -20890,9 +19503,9 @@
     				set_input_value(input0, /*orderName*/ ctx[1]);
     			}
 
-    			if (/*isOrderNameDirty*/ ctx[11] && /*isOrderNameEmpty*/ ctx[19]) {
+    			if (/*isOrderNameDirty*/ ctx[11] && /*isOrderNameEmpty*/ ctx[17]) {
     				if (if_block0) ; else {
-    					if_block0 = create_if_block_3$4(ctx);
+    					if_block0 = create_if_block_3$3(ctx);
     					if_block0.c();
     					if_block0.m(div1, null);
     				}
@@ -20904,23 +19517,17 @@
     			const select0_changes = {};
     			if (dirty[0] & /*clientsData*/ 256) select0_changes.items = /*clientsData*/ ctx[8];
 
-    			if (!updating_selectedValue && dirty[0] & /*selectedClient*/ 8) {
-    				updating_selectedValue = true;
-    				select0_changes.selectedValue = /*selectedClient*/ ctx[3];
-    				add_flush_callback(() => updating_selectedValue = false);
-    			}
-
-    			if (!updating_isFocused && dirty[0] & /*isClientFocused*/ 8192) {
-    				updating_isFocused = true;
-    				select0_changes.isFocused = /*isClientFocused*/ ctx[13];
-    				add_flush_callback(() => updating_isFocused = false);
+    			if (!updating_selectedItemId && dirty[0] & /*selectedClient*/ 8) {
+    				updating_selectedItemId = true;
+    				select0_changes.selectedItemId = /*selectedClient*/ ctx[3];
+    				add_flush_callback(() => updating_selectedItemId = false);
     			}
 
     			select0.$set(select0_changes);
 
-    			if (/*isClientSelectDirty*/ ctx[15] && !/*isClientFocused*/ ctx[13] && /*isClientEmpty*/ ctx[18]) {
+    			if (/*isClientSelectDirty*/ ctx[13] && /*isClientEmpty*/ ctx[16]) {
     				if (if_block1) ; else {
-    					if_block1 = create_if_block_2$4(ctx);
+    					if_block1 = create_if_block_2$3(ctx);
     					if_block1.c();
     					if_block1.m(div3, null);
     				}
@@ -20929,7 +19536,7 @@
     				if_block1 = null;
     			}
 
-    			if (!current || dirty[0] & /*suggestedPrice*/ 131072 && input1_placeholder_value !== (input1_placeholder_value = "$" + /*suggestedPrice*/ ctx[17])) {
+    			if (!current || dirty[0] & /*suggestedPrice*/ 32768 && input1_placeholder_value !== (input1_placeholder_value = "$" + /*suggestedPrice*/ ctx[15])) {
     				attr_dev(input1, "placeholder", input1_placeholder_value);
     			}
 
@@ -20937,9 +19544,9 @@
     				set_input_value(input1, /*price*/ ctx[2]);
     			}
 
-    			if (/*isPriceDirty*/ ctx[12] && /*isPriceEmpty*/ ctx[20]) {
+    			if (/*isPriceDirty*/ ctx[12] && /*isPriceEmpty*/ ctx[18]) {
     				if (if_block2) ; else {
-    					if_block2 = create_if_block_1$5(ctx);
+    					if_block2 = create_if_block_1$4(ctx);
     					if_block2.c();
     					if_block2.m(div4, null);
     				}
@@ -20951,23 +19558,17 @@
     			const select1_changes = {};
     			if (dirty[0] & /*vendorsData*/ 512) select1_changes.items = /*vendorsData*/ ctx[9];
 
-    			if (!updating_selectedValue_1 && dirty[0] & /*selectedVendor*/ 16) {
-    				updating_selectedValue_1 = true;
-    				select1_changes.selectedValue = /*selectedVendor*/ ctx[4];
-    				add_flush_callback(() => updating_selectedValue_1 = false);
-    			}
-
-    			if (!updating_isFocused_1 && dirty[0] & /*isVendorFocused*/ 16384) {
-    				updating_isFocused_1 = true;
-    				select1_changes.isFocused = /*isVendorFocused*/ ctx[14];
-    				add_flush_callback(() => updating_isFocused_1 = false);
+    			if (!updating_selectedItemId_1 && dirty[0] & /*selectedVendor*/ 16) {
+    				updating_selectedItemId_1 = true;
+    				select1_changes.selectedItemId = /*selectedVendor*/ ctx[4];
+    				add_flush_callback(() => updating_selectedItemId_1 = false);
     			}
 
     			select1.$set(select1_changes);
 
-    			if (!/*isVendorFocused*/ ctx[14] && /*isVendorSelectDirty*/ ctx[16] && /*isVendorEmpty*/ ctx[21]) {
+    			if (/*isVendorSelectDirty*/ ctx[14] && /*isVendorEmpty*/ ctx[19]) {
     				if (if_block3) ; else {
-    					if_block3 = create_if_block$9(ctx);
+    					if_block3 = create_if_block$7(ctx);
     					if_block3.c();
     					if_block3.m(div6, null);
     				}
@@ -21025,7 +19626,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$p.name,
+    		id: create_fragment$l.name,
     		type: "component",
     		source: "",
     		ctx
@@ -21034,9 +19635,9 @@
     	return block;
     }
 
-    function instance$p($$self, $$props, $$invalidate) {
+    function instance$l($$self, $$props, $$invalidate) {
     	let { submit } = $$props;
-    	let { cancel = () => $$invalidate(23, showForm = false) } = $$props;
+    	let { cancel = () => $$invalidate(21, showForm = false) } = $$props;
     	let { showForm = false } = $$props;
     	let { rush } = $$props;
     	let { title = "Form" } = $$props;
@@ -21050,8 +19651,6 @@
     	let { isFormInvalid } = $$props;
     	let isOrderNameDirty = false;
     	let isPriceDirty = false;
-    	let isClientFocused = false;
-    	let isVendorFocused = false;
     	let isClientSelectDirty = false;
     	let isVendorSelectDirty = false;
 
@@ -21066,7 +19665,7 @@
     			(async function () {
     				$$invalidate(8, clientsData = await fetchClients);
     				$$invalidate(9, vendorsData = await fetchVendors);
-    				$$invalidate(25, pricesData = await fetchPrices);
+    				$$invalidate(23, pricesData = await fetchPrices);
     			})();
     		}
     	};
@@ -21103,7 +19702,7 @@
     	];
 
     	Object.keys($$props).forEach(key => {
-    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<OrderForm> was created with unknown prop '${key}'`);
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console_1$2.warn(`<OrderForm> was created with unknown prop '${key}'`);
     	});
 
     	let { $$slots = {}, $$scope } = $$props;
@@ -21116,32 +19715,26 @@
 
     	const focus_handler = () => $$invalidate(11, isOrderNameDirty = true);
 
-    	function select0_selectedValue_binding(value) {
+    	function select0_selectedItemId_binding(value) {
     		selectedClient = value;
     		$$invalidate(3, selectedClient);
     	}
 
-    	function select0_isFocused_binding(value) {
-    		isClientFocused = value;
-    		$$invalidate(13, isClientFocused);
-    	}
+    	const focus_handler_1 = () => $$invalidate(13, isClientSelectDirty = true);
 
     	function input1_input_handler() {
     		price = to_number(this.value);
     		$$invalidate(2, price);
     	}
 
-    	const focus_handler_1 = () => $$invalidate(12, isPriceDirty = true);
+    	const focus_handler_2 = () => $$invalidate(12, isPriceDirty = true);
 
-    	function select1_selectedValue_binding(value) {
+    	function select1_selectedItemId_binding(value) {
     		selectedVendor = value;
     		$$invalidate(4, selectedVendor);
     	}
 
-    	function select1_isFocused_binding(value) {
-    		isVendorFocused = value;
-    		$$invalidate(14, isVendorFocused);
-    	}
+    	const focus_handler_3 = () => $$invalidate(14, isVendorSelectDirty = true);
 
     	function checkbox_checked_binding(value) {
     		rush = value;
@@ -21151,12 +19744,12 @@
     	$$self.$set = $$props => {
     		if ("submit" in $$props) $$invalidate(5, submit = $$props.submit);
     		if ("cancel" in $$props) $$invalidate(6, cancel = $$props.cancel);
-    		if ("showForm" in $$props) $$invalidate(23, showForm = $$props.showForm);
+    		if ("showForm" in $$props) $$invalidate(21, showForm = $$props.showForm);
     		if ("rush" in $$props) $$invalidate(0, rush = $$props.rush);
     		if ("title" in $$props) $$invalidate(7, title = $$props.title);
     		if ("orderName" in $$props) $$invalidate(1, orderName = $$props.orderName);
     		if ("price" in $$props) $$invalidate(2, price = $$props.price);
-    		if ("isFormInvalid" in $$props) $$invalidate(24, isFormInvalid = $$props.isFormInvalid);
+    		if ("isFormInvalid" in $$props) $$invalidate(22, isFormInvalid = $$props.isFormInvalid);
     		if ("selectedClient" in $$props) $$invalidate(3, selectedClient = $$props.selectedClient);
     		if ("selectedVendor" in $$props) $$invalidate(4, selectedVendor = $$props.selectedVendor);
     	};
@@ -21164,8 +19757,8 @@
     	$$self.$capture_state = () => ({
     		onMount,
     		onDestroy,
-    		Select,
     		Checkbox,
+    		Select,
     		Spinner,
     		getData,
     		submit,
@@ -21183,8 +19776,6 @@
     		isFormInvalid,
     		isOrderNameDirty,
     		isPriceDirty,
-    		isClientFocused,
-    		isVendorFocused,
     		isClientSelectDirty,
     		isVendorSelectDirty,
     		fetchData,
@@ -21201,30 +19792,28 @@
     	$$self.$inject_state = $$props => {
     		if ("submit" in $$props) $$invalidate(5, submit = $$props.submit);
     		if ("cancel" in $$props) $$invalidate(6, cancel = $$props.cancel);
-    		if ("showForm" in $$props) $$invalidate(23, showForm = $$props.showForm);
+    		if ("showForm" in $$props) $$invalidate(21, showForm = $$props.showForm);
     		if ("rush" in $$props) $$invalidate(0, rush = $$props.rush);
     		if ("title" in $$props) $$invalidate(7, title = $$props.title);
     		if ("orderName" in $$props) $$invalidate(1, orderName = $$props.orderName);
     		if ("price" in $$props) $$invalidate(2, price = $$props.price);
     		if ("clientsData" in $$props) $$invalidate(8, clientsData = $$props.clientsData);
     		if ("vendorsData" in $$props) $$invalidate(9, vendorsData = $$props.vendorsData);
-    		if ("pricesData" in $$props) $$invalidate(25, pricesData = $$props.pricesData);
+    		if ("pricesData" in $$props) $$invalidate(23, pricesData = $$props.pricesData);
     		if ("isMounted" in $$props) isMounted = $$props.isMounted;
     		if ("allPromises" in $$props) $$invalidate(10, allPromises = $$props.allPromises);
-    		if ("isFormInvalid" in $$props) $$invalidate(24, isFormInvalid = $$props.isFormInvalid);
+    		if ("isFormInvalid" in $$props) $$invalidate(22, isFormInvalid = $$props.isFormInvalid);
     		if ("isOrderNameDirty" in $$props) $$invalidate(11, isOrderNameDirty = $$props.isOrderNameDirty);
     		if ("isPriceDirty" in $$props) $$invalidate(12, isPriceDirty = $$props.isPriceDirty);
-    		if ("isClientFocused" in $$props) $$invalidate(13, isClientFocused = $$props.isClientFocused);
-    		if ("isVendorFocused" in $$props) $$invalidate(14, isVendorFocused = $$props.isVendorFocused);
-    		if ("isClientSelectDirty" in $$props) $$invalidate(15, isClientSelectDirty = $$props.isClientSelectDirty);
-    		if ("isVendorSelectDirty" in $$props) $$invalidate(16, isVendorSelectDirty = $$props.isVendorSelectDirty);
+    		if ("isClientSelectDirty" in $$props) $$invalidate(13, isClientSelectDirty = $$props.isClientSelectDirty);
+    		if ("isVendorSelectDirty" in $$props) $$invalidate(14, isVendorSelectDirty = $$props.isVendorSelectDirty);
     		if ("selectedClient" in $$props) $$invalidate(3, selectedClient = $$props.selectedClient);
     		if ("selectedVendor" in $$props) $$invalidate(4, selectedVendor = $$props.selectedVendor);
-    		if ("suggestedPrice" in $$props) $$invalidate(17, suggestedPrice = $$props.suggestedPrice);
-    		if ("isClientEmpty" in $$props) $$invalidate(18, isClientEmpty = $$props.isClientEmpty);
-    		if ("isOrderNameEmpty" in $$props) $$invalidate(19, isOrderNameEmpty = $$props.isOrderNameEmpty);
-    		if ("isPriceEmpty" in $$props) $$invalidate(20, isPriceEmpty = $$props.isPriceEmpty);
-    		if ("isVendorEmpty" in $$props) $$invalidate(21, isVendorEmpty = $$props.isVendorEmpty);
+    		if ("suggestedPrice" in $$props) $$invalidate(15, suggestedPrice = $$props.suggestedPrice);
+    		if ("isClientEmpty" in $$props) $$invalidate(16, isClientEmpty = $$props.isClientEmpty);
+    		if ("isOrderNameEmpty" in $$props) $$invalidate(17, isOrderNameEmpty = $$props.isOrderNameEmpty);
+    		if ("isPriceEmpty" in $$props) $$invalidate(18, isPriceEmpty = $$props.isPriceEmpty);
+    		if ("isVendorEmpty" in $$props) $$invalidate(19, isVendorEmpty = $$props.isVendorEmpty);
     	};
 
     	let suggestedPrice;
@@ -21239,37 +19828,33 @@
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty[0] & /*selectedClient*/ 8) {
-    			 $$invalidate(18, isClientEmpty = selectedClient == null ? true : false);
+    			 $$invalidate(16, isClientEmpty = selectedClient == null ? true : false);
     		}
 
-    		if ($$self.$$.dirty[0] & /*isClientEmpty, pricesData, selectedClient*/ 33816584) {
-    			 $$invalidate(17, suggestedPrice = !isClientEmpty && pricesData[selectedClient.value] !== undefined
-    			? pricesData[selectedClient.value]
+    		if ($$self.$$.dirty[0] & /*isClientEmpty, pricesData, selectedClient*/ 8454152) {
+    			 $$invalidate(15, suggestedPrice = !isClientEmpty && pricesData[selectedClient] !== undefined
+    			? pricesData[selectedClient]
     			: " Price");
     		}
 
+    		if ($$self.$$.dirty[0] & /*selectedClient*/ 8) {
+    			 console.log(selectedClient);
+    		}
+
     		if ($$self.$$.dirty[0] & /*orderName*/ 2) {
-    			 $$invalidate(19, isOrderNameEmpty = orderName.length < 1 ? true : false);
+    			 $$invalidate(17, isOrderNameEmpty = orderName.length < 1 ? true : false);
     		}
 
     		if ($$self.$$.dirty[0] & /*price*/ 4) {
-    			 $$invalidate(20, isPriceEmpty = !price || price.length < 1 ? true : false);
+    			 $$invalidate(18, isPriceEmpty = !price || price.length < 1 ? true : false);
     		}
 
     		if ($$self.$$.dirty[0] & /*selectedVendor*/ 16) {
-    			 $$invalidate(21, isVendorEmpty = selectedVendor == null ? true : false);
+    			 $$invalidate(19, isVendorEmpty = selectedVendor == null ? true : false);
     		}
 
-    		if ($$self.$$.dirty[0] & /*isClientFocused*/ 8192) {
-    			 if (isClientFocused) $$invalidate(15, isClientSelectDirty = true);
-    		}
-
-    		if ($$self.$$.dirty[0] & /*isVendorFocused*/ 16384) {
-    			 if (isVendorFocused) $$invalidate(16, isVendorSelectDirty = true);
-    		}
-
-    		if ($$self.$$.dirty[0] & /*isOrderNameEmpty, isPriceEmpty, isClientEmpty, isVendorEmpty*/ 3932160) {
-    			 $$invalidate(24, isFormInvalid = isOrderNameEmpty || isPriceEmpty || isClientEmpty || isVendorEmpty);
+    		if ($$self.$$.dirty[0] & /*isOrderNameEmpty, isPriceEmpty, isClientEmpty, isVendorEmpty*/ 983040) {
+    			 $$invalidate(22, isFormInvalid = isOrderNameEmpty || isPriceEmpty || isClientEmpty || isVendorEmpty);
     		}
     	};
 
@@ -21287,8 +19872,6 @@
     		allPromises,
     		isOrderNameDirty,
     		isPriceDirty,
-    		isClientFocused,
-    		isVendorFocused,
     		isClientSelectDirty,
     		isVendorSelectDirty,
     		suggestedPrice,
@@ -21304,12 +19887,12 @@
     		fetchData,
     		input0_input_handler,
     		focus_handler,
-    		select0_selectedValue_binding,
-    		select0_isFocused_binding,
-    		input1_input_handler,
+    		select0_selectedItemId_binding,
     		focus_handler_1,
-    		select1_selectedValue_binding,
-    		select1_isFocused_binding,
+    		input1_input_handler,
+    		focus_handler_2,
+    		select1_selectedItemId_binding,
+    		focus_handler_3,
     		checkbox_checked_binding
     	];
     }
@@ -21321,18 +19904,18 @@
     		init(
     			this,
     			options,
-    			instance$p,
-    			create_fragment$p,
+    			instance$l,
+    			create_fragment$l,
     			safe_not_equal,
     			{
     				submit: 5,
     				cancel: 6,
-    				showForm: 23,
+    				showForm: 21,
     				rush: 0,
     				title: 7,
     				orderName: 1,
     				price: 2,
-    				isFormInvalid: 24,
+    				isFormInvalid: 22,
     				selectedClient: 3,
     				selectedVendor: 4
     			},
@@ -21343,38 +19926,38 @@
     			component: this,
     			tagName: "OrderForm",
     			options,
-    			id: create_fragment$p.name
+    			id: create_fragment$l.name
     		});
 
     		const { ctx } = this.$$;
     		const props = options.props || {};
 
     		if (/*submit*/ ctx[5] === undefined && !("submit" in props)) {
-    			console.warn("<OrderForm> was created without expected prop 'submit'");
+    			console_1$2.warn("<OrderForm> was created without expected prop 'submit'");
     		}
 
     		if (/*rush*/ ctx[0] === undefined && !("rush" in props)) {
-    			console.warn("<OrderForm> was created without expected prop 'rush'");
+    			console_1$2.warn("<OrderForm> was created without expected prop 'rush'");
     		}
 
     		if (/*orderName*/ ctx[1] === undefined && !("orderName" in props)) {
-    			console.warn("<OrderForm> was created without expected prop 'orderName'");
+    			console_1$2.warn("<OrderForm> was created without expected prop 'orderName'");
     		}
 
     		if (/*price*/ ctx[2] === undefined && !("price" in props)) {
-    			console.warn("<OrderForm> was created without expected prop 'price'");
+    			console_1$2.warn("<OrderForm> was created without expected prop 'price'");
     		}
 
-    		if (/*isFormInvalid*/ ctx[24] === undefined && !("isFormInvalid" in props)) {
-    			console.warn("<OrderForm> was created without expected prop 'isFormInvalid'");
+    		if (/*isFormInvalid*/ ctx[22] === undefined && !("isFormInvalid" in props)) {
+    			console_1$2.warn("<OrderForm> was created without expected prop 'isFormInvalid'");
     		}
 
     		if (/*selectedClient*/ ctx[3] === undefined && !("selectedClient" in props)) {
-    			console.warn("<OrderForm> was created without expected prop 'selectedClient'");
+    			console_1$2.warn("<OrderForm> was created without expected prop 'selectedClient'");
     		}
 
     		if (/*selectedVendor*/ ctx[4] === undefined && !("selectedVendor" in props)) {
-    			console.warn("<OrderForm> was created without expected prop 'selectedVendor'");
+    			console_1$2.warn("<OrderForm> was created without expected prop 'selectedVendor'");
     		}
     	}
 
@@ -21534,7 +20117,7 @@
     ];
 
     /* src\routes\Orders.svelte generated by Svelte v3.23.0 */
-    const file$m = "src\\routes\\Orders.svelte";
+    const file$i = "src\\routes\\Orders.svelte";
 
     // (1:0) <script>    import { onMount, onDestroy }
     function create_catch_block$4(ctx) {
@@ -21622,7 +20205,7 @@
     }
 
     // (137:2) {:else}
-    function create_else_block$5(ctx) {
+    function create_else_block$3(ctx) {
     	let div;
     	let updating_orderName;
     	let updating_price;
@@ -21717,7 +20300,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$m, 137, 4, 3409);
+    			add_location(div, file$i, 137, 4, 3409);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -21789,7 +20372,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_else_block$5.name,
+    		id: create_else_block$3.name,
     		type: "else",
     		source: "(137:2) {:else}",
     		ctx
@@ -21799,7 +20382,7 @@
     }
 
     // (119:2) {#if !showForm}
-    function create_if_block$a(ctx) {
+    function create_if_block$8(ctx) {
     	let div;
     	let div_transition;
     	let current;
@@ -21839,7 +20422,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$m, 119, 4, 2791);
+    			add_location(div, file$i, 119, 4, 2791);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -21882,7 +20465,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_if_block$a.name,
+    		id: create_if_block$8.name,
     		type: "if",
     		source: "(119:2) {#if !showForm}",
     		ctx
@@ -21913,7 +20496,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(button, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\r\n          font-semibold shadow py-2 px-4 rounded");
-    			add_location(button, file$m, 128, 8, 3147);
+    			add_location(button, file$i, 128, 8, 3147);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, button, anchor);
@@ -21943,7 +20526,7 @@
     	return block;
     }
 
-    function create_fragment$q(ctx) {
+    function create_fragment$m(ctx) {
     	let t0;
     	let div;
     	let promise;
@@ -21966,7 +20549,7 @@
     	};
 
     	handle_promise(promise = /*fetchOrders*/ ctx[6], info);
-    	const if_block_creators = [create_if_block$a, create_else_block$5];
+    	const if_block_creators = [create_if_block$8, create_else_block$3];
     	const if_blocks = [];
 
     	function select_block_type(ctx, dirty) {
@@ -21999,7 +20582,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$m, 111, 0, 2693);
+    			add_location(div, file$i, 111, 0, 2693);
     		},
     		m: function mount(target, anchor) {
     			mount_component(tailwindcss, target, anchor);
@@ -22078,7 +20661,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$q.name,
+    		id: create_fragment$m.name,
     		type: "component",
     		source: "",
     		ctx
@@ -22087,7 +20670,7 @@
     	return block;
     }
 
-    function instance$q($$self, $$props, $$invalidate) {
+    function instance$m($$self, $$props, $$invalidate) {
     	let showForm = false;
     	let orderName;
     	let price;
@@ -22318,13 +20901,13 @@
     class Orders extends SvelteComponentDev {
     	constructor(options) {
     		super(options);
-    		init(this, options, instance$q, create_fragment$q, safe_not_equal, {});
+    		init(this, options, instance$m, create_fragment$m, safe_not_equal, {});
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "Orders",
     			options,
-    			id: create_fragment$q.name
+    			id: create_fragment$m.name
     		});
     	}
     }
@@ -22365,7 +20948,7 @@
     ];
 
     /* src\routes\AllOrders.svelte generated by Svelte v3.23.0 */
-    const file$n = "src\\routes\\AllOrders.svelte";
+    const file$j = "src\\routes\\AllOrders.svelte";
 
     // (1:0) <script>    import { onMount, onDestroy }
     function create_catch_block$5(ctx) {
@@ -22437,9 +21020,9 @@
     		},
     		h: function hydrate() {
     			attr_dev(div0, "class", "px-4 py-10 m-2");
-    			add_location(div0, file$n, 36, 4, 979);
+    			add_location(div0, file$j, 36, 4, 979);
     			attr_dev(div1, "class", "flex flex-wrap absolute top-2 right-0");
-    			add_location(div1, file$n, 35, 2, 922);
+    			add_location(div1, file$j, 35, 2, 922);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div1, anchor);
@@ -22473,7 +21056,7 @@
     	return block;
     }
 
-    function create_fragment$r(ctx) {
+    function create_fragment$n(ctx) {
     	let promise;
     	let t;
     	let div;
@@ -22520,7 +21103,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$n, 43, 0, 1071);
+    			add_location(div, file$j, 43, 0, 1071);
     		},
     		m: function mount(target, anchor) {
     			info.block.m(target, info.anchor = anchor);
@@ -22566,7 +21149,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$r.name,
+    		id: create_fragment$n.name,
     		type: "component",
     		source: "",
     		ctx
@@ -22575,7 +21158,7 @@
     	return block;
     }
 
-    function instance$r($$self, $$props, $$invalidate) {
+    function instance$n($$self, $$props, $$invalidate) {
     	let fetchOrders;
     	let ordersData;
     	let isMounted;
@@ -22641,19 +21224,19 @@
     class AllOrders extends SvelteComponentDev {
     	constructor(options) {
     		super(options);
-    		init(this, options, instance$r, create_fragment$r, safe_not_equal, {});
+    		init(this, options, instance$n, create_fragment$n, safe_not_equal, {});
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "AllOrders",
     			options,
-    			id: create_fragment$r.name
+    			id: create_fragment$n.name
     		});
     	}
     }
 
     /* src\App.svelte generated by Svelte v3.23.0 */
-    const file$o = "src\\App.svelte";
+    const file$k = "src\\App.svelte";
 
     // (15:0) <Router {url}>
     function create_default_slot$9(ctx) {
@@ -22731,7 +21314,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$o, 17, 2, 573);
+    			add_location(div, file$k, 17, 2, 573);
     		},
     		m: function mount(target, anchor) {
     			mount_component(navbar, target, anchor);
@@ -22791,7 +21374,7 @@
     	return block;
     }
 
-    function create_fragment$s(ctx) {
+    function create_fragment$o(ctx) {
     	let current;
 
     	const router = new Router({
@@ -22840,7 +21423,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$s.name,
+    		id: create_fragment$o.name,
     		type: "component",
     		source: "",
     		ctx
@@ -22849,7 +21432,7 @@
     	return block;
     }
 
-    function instance$s($$self, $$props, $$invalidate) {
+    function instance$o($$self, $$props, $$invalidate) {
     	let { url = "" } = $$props;
     	const writable_props = ["url"];
 
@@ -22891,13 +21474,13 @@
     class App extends SvelteComponentDev {
     	constructor(options) {
     		super(options);
-    		init(this, options, instance$s, create_fragment$s, safe_not_equal, { url: 0 });
+    		init(this, options, instance$o, create_fragment$o, safe_not_equal, { url: 0 });
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "App",
     			options,
-    			id: create_fragment$s.name
+    			id: create_fragment$o.name
     		});
     	}
 

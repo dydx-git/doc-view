@@ -114,6 +114,7 @@
 
   onMount(() => {
     setPerPageOptions();
+    sort(0); // fix this
   });
 
   function getPagedLocal(props, pred) {

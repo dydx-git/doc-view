@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
-  import Select from "svelte-select";
   import Checkbox from "svelte-checkbox";
+  import Select from "../select/Select.svelte";
   import Spinner from "../Spinner.svelte";
   import { getData } from "../../services/fetchData.js";
 
@@ -21,9 +21,11 @@
   let allPromises;
 
   $: suggestedPrice =
-    !isClientEmpty && pricesData[selectedClient.value] !== undefined
-      ? pricesData[selectedClient.value]
+    !isClientEmpty && pricesData[selectedClient] !== undefined
+      ? pricesData[selectedClient]
       : " Price";
+
+  $: console.log(selectedClient);
 
   // form validation
   export let isFormInvalid;
@@ -33,17 +35,12 @@
   $: isOrderNameEmpty = orderName.length < 1 ? true : false;
   $: isPriceEmpty = !price || price.length < 1 ? true : false;
 
-  let isClientFocused = false;
-  let isVendorFocused = false;
   let isClientSelectDirty = false;
   let isVendorSelectDirty = false;
 
   $: isClientEmpty = selectedClient == null ? true : false;
 
   $: isVendorEmpty = selectedVendor == null ? true : false;
-
-  $: if (isClientFocused) isClientSelectDirty = true;
-  $: if (isVendorFocused) isVendorSelectDirty = true;
 
   $: isFormInvalid =
     isOrderNameEmpty || isPriceEmpty || isClientEmpty || isVendorEmpty;
@@ -115,10 +112,10 @@
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
         items="{clientsData}"
-        bind:selectedValue="{selectedClient}"
-        bind:isFocused="{isClientFocused}"
+        bind:selectedItemId="{selectedClient}"
+        on:focus="{() => (isClientSelectDirty = true)}"
         placeholder="Select Client" />
-      {#if isClientSelectDirty && !isClientFocused && isClientEmpty}
+      {#if isClientSelectDirty && isClientEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
@@ -126,7 +123,7 @@
       <input
         bind:value="{price}"
         class="appearance-none block w-32 text-gray-900 border border-black-900
-        rounded pb-3 pt-2 px-4 leading-tight focus:outline-none focus:bg-white
+        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
         focus:border-gray-500"
         type="number"
         placeholder="${suggestedPrice}"
@@ -140,10 +137,10 @@
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
         items="{vendorsData}"
-        bind:selectedValue="{selectedVendor}"
-        bind:isFocused="{isVendorFocused}"
+        bind:selectedItemId="{selectedVendor}"
+        on:focus="{() => (isVendorSelectDirty = true)}"
         placeholder="Select Vendor" />
-      {#if !isVendorFocused && isVendorSelectDirty && isVendorEmpty}
+      {#if isVendorSelectDirty && isVendorEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
