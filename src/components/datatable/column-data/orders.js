@@ -43,7 +43,7 @@ export default [
         field: function (data) {
             return (
                 '<button name="statusChangeBtn" class="outline-none">' +
-                data.status +
+                data.statusInfo +
                 "</button>"
             );
         },
@@ -52,7 +52,7 @@ export default [
     },
     {
         label: "Status",
-        field: "status",
+        field: "statusInfo",
         numeric: true,
         html: false
     },

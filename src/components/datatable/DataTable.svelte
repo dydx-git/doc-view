@@ -55,10 +55,10 @@
     rows,
     paginate,
     size: currentPerPage,
-    page: currentPage
+    page: currentPage,
   });
 
-  export const handleKeydown = e => {
+  export const handleKeydown = (e) => {
     if (e.key === "/" && e.altKey) {
       searchInputRef.focus();
       searchInput = "";
@@ -79,7 +79,7 @@
   export function setPerPageOptions() {
     let options = perPage;
     // Force numbers
-    options = options.map(v => parseInt(v));
+    options = options.map((v) => parseInt(v));
     // Set current page to first value
     currentPerPage = options[0];
     // Sort options
@@ -114,7 +114,6 @@
 
   onMount(() => {
     setPerPageOptions();
-    sort(0);
   });
 
   function getPagedLocal(props, pred) {
@@ -131,7 +130,7 @@
       rowCount,
       pageCount,
       rows,
-      columns
+      columns,
     });
     ({
       paginate,
@@ -146,7 +145,7 @@
       rowCount,
       pageCount,
       rows,
-      paginatedRows
+      paginatedRows,
     } = values);
     update(paginatedRows, currentPerPage, selectedPage);
   }
@@ -155,7 +154,7 @@
     const { paginate, getList } = paged;
     if (getList && (!pred || pred(paginate))) {
       const p = Object.assign({}, paginate, props);
-      getList(p).then(data => {
+      getList(p).then((data) => {
         console.log("getPagedServer ", data);
         cb(data);
       });
@@ -190,7 +189,7 @@
   $: selectedPage = selected + 1;
   let previous;
   function update(paginatedRows, size, page) {
-    paginated.update($paginated => {
+    paginated.update(($paginated) => {
       $paginated.paginatedRows = paginatedRows;
       $paginated.rows = rows;
       $paginated.size = size;
@@ -209,7 +208,7 @@
         defaultPerPageStore.set(currentPerPage);
       }
       if (selectedPage !== previous.page) {
-        getPaged({ page: selectedPage }, x => x.page != selectedPage);
+        getPaged({ page: selectedPage }, (x) => x.page != selectedPage);
         paginate.page = selectedPage;
       }
     }
@@ -322,7 +321,7 @@
             {#each $paginated.paginatedRows as row, y}
               <tr
                 class="{clickable ? 'clickable' : ''}"
-                on:click="{e => click({ target: e.target, row })}">
+                on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}

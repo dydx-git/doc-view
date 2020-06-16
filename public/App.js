@@ -1027,7 +1027,7 @@ const Src = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
 
 const css$1 = {
 	code: ".dropdown.svelte-16nbp9j:hover .dropdown-menu.svelte-16nbp9j{display:block;z-index:100}",
-	map: "{\"version\":3,\"file\":\"NavBar.svelte\",\"sources\":[\"NavBar.svelte\"],\"sourcesContent\":[\"<script>\\r\\n  import NavLink from \\\"./NavLink.svelte\\\";\\r\\n  import { slide } from \\\"svelte/transition\\\";\\r\\n  import ClickOutside from \\\"svelte-click-outside\\\";\\r\\n  // 0 means false\\r\\n  let isprofileDropdown = 0;\\r\\n  let ismobileMenuOpen = 0;\\r\\n\\r\\n  let toggleDisplay = { 0: \\\"hidden\\\", 1: \\\"block\\\" };\\r\\n</script>\\r\\n\\r\\n<nav class=\\\"bg-gray-100 shadow\\\">\\r\\n  <div class=\\\"max-w-7xl mx-auto px-2 sm:px-6 lg:px-8\\\">\\r\\n    <div class=\\\"relative flex items-center justify-between h-16\\\">\\r\\n      <div class=\\\"absolute inset-y-0 left-0 flex items-center sm:hidden\\\">\\r\\n        <!-- Mobile menu button-->\\r\\n        <button\\r\\n          class=\\\"inline-flex items-center justify-center p-2 rounded-md\\r\\n          text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none\\r\\n          focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out\\\"\\r\\n          aria-label=\\\"Main menu\\\"\\r\\n          aria-expanded=\\\"false\\\"\\r\\n          on:click=\\\"{() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}\\\">\\r\\n          <!-- Icon when menu is closed. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[+!ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M4 6h16M4 12h16M4 18h16\\\"></path>\\r\\n          </svg>\\r\\n          <!-- Icon when menu is open. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M6 18L18 6M6 6l12 12\\\"></path>\\r\\n          </svg>\\r\\n        </button>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"flex-1 flex items-center justify-center sm:items-stretch\\r\\n        sm:justify-start\\\">\\r\\n        <div class=\\\"flex-shrink-0\\\">\\r\\n          <img\\r\\n            class=\\\"block lg:hidden h-12 w-auto\\\"\\r\\n            src=\\\"img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n          <img\\r\\n            class=\\\"hidden lg:block h-12 w-auto\\\"\\r\\n            src=\\\"img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n        </div>\\r\\n        <div class=\\\"hidden sm:block sm:ml-6\\\">\\r\\n          <div class=\\\"flex\\\">\\r\\n            <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Clients</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"orders\\\">Leads</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Revenue + Stats</NavLink>\\r\\n\\r\\n            <div\\r\\n              class=\\\"dropdown inline-block relative py-3\\\"\\r\\n              style=\\\"margin-top: -2px\\\">\\r\\n              <span\\r\\n                class=\\\"ml-4 px-3 py-3 rounded-md text-base font-medium leading-5\\r\\n                text-gray-900 hover:bg-gray-200 focus:outline-none\\r\\n                focus:text-white focus:bg-gray-400 transition duration-150\\r\\n                ease-in-out\\\">\\r\\n                Collection\\r\\n              </span>\\r\\n              <ul\\r\\n                class=\\\"dropdown-menu px-3 pt-4 absolute hidden text-gray-900\\r\\n                rounded\\\">\\r\\n                <li class=\\\"py-2 pr-3 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/bww\\\">Buffalo</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/itec\\\">iTec</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/thread\\\">Thread</NavLink>\\r\\n                </li>\\r\\n              </ul>\\r\\n            </div>\\r\\n          </div>\\r\\n        </div>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"absolute inset-y-0 right-0 flex items-center pr-2 sm:static\\r\\n        sm:inset-auto sm:ml-6 sm:pr-0\\\">\\r\\n\\r\\n        <ClickOutside on:clickoutside=\\\"{() => (isprofileDropdown = 0)}\\\">\\r\\n          <!-- Profile dropdown -->\\r\\n          <div class=\\\"ml-3 relative\\\">\\r\\n            <div>\\r\\n              <button\\r\\n                class=\\\"flex text-sm border-2 border-black rounded-full\\r\\n                focus:outline-none focus:border-red-500 transition duration-150\\r\\n                ease-in-out\\\"\\r\\n                id=\\\"user-menu\\\"\\r\\n                aria-label=\\\"User menu\\\"\\r\\n                aria-haspopup=\\\"true\\\"\\r\\n                on:click=\\\"{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}\\\">\\r\\n                <img\\r\\n                  class=\\\"h-8 w-8 rounded-full\\\"\\r\\n                  src=\\\"img/avatars/p5.png\\\"\\r\\n                  alt=\\\"\\\" />\\r\\n              </button>\\r\\n            </div>\\r\\n            <!--\\r\\n            Profile dropdown panel, show/hide based on dropdown state.\\r\\n\\r\\n            Entering: \\\"transition ease-out duration-100\\\"\\r\\n              From: \\\"transform opacity-0 scale-95\\\"\\r\\n              To: \\\"transform opacity-100 scale-100\\\"\\r\\n            Leaving: \\\"transition ease-in duration-75\\\"\\r\\n              From: \\\"transform opacity-100 scale-100\\\"\\r\\n              To: \\\"transform opacity-0 scale-95\\\"\\r\\n          -->\\r\\n            <div\\r\\n              class=\\\"origin-top-right absolute right-0 mt-2 w-48 rounded-md\\r\\n              shadow-lg {toggleDisplay[isprofileDropdown]}\\\">\\r\\n              <div\\r\\n                class=\\\"py-1 rounded-md bg-white shadow-xs\\\"\\r\\n                role=\\\"menu\\\"\\r\\n                aria-orientation=\\\"vertical\\\"\\r\\n                aria-labelledby=\\\"user-menu\\\">\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Your Profile\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Settings\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Sign out\\r\\n                </a>\\r\\n              </div>\\r\\n            </div>\\r\\n\\r\\n          </div>\\r\\n        </ClickOutside>\\r\\n      </div>\\r\\n    </div>\\r\\n  </div>\\r\\n\\r\\n  {#if ismobileMenuOpen}\\r\\n    <div\\r\\n      class=\\\"px-2 pt-2 pb-3 sm:hidden\\\"\\r\\n      transition:slide=\\\"{{ duration: 100 }}\\\">\\r\\n      <p class=\\\"block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Clients</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Leads</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Revenue + Stats</NavLink>\\r\\n      </p>\\r\\n    </div>\\r\\n  {/if}\\r\\n</nav>\\r\\n\\r\\n<style>\\r\\n  .dropdown:hover .dropdown-menu {\\r\\n    display: block;\\r\\n    z-index: 100;\\r\\n  }\\r\\n</style>\\r\\n\"],\"names\":[],\"mappings\":\"AA8LE,wBAAS,MAAM,CAAC,cAAc,eAAC,CAAC,AAC9B,OAAO,CAAE,KAAK,CACd,OAAO,CAAE,GAAG,AACd,CAAC\"}"
+	map: "{\"version\":3,\"file\":\"NavBar.svelte\",\"sources\":[\"NavBar.svelte\"],\"sourcesContent\":[\"<script>\\r\\n  import NavLink from \\\"./NavLink.svelte\\\";\\r\\n  import { slide } from \\\"svelte/transition\\\";\\r\\n  import ClickOutside from \\\"svelte-click-outside\\\";\\r\\n  // 0 means false\\r\\n  let isprofileDropdown = 0;\\r\\n  let ismobileMenuOpen = 0;\\r\\n\\r\\n  let toggleDisplay = { 0: \\\"hidden\\\", 1: \\\"block\\\" };\\r\\n</script>\\r\\n\\r\\n<svelte:head>\\r\\n  <link\\r\\n    href=\\\"https://fonts.googleapis.com/css?family=Gelasio\\\"\\r\\n    rel=\\\"stylesheet\\\" />\\r\\n</svelte:head>\\r\\n\\r\\n<nav class=\\\"bg-gray-100 shadow\\\">\\r\\n  <div class=\\\"max-w-7xl mx-auto px-2 sm:px-6 lg:px-8\\\">\\r\\n    <div class=\\\"relative flex items-center justify-between h-16\\\">\\r\\n      <div class=\\\"absolute inset-y-0 left-0 flex items-center sm:hidden\\\">\\r\\n        <!-- Mobile menu button-->\\r\\n        <button\\r\\n          class=\\\"inline-flex items-center justify-center p-2 rounded-md\\r\\n          text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none\\r\\n          focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out\\\"\\r\\n          aria-label=\\\"Main menu\\\"\\r\\n          aria-expanded=\\\"false\\\"\\r\\n          on:click=\\\"{() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}\\\">\\r\\n          <!-- Icon when menu is closed. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[+!ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M4 6h16M4 12h16M4 18h16\\\"></path>\\r\\n          </svg>\\r\\n          <!-- Icon when menu is open. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M6 18L18 6M6 6l12 12\\\"></path>\\r\\n          </svg>\\r\\n        </button>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"flex-1 flex items-center justify-center sm:items-stretch\\r\\n        sm:justify-start\\\">\\r\\n        <div class=\\\"flex-shrink-0\\\">\\r\\n          <img\\r\\n            class=\\\"block lg:hidden h-12 w-auto\\\"\\r\\n            src=\\\"img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n          <img\\r\\n            class=\\\"hidden lg:block h-12 w-auto\\\"\\r\\n            src=\\\"img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n        </div>\\r\\n        <div class=\\\"hidden sm:block sm:ml-6\\\">\\r\\n          <div class=\\\"flex\\\">\\r\\n            <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Clients</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"orders\\\">Leads</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Revenue + Stats</NavLink>\\r\\n\\r\\n            <div\\r\\n              class=\\\"dropdown inline-block relative py-3\\\"\\r\\n              style=\\\"margin-top: -2px\\\">\\r\\n              <span\\r\\n                class=\\\"ml-4 px-3 py-3 rounded-md text-base font-medium leading-5\\r\\n                text-gray-900 hover:bg-gray-200 focus:outline-none\\r\\n                focus:text-white focus:bg-gray-400 transition duration-150\\r\\n                ease-in-out\\\">\\r\\n                Collection\\r\\n              </span>\\r\\n              <ul\\r\\n                class=\\\"dropdown-menu px-3 pt-4 absolute hidden text-gray-900\\r\\n                rounded\\\">\\r\\n                <li class=\\\"py-2 pr-3 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/bww\\\">Buffalo</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/itec\\\">iTec</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/thread\\\">Thread</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/pending\\\">Pending</NavLink>\\r\\n                </li>\\r\\n              </ul>\\r\\n            </div>\\r\\n          </div>\\r\\n        </div>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"absolute inset-y-0 right-0 flex items-center pr-2 sm:static\\r\\n        sm:inset-auto sm:ml-6 sm:pr-0\\\">\\r\\n\\r\\n        <ClickOutside on:clickoutside=\\\"{() => (isprofileDropdown = 0)}\\\">\\r\\n          <!-- Profile dropdown -->\\r\\n          <div class=\\\"ml-3 relative\\\">\\r\\n            <div>\\r\\n              <button\\r\\n                class=\\\"flex text-sm border-2 border-black rounded-full\\r\\n                focus:outline-none focus:border-red-500 transition duration-150\\r\\n                ease-in-out\\\"\\r\\n                id=\\\"user-menu\\\"\\r\\n                aria-label=\\\"User menu\\\"\\r\\n                aria-haspopup=\\\"true\\\"\\r\\n                on:click=\\\"{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}\\\">\\r\\n                <img\\r\\n                  class=\\\"h-8 w-8 rounded-full\\\"\\r\\n                  src=\\\"img/avatars/p5.png\\\"\\r\\n                  alt=\\\"\\\" />\\r\\n              </button>\\r\\n            </div>\\r\\n            <!--\\r\\n            Profile dropdown panel, show/hide based on dropdown state.\\r\\n\\r\\n            Entering: \\\"transition ease-out duration-100\\\"\\r\\n              From: \\\"transform opacity-0 scale-95\\\"\\r\\n              To: \\\"transform opacity-100 scale-100\\\"\\r\\n            Leaving: \\\"transition ease-in duration-75\\\"\\r\\n              From: \\\"transform opacity-100 scale-100\\\"\\r\\n              To: \\\"transform opacity-0 scale-95\\\"\\r\\n          -->\\r\\n            <div\\r\\n              class=\\\"origin-top-right absolute right-0 mt-2 w-48 rounded-md\\r\\n              shadow-lg {toggleDisplay[isprofileDropdown]}\\\">\\r\\n              <div\\r\\n                class=\\\"py-1 rounded-md bg-white shadow-xs\\\"\\r\\n                role=\\\"menu\\\"\\r\\n                aria-orientation=\\\"vertical\\\"\\r\\n                aria-labelledby=\\\"user-menu\\\">\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Your Profile\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Settings\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Sign out\\r\\n                </a>\\r\\n              </div>\\r\\n            </div>\\r\\n\\r\\n          </div>\\r\\n        </ClickOutside>\\r\\n      </div>\\r\\n    </div>\\r\\n  </div>\\r\\n\\r\\n  {#if ismobileMenuOpen}\\r\\n    <div\\r\\n      class=\\\"px-2 pt-2 pb-3 sm:hidden\\\"\\r\\n      transition:slide=\\\"{{ duration: 100 }}\\\">\\r\\n      <p class=\\\"block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Clients</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Leads</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Revenue + Stats</NavLink>\\r\\n      </p>\\r\\n    </div>\\r\\n  {/if}\\r\\n</nav>\\r\\n\\r\\n<style>\\r\\n  .dropdown:hover .dropdown-menu {\\r\\n    display: block;\\r\\n    z-index: 100;\\r\\n  }\\r\\n</style>\\r\\n\"],\"names\":[],\"mappings\":\"AAuME,wBAAS,MAAM,CAAC,cAAc,eAAC,CAAC,AAC9B,OAAO,CAAE,KAAK,CACd,OAAO,CAAE,GAAG,AACd,CAAC\"}"
 };
 
 const NavBar = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
@@ -1036,7 +1036,9 @@ const NavBar = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
 	let toggleDisplay = { 0: "hidden", 1: "block" };
 	$$result.css.add(css$1);
 
-	return `<nav class="${"bg-gray-100 shadow"}"><div class="${"max-w-7xl mx-auto px-2 sm:px-6 lg:px-8"}"><div class="${"relative flex items-center justify-between h-16"}"><div class="${"absolute inset-y-0 left-0 flex items-center sm:hidden"}">
+	return `${($$result.head += `<link href="${"https://fonts.googleapis.com/css?family=Gelasio"}" rel="${"stylesheet"}">`, "")}
+
+<nav class="${"bg-gray-100 shadow"}"><div class="${"max-w-7xl mx-auto px-2 sm:px-6 lg:px-8"}"><div class="${"relative flex items-center justify-between h-16"}"><div class="${"absolute inset-y-0 left-0 flex items-center sm:hidden"}">
         <button class="${"inline-flex items-center justify-center p-2 rounded-md\r\n          text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none\r\n          focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out"}" aria-label="${"Main menu"}" aria-expanded="${"false"}">
           <svg class="${escape(toggleDisplay[+!ismobileMenuOpen]) + " h-6 w-6"}" stroke="${"currentColor"}" fill="${"none"}" viewBox="${"0 0 24 24"}"><path stroke-linecap="${"round"}" stroke-linejoin="${"round"}" stroke-width="${"2"}" d="${"M4 6h16M4 12h16M4 18h16"}"></path></svg>
           
@@ -1055,7 +1057,8 @@ const NavBar = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
               </span>
               <ul class="${"dropdown-menu px-3 pt-4 absolute hidden text-gray-900\r\n                rounded svelte-16nbp9j"}"><li class="${"py-2 pr-3 bg-gray-100"}">${validate_component(NavLink, "NavLink").$$render($$result, { to: "collections/bww" }, {}, { default: () => `Buffalo` })}</li>
                 <li class="${"py-2 bg-gray-100"}">${validate_component(NavLink, "NavLink").$$render($$result, { to: "collections/itec" }, {}, { default: () => `iTec` })}</li>
-                <li class="${"py-2 bg-gray-100"}">${validate_component(NavLink, "NavLink").$$render($$result, { to: "collections/thread" }, {}, { default: () => `Thread` })}</li></ul></div></div></div></div>
+                <li class="${"py-2 bg-gray-100"}">${validate_component(NavLink, "NavLink").$$render($$result, { to: "collections/thread" }, {}, { default: () => `Thread` })}</li>
+                <li class="${"py-2 bg-gray-100"}">${validate_component(NavLink, "NavLink").$$render($$result, { to: "collections/pending" }, {}, { default: () => `Pending` })}</li></ul></div></div></div></div>
       <div class="${"absolute inset-y-0 right-0 flex items-center pr-2 sm:static\r\n        sm:inset-auto sm:ml-6 sm:pr-0"}">${validate_component(Src, "ClickOutside").$$render($$result, {}, {}, {
 		default: () => `
           <div class="${"ml-3 relative"}"><div><button class="${"flex text-sm border-2 border-black rounded-full\r\n                focus:outline-none focus:border-red-500 transition duration-150\r\n                ease-in-out"}" id="${"user-menu"}" aria-label="${"User menu"}" aria-haspopup="${"true"}"><img class="${"h-8 w-8 rounded-full"}" src="${"img/avatars/p5.png"}" alt="${""}"></button></div>
@@ -2654,7 +2657,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 const css$3 = {
 	code: ".icon.svelte-tl1hp8{color:black;width:16px;height:16px}.truncate.svelte-tl1hp8{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-	map: "{\"version\":3,\"file\":\"DataTable.svelte\",\"sources\":[\"DataTable.svelte\"],\"sourcesContent\":[\"<script>\\r\\n  import { beforeUpdate, createEventDispatcher, onMount } from \\\"svelte\\\";\\r\\n  import Fuse from \\\"fuse.js\\\";\\r\\n  import FaPrint from \\\"svelte-icons/fa/FaPrint.svelte\\\";\\r\\n  import FaRegFileExcel from \\\"svelte-icons/fa/FaRegFileExcel.svelte\\\";\\r\\n  import Paginate from \\\"./Paginate.svelte\\\";\\r\\n  import { debounce } from \\\"./debounce\\\";\\r\\n  import * as local from \\\"./local\\\";\\r\\n  import { collect, exportExcel, print, extractContent } from \\\"./data-grid\\\";\\r\\n  import { immerStore } from \\\"./stores\\\";\\r\\n  import { writable } from \\\"../../helpers/localStorageStore.js\\\";\\r\\n\\r\\n  export let title = \\\"\\\";\\r\\n  export let clickable = true;\\r\\n  export let printable = true;\\r\\n  export let exportable = true;\\r\\n  export let searchable = true;\\r\\n  export let searching = false;\\r\\n  export let searchInputRef = null;\\r\\n  export let searchInput = \\\"\\\";\\r\\n\\r\\n  export let columnToCustomize;\\r\\n  export let customizedTargetColor;\\r\\n\\r\\n  export let sortable = true;\\r\\n  export let sortColumn = -1;\\r\\n  export let sortType = \\\"desc\\\";\\r\\n\\r\\n  export let defaultPerPageStore = writable(\\\"defaultPerPageStore\\\", 0);\\r\\n  export let currentPerPage = 15;\\r\\n  export let perPageOptions = [];\\r\\n  export let currentPage = 1;\\r\\n  export let rowCount = 0;\\r\\n  export let pageCount = 0;\\r\\n  export let selected = 0;\\r\\n  export let perPage = [15, 20, 30, 40, 50];\\r\\n  export let paginate = { size: perPage[0], page: 1 };\\r\\n  export let defaultPerPage = $defaultPerPageStore;\\r\\n  export let exactSearch = false;\\r\\n\\r\\n  export let columns = [];\\r\\n  export let process = \\\"server\\\";\\r\\n  // local\\r\\n  export let rows = [];\\r\\n  export let paginatedRows = [];\\r\\n  // server\\r\\n  export let paged = { paginate: paginate };\\r\\n  export let getList = null;\\r\\n\\r\\n  const dispatch = createEventDispatcher();\\r\\n  const isServerProcess = process === \\\"server\\\";\\r\\n\\r\\n  const paginated = immerStore({\\r\\n    paginatedRows,\\r\\n    rows,\\r\\n    paginate,\\r\\n    size: currentPerPage,\\r\\n    page: currentPage\\r\\n  });\\r\\n\\r\\n  export const handleKeydown = e => {\\r\\n    if (e.key === \\\"/\\\" && e.altKey) {\\r\\n      searchInputRef.focus();\\r\\n      searchInput = \\\"\\\";\\r\\n    }\\r\\n  };\\r\\n\\r\\n  export function setSortIcon(index) {\\r\\n    if (!sortable) return;\\r\\n    if (sortColumn === index) {\\r\\n      sortType = sortType === \\\"asc\\\" ? \\\"desc\\\" : \\\"asc\\\";\\r\\n    } else {\\r\\n      sortType = \\\"asc\\\";\\r\\n      sortColumn = index;\\r\\n    }\\r\\n    (sortType = \\\"desc\\\"), (sortColumn = sortColumn);\\r\\n  }\\r\\n\\r\\n  export function setPerPageOptions() {\\r\\n    let options = perPage;\\r\\n    // Force numbers\\r\\n    options = options.map(v => parseInt(v));\\r\\n    // Set current page to first value\\r\\n    currentPerPage = options[0];\\r\\n    // Sort options\\r\\n    options.sort((a, b) => a - b);\\r\\n    // And add \\\"All\\\"\\r\\n    options.push(-1);\\r\\n    // If defaultPerPage is provided and it's a valid option, set as current per page\\r\\n    if (options.indexOf(defaultPerPage) > -1) {\\r\\n      currentPerPage = parseInt(defaultPerPage);\\r\\n    }\\r\\n    console.log(\\\"currentPerPage\\\", currentPerPage, options);\\r\\n    (currentPerPage = currentPerPage), (perPageOptions = options);\\r\\n  }\\r\\n\\r\\n  export function click(row) {\\r\\n    if (!clickable) {\\r\\n      return;\\r\\n    }\\r\\n    if (getSelection().toString()) {\\r\\n      // Return if some text is selected instead of firing the row-click event.\\r\\n      return;\\r\\n    }\\r\\n    dispatch(\\\"row-click\\\", row);\\r\\n  }\\r\\n\\r\\n  export function sort(index) {\\r\\n    if (index > -1) {\\r\\n      setSortIcon(index);\\r\\n      getPaged({ colName: columns[index].field, direction: sortType });\\r\\n    }\\r\\n  }\\r\\n\\r\\n  onMount(() => {\\r\\n    setPerPageOptions();\\r\\n    sort(0);\\r\\n  });\\r\\n\\r\\n  function getPagedLocal(props, pred) {\\r\\n    const values = local.getPaged(props, pred, {\\r\\n      paginate,\\r\\n      selected,\\r\\n      currentPage,\\r\\n      currentPerPage,\\r\\n      sortable,\\r\\n      sortColumn,\\r\\n      sortType,\\r\\n      searchInput,\\r\\n      exactSearch,\\r\\n      rowCount,\\r\\n      pageCount,\\r\\n      rows,\\r\\n      columns\\r\\n    });\\r\\n    ({\\r\\n      paginate,\\r\\n      selected,\\r\\n      currentPage,\\r\\n      currentPerPage,\\r\\n      sortable,\\r\\n      sortColumn,\\r\\n      sortType,\\r\\n      searchInput,\\r\\n      exactSearch,\\r\\n      rowCount,\\r\\n      pageCount,\\r\\n      rows,\\r\\n      paginatedRows\\r\\n    } = values);\\r\\n    update(paginatedRows, currentPerPage, selectedPage);\\r\\n  }\\r\\n\\r\\n  function getPagedServer(props, pred, paged, cb) {\\r\\n    const { paginate, getList } = paged;\\r\\n    if (getList && (!pred || pred(paginate))) {\\r\\n      const p = Object.assign({}, paginate, props);\\r\\n      getList(p).then(data => {\\r\\n        console.log(\\\"getPagedServer \\\", data);\\r\\n        cb(data);\\r\\n      });\\r\\n    }\\r\\n  }\\r\\n\\r\\n  function updateServer(paged) {\\r\\n    const { paginate } = paged;\\r\\n    rowCount = paginate.total;\\r\\n    pageCount = paginate.pages;\\r\\n    currentPage = paginate.page;\\r\\n    if (paged.getList) {\\r\\n      getList = paged.getList;\\r\\n    }\\r\\n  }\\r\\n\\r\\n  function updatePaged(data) {\\r\\n    updateServer(data);\\r\\n    update(data.rows, data.paginate.size, data.paginate.page);\\r\\n  }\\r\\n\\r\\n  function getPaged(props, pred) {\\r\\n    console.log(\\\"props\\\", props);\\r\\n\\r\\n    if (isServerProcess) {\\r\\n      getPagedServer(props, pred, { paginate, getList }, updatePaged);\\r\\n    } else {\\r\\n      getPagedLocal(props, pred);\\r\\n    }\\r\\n  }\\r\\n\\r\\n  $: selectedPage = selected + 1;\\r\\n  let previous;\\r\\n  function update(paginatedRows, size, page) {\\r\\n    paginated.update($paginated => {\\r\\n      $paginated.paginatedRows = paginatedRows;\\r\\n      $paginated.rows = rows;\\r\\n      $paginated.size = size;\\r\\n      $paginated.page = page;\\r\\n    });\\r\\n    previous = $paginated;\\r\\n  }\\r\\n\\r\\n  $: {\\r\\n    if (previous) {\\r\\n      if (!isServerProcess && rows !== previous.rows) {\\r\\n        getPaged({ rows });\\r\\n      }\\r\\n      if (currentPerPage !== previous.size) {\\r\\n        getPaged({ size: currentPerPage });\\r\\n        defaultPerPageStore.set(currentPerPage);\\r\\n      }\\r\\n      if (selectedPage !== previous.page) {\\r\\n        getPaged({ page: selectedPage }, x => x.page != selectedPage);\\r\\n        paginate.page = selectedPage;\\r\\n      }\\r\\n    }\\r\\n    previous = $paginated;\\r\\n  }\\r\\n\\r\\n  let prevPaged;\\r\\n  $: if (paged.rows && paged !== prevPaged) {\\r\\n    updatePaged(paged);\\r\\n    prevPaged = paged;\\r\\n  }\\r\\n\\r\\n  let prevSearchInput = \\\"\\\";\\r\\n  beforeUpdate(() => {\\r\\n    if (searchInput != prevSearchInput) {\\r\\n      debounce(() => {\\r\\n        if (searchInput != prevSearchInput) {\\r\\n          console.log(\\\"searchInput changed\\\", searchInput);\\r\\n          getPaged({ searchText: searchInput });\\r\\n          prevSearchInput = searchInput;\\r\\n        }\\r\\n      }, 400)();\\r\\n    }\\r\\n  });\\r\\n</script>\\r\\n\\r\\n<!-- component starts here -->\\r\\n<div class=\\\"container mx-auto px-4 sm:px-8\\\">\\r\\n  <div class=\\\"py-8\\\">\\r\\n    <div>\\r\\n      <h2 class=\\\"text-2xl font-semibold leading-tight\\\">{title}</h2>\\r\\n    </div>\\r\\n    <div class=\\\"my-2 flex sm:flex-row flex-col\\\">\\r\\n      <div class=\\\"flex flex-row mb-1 sm:mb-0\\\">\\r\\n        <div class=\\\"relative\\\">\\r\\n          <select\\r\\n            class=\\\"h-10 rounded-l border block w-full bg-white border-gray-400\\r\\n            border-dotted text-gray-700 py-2 px-2 leading-tight\\r\\n            focus:outline-none focus:bg-white focus:border-gray-500\\\"\\r\\n            bind:value=\\\"{currentPerPage}\\\">\\r\\n            {#each perPageOptions as option, x}\\r\\n              <option value=\\\"{option}\\\">{option === -1 ? 'All' : option}</option>\\r\\n            {/each}\\r\\n          </select>\\r\\n        </div>\\r\\n      </div>\\r\\n      <div class=\\\"block relative\\\">\\r\\n        <span class=\\\"h-full absolute inset-y-0 left-0 flex items-center pl-2\\\">\\r\\n          <svg viewBox=\\\"0 0 24 24\\\" class=\\\"h-4 w-4 fill-current text-gray-500\\\">\\r\\n            <path\\r\\n              d=\\\"M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\\r\\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z\\\"></path>\\r\\n          </svg>\\r\\n        </span>\\r\\n        <input\\r\\n          placeholder=\\\"Search\\\"\\r\\n          type=\\\"search\\\"\\r\\n          id=\\\"search-input\\\"\\r\\n          bind:this=\\\"{searchInputRef}\\\"\\r\\n          bind:value=\\\"{searchInput}\\\"\\r\\n          class=\\\"appearance-none rounded-r rounded-l sm:rounded-l-none border\\r\\n          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full\\r\\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\\r\\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none\\\" />\\r\\n      </div>\\r\\n      {#if printable}\\r\\n        <div class=\\\"mx-2 h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded\\\">\\r\\n          <a href=\\\"#!\\\" on:click=\\\"{() => print(columns, rows)}\\\">\\r\\n            <div class=\\\"h-6 w-6 mx-auto my-2 text-gray-800\\\">\\r\\n              <FaPrint />\\r\\n            </div>\\r\\n          </a>\\r\\n        </div>\\r\\n      {/if}\\r\\n      {#if exportable}\\r\\n        <div class=\\\"h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded\\\">\\r\\n          <a href=\\\"#!\\\" on:click=\\\"{() => exportExcel(columns, rows, title)}\\\">\\r\\n            <div class=\\\"h-6 w-6 mx-auto my-2 text-gray-800\\\">\\r\\n              <FaRegFileExcel />\\r\\n            </div>\\r\\n          </a>\\r\\n        </div>\\r\\n      {/if}\\r\\n\\r\\n      <div class=\\\"flex ml-auto\\\">\\r\\n        <slot />\\r\\n      </div>\\r\\n    </div>\\r\\n\\r\\n    <div class=\\\"-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto\\\">\\r\\n      <div class=\\\"inline-block min-w-full shadow-md rounded-lg overflow-hidden\\\">\\r\\n        <table class=\\\"min-w-full leading-normal\\\">\\r\\n          <thead>\\r\\n            <tr>\\r\\n              {#each columns as column, x}\\r\\n                <th\\r\\n                  on:click=\\\"{() => sort(x)}\\\"\\r\\n                  class=\\\"{sortable ? 'sorting ' : ''}\\r\\n                  {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}\\r\\n                  {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2\\r\\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\\r\\n                  text-gray-600 uppercase tracking-wider\\\"\\r\\n                  style=\\\"width: {column.width ? column.width : 'auto'}\\\">\\r\\n                  {column.label}\\r\\n                </th>\\r\\n              {/each}\\r\\n            </tr>\\r\\n          </thead>\\r\\n          <tbody>\\r\\n            {#each $paginated.paginatedRows as row, y}\\r\\n              <tr\\r\\n                class=\\\"{clickable ? 'clickable' : ''}\\\"\\r\\n                on:click=\\\"{e => click({ target: e.target, row })}\\\">\\r\\n                {#each columns as column, x}\\r\\n                  <td\\r\\n                    class=\\\"pl-5 border-b {column.numeric ? 'hidden numeric' : ''}\\r\\n                    border-gray-200 bg-white text-sm\\\">\\r\\n                    {#if columnToCustomize && String(column.field).includes(columnToCustomize)}\\r\\n                      {#if customizedTargetColor}\\r\\n                        <span\\r\\n                          class=\\\"relative inline-block px-3 py-1 font-semibold\\r\\n                          text-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-900\\r\\n                          leading-tight\\\">\\r\\n                          <span\\r\\n                            aria-hidden\\r\\n                            class=\\\"absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200\\r\\n                            opacity-50 rounded-full\\\"></span>\\r\\n                          <p class=\\\" truncate relative\\\">\\r\\n                            {#if column.html}\\r\\n                              {@html collect(row, column.field)}\\r\\n                            {:else}{collect(row, column.field)}{/if}\\r\\n                          </p>\\r\\n                        </span>\\r\\n                      {/if}\\r\\n                    {:else}\\r\\n                      <p class=\\\"truncate text-gray-900 whitespace-no-wrap\\\">\\r\\n                        {#if column.html}\\r\\n                          {@html collect(row, column.field)}\\r\\n                        {:else}{collect(row, column.field)}{/if}\\r\\n                      </p>\\r\\n                    {/if}\\r\\n                  </td>\\r\\n                {/each}\\r\\n              </tr>\\r\\n            {/each}\\r\\n          </tbody>\\r\\n        </table>\\r\\n        <div\\r\\n          class=\\\"px-5 py-5 bg-white border-t flex flex-col xs:flex-row\\r\\n          items-center xs:justify-between \\\">\\r\\n          <span class=\\\"text-xs xs:text-sm text-gray-900\\\">\\r\\n            Showing {(currentPage - 1) * currentPerPage ? (currentPage - 1) * currentPerPage : 1}\\r\\n            to {Math.min(rowCount, currentPerPage * currentPage)} of {rowCount}\\r\\n            entries\\r\\n          </span>\\r\\n          <div class=\\\"inline-flex mt-2 xs:mt-0\\\">\\r\\n            <Paginate\\r\\n              bind:pageCount\\r\\n              marginPages=\\\"2\\\"\\r\\n              pageRange=\\\"4\\\"\\r\\n              bind:selected\\r\\n              containerClass=\\\"inline-flex mt-2 xs:mt-0\\\"\\r\\n              prevClass=\\\"text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400\\r\\n              text-gray-800 font-semibold py-2 px-4 rounded-l\\\"\\r\\n              nextClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\\r\\n              font-semibold py-2 px-4 shadow rounded-r\\\">\\r\\n              <button>Prev</button>\\r\\n              <button>Next</button>\\r\\n            </Paginate>\\r\\n          </div>\\r\\n        </div>\\r\\n      </div>\\r\\n    </div>\\r\\n  </div>\\r\\n</div>\\r\\n<!-- component ends here -->\\r\\n\\r\\n<svelte:window on:keydown=\\\"{handleKeydown}\\\" />\\r\\n\\r\\n<style>\\r\\n  .icon {\\r\\n    color: black;\\r\\n    width: 16px;\\r\\n    height: 16px;\\r\\n  }\\r\\n\\r\\n  .truncate {\\r\\n    max-width: 200px;\\r\\n    white-space: nowrap;\\r\\n    overflow: hidden;\\r\\n    text-overflow: ellipsis;\\r\\n  }\\r\\n</style>\\r\\n\"],\"names\":[],\"mappings\":\"AAwYE,KAAK,cAAC,CAAC,AACL,KAAK,CAAE,KAAK,CACZ,KAAK,CAAE,IAAI,CACX,MAAM,CAAE,IAAI,AACd,CAAC,AAED,SAAS,cAAC,CAAC,AACT,SAAS,CAAE,KAAK,CAChB,WAAW,CAAE,MAAM,CACnB,QAAQ,CAAE,MAAM,CAChB,aAAa,CAAE,QAAQ,AACzB,CAAC\"}"
+	map: "{\"version\":3,\"file\":\"DataTable.svelte\",\"sources\":[\"DataTable.svelte\"],\"sourcesContent\":[\"<script>\\r\\n  import { beforeUpdate, createEventDispatcher, onMount } from \\\"svelte\\\";\\r\\n  import Fuse from \\\"fuse.js\\\";\\r\\n  import FaPrint from \\\"svelte-icons/fa/FaPrint.svelte\\\";\\r\\n  import FaRegFileExcel from \\\"svelte-icons/fa/FaRegFileExcel.svelte\\\";\\r\\n  import Paginate from \\\"./Paginate.svelte\\\";\\r\\n  import { debounce } from \\\"./debounce\\\";\\r\\n  import * as local from \\\"./local\\\";\\r\\n  import { collect, exportExcel, print, extractContent } from \\\"./data-grid\\\";\\r\\n  import { immerStore } from \\\"./stores\\\";\\r\\n  import { writable } from \\\"../../helpers/localStorageStore.js\\\";\\r\\n\\r\\n  export let title = \\\"\\\";\\r\\n  export let clickable = true;\\r\\n  export let printable = true;\\r\\n  export let exportable = true;\\r\\n  export let searchable = true;\\r\\n  export let searching = false;\\r\\n  export let searchInputRef = null;\\r\\n  export let searchInput = \\\"\\\";\\r\\n\\r\\n  export let columnToCustomize;\\r\\n  export let customizedTargetColor;\\r\\n\\r\\n  export let sortable = true;\\r\\n  export let sortColumn = -1;\\r\\n  export let sortType = \\\"desc\\\";\\r\\n\\r\\n  export let defaultPerPageStore = writable(\\\"defaultPerPageStore\\\", 0);\\r\\n  export let currentPerPage = 15;\\r\\n  export let perPageOptions = [];\\r\\n  export let currentPage = 1;\\r\\n  export let rowCount = 0;\\r\\n  export let pageCount = 0;\\r\\n  export let selected = 0;\\r\\n  export let perPage = [15, 20, 30, 40, 50];\\r\\n  export let paginate = { size: perPage[0], page: 1 };\\r\\n  export let defaultPerPage = $defaultPerPageStore;\\r\\n  export let exactSearch = false;\\r\\n\\r\\n  export let columns = [];\\r\\n  export let process = \\\"server\\\";\\r\\n  // local\\r\\n  export let rows = [];\\r\\n  export let paginatedRows = [];\\r\\n  // server\\r\\n  export let paged = { paginate: paginate };\\r\\n  export let getList = null;\\r\\n\\r\\n  const dispatch = createEventDispatcher();\\r\\n  const isServerProcess = process === \\\"server\\\";\\r\\n\\r\\n  const paginated = immerStore({\\r\\n    paginatedRows,\\r\\n    rows,\\r\\n    paginate,\\r\\n    size: currentPerPage,\\r\\n    page: currentPage,\\r\\n  });\\r\\n\\r\\n  export const handleKeydown = (e) => {\\r\\n    if (e.key === \\\"/\\\" && e.altKey) {\\r\\n      searchInputRef.focus();\\r\\n      searchInput = \\\"\\\";\\r\\n    }\\r\\n  };\\r\\n\\r\\n  export function setSortIcon(index) {\\r\\n    if (!sortable) return;\\r\\n    if (sortColumn === index) {\\r\\n      sortType = sortType === \\\"asc\\\" ? \\\"desc\\\" : \\\"asc\\\";\\r\\n    } else {\\r\\n      sortType = \\\"asc\\\";\\r\\n      sortColumn = index;\\r\\n    }\\r\\n    (sortType = \\\"desc\\\"), (sortColumn = sortColumn);\\r\\n  }\\r\\n\\r\\n  export function setPerPageOptions() {\\r\\n    let options = perPage;\\r\\n    // Force numbers\\r\\n    options = options.map((v) => parseInt(v));\\r\\n    // Set current page to first value\\r\\n    currentPerPage = options[0];\\r\\n    // Sort options\\r\\n    options.sort((a, b) => a - b);\\r\\n    // And add \\\"All\\\"\\r\\n    options.push(-1);\\r\\n    // If defaultPerPage is provided and it's a valid option, set as current per page\\r\\n    if (options.indexOf(defaultPerPage) > -1) {\\r\\n      currentPerPage = parseInt(defaultPerPage);\\r\\n    }\\r\\n    console.log(\\\"currentPerPage\\\", currentPerPage, options);\\r\\n    (currentPerPage = currentPerPage), (perPageOptions = options);\\r\\n  }\\r\\n\\r\\n  export function click(row) {\\r\\n    if (!clickable) {\\r\\n      return;\\r\\n    }\\r\\n    if (getSelection().toString()) {\\r\\n      // Return if some text is selected instead of firing the row-click event.\\r\\n      return;\\r\\n    }\\r\\n    dispatch(\\\"row-click\\\", row);\\r\\n  }\\r\\n\\r\\n  export function sort(index) {\\r\\n    if (index > -1) {\\r\\n      setSortIcon(index);\\r\\n      getPaged({ colName: columns[index].field, direction: sortType });\\r\\n    }\\r\\n  }\\r\\n\\r\\n  onMount(() => {\\r\\n    setPerPageOptions();\\r\\n  });\\r\\n\\r\\n  function getPagedLocal(props, pred) {\\r\\n    const values = local.getPaged(props, pred, {\\r\\n      paginate,\\r\\n      selected,\\r\\n      currentPage,\\r\\n      currentPerPage,\\r\\n      sortable,\\r\\n      sortColumn,\\r\\n      sortType,\\r\\n      searchInput,\\r\\n      exactSearch,\\r\\n      rowCount,\\r\\n      pageCount,\\r\\n      rows,\\r\\n      columns,\\r\\n    });\\r\\n    ({\\r\\n      paginate,\\r\\n      selected,\\r\\n      currentPage,\\r\\n      currentPerPage,\\r\\n      sortable,\\r\\n      sortColumn,\\r\\n      sortType,\\r\\n      searchInput,\\r\\n      exactSearch,\\r\\n      rowCount,\\r\\n      pageCount,\\r\\n      rows,\\r\\n      paginatedRows,\\r\\n    } = values);\\r\\n    update(paginatedRows, currentPerPage, selectedPage);\\r\\n  }\\r\\n\\r\\n  function getPagedServer(props, pred, paged, cb) {\\r\\n    const { paginate, getList } = paged;\\r\\n    if (getList && (!pred || pred(paginate))) {\\r\\n      const p = Object.assign({}, paginate, props);\\r\\n      getList(p).then((data) => {\\r\\n        console.log(\\\"getPagedServer \\\", data);\\r\\n        cb(data);\\r\\n      });\\r\\n    }\\r\\n  }\\r\\n\\r\\n  function updateServer(paged) {\\r\\n    const { paginate } = paged;\\r\\n    rowCount = paginate.total;\\r\\n    pageCount = paginate.pages;\\r\\n    currentPage = paginate.page;\\r\\n    if (paged.getList) {\\r\\n      getList = paged.getList;\\r\\n    }\\r\\n  }\\r\\n\\r\\n  function updatePaged(data) {\\r\\n    updateServer(data);\\r\\n    update(data.rows, data.paginate.size, data.paginate.page);\\r\\n  }\\r\\n\\r\\n  function getPaged(props, pred) {\\r\\n    console.log(\\\"props\\\", props);\\r\\n\\r\\n    if (isServerProcess) {\\r\\n      getPagedServer(props, pred, { paginate, getList }, updatePaged);\\r\\n    } else {\\r\\n      getPagedLocal(props, pred);\\r\\n    }\\r\\n  }\\r\\n\\r\\n  $: selectedPage = selected + 1;\\r\\n  let previous;\\r\\n  function update(paginatedRows, size, page) {\\r\\n    paginated.update(($paginated) => {\\r\\n      $paginated.paginatedRows = paginatedRows;\\r\\n      $paginated.rows = rows;\\r\\n      $paginated.size = size;\\r\\n      $paginated.page = page;\\r\\n    });\\r\\n    previous = $paginated;\\r\\n  }\\r\\n\\r\\n  $: {\\r\\n    if (previous) {\\r\\n      if (!isServerProcess && rows !== previous.rows) {\\r\\n        getPaged({ rows });\\r\\n      }\\r\\n      if (currentPerPage !== previous.size) {\\r\\n        getPaged({ size: currentPerPage });\\r\\n        defaultPerPageStore.set(currentPerPage);\\r\\n      }\\r\\n      if (selectedPage !== previous.page) {\\r\\n        getPaged({ page: selectedPage }, (x) => x.page != selectedPage);\\r\\n        paginate.page = selectedPage;\\r\\n      }\\r\\n    }\\r\\n    previous = $paginated;\\r\\n  }\\r\\n\\r\\n  let prevPaged;\\r\\n  $: if (paged.rows && paged !== prevPaged) {\\r\\n    updatePaged(paged);\\r\\n    prevPaged = paged;\\r\\n  }\\r\\n\\r\\n  let prevSearchInput = \\\"\\\";\\r\\n  beforeUpdate(() => {\\r\\n    if (searchInput != prevSearchInput) {\\r\\n      debounce(() => {\\r\\n        if (searchInput != prevSearchInput) {\\r\\n          console.log(\\\"searchInput changed\\\", searchInput);\\r\\n          getPaged({ searchText: searchInput });\\r\\n          prevSearchInput = searchInput;\\r\\n        }\\r\\n      }, 400)();\\r\\n    }\\r\\n  });\\r\\n</script>\\r\\n\\r\\n<!-- component starts here -->\\r\\n<div class=\\\"container mx-auto px-4 sm:px-8\\\">\\r\\n  <div class=\\\"py-8\\\">\\r\\n    <div>\\r\\n      <h2 class=\\\"text-2xl font-semibold leading-tight\\\">{title}</h2>\\r\\n    </div>\\r\\n    <div class=\\\"my-2 flex sm:flex-row flex-col\\\">\\r\\n      <div class=\\\"flex flex-row mb-1 sm:mb-0\\\">\\r\\n        <div class=\\\"relative\\\">\\r\\n          <select\\r\\n            class=\\\"h-10 rounded-l border block w-full bg-white border-gray-400\\r\\n            border-dotted text-gray-700 py-2 px-2 leading-tight\\r\\n            focus:outline-none focus:bg-white focus:border-gray-500\\\"\\r\\n            bind:value=\\\"{currentPerPage}\\\">\\r\\n            {#each perPageOptions as option, x}\\r\\n              <option value=\\\"{option}\\\">{option === -1 ? 'All' : option}</option>\\r\\n            {/each}\\r\\n          </select>\\r\\n        </div>\\r\\n      </div>\\r\\n      <div class=\\\"block relative\\\">\\r\\n        <span class=\\\"h-full absolute inset-y-0 left-0 flex items-center pl-2\\\">\\r\\n          <svg viewBox=\\\"0 0 24 24\\\" class=\\\"h-4 w-4 fill-current text-gray-500\\\">\\r\\n            <path\\r\\n              d=\\\"M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387\\r\\n              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z\\\"></path>\\r\\n          </svg>\\r\\n        </span>\\r\\n        <input\\r\\n          placeholder=\\\"Search\\\"\\r\\n          type=\\\"search\\\"\\r\\n          id=\\\"search-input\\\"\\r\\n          bind:this=\\\"{searchInputRef}\\\"\\r\\n          bind:value=\\\"{searchInput}\\\"\\r\\n          class=\\\"appearance-none rounded-r rounded-l sm:rounded-l-none border\\r\\n          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full\\r\\n          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white\\r\\n          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none\\\" />\\r\\n      </div>\\r\\n      {#if printable}\\r\\n        <div class=\\\"mx-2 h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded\\\">\\r\\n          <a href=\\\"#!\\\" on:click=\\\"{() => print(columns, rows)}\\\">\\r\\n            <div class=\\\"h-6 w-6 mx-auto my-2 text-gray-800\\\">\\r\\n              <FaPrint />\\r\\n            </div>\\r\\n          </a>\\r\\n        </div>\\r\\n      {/if}\\r\\n      {#if exportable}\\r\\n        <div class=\\\"h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded\\\">\\r\\n          <a href=\\\"#!\\\" on:click=\\\"{() => exportExcel(columns, rows, title)}\\\">\\r\\n            <div class=\\\"h-6 w-6 mx-auto my-2 text-gray-800\\\">\\r\\n              <FaRegFileExcel />\\r\\n            </div>\\r\\n          </a>\\r\\n        </div>\\r\\n      {/if}\\r\\n\\r\\n      <div class=\\\"flex ml-auto\\\">\\r\\n        <slot />\\r\\n      </div>\\r\\n    </div>\\r\\n\\r\\n    <div class=\\\"-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto\\\">\\r\\n      <div class=\\\"inline-block min-w-full shadow-md rounded-lg overflow-hidden\\\">\\r\\n        <table class=\\\"min-w-full leading-normal\\\">\\r\\n          <thead>\\r\\n            <tr>\\r\\n              {#each columns as column, x}\\r\\n                <th\\r\\n                  on:click=\\\"{() => sort(x)}\\\"\\r\\n                  class=\\\"{sortable ? 'sorting ' : ''}\\r\\n                  {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}\\r\\n                  {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2\\r\\n                  border-gray-200 bg-gray-100 text-left text-xs font-semibold\\r\\n                  text-gray-600 uppercase tracking-wider\\\"\\r\\n                  style=\\\"width: {column.width ? column.width : 'auto'}\\\">\\r\\n                  {column.label}\\r\\n                </th>\\r\\n              {/each}\\r\\n            </tr>\\r\\n          </thead>\\r\\n          <tbody>\\r\\n            {#each $paginated.paginatedRows as row, y}\\r\\n              <tr\\r\\n                class=\\\"{clickable ? 'clickable' : ''}\\\"\\r\\n                on:click=\\\"{(e) => click({ target: e.target, row })}\\\">\\r\\n                {#each columns as column, x}\\r\\n                  <td\\r\\n                    class=\\\"pl-5 border-b {column.numeric ? 'hidden numeric' : ''}\\r\\n                    border-gray-200 bg-white text-sm\\\">\\r\\n                    {#if columnToCustomize && String(column.field).includes(columnToCustomize)}\\r\\n                      {#if customizedTargetColor}\\r\\n                        <span\\r\\n                          class=\\\"relative inline-block px-3 py-1 font-semibold\\r\\n                          text-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-900\\r\\n                          leading-tight\\\">\\r\\n                          <span\\r\\n                            aria-hidden\\r\\n                            class=\\\"absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200\\r\\n                            opacity-50 rounded-full\\\"></span>\\r\\n                          <p class=\\\" truncate relative\\\">\\r\\n                            {#if column.html}\\r\\n                              {@html collect(row, column.field)}\\r\\n                            {:else}{collect(row, column.field)}{/if}\\r\\n                          </p>\\r\\n                        </span>\\r\\n                      {/if}\\r\\n                    {:else}\\r\\n                      <p class=\\\"truncate text-gray-900 whitespace-no-wrap\\\">\\r\\n                        {#if column.html}\\r\\n                          {@html collect(row, column.field)}\\r\\n                        {:else}{collect(row, column.field)}{/if}\\r\\n                      </p>\\r\\n                    {/if}\\r\\n                  </td>\\r\\n                {/each}\\r\\n              </tr>\\r\\n            {/each}\\r\\n          </tbody>\\r\\n        </table>\\r\\n        <div\\r\\n          class=\\\"px-5 py-5 bg-white border-t flex flex-col xs:flex-row\\r\\n          items-center xs:justify-between \\\">\\r\\n          <span class=\\\"text-xs xs:text-sm text-gray-900\\\">\\r\\n            Showing {(currentPage - 1) * currentPerPage ? (currentPage - 1) * currentPerPage : 1}\\r\\n            to {Math.min(rowCount, currentPerPage * currentPage)} of {rowCount}\\r\\n            entries\\r\\n          </span>\\r\\n          <div class=\\\"inline-flex mt-2 xs:mt-0\\\">\\r\\n            <Paginate\\r\\n              bind:pageCount\\r\\n              marginPages=\\\"2\\\"\\r\\n              pageRange=\\\"4\\\"\\r\\n              bind:selected\\r\\n              containerClass=\\\"inline-flex mt-2 xs:mt-0\\\"\\r\\n              prevClass=\\\"text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400\\r\\n              text-gray-800 font-semibold py-2 px-4 rounded-l\\\"\\r\\n              nextClass=\\\"text-sm bg-gray-300 hover:bg-gray-400 text-gray-800\\r\\n              font-semibold py-2 px-4 shadow rounded-r\\\">\\r\\n              <button>Prev</button>\\r\\n              <button>Next</button>\\r\\n            </Paginate>\\r\\n          </div>\\r\\n        </div>\\r\\n      </div>\\r\\n    </div>\\r\\n  </div>\\r\\n</div>\\r\\n<!-- component ends here -->\\r\\n\\r\\n<svelte:window on:keydown=\\\"{handleKeydown}\\\" />\\r\\n\\r\\n<style>\\r\\n  .icon {\\r\\n    color: black;\\r\\n    width: 16px;\\r\\n    height: 16px;\\r\\n  }\\r\\n\\r\\n  .truncate {\\r\\n    max-width: 200px;\\r\\n    white-space: nowrap;\\r\\n    overflow: hidden;\\r\\n    text-overflow: ellipsis;\\r\\n  }\\r\\n</style>\\r\\n\"],\"names\":[],\"mappings\":\"AAuYE,KAAK,cAAC,CAAC,AACL,KAAK,CAAE,KAAK,CACZ,KAAK,CAAE,IAAI,CACX,MAAM,CAAE,IAAI,AACd,CAAC,AAED,SAAS,cAAC,CAAC,AACT,SAAS,CAAE,KAAK,CAChB,WAAW,CAAE,MAAM,CACnB,QAAQ,CAAE,MAAM,CAChB,aAAa,CAAE,QAAQ,AACzB,CAAC\"}"
 };
 
 function getPagedServer(props, pred, paged, cb) {
@@ -2787,7 +2790,6 @@ const DataTable = create_ssr_component(($$result, $$props, $$bindings, $$slots) 
 
 	onMount(() => {
 		setPerPageOptions();
-		sort(0);
 	});
 
 	function getPagedLocal(props, pred) {
@@ -4904,13 +4906,13 @@ var columns$1 = [
     html: false, // Escapes output if false.
   },
   {
-    label: "Amount Due", // Column name
+    label: "Total Due", // Column name
     field: "awss", // Field name from row
     numeric: true, // Affects sorting
     html: false, // Escapes output if false.
   },
   {
-    label: "Amount Due",
+    label: "Total Due",
     field: function (data) {
       return "<p class='py-2'> $" + data.awss + "</p>";
     },
@@ -4936,14 +4938,26 @@ var columns$1 = [
     html: false,
   },
   {
-    label: "Invoice No.",
+    label: "Inv. #",
     field: "id",
+    numeric: false,
+    html: false,
+  },
+  {
+    label: "Email",
+    field: "email",
     numeric: false,
     html: false,
   },
   {
     label: "Month",
     field: "date",
+    numeric: false,
+    html: false,
+  },
+  {
+    label: "Company",
+    field: "companyname",
     numeric: false,
     html: false,
   },
@@ -4963,16 +4977,32 @@ var columns$1 = [
   },
 ];
 
-/* src\routes\collections\bww.svelte generated by Svelte v3.23.0 */
+/* src\routes\Collections.svelte generated by Svelte v3.23.0 */
 
-const Bww = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
+const Collections = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
 	let isMounted;
 	let invoicesData;
 	let fetchInvoices;
+	let company;
+	let tableTitle;
+
+	let companyToName = {
+		bww: "Buffalo",
+		itec: "iTec",
+		thread: "Thread"
+	};
+
+	const setcompany = () => {
+		if (typeof window !== "undefined") {
+			let url = window.location.href.toString();
+			company = url.substring(url.lastIndexOf("/") + 1);
+			if (company in companyToName) tableTitle = companyToName[company] + "'s Collection of May 2020"; else tableTitle = "Pending Collections Across Companies";
+		}
+	};
 
 	const fetchData = () => {
 		if (isMounted) {
-			fetchInvoices = getData("http://localhost/doc-api/invoice/read/bww");
+			fetchInvoices = getData("http://localhost/doc-api/invoice/read/" + company);
 
 			(async function () {
 				invoicesData = await fetchInvoices;
@@ -4982,6 +5012,7 @@ const Bww = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
 
 	onMount(() => {
 		isMounted = true;
+		setcompany();
 		fetchData();
 	});
 
@@ -4989,7 +5020,27 @@ const Bww = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
 		isMounted = false;
 	});
 
-	return `<div>${(function (__value) {
+	return `${validate_component(Router, "Router").$$render($$result, {}, {}, {
+		default: () => `${validate_component(Link, "Link").$$render($$result, { to: "bww" }, {}, {})}
+  ${validate_component(Link, "Link").$$render($$result, { to: "itec" }, {}, {})}
+  ${validate_component(Link, "Link").$$render($$result, { to: "thread" }, {}, {})}
+  ${validate_component(Link, "Link").$$render($$result, { to: "pending" }, {}, {})}
+
+  ${validate_component(Route, "Route").$$render($$result, { path: "bww" }, {}, {
+			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+		})}
+  ${validate_component(Route, "Route").$$render($$result, { path: "itec" }, {}, {
+			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+		})}
+  ${validate_component(Route, "Route").$$render($$result, { path: "thread" }, {}, {
+			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+		})}
+  ${validate_component(Route, "Route").$$render($$result, { path: "pending" }, {}, {
+			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+		})}`
+	})}
+
+<div>${(function (__value) {
 		if (is_promise(__value)) return `
     ${validate_component(Spinner, "Spinner").$$render($$result, {}, {}, {})}
   `;
@@ -5001,7 +5052,7 @@ const Bww = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
   <div>${validate_component(DataTable, "Datatable").$$render(
 		$$result,
 		{
-			title: "Buffalo's Collection of May 2020",
+			title: tableTitle,
 			rows: invoicesData,
 			columns: columns$1,
 			process: "local",
@@ -5015,128 +5066,6 @@ const Bww = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
 		{},
 		{}
 	)}</div></div>`;
-});
-
-/* src\routes\collections\itec.svelte generated by Svelte v3.23.0 */
-
-const Itec = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
-	let isMounted;
-	let invoicesData;
-	let fetchInvoices;
-
-	const fetchData = () => {
-		if (isMounted) {
-			fetchInvoices = getData("http://localhost/doc-api/invoice/read/itec");
-
-			(async function () {
-				invoicesData = await fetchInvoices;
-			})();
-		}
-	};
-
-	onMount(() => {
-		isMounted = true;
-		fetchData();
-	});
-
-	onDestroy(() => {
-		isMounted = false;
-	});
-
-	return `<div>${(function (__value) {
-		if (is_promise(__value)) return `
-    ${validate_component(Spinner, "Spinner").$$render($$result, {}, {}, {})}
-  `;
-
-		return (function () {
-			return ``;
-		})();
-	})(fetchInvoices)}
-  <div>${validate_component(DataTable, "Datatable").$$render(
-		$$result,
-		{
-			title: "iTec's Collection of May 2020",
-			rows: invoicesData,
-			columns: columns$1,
-			process: "local",
-			columnToCustomize: "status",
-			customizedTargetColor: {
-				Late: "yellow",
-				Due: "red",
-				Paid: "green"
-			}
-		},
-		{},
-		{}
-	)}</div></div>`;
-});
-
-/* src\routes\collections\thread.svelte generated by Svelte v3.23.0 */
-
-const Thread = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
-	let isMounted;
-	let invoicesData;
-	let fetchInvoices;
-
-	const fetchData = () => {
-		if (isMounted) {
-			fetchInvoices = getData("http://localhost/doc-api/invoice/read/thread");
-
-			(async function () {
-				invoicesData = await fetchInvoices;
-			})();
-		}
-	};
-
-	onMount(() => {
-		isMounted = true;
-		fetchData();
-	});
-
-	onDestroy(() => {
-		isMounted = false;
-	});
-
-	return `<div>${(function (__value) {
-		if (is_promise(__value)) return `
-    ${validate_component(Spinner, "Spinner").$$render($$result, {}, {}, {})}
-  `;
-
-		return (function () {
-			return ``;
-		})();
-	})(fetchInvoices)}
-  <div>${validate_component(DataTable, "Datatable").$$render(
-		$$result,
-		{
-			title: "iTec's Collection of May 2020",
-			rows: invoicesData,
-			columns: columns$1,
-			process: "local",
-			columnToCustomize: "status",
-			customizedTargetColor: {
-				Late: "yellow",
-				Due: "red",
-				Paid: "green"
-			}
-		},
-		{},
-		{}
-	)}</div></div>`;
-});
-
-/* src\routes\Collections.svelte generated by Svelte v3.23.0 */
-
-const Collections = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
-	return `${validate_component(Router, "Router").$$render($$result, {}, {}, {
-		default: () => `${validate_component(Link, "Link").$$render($$result, { to: "bww" }, {}, {})}
-  ${validate_component(Link, "Link").$$render($$result, { to: "itec" }, {}, {})}
-  ${validate_component(Link, "Link").$$render($$result, { to: "thread" }, {}, {})}
-
-  ${validate_component(Route, "Route").$$render($$result, { path: "bww", component: Bww }, {}, {})}
-  ${validate_component(Route, "Route").$$render($$result, { path: "itec", component: Itec }, {}, {})}
-  ${validate_component(Route, "Route").$$render($$result, { path: "thread", component: Thread }, {}, {})}`
-	})}`;
 });
 
 var columns$2 = [
@@ -5184,7 +5113,7 @@ var columns$2 = [
         field: function (data) {
             return (
                 '<button name="statusChangeBtn" class="outline-none">' +
-                data.status +
+                data.statusInfo +
                 "</button>"
             );
         },
@@ -5193,7 +5122,7 @@ var columns$2 = [
     },
     {
         label: "Status",
-        field: "status",
+        field: "statusInfo",
         numeric: true,
         html: false
     },

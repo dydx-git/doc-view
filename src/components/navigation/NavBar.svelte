@@ -9,6 +9,12 @@
   let toggleDisplay = { 0: "hidden", 1: "block" };
 </script>
 
+<svelte:head>
+  <link
+    href="https://fonts.googleapis.com/css?family=Gelasio"
+    rel="stylesheet" />
+</svelte:head>
+
 <nav class="bg-gray-100 shadow">
   <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
     <div class="relative flex items-center justify-between h-16">
@@ -91,6 +97,9 @@
                 </li>
                 <li class="py-2 bg-gray-100">
                   <NavLink to="collections/thread">Thread</NavLink>
+                </li>
+                <li class="py-2 bg-gray-100">
+                  <NavLink to="collections/pending">Pending</NavLink>
                 </li>
               </ul>
             </div>

@@ -30,7 +30,7 @@
     { value: "pp", label: "PayPal" },
     { value: "cc", label: "Credit Card" },
     { value: "ch", label: "Check" },
-    { value: "tc", label: "Not Available" }
+    { value: "tc", label: "Not Available" },
   ];
 
   // form validation
@@ -109,9 +109,9 @@
         fetchClients,
         fetchVendors,
         fetchEmployees,
-        fetchCompanies
+        fetchCompanies,
       ]);
-      (async function() {
+      (async function () {
         clientsData = await fetchClients;
         vendorsData = await fetchVendors;
         employeesData = await fetchEmployees;
@@ -120,7 +120,7 @@
     }
   };
 
-  const handleKeydown = e => {
+  const handleKeydown = (e) => {
     if (e.key === "Escape") {
       cancel();
     }
@@ -140,9 +140,8 @@
 
 {#await allPromises}
   <Spinner />
-{:then}
-
 {/await}
+
 <form class="container mx-auto my-48 w-full max-w-lg">
   <div>
     <h2 class="text-2xl my-6 font-semibold leading-tight">{title}</h2>

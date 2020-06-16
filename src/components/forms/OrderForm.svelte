@@ -14,10 +14,16 @@
   export let orderName;
   export let price;
 
-  export let clientsData;
-  export let vendorsData;
+  let clientsData;
+  let vendorsData;
+  let pricesData;
   let isMounted;
   let allPromises;
+
+  $: suggestedPrice =
+    !isClientEmpty && pricesData[selectedClient.value] !== undefined
+      ? pricesData[selectedClient.value]
+      : " Price";
 
   // form validation
   export let isFormInvalid;
@@ -48,12 +54,14 @@
     if (isMounted) {
       let fetchClients = getData("http://localhost/doc-api/entity/read/client");
       let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
+      let fetchPrices = getData("http://localhost/doc-api/client/price");
 
-      allPromises = Promise.all([fetchClients, fetchVendors]);
+      allPromises = Promise.all([fetchClients, fetchVendors, fetchPrices]);
 
-      (async function() {
+      (async function () {
         clientsData = await fetchClients;
         vendorsData = await fetchVendors;
+        pricesData = await fetchPrices;
       })();
     }
   };
@@ -62,7 +70,7 @@
 
   export let selectedVendor;
 
-  const handleKeydown = e => {
+  const handleKeydown = (e) => {
     if (e.key === "Escape") {
       cancel();
     }
@@ -82,8 +90,6 @@
 
 {#await allPromises}
   <Spinner />
-{:then}
-
 {/await}
 
 <form class="container mx-auto my-48 w-full max-w-lg">
@@ -104,19 +110,6 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
-    <div class="w-full md:w-1/2 px-3">
-      <input
-        bind:value="{price}"
-        class="appearance-none block w-32 text-gray-900 border border-black-900
-        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
-        focus:border-gray-500"
-        type="number"
-        placeholder="Price"
-        on:focus="{() => (isPriceDirty = true)}" />
-      {#if isPriceDirty && isPriceEmpty}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
-    </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
@@ -126,6 +119,19 @@
         bind:isFocused="{isClientFocused}"
         placeholder="Select Client" />
       {#if isClientSelectDirty && !isClientFocused && isClientEmpty}
+        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
+      {/if}
+    </div>
+    <div class="w-full md:w-1/2 px-3">
+      <input
+        bind:value="{price}"
+        class="appearance-none block w-32 text-gray-900 border border-black-900
+        rounded pb-3 pt-2 px-4 leading-tight focus:outline-none focus:bg-white
+        focus:border-gray-500"
+        type="number"
+        placeholder="${suggestedPrice}"
+        on:focus="{() => (isPriceDirty = true)}" />
+      {#if isPriceDirty && isPriceEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>

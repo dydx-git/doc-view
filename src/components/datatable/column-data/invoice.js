@@ -7,13 +7,13 @@ export default [
     html: false, // Escapes output if false.
   },
   {
-    label: "Amount Due", // Column name
+    label: "Total Due", // Column name
     field: "awss", // Field name from row
     numeric: true, // Affects sorting
     html: false, // Escapes output if false.
   },
   {
-    label: "Amount Due",
+    label: "Total Due",
     field: function (data) {
       return "<p class='py-2'> $" + data.awss + "</p>";
     },
@@ -39,14 +39,26 @@ export default [
     html: false,
   },
   {
-    label: "Invoice No.",
+    label: "Inv. #",
     field: "id",
+    numeric: false,
+    html: false,
+  },
+  {
+    label: "Email",
+    field: "email",
     numeric: false,
     html: false,
   },
   {
     label: "Month",
     field: "date",
+    numeric: false,
+    html: false,
+  },
+  {
+    label: "Company",
+    field: "companyname",
     numeric: false,
     html: false,
   },

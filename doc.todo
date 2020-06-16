@@ -2,6 +2,9 @@
 ✔ Remove old datatable comment @done(20-06-10 11:18)
 ✔ Fix the datatable export function to work @done(20-06-10 11:18)
 ✔ Make the component more customizable @done(20-06-10 11:18)
-☐ Suggest customer price in form
+✔ Suggest customer price in form @done(20-06-16 01:18)
+☐ Replace svelte-select with https://github.com/pstanoev/simple-svelte-autocomplete
+☐ Replace empty price value with suggested price
 ☐ Fix payment method select
+☐ Set up a default sort column option in Datatable
 ☐ Clean up the code
