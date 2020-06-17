@@ -12,7 +12,8 @@
   export let rush;
   export let title = "Form";
   export let orderName;
-  export let price;
+  export let suggestedPrice;
+  let price;
 
   let clientsData;
   let vendorsData;
@@ -20,12 +21,18 @@
   let isMounted;
   let allPromises;
 
-  $: suggestedPrice =
-    !isClientEmpty && pricesData[selectedClient] !== undefined
-      ? pricesData[selectedClient]
-      : " Price";
+  $: if (!isPriceEmpty) {
+    suggestedPrice = price;
+  } else if (
+    !isClientEmpty &&
+    typeof pricesData[selectedClient] !== "undefined"
+  ) {
+    suggestedPrice = pricesData[selectedClient];
+  } else {
+    suggestedPrice = " Price";
+  }
 
-  $: console.log(selectedClient);
+  $: console.log("Price is now: " + suggestedPrice);
 
   // form validation
   export let isFormInvalid;
@@ -43,7 +50,7 @@
   $: isVendorEmpty = selectedVendor == null ? true : false;
 
   $: isFormInvalid =
-    isOrderNameEmpty || isPriceEmpty || isClientEmpty || isVendorEmpty;
+    isOrderNameEmpty || isNaN(suggestedPrice) || isClientEmpty || isVendorEmpty;
 
   // validation portion complete
 
@@ -128,7 +135,7 @@
         type="number"
         placeholder="${suggestedPrice}"
         on:focus="{() => (isPriceDirty = true)}" />
-      {#if isPriceDirty && isPriceEmpty}
+      {#if isPriceDirty && isPriceEmpty && isNaN(suggestedPrice)}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>

@@ -27,6 +27,8 @@
 
   let body;
 
+  $: console.log(body);
+
   const clearFormInputs = () => {
     orderName = "";
     price = "";
@@ -39,22 +41,22 @@
     body = {
       name: orderName,
       price: price,
-      clientid: selectedClient ? selectedClient.value : selectedClient,
-      vendorid: selectedVendor ? selectedVendor.value : selectedVendor,
-      rush: rush
+      clientid: selectedClient,
+      vendorid: selectedVendor,
+      rush: rush,
     };
   };
 
   const fetchData = () => {
     if (isMounted) {
       fetchOrders = getData("http://localhost/doc-api/order/read");
-      (async function() {
+      (async function () {
         ordersData = await fetchOrders;
       })();
     }
   };
 
-  const handleKeydown = e => {
+  const handleKeydown = (e) => {
     if (e.key === "a" && e.altKey) {
       showForm = true;
     }
@@ -70,17 +72,17 @@
     }
   };
 
-  const handleRowClick = e => {
+  const handleRowClick = (e) => {
     if (e.detail.target.name === "editOrderBtn") {
       orderName = e.detail.row.name;
       price = e.detail.row.price;
       selectedClient = {
         value: e.detail.row.clientid,
-        label: e.detail.row.clientname
+        label: e.detail.row.clientname,
       };
       selectedVendor = {
         value: e.detail.row.vendorid,
-        label: e.detail.row.vendorname
+        label: e.detail.row.vendorname,
       };
       rush = e.detail.row.status == "Rush" ? true : false;
       formTitle = "Edit Order";
@@ -112,8 +114,6 @@
 <div>
   {#await fetchOrders}
     <Spinner />
-  {:then}
-
   {/await}
 
   {#if !showForm}
@@ -138,7 +138,7 @@
     <div>
       <Form
         bind:orderName
-        bind:price
+        bind:suggestedPrice="{price}"
         bind:selectedClient
         bind:selectedVendor
         bind:rush

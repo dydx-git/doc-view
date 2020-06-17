@@ -4874,9 +4874,7 @@ const Clients = create_ssr_component(($$result, $$props, $$bindings, $$slots) =>
   `;
 
 			return (function () {
-				return `
-
-  `;
+				return ``;
 			})();
 		})(fetchClients)}
 
@@ -5155,6 +5153,7 @@ const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
 	let fetchOrders;
 	let ordersData;
 	let isMounted;
+	let body;
 
 	const fetchData = () => {
 		if (isMounted) {
@@ -5181,6 +5180,10 @@ const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
 	do {
 		$$settled = true;
 
+		 {
+			console.log(body);
+		}
+
 		$$rendered = `${validate_component(Tailwindcss, "Tailwindcss").$$render($$result, {}, {}, {})}
 
 <div>${(function (__value) {
@@ -5189,9 +5192,7 @@ const Orders = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
   `;
 
 			return (function () {
-				return `
-
-  `;
+				return ``;
 			})();
 		})(fetchOrders)}
 

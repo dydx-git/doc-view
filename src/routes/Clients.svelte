@@ -48,24 +48,22 @@
       email: email,
       phone: phone,
       address: address,
-      paym: selectedPaymentMethod
-        ? selectedPaymentMethod.value
-        : selectedPaymentMethod,
-      companyid: selectedCompany ? selectedCompany.value : selectedCompany,
-      employeeid: selectedEmployee ? selectedEmployee.value : selectedEmployee
+      paym: selectedPaymentMethod,
+      companyid: selectedCompany,
+      employeeid: selectedEmployee,
     };
   };
 
   const fetchData = () => {
     if (isMounted) {
       fetchClients = getData("http://localhost/doc-api/client/read");
-      (async function() {
+      (async function () {
         clientsData = await fetchClients;
       })();
     }
   };
 
-  const handleKeydown = e => {
+  const handleKeydown = (e) => {
     if (e.key === "a" && e.altKey) {
       showForm = true;
     }
@@ -81,7 +79,7 @@
     }
   };
 
-  const handleRowClick = e => {
+  const handleRowClick = (e) => {
     if (e.detail.target.name === "editClientBtn") {
       clientName = e.detail.row.name;
       email = e.detail.row.email;
@@ -89,15 +87,15 @@
       address = e.detail.row.address;
       selectedPaymentMethod = {
         value: e.detail.row.paymid, // this does not exist
-        label: e.detail.row.paym
+        label: e.detail.row.paym,
       };
       selectedCompany = {
         value: e.detail.row.companyid,
-        label: e.detail.row.companyname
+        label: e.detail.row.companyname,
       };
       selectedEmployee = {
         value: e.detail.row.employeeid,
-        label: e.detail.row.employeename
+        label: e.detail.row.employeename,
       };
 
       formTitle = "Edit Client";
@@ -129,8 +127,6 @@
 <div>
   {#await fetchClients}
     <Spinner />
-  {:then}
-
   {/await}
 
   {#if !showForm}

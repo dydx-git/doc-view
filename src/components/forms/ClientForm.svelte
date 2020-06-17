@@ -49,30 +49,13 @@
   $: isPhoneEmpty = phone.length < 1 ? true : false;
   $: isAddressEmpty = address.length < 1 ? true : false;
 
-  let isPaymentMethodFocused = false;
-  let isCompanyFocused = false;
-  let isEmployeeFocused = false;
-
   $: isPaymentMethodEmpty =
-    !isPaymentMethodFocused &&
-    isPaymentMethodDirty &&
-    selectedPaymentMethod == null
-      ? true
-      : false;
+    isPaymentMethodDirty && selectedPaymentMethod == null ? true : false;
 
-  $: isCompanyEmpty =
-    !isCompanyFocused && isCompanyDirty && selectedCompany == null
-      ? true
-      : false;
+  $: isCompanyEmpty = isCompanyDirty && selectedCompany == null ? true : false;
 
   $: isEmployeeEmpty =
-    !isEmployeeFocused && isEmployeeDirty && selectedEmployee == null
-      ? true
-      : false;
-
-  $: if (isPaymentMethodFocused) isPaymentMethodDirty = true;
-  $: if (isCompanyFocused) isCompanyDirty = true;
-  $: if (isEmployeeFocused) isEmployeeDirty = true;
+    isEmployeeDirty && selectedEmployee == null ? true : false;
 
   $: isFormInvalid =
     isClientNameEmpty ||
@@ -182,7 +165,7 @@
       <input
         bind:value="{phone}"
         class="appearance-none block w-full text-gray-900 border
-        border-black-900 rounded pb-3 pt-2 px-4 leading-tight focus:outline-none
+        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
         focus:bg-white focus:border-blue-600"
         type="text"
         placeholder="(XXX) XXX-XXXX"
@@ -194,8 +177,8 @@
     <div class="w-full md:w-2/5 px-3 mb-6 md:mb-0">
       <Select
         items="{paymentMethods}"
-        bind:selectedValue="{selectedPaymentMethod}"
-        bind:isFocused="{isPaymentMethodFocused}"
+        bind:selectedItemId="{selectedPaymentMethod}"
+        on:focus="{() => (isPaymentMethodDirty = true)}"
         placeholder="Select Payment Method" />
       {#if isPaymentMethodDirty && isPaymentMethodEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
@@ -223,8 +206,8 @@
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
         items="{employeesData}"
-        bind:selectedValue="{selectedEmployee}"
-        bind:isFocused="{isEmployeeFocused}"
+        bind:selectedItemId="{selectedEmployee}"
+        on:focus="{() => (isEmployeeDirty = true)}"
         placeholder="Select Employee" />
       {#if isEmployeeDirty && isEmployeeEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
@@ -233,8 +216,8 @@
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
         items="{companiesData}"
-        bind:selectedValue="{selectedCompany}"
-        bind:isFocused="{isCompanyFocused}"
+        bind:selectedItemId="{selectedCompany}"
+        on:focus="{() => (isCompanyDirty = true)}"
         placeholder="Select Company" />
       {#if isCompanyDirty && isCompanyEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>

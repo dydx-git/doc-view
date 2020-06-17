@@ -236,8 +236,8 @@
               highlightedItemObj = item;
             }}"
             class="rounded hover:bg-gray-400 py-2 px-4 block whitespace-no-wrap"
-            class:bg-gray-400="{selectedItemObj && selectedItemObj[valueField] == item[valueField]}"
-            class:list-group-item-primary="{highlightedItemObj && highlightedItemObj[valueField] == item[valueField]}">
+            class:bg-gray-300="{selectedItemObj && selectedItemObj[valueField] == item[valueField]}"
+            class:bg-gray-400="{highlightedItemObj && highlightedItemObj[valueField] == item[valueField]}">
             <slot prop="{item}">{item[labelField]}</slot>
 
           </li>
