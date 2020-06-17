@@ -16,7 +16,7 @@
   const fetchData = () => {
     if (isMounted) {
       fetchOrders = getData("http://localhost/doc-api/order/read/all");
-      (async function() {
+      (async function () {
         ordersData = await fetchOrders;
       })();
     }
@@ -38,8 +38,6 @@
       <Circle2 />
     </div>
   </div>
-{:then}
-
 {/await}
 <div>
   <Datatable
@@ -47,6 +45,5 @@
     title="All Orders"
     {columns}
     process="local"
-    {perPage}
-  />
+    {perPage} />
 </div>

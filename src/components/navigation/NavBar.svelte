@@ -72,7 +72,7 @@
 
             <NavLink to="clients">Clients</NavLink>
 
-            <NavLink to="orders">Leads</NavLink>
+            <NavLink to="leads">Leads</NavLink>
 
             <NavLink to="clients">Revenue + Stats</NavLink>
 
