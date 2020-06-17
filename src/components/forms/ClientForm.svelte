@@ -24,14 +24,8 @@
   let vendorsData;
   let employeesData;
   let companiesData;
+  let payMethodData;
   let allPromises;
-
-  let paymentMethods = [
-    { value: "pp", label: "PayPal" },
-    { value: "cc", label: "Credit Card" },
-    { value: "ch", label: "Check" },
-    { value: "tc", label: "Not Available" },
-  ];
 
   // form validation
   export let isFormInvalid;
@@ -87,18 +81,23 @@
       let fetchCompanies = getData(
         "http://localhost/doc-api/entity/read/company"
       );
+      let fetchPayMethods = getData(
+        "http://localhost/doc-api/entity/read/paym"
+      );
 
       allPromises = Promise.all([
         fetchClients,
         fetchVendors,
         fetchEmployees,
         fetchCompanies,
+        fetchPayMethods,
       ]);
       (async function () {
         clientsData = await fetchClients;
         vendorsData = await fetchVendors;
         employeesData = await fetchEmployees;
         companiesData = await fetchCompanies;
+        payMethodData = await fetchPayMethods;
       })();
     }
   };
@@ -176,7 +175,7 @@
     </div>
     <div class="w-full md:w-2/5 px-3 mb-6 md:mb-0">
       <Select
-        items="{paymentMethods}"
+        items="{payMethodData}"
         bind:selectedItemId="{selectedPaymentMethod}"
         on:focus="{() => (isPaymentMethodDirty = true)}"
         placeholder="Select Payment Method" />

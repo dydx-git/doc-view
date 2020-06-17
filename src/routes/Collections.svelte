@@ -78,10 +78,18 @@
   <Link to="thread" />
   <Link to="pending" />
 
-  <Route path="bww">{setcompany()} {fetchData()}</Route>
-  <Route path="itec">{setcompany()} {fetchData()}</Route>
-  <Route path="thread">{setcompany()} {fetchData()}</Route>
-  <Route path="pending">{setcompany()} {fetchData()}</Route>
+  <Route path="bww">
+    <p class="hidden">{setcompany()} {fetchData()}</p>
+  </Route>
+  <Route path="itec">
+    <p class="hidden">{setcompany()} {fetchData()}</p>
+  </Route>
+  <Route path="thread">
+    <p class="hidden">{setcompany()} {fetchData()}</p>
+  </Route>
+  <Route path="pending">
+    <p class="hidden">{setcompany()} {fetchData()}</p>
+  </Route>
 </Router>
 
 <div>

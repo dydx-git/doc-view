@@ -2840,12 +2840,12 @@
     	// The object returned here is spread on the anchor element's attributes
     	if (isActive) {
     		return {
-    			class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 bg-gray-300 focus:outline-orange focus:text-white focus:bg-gray-400 transition duration-150 ease-in-out"
+    			class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 bg-gray-300 focus:outline-orange focus:bg-gray-400 transition duration-150 ease-in-out"
     		};
     	}
 
     	return {
-    		class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:text-white focus:bg-gray-400 transition duration-150 ease-in-out"
+    		class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out"
     	};
     }
 
@@ -3448,33 +3448,33 @@
     		},
     		h: function hydrate() {
     			attr_dev(img, "class", "h-8 w-8 rounded-full");
-    			if (img.src !== (img_src_value = "img/avatars/p5.png")) attr_dev(img, "src", img_src_value);
+    			if (img.src !== (img_src_value = "http://localhost/doc-view/public/img/avatars/p5.png")) attr_dev(img, "src", img_src_value);
     			attr_dev(img, "alt", "");
-    			add_location(img, file$2, 124, 16, 4636);
+    			add_location(img, file$2, 124, 16, 4701);
     			attr_dev(button, "class", "flex text-sm border-2 border-black rounded-full\r\n                focus:outline-none focus:border-red-500 transition duration-150\r\n                ease-in-out");
     			attr_dev(button, "id", "user-menu");
     			attr_dev(button, "aria-label", "User menu");
     			attr_dev(button, "aria-haspopup", "true");
-    			add_location(button, file$2, 116, 14, 4233);
-    			add_location(div0, file$2, 115, 12, 4212);
+    			add_location(button, file$2, 116, 14, 4298);
+    			add_location(div0, file$2, 115, 12, 4277);
     			attr_dev(a0, "href", "#");
     			attr_dev(a0, "class", "block px-4 py-2 text-sm leading-5 text-gray-700\r\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\r\n                  transition duration-150 ease-in-out");
-    			add_location(a0, file$2, 148, 16, 5611);
+    			add_location(a0, file$2, 148, 16, 5709);
     			attr_dev(a1, "href", "#");
     			attr_dev(a1, "class", "block px-4 py-2 text-sm leading-5 text-gray-700\r\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\r\n                  transition duration-150 ease-in-out");
-    			add_location(a1, file$2, 155, 16, 5918);
+    			add_location(a1, file$2, 155, 16, 6016);
     			attr_dev(a2, "href", "#");
     			attr_dev(a2, "class", "block px-4 py-2 text-sm leading-5 text-gray-700\r\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\r\n                  transition duration-150 ease-in-out");
-    			add_location(a2, file$2, 162, 16, 6221);
+    			add_location(a2, file$2, 162, 16, 6319);
     			attr_dev(div1, "class", "py-1 rounded-md bg-white shadow-xs");
     			attr_dev(div1, "role", "menu");
     			attr_dev(div1, "aria-orientation", "vertical");
     			attr_dev(div1, "aria-labelledby", "user-menu");
-    			add_location(div1, file$2, 143, 14, 5409);
+    			add_location(div1, file$2, 143, 14, 5507);
     			attr_dev(div2, "class", div2_class_value = "origin-top-right absolute right-0 mt-2 w-48 rounded-md\r\n              shadow-lg " + /*toggleDisplay*/ ctx[2][/*isprofileDropdown*/ ctx[0]]);
-    			add_location(div2, file$2, 140, 12, 5250);
+    			add_location(div2, file$2, 140, 12, 5348);
     			attr_dev(div3, "class", "ml-3 relative");
-    			add_location(div3, file$2, 114, 10, 4171);
+    			add_location(div3, file$2, 114, 10, 4236);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div3, anchor);
@@ -3613,15 +3613,15 @@
     		},
     		h: function hydrate() {
     			attr_dev(p0, "class", "block px-3 py-2 rounded-md text-sm");
-    			add_location(p0, file$2, 182, 6, 6762);
+    			add_location(p0, file$2, 182, 6, 6860);
     			attr_dev(p1, "class", "mt-3 block px-3 py-2 rounded-md text-sm");
-    			add_location(p1, file$2, 185, 6, 6875);
+    			add_location(p1, file$2, 185, 6, 6973);
     			attr_dev(p2, "class", "mt-3 block px-3 py-2 rounded-md text-sm");
-    			add_location(p2, file$2, 188, 6, 6989);
+    			add_location(p2, file$2, 188, 6, 7087);
     			attr_dev(p3, "class", "mt-3 block px-3 py-2 rounded-md text-sm");
-    			add_location(p3, file$2, 191, 6, 7101);
+    			add_location(p3, file$2, 191, 6, 7199);
     			attr_dev(div, "class", "px-2 pt-2 pb-3 sm:hidden");
-    			add_location(div, file$2, 179, 4, 6663);
+    			add_location(div, file$2, 179, 4, 6761);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -4168,38 +4168,38 @@
     			attr_dev(div0, "class", "absolute inset-y-0 left-0 flex items-center sm:hidden");
     			add_location(div0, file$2, 20, 6, 587);
     			attr_dev(img0, "class", "block lg:hidden h-12 w-auto");
-    			if (img0.src !== (img0_src_value = "img/doc-logo-light.png")) attr_dev(img0, "src", img0_src_value);
+    			if (img0.src !== (img0_src_value = "http://localhost/doc-view/public/img/doc-logo-light.png")) attr_dev(img0, "src", img0_src_value);
     			attr_dev(img0, "alt", "Workflow logo");
     			add_location(img0, file$2, 59, 10, 2110);
     			attr_dev(img1, "class", "hidden lg:block h-12 w-auto");
-    			if (img1.src !== (img1_src_value = "img/doc-logo-light.png")) attr_dev(img1, "src", img1_src_value);
+    			if (img1.src !== (img1_src_value = "http://localhost/doc-view/pubic/img/doc-logo-light.png")) attr_dev(img1, "src", img1_src_value);
     			attr_dev(img1, "alt", "Workflow logo");
-    			add_location(img1, file$2, 63, 10, 2253);
+    			add_location(img1, file$2, 63, 10, 2286);
     			attr_dev(div1, "class", "flex-shrink-0");
     			add_location(div1, file$2, 58, 8, 2071);
     			attr_dev(span, "class", "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5\r\n                text-gray-900 hover:bg-gray-200 focus:outline-none\r\n                focus:text-white focus:bg-gray-400 transition duration-150\r\n                ease-in-out");
-    			add_location(span, file$2, 81, 14, 2834);
+    			add_location(span, file$2, 81, 14, 2899);
     			attr_dev(li0, "class", "py-2 pr-3 bg-gray-100");
-    			add_location(li0, file$2, 91, 16, 3289);
+    			add_location(li0, file$2, 91, 16, 3354);
     			attr_dev(li1, "class", "py-2 bg-gray-100");
-    			add_location(li1, file$2, 94, 16, 3431);
+    			add_location(li1, file$2, 94, 16, 3496);
     			attr_dev(li2, "class", "py-2 bg-gray-100");
-    			add_location(li2, file$2, 97, 16, 3566);
+    			add_location(li2, file$2, 97, 16, 3631);
     			attr_dev(li3, "class", "py-2 bg-gray-100");
-    			add_location(li3, file$2, 100, 16, 3705);
+    			add_location(li3, file$2, 100, 16, 3770);
     			attr_dev(ul, "class", "dropdown-menu px-3 pt-4 absolute hidden text-gray-900\r\n                rounded svelte-1x0milc");
-    			add_location(ul, file$2, 88, 14, 3163);
+    			add_location(ul, file$2, 88, 14, 3228);
     			attr_dev(div2, "class", "dropdown inline-block relative py-3 svelte-1x0milc");
     			set_style(div2, "margin-top", "-2px");
-    			add_location(div2, file$2, 78, 12, 2714);
+    			add_location(div2, file$2, 78, 12, 2779);
     			attr_dev(div3, "class", "flex");
-    			add_location(div3, file$2, 69, 10, 2459);
+    			add_location(div3, file$2, 69, 10, 2524);
     			attr_dev(div4, "class", "hidden sm:block sm:ml-6");
-    			add_location(div4, file$2, 68, 8, 2410);
+    			add_location(div4, file$2, 68, 8, 2475);
     			attr_dev(div5, "class", "flex-1 flex items-center justify-center sm:items-stretch\r\n        sm:justify-start");
     			add_location(div5, file$2, 55, 6, 1956);
     			attr_dev(div6, "class", "absolute inset-y-0 right-0 flex items-center pr-2 sm:static\r\n        sm:inset-auto sm:ml-6 sm:pr-0");
-    			add_location(div6, file$2, 108, 6, 3925);
+    			add_location(div6, file$2, 108, 6, 3990);
     			attr_dev(div7, "class", "relative flex items-center justify-between h-16");
     			add_location(div7, file$2, 19, 4, 518);
     			attr_dev(div8, "class", "max-w-7xl mx-auto px-2 sm:px-6 lg:px-8");
@@ -13804,7 +13804,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			attr_dev(div, "class", "text-gray-900 mb-2 ml-4 padding-top-2125 svelte-1m88jn");
+    			attr_dev(div, "class", "text-gray-900 mb-2 ml-4 padding-top-2125 svelte-1b8ry7e");
     			add_location(div, file$c, 196, 6, 6080);
     		},
     		m: function mount(target, anchor) {
@@ -13854,7 +13854,7 @@
     		h: function hydrate() {
     			attr_dev(i, "class", "fas fa-times");
     			add_location(i, file$c, 209, 8, 6498);
-    			attr_dev(div, "class", "form-control mb-0 close-icon svelte-1m88jn");
+    			attr_dev(div, "class", "form-control mb-0 close-icon svelte-1b8ry7e");
     			add_location(div, file$c, 203, 6, 6336);
     		},
     		m: function mount(target, anchor) {
@@ -13909,7 +13909,7 @@
     		h: function hydrate() {
     			attr_dev(i, "class", "fas fa-angle-down");
     			add_location(i, file$c, 216, 8, 6748);
-    			attr_dev(div, "class", "form-control mb-0 close-icon svelte-1m88jn");
+    			attr_dev(div, "class", "form-control mb-0 close-icon svelte-1b8ry7e");
     			add_location(div, file$c, 215, 6, 6674);
     		},
     		m: function mount(target, anchor) {
@@ -13981,7 +13981,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			attr_dev(ul, "class", "absolute text-gray-700 py-1 border border-black-900 rounded\r\n        search-list svelte-1m88jn");
+    			attr_dev(ul, "class", "absolute text-gray-700 py-1 w-1/2 border border-black-900 rounded\r\n        search-list svelte-1b8ry7e");
     			set_style(ul, "height", /*height*/ ctx[6]);
     			attr_dev(ul, "tabindex", "-1");
     			add_location(ul, file$c, 221, 6, 6838);
@@ -14067,7 +14067,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(i, file$c, 228, 10, 7080);
+    			add_location(i, file$c, 228, 10, 7086);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, i, anchor);
@@ -14158,7 +14158,7 @@
     			attr_dev(li, "class", "rounded hover:bg-gray-400 py-2 px-4 block whitespace-no-wrap");
     			toggle_class(li, "bg-gray-300", /*selectedItemObj*/ ctx[14] && /*selectedItemObj*/ ctx[14][/*valueField*/ ctx[4]] == /*item*/ ctx[41][/*valueField*/ ctx[4]]);
     			toggle_class(li, "bg-gray-400", /*highlightedItemObj*/ ctx[13] && /*highlightedItemObj*/ ctx[13][/*valueField*/ ctx[4]] == /*item*/ ctx[41][/*valueField*/ ctx[4]]);
-    			add_location(li, file$c, 232, 10, 7256);
+    			add_location(li, file$c, 232, 10, 7262);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, li, anchor);
@@ -14295,7 +14295,7 @@
     			: /*placeholder*/ ctx[5]);
 
     			add_location(input, file$c, 178, 4, 5344);
-    			attr_dev(div0, "class", "search-select svelte-1m88jn");
+    			attr_dev(div0, "class", "search-select svelte-1b8ry7e");
     			add_location(div0, file$c, 176, 2, 5261);
     			set_style(div1, "width", /*width*/ ctx[7]);
     			add_location(div1, file$c, 172, 0, 5166);
@@ -14455,7 +14455,7 @@
     	let { fuseLocation = 0 } = $$props;
     	let { fuseDistance = 90 } = $$props; //90
     	let { searchFields = [labelField] } = $$props;
-    	let { height = "15rem" } = $$props;
+    	let { height = "12rem" } = $$props;
     	let { width = "100%" } = $$props;
     	let { itemHeight = undefined } = $$props;
     	let search = "";
@@ -15565,7 +15565,7 @@
     	return block;
     }
 
-    // (124:20)     <Spinner />  {/await}
+    // (123:20)     <Spinner />  {/await}
     function create_pending_block(ctx) {
     	let current;
     	const spinner = new Spinner({ $$inline: true });
@@ -15599,14 +15599,14 @@
     		block,
     		id: create_pending_block.name,
     		type: "pending",
-    		source: "(124:20)     <Spinner />  {/await}",
+    		source: "(123:20)     <Spinner />  {/await}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (142:6) {#if isClientNameDirty && isClientNameEmpty}
+    // (141:6) {#if isClientNameDirty && isClientNameEmpty}
     function create_if_block_6(ctx) {
     	let p;
     	let t;
@@ -15626,7 +15626,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$e, 142, 8, 4011);
+    			add_location(p, file$e, 141, 8, 4007);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -15641,14 +15641,14 @@
     		block,
     		id: create_if_block_6.name,
     		type: "if",
-    		source: "(142:6) {#if isClientNameDirty && isClientNameEmpty}",
+    		source: "(141:6) {#if isClientNameDirty && isClientNameEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (155:6) {#if isEmailDirty && isEmailInvalid}
+    // (154:6) {#if isEmailDirty && isEmailInvalid}
     function create_if_block_5$1(ctx) {
     	let p;
     	let t;
@@ -15668,7 +15668,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$e, 155, 8, 4558);
+    			add_location(p, file$e, 154, 8, 4554);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -15683,14 +15683,14 @@
     		block,
     		id: create_if_block_5$1.name,
     		type: "if",
-    		source: "(155:6) {#if isEmailDirty && isEmailInvalid}",
+    		source: "(154:6) {#if isEmailDirty && isEmailInvalid}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (173:6) {#if isPhoneDirty && isPhoneEmpty}
+    // (172:6) {#if isPhoneDirty && isPhoneEmpty}
     function create_if_block_4$2(ctx) {
     	let p;
     	let t;
@@ -15710,7 +15710,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$e, 173, 8, 5191);
+    			add_location(p, file$e, 172, 8, 5187);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -15725,14 +15725,14 @@
     		block,
     		id: create_if_block_4$2.name,
     		type: "if",
-    		source: "(173:6) {#if isPhoneDirty && isPhoneEmpty}",
+    		source: "(172:6) {#if isPhoneDirty && isPhoneEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (183:6) {#if isPaymentMethodDirty && isPaymentMethodEmpty}
+    // (182:6) {#if isPaymentMethodDirty && isPaymentMethodEmpty}
     function create_if_block_3$2(ctx) {
     	let p;
     	let t;
@@ -15752,7 +15752,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$e, 183, 8, 5617);
+    			add_location(p, file$e, 182, 8, 5612);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -15767,14 +15767,14 @@
     		block,
     		id: create_if_block_3$2.name,
     		type: "if",
-    		source: "(183:6) {#if isPaymentMethodDirty && isPaymentMethodEmpty}",
+    		source: "(182:6) {#if isPaymentMethodDirty && isPaymentMethodEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (199:6) {#if isAddressDirty && isAddressEmpty}
+    // (198:6) {#if isAddressDirty && isAddressEmpty}
     function create_if_block_2$2(ctx) {
     	let p;
     	let t;
@@ -15794,7 +15794,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$e, 199, 8, 6239);
+    			add_location(p, file$e, 198, 8, 6234);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -15809,14 +15809,14 @@
     		block,
     		id: create_if_block_2$2.name,
     		type: "if",
-    		source: "(199:6) {#if isAddressDirty && isAddressEmpty}",
+    		source: "(198:6) {#if isAddressDirty && isAddressEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (212:6) {#if isEmployeeDirty && isEmployeeEmpty}
+    // (211:6) {#if isEmployeeDirty && isEmployeeEmpty}
     function create_if_block_1$3(ctx) {
     	let p;
     	let t;
@@ -15836,7 +15836,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$e, 212, 8, 6693);
+    			add_location(p, file$e, 211, 8, 6688);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -15851,14 +15851,14 @@
     		block,
     		id: create_if_block_1$3.name,
     		type: "if",
-    		source: "(212:6) {#if isEmployeeDirty && isEmployeeEmpty}",
+    		source: "(211:6) {#if isEmployeeDirty && isEmployeeEmpty}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (222:6) {#if isCompanyDirty && isCompanyEmpty}
+    // (221:6) {#if isCompanyDirty && isCompanyEmpty}
     function create_if_block$5(ctx) {
     	let p;
     	let t;
@@ -15878,7 +15878,7 @@
     		},
     		h: function hydrate() {
     			attr_dev(p, "class", "text-red-500 text-xs italic");
-    			add_location(p, file$e, 222, 8, 7087);
+    			add_location(p, file$e, 221, 8, 7082);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, p, anchor);
@@ -15893,7 +15893,7 @@
     		block,
     		id: create_if_block$5.name,
     		type: "if",
-    		source: "(222:6) {#if isCompanyDirty && isCompanyEmpty}",
+    		source: "(221:6) {#if isCompanyDirty && isCompanyEmpty}",
     		ctx
     	});
 
@@ -15961,17 +15961,17 @@
     		blocks: [,,,]
     	};
 
-    	handle_promise(promise = /*allPromises*/ ctx[12], info);
-    	let if_block0 = /*isClientNameDirty*/ ctx[13] && /*isClientNameEmpty*/ ctx[20] && create_if_block_6(ctx);
-    	let if_block1 = /*isEmailDirty*/ ctx[14] && /*isEmailInvalid*/ ctx[21] && create_if_block_5$1(ctx);
-    	let if_block2 = /*isPhoneDirty*/ ctx[15] && /*isPhoneEmpty*/ ctx[22] && create_if_block_4$2(ctx);
+    	handle_promise(promise = /*allPromises*/ ctx[13], info);
+    	let if_block0 = /*isClientNameDirty*/ ctx[14] && /*isClientNameEmpty*/ ctx[21] && create_if_block_6(ctx);
+    	let if_block1 = /*isEmailDirty*/ ctx[15] && /*isEmailInvalid*/ ctx[22] && create_if_block_5$1(ctx);
+    	let if_block2 = /*isPhoneDirty*/ ctx[16] && /*isPhoneEmpty*/ ctx[23] && create_if_block_4$2(ctx);
 
     	function select0_selectedItemId_binding(value) {
     		/*select0_selectedItemId_binding*/ ctx[41].call(null, value);
     	}
 
     	let select0_props = {
-    		items: /*paymentMethods*/ ctx[27],
+    		items: /*payMethodData*/ ctx[12],
     		placeholder: "Select Payment Method"
     	};
 
@@ -15982,8 +15982,8 @@
     	const select0 = new Select({ props: select0_props, $$inline: true });
     	binding_callbacks.push(() => bind(select0, "selectedItemId", select0_selectedItemId_binding));
     	select0.$on("focus", /*focus_handler_3*/ ctx[42]);
-    	let if_block3 = /*isPaymentMethodDirty*/ ctx[17] && /*isPaymentMethodEmpty*/ ctx[24] && create_if_block_3$2(ctx);
-    	let if_block4 = /*isAddressDirty*/ ctx[16] && /*isAddressEmpty*/ ctx[23] && create_if_block_2$2(ctx);
+    	let if_block3 = /*isPaymentMethodDirty*/ ctx[18] && /*isPaymentMethodEmpty*/ ctx[25] && create_if_block_3$2(ctx);
+    	let if_block4 = /*isAddressDirty*/ ctx[17] && /*isAddressEmpty*/ ctx[24] && create_if_block_2$2(ctx);
 
     	function select1_selectedItemId_binding(value) {
     		/*select1_selectedItemId_binding*/ ctx[45].call(null, value);
@@ -16001,7 +16001,7 @@
     	const select1 = new Select({ props: select1_props, $$inline: true });
     	binding_callbacks.push(() => bind(select1, "selectedItemId", select1_selectedItemId_binding));
     	select1.$on("focus", /*focus_handler_5*/ ctx[46]);
-    	let if_block5 = /*isEmployeeDirty*/ ctx[19] && /*isEmployeeEmpty*/ ctx[26] && create_if_block_1$3(ctx);
+    	let if_block5 = /*isEmployeeDirty*/ ctx[20] && /*isEmployeeEmpty*/ ctx[27] && create_if_block_1$3(ctx);
 
     	function select2_selectedItemId_binding(value) {
     		/*select2_selectedItemId_binding*/ ctx[47].call(null, value);
@@ -16019,7 +16019,7 @@
     	const select2 = new Select({ props: select2_props, $$inline: true });
     	binding_callbacks.push(() => bind(select2, "selectedItemId", select2_selectedItemId_binding));
     	select2.$on("focus", /*focus_handler_6*/ ctx[48]);
-    	let if_block6 = /*isCompanyDirty*/ ctx[18] && /*isCompanyEmpty*/ ctx[25] && create_if_block$5(ctx);
+    	let if_block6 = /*isCompanyDirty*/ ctx[19] && /*isCompanyEmpty*/ ctx[26] && create_if_block$5(ctx);
 
     	const block = {
     		c: function create() {
@@ -16196,58 +16196,58 @@
     		},
     		h: function hydrate() {
     			attr_dev(h2, "class", "text-2xl my-6 font-semibold leading-tight");
-    			add_location(h2, file$e, 129, 4, 3424);
-    			add_location(div0, file$e, 128, 2, 3413);
+    			add_location(h2, file$e, 128, 4, 3420);
+    			add_location(div0, file$e, 127, 2, 3409);
     			attr_dev(input0, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input0, "type", "text");
     			attr_dev(input0, "placeholder", "Client Name");
-    			add_location(input0, file$e, 133, 6, 3604);
+    			add_location(input0, file$e, 132, 6, 3600);
     			attr_dev(div1, "class", "w-full md:w-2/5 px-3 mb-6 md:mb-0");
-    			add_location(div1, file$e, 132, 4, 3549);
+    			add_location(div1, file$e, 131, 4, 3545);
     			attr_dev(input1, "class", "appearance-none block text-gray-900 border border-black-900\r\n        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white\r\n        focus:border-gray-500 w-full");
     			attr_dev(input1, "type", "text");
     			attr_dev(input1, "placeholder", "Email Address");
-    			add_location(input1, file$e, 146, 6, 4167);
+    			add_location(input1, file$e, 145, 6, 4163);
     			attr_dev(div2, "class", "w-full md:w-3/5 px-3 mb-6 md:mb-0");
-    			add_location(div2, file$e, 145, 4, 4112);
+    			add_location(div2, file$e, 144, 4, 4108);
     			attr_dev(div3, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div3, file$e, 131, 2, 3504);
+    			add_location(div3, file$e, 130, 2, 3500);
     			attr_dev(input2, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input2, "type", "text");
     			attr_dev(input2, "placeholder", "(XXX) XXX-XXXX");
-    			add_location(input2, file$e, 164, 6, 4801);
+    			add_location(input2, file$e, 163, 6, 4797);
     			attr_dev(div4, "class", "w-full md:w-3/5 px-3 mb-6 md:mb-0");
-    			add_location(div4, file$e, 163, 4, 4746);
+    			add_location(div4, file$e, 162, 4, 4742);
     			attr_dev(div5, "class", "w-full md:w-2/5 px-3 mb-6 md:mb-0");
-    			add_location(div5, file$e, 176, 4, 5292);
+    			add_location(div5, file$e, 175, 4, 5288);
     			attr_dev(div6, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div6, file$e, 162, 2, 4701);
+    			add_location(div6, file$e, 161, 2, 4697);
     			attr_dev(input3, "class", "appearance-none block w-full text-gray-900 border\r\n        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none\r\n        focus:bg-white focus:border-blue-600");
     			attr_dev(input3, "type", "text");
     			attr_dev(input3, "placeholder", "Street Address, City, Zipcode, State");
-    			add_location(input3, file$e, 190, 6, 5819);
+    			add_location(input3, file$e, 189, 6, 5814);
     			attr_dev(div7, "class", "w-full px-3 mb-6 md:mb-0");
-    			add_location(div7, file$e, 189, 4, 5773);
+    			add_location(div7, file$e, 188, 4, 5768);
     			attr_dev(div8, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div8, file$e, 188, 2, 5728);
+    			add_location(div8, file$e, 187, 2, 5723);
     			attr_dev(div9, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div9, file$e, 205, 4, 6395);
+    			add_location(div9, file$e, 204, 4, 6390);
     			attr_dev(div10, "class", "w-full md:w-1/2 px-3 mb-6 md:mb-0");
-    			add_location(div10, file$e, 215, 4, 6794);
+    			add_location(div10, file$e, 214, 4, 6789);
     			attr_dev(div11, "class", "flex flex-wrap -mx-3 mb-6");
-    			add_location(div11, file$e, 204, 2, 6350);
+    			add_location(div11, file$e, 203, 2, 6345);
     			attr_dev(button0, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-l shadow");
     			attr_dev(button0, "type", "button");
-    			add_location(button0, file$e, 231, 6, 7366);
+    			add_location(button0, file$e, 230, 6, 7361);
     			attr_dev(button1, "class", "text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold\r\n        py-2 px-4 rounded-r shadow");
     			attr_dev(button1, "type", "button");
-    			add_location(button1, file$e, 238, 6, 7583);
+    			add_location(button1, file$e, 237, 6, 7578);
     			attr_dev(div12, "class", "mt-2 px-2 xs:mt-0 items-center");
-    			add_location(div12, file$e, 230, 4, 7314);
+    			add_location(div12, file$e, 229, 4, 7309);
     			attr_dev(div13, "class", "px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center\r\n    xs:justify-between ");
-    			add_location(div13, file$e, 227, 2, 7198);
+    			add_location(div13, file$e, 226, 2, 7193);
     			attr_dev(form, "class", "container mx-auto my-48 w-full max-w-lg");
-    			add_location(form, file$e, 127, 0, 3355);
+    			add_location(form, file$e, 126, 0, 3351);
     		},
     		m: function mount(target, anchor) {
     			info.block.m(target, info.anchor = anchor);
@@ -16350,14 +16350,14 @@
     		p: function update(new_ctx, dirty) {
     			ctx = new_ctx;
     			info.ctx = ctx;
-    			dirty[0] & /*allPromises*/ 4096 && promise !== (promise = /*allPromises*/ ctx[12]) && handle_promise(promise, info);
+    			dirty[0] & /*allPromises*/ 8192 && promise !== (promise = /*allPromises*/ ctx[13]) && handle_promise(promise, info);
     			if (!current || dirty[0] & /*title*/ 512) set_data_dev(t1, /*title*/ ctx[9]);
 
     			if (dirty[0] & /*clientName*/ 1 && input0.value !== /*clientName*/ ctx[0]) {
     				set_input_value(input0, /*clientName*/ ctx[0]);
     			}
 
-    			if (/*isClientNameDirty*/ ctx[13] && /*isClientNameEmpty*/ ctx[20]) {
+    			if (/*isClientNameDirty*/ ctx[14] && /*isClientNameEmpty*/ ctx[21]) {
     				if (if_block0) ; else {
     					if_block0 = create_if_block_6(ctx);
     					if_block0.c();
@@ -16372,7 +16372,7 @@
     				set_input_value(input1, /*email*/ ctx[1]);
     			}
 
-    			if (/*isEmailDirty*/ ctx[14] && /*isEmailInvalid*/ ctx[21]) {
+    			if (/*isEmailDirty*/ ctx[15] && /*isEmailInvalid*/ ctx[22]) {
     				if (if_block1) ; else {
     					if_block1 = create_if_block_5$1(ctx);
     					if_block1.c();
@@ -16387,7 +16387,7 @@
     				set_input_value(input2, /*phone*/ ctx[2]);
     			}
 
-    			if (/*isPhoneDirty*/ ctx[15] && /*isPhoneEmpty*/ ctx[22]) {
+    			if (/*isPhoneDirty*/ ctx[16] && /*isPhoneEmpty*/ ctx[23]) {
     				if (if_block2) ; else {
     					if_block2 = create_if_block_4$2(ctx);
     					if_block2.c();
@@ -16399,6 +16399,7 @@
     			}
 
     			const select0_changes = {};
+    			if (dirty[0] & /*payMethodData*/ 4096) select0_changes.items = /*payMethodData*/ ctx[12];
 
     			if (!updating_selectedItemId && dirty[0] & /*selectedPaymentMethod*/ 16) {
     				updating_selectedItemId = true;
@@ -16408,7 +16409,7 @@
 
     			select0.$set(select0_changes);
 
-    			if (/*isPaymentMethodDirty*/ ctx[17] && /*isPaymentMethodEmpty*/ ctx[24]) {
+    			if (/*isPaymentMethodDirty*/ ctx[18] && /*isPaymentMethodEmpty*/ ctx[25]) {
     				if (if_block3) ; else {
     					if_block3 = create_if_block_3$2(ctx);
     					if_block3.c();
@@ -16423,7 +16424,7 @@
     				set_input_value(input3, /*address*/ ctx[3]);
     			}
 
-    			if (/*isAddressDirty*/ ctx[16] && /*isAddressEmpty*/ ctx[23]) {
+    			if (/*isAddressDirty*/ ctx[17] && /*isAddressEmpty*/ ctx[24]) {
     				if (if_block4) ; else {
     					if_block4 = create_if_block_2$2(ctx);
     					if_block4.c();
@@ -16445,7 +16446,7 @@
 
     			select1.$set(select1_changes);
 
-    			if (/*isEmployeeDirty*/ ctx[19] && /*isEmployeeEmpty*/ ctx[26]) {
+    			if (/*isEmployeeDirty*/ ctx[20] && /*isEmployeeEmpty*/ ctx[27]) {
     				if (if_block5) ; else {
     					if_block5 = create_if_block_1$3(ctx);
     					if_block5.c();
@@ -16467,7 +16468,7 @@
 
     			select2.$set(select2_changes);
 
-    			if (/*isCompanyDirty*/ ctx[18] && /*isCompanyEmpty*/ ctx[25]) {
+    			if (/*isCompanyDirty*/ ctx[19] && /*isCompanyEmpty*/ ctx[26]) {
     				if (if_block6) ; else {
     					if_block6 = create_if_block$5(ctx);
     					if_block6.c();
@@ -16550,15 +16551,8 @@
     	let vendorsData;
     	let employeesData;
     	let companiesData;
+    	let payMethodData;
     	let allPromises;
-
-    	let paymentMethods = [
-    		{ value: "pp", label: "PayPal" },
-    		{ value: "cc", label: "Credit Card" },
-    		{ value: "ch", label: "Check" },
-    		{ value: "tc", label: "Not Available" }
-    	];
-
     	let { isFormInvalid } = $$props;
     	let isClientNameDirty = false;
     	let isEmailDirty = false;
@@ -16575,13 +16569,22 @@
     			let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
     			let fetchEmployees = getData("http://localhost/doc-api/entity/read/employee");
     			let fetchCompanies = getData("http://localhost/doc-api/entity/read/company");
-    			$$invalidate(12, allPromises = Promise.all([fetchClients, fetchVendors, fetchEmployees, fetchCompanies]));
+    			let fetchPayMethods = getData("http://localhost/doc-api/entity/read/paym");
+
+    			$$invalidate(13, allPromises = Promise.all([
+    				fetchClients,
+    				fetchVendors,
+    				fetchEmployees,
+    				fetchCompanies,
+    				fetchPayMethods
+    			]));
 
     			(async function () {
     				clientsData = await fetchClients;
     				vendorsData = await fetchVendors;
     				$$invalidate(10, employeesData = await fetchEmployees);
     				$$invalidate(11, companiesData = await fetchCompanies);
+    				$$invalidate(12, payMethodData = await fetchPayMethods);
     			})();
     		}
     	};
@@ -16628,49 +16631,49 @@
     		$$invalidate(0, clientName);
     	}
 
-    	const focus_handler = () => $$invalidate(13, isClientNameDirty = true);
+    	const focus_handler = () => $$invalidate(14, isClientNameDirty = true);
 
     	function input1_input_handler() {
     		email = this.value;
     		$$invalidate(1, email);
     	}
 
-    	const focus_handler_1 = () => $$invalidate(14, isEmailDirty = true);
+    	const focus_handler_1 = () => $$invalidate(15, isEmailDirty = true);
 
     	function input2_input_handler() {
     		phone = this.value;
     		$$invalidate(2, phone);
     	}
 
-    	const focus_handler_2 = () => $$invalidate(15, isPhoneDirty = true);
+    	const focus_handler_2 = () => $$invalidate(16, isPhoneDirty = true);
 
     	function select0_selectedItemId_binding(value) {
     		selectedPaymentMethod = value;
     		$$invalidate(4, selectedPaymentMethod);
     	}
 
-    	const focus_handler_3 = () => $$invalidate(17, isPaymentMethodDirty = true);
+    	const focus_handler_3 = () => $$invalidate(18, isPaymentMethodDirty = true);
 
     	function input3_input_handler() {
     		address = this.value;
     		$$invalidate(3, address);
     	}
 
-    	const focus_handler_4 = () => $$invalidate(16, isAddressDirty = true);
+    	const focus_handler_4 = () => $$invalidate(17, isAddressDirty = true);
 
     	function select1_selectedItemId_binding(value) {
     		selectedEmployee = value;
     		$$invalidate(6, selectedEmployee);
     	}
 
-    	const focus_handler_5 = () => $$invalidate(19, isEmployeeDirty = true);
+    	const focus_handler_5 = () => $$invalidate(20, isEmployeeDirty = true);
 
     	function select2_selectedItemId_binding(value) {
     		selectedCompany = value;
     		$$invalidate(5, selectedCompany);
     	}
 
-    	const focus_handler_6 = () => $$invalidate(18, isCompanyDirty = true);
+    	const focus_handler_6 = () => $$invalidate(19, isCompanyDirty = true);
 
     	$$self.$set = $$props => {
     		if ("submit" in $$props) $$invalidate(7, submit = $$props.submit);
@@ -16710,8 +16713,8 @@
     		vendorsData,
     		employeesData,
     		companiesData,
+    		payMethodData,
     		allPromises,
-    		paymentMethods,
     		isFormInvalid,
     		isClientNameDirty,
     		isEmailDirty,
@@ -16749,23 +16752,23 @@
     		if ("vendorsData" in $$props) vendorsData = $$props.vendorsData;
     		if ("employeesData" in $$props) $$invalidate(10, employeesData = $$props.employeesData);
     		if ("companiesData" in $$props) $$invalidate(11, companiesData = $$props.companiesData);
-    		if ("allPromises" in $$props) $$invalidate(12, allPromises = $$props.allPromises);
-    		if ("paymentMethods" in $$props) $$invalidate(27, paymentMethods = $$props.paymentMethods);
+    		if ("payMethodData" in $$props) $$invalidate(12, payMethodData = $$props.payMethodData);
+    		if ("allPromises" in $$props) $$invalidate(13, allPromises = $$props.allPromises);
     		if ("isFormInvalid" in $$props) $$invalidate(30, isFormInvalid = $$props.isFormInvalid);
-    		if ("isClientNameDirty" in $$props) $$invalidate(13, isClientNameDirty = $$props.isClientNameDirty);
-    		if ("isEmailDirty" in $$props) $$invalidate(14, isEmailDirty = $$props.isEmailDirty);
-    		if ("isPhoneDirty" in $$props) $$invalidate(15, isPhoneDirty = $$props.isPhoneDirty);
-    		if ("isAddressDirty" in $$props) $$invalidate(16, isAddressDirty = $$props.isAddressDirty);
-    		if ("isPaymentMethodDirty" in $$props) $$invalidate(17, isPaymentMethodDirty = $$props.isPaymentMethodDirty);
-    		if ("isCompanyDirty" in $$props) $$invalidate(18, isCompanyDirty = $$props.isCompanyDirty);
-    		if ("isEmployeeDirty" in $$props) $$invalidate(19, isEmployeeDirty = $$props.isEmployeeDirty);
-    		if ("isClientNameEmpty" in $$props) $$invalidate(20, isClientNameEmpty = $$props.isClientNameEmpty);
-    		if ("isEmailInvalid" in $$props) $$invalidate(21, isEmailInvalid = $$props.isEmailInvalid);
-    		if ("isPhoneEmpty" in $$props) $$invalidate(22, isPhoneEmpty = $$props.isPhoneEmpty);
-    		if ("isAddressEmpty" in $$props) $$invalidate(23, isAddressEmpty = $$props.isAddressEmpty);
-    		if ("isPaymentMethodEmpty" in $$props) $$invalidate(24, isPaymentMethodEmpty = $$props.isPaymentMethodEmpty);
-    		if ("isCompanyEmpty" in $$props) $$invalidate(25, isCompanyEmpty = $$props.isCompanyEmpty);
-    		if ("isEmployeeEmpty" in $$props) $$invalidate(26, isEmployeeEmpty = $$props.isEmployeeEmpty);
+    		if ("isClientNameDirty" in $$props) $$invalidate(14, isClientNameDirty = $$props.isClientNameDirty);
+    		if ("isEmailDirty" in $$props) $$invalidate(15, isEmailDirty = $$props.isEmailDirty);
+    		if ("isPhoneDirty" in $$props) $$invalidate(16, isPhoneDirty = $$props.isPhoneDirty);
+    		if ("isAddressDirty" in $$props) $$invalidate(17, isAddressDirty = $$props.isAddressDirty);
+    		if ("isPaymentMethodDirty" in $$props) $$invalidate(18, isPaymentMethodDirty = $$props.isPaymentMethodDirty);
+    		if ("isCompanyDirty" in $$props) $$invalidate(19, isCompanyDirty = $$props.isCompanyDirty);
+    		if ("isEmployeeDirty" in $$props) $$invalidate(20, isEmployeeDirty = $$props.isEmployeeDirty);
+    		if ("isClientNameEmpty" in $$props) $$invalidate(21, isClientNameEmpty = $$props.isClientNameEmpty);
+    		if ("isEmailInvalid" in $$props) $$invalidate(22, isEmailInvalid = $$props.isEmailInvalid);
+    		if ("isPhoneEmpty" in $$props) $$invalidate(23, isPhoneEmpty = $$props.isPhoneEmpty);
+    		if ("isAddressEmpty" in $$props) $$invalidate(24, isAddressEmpty = $$props.isAddressEmpty);
+    		if ("isPaymentMethodEmpty" in $$props) $$invalidate(25, isPaymentMethodEmpty = $$props.isPaymentMethodEmpty);
+    		if ("isCompanyEmpty" in $$props) $$invalidate(26, isCompanyEmpty = $$props.isCompanyEmpty);
+    		if ("isEmployeeEmpty" in $$props) $$invalidate(27, isEmployeeEmpty = $$props.isEmployeeEmpty);
     	};
 
     	let isClientNameEmpty;
@@ -16782,38 +16785,38 @@
 
     	$$self.$$.update = () => {
     		if ($$self.$$.dirty[0] & /*clientName*/ 1) {
-    			 $$invalidate(20, isClientNameEmpty = clientName.length < 1 ? true : false);
+    			 $$invalidate(21, isClientNameEmpty = clientName.length < 1 ? true : false);
     		}
 
     		if ($$self.$$.dirty[0] & /*email*/ 2) {
-    			 $$invalidate(21, isEmailInvalid = !validateEmail(email));
+    			 $$invalidate(22, isEmailInvalid = !validateEmail(email));
     		}
 
     		if ($$self.$$.dirty[0] & /*phone*/ 4) {
-    			 $$invalidate(22, isPhoneEmpty = phone.length < 1 ? true : false);
+    			 $$invalidate(23, isPhoneEmpty = phone.length < 1 ? true : false);
     		}
 
     		if ($$self.$$.dirty[0] & /*address*/ 8) {
-    			 $$invalidate(23, isAddressEmpty = address.length < 1 ? true : false);
+    			 $$invalidate(24, isAddressEmpty = address.length < 1 ? true : false);
     		}
 
-    		if ($$self.$$.dirty[0] & /*isPaymentMethodDirty, selectedPaymentMethod*/ 131088) {
-    			 $$invalidate(24, isPaymentMethodEmpty = isPaymentMethodDirty && selectedPaymentMethod == null
+    		if ($$self.$$.dirty[0] & /*isPaymentMethodDirty, selectedPaymentMethod*/ 262160) {
+    			 $$invalidate(25, isPaymentMethodEmpty = isPaymentMethodDirty && selectedPaymentMethod == null
     			? true
     			: false);
     		}
 
-    		if ($$self.$$.dirty[0] & /*isCompanyDirty, selectedCompany*/ 262176) {
-    			 $$invalidate(25, isCompanyEmpty = isCompanyDirty && selectedCompany == null ? true : false);
+    		if ($$self.$$.dirty[0] & /*isCompanyDirty, selectedCompany*/ 524320) {
+    			 $$invalidate(26, isCompanyEmpty = isCompanyDirty && selectedCompany == null ? true : false);
     		}
 
-    		if ($$self.$$.dirty[0] & /*isEmployeeDirty, selectedEmployee*/ 524352) {
-    			 $$invalidate(26, isEmployeeEmpty = isEmployeeDirty && selectedEmployee == null
+    		if ($$self.$$.dirty[0] & /*isEmployeeDirty, selectedEmployee*/ 1048640) {
+    			 $$invalidate(27, isEmployeeEmpty = isEmployeeDirty && selectedEmployee == null
     			? true
     			: false);
     		}
 
-    		if ($$self.$$.dirty[0] & /*isClientNameEmpty, isPhoneEmpty, isEmailInvalid, isAddressEmpty, isPaymentMethodEmpty, isCompanyEmpty, isEmployeeEmpty*/ 133169152) {
+    		if ($$self.$$.dirty[0] & /*isClientNameEmpty, isPhoneEmpty, isEmailInvalid, isAddressEmpty, isPaymentMethodEmpty, isCompanyEmpty, isEmployeeEmpty*/ 266338304) {
     			 $$invalidate(30, isFormInvalid = isClientNameEmpty || isPhoneEmpty || isEmailInvalid || isAddressEmpty || isPaymentMethodEmpty || isCompanyEmpty || isEmployeeEmpty);
     		}
     	};
@@ -16831,6 +16834,7 @@
     		title,
     		employeesData,
     		companiesData,
+    		payMethodData,
     		allPromises,
     		isClientNameDirty,
     		isEmailDirty,
@@ -16846,7 +16850,6 @@
     		isPaymentMethodEmpty,
     		isCompanyEmpty,
     		isEmployeeEmpty,
-    		paymentMethods,
     		handleKeydown,
     		showForm,
     		isFormInvalid,
@@ -17039,63 +17042,62 @@
     };
 
     var columns = [
-        // Array of objects
-        {
-            label: "clientid", // Column name
-            field: "clientid", // Field name from row
-            numeric: true, // Affects sorting
-            html: false // Escapes output if false.
+      // Array of objects
+      {
+        label: "clientid", // Column name
+        field: "clientid", // Field name from row
+        numeric: true, // Affects sorting
+        html: false, // Escapes output if false.
+      },
+      {
+        label: "Name", // Column name
+        field: "clientname", // Field name from row
+        numeric: false, // Affects sorting
+        html: false, // Escapes output if false.
+      },
+      {
+        label: "Phone", // Column name
+        field: "phone", // Field name from row
+        numeric: false, // Affects sorting
+        html: false, // Escapes output if false.
+      },
+      {
+        label: "Email", // Column name
+        field: "email", // Field name from row
+        numeric: false, // Affects sorting
+        html: false, // Escapes output if false.
+      },
+      {
+        label: "Employee",
+        field: "employeename",
+        numeric: false,
+        html: false,
+      },
+      {
+        label: "Action",
+        field: function (data) {
+          return (
+            '<div class="py-2">' +
+            '<Button name="editClientBtn" class="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded">Edit</Button>' +
+            '<Button name="deleteClientBtn" class="text-sm mr-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Delete</Button>' +
+            "</div>"
+          );
         },
-        {
-            label: "Name", // Column name
-            field: "name", // Field name from row
-            numeric: false, // Affects sorting
-            html: false // Escapes output if false.
+        numeric: false,
+        html: true,
+      },
+      {
+        label: "Invoice",
+        field: function (data) {
+          return (
+            '<div class="py-2">' +
+            '<Button name="invoiceClientBtn" class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Invoice</Button>' +
+            "</div>"
+          );
         },
-        {
-            label: "Phone", // Column name
-            field: "phone", // Field name from row
-            numeric: false, // Affects sorting
-            html: false // Escapes output if false.
-        },
-        {
-            label: "Email", // Column name
-            field: "email", // Field name from row
-            numeric: false, // Affects sorting
-            html: false // Escapes output if false.
-        },
-        {
-            label: "Employee",
-            field: "employeename",
-            numeric: false,
-            html: false
-        },
-        {
-            label: "Action",
-            field: function (data) {
-                return (
-                    '<div class="py-2">' +
-                    '<Button name="editClientBtn" class="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded">Edit</Button>'
-                    +
-                    '<Button name="deleteClientBtn" class="text-sm mr-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Delete</Button>'
-                    + '</div>'
-                );
-            },
-            numeric: false,
-            html: true
-        },
-        {
-            label: "Invoice",
-            field: function (data) {
-                return (
-                    '<div class="py-2">' +
-                    '<Button name="invoiceClientBtn" class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Invoice</Button>'
-                    + '</div>'
-                );
-            },
-            numeric: false,
-            html: true
-        }
+        numeric: false,
+        html: true,
+      },
     ];
 
     /* src\routes\Clients.svelte generated by Svelte v3.23.0 */
@@ -18044,6 +18046,7 @@
 
     // (81:2) <Route path="bww">
     function create_default_slot_4$1(ctx) {
+    	let p;
     	let t0_value = /*setcompany*/ ctx[3]() + "";
     	let t0;
     	let t1;
@@ -18052,25 +18055,34 @@
 
     	const block = {
     		c: function create() {
+    			p = element("p");
     			t0 = text(t0_value);
     			t1 = space();
     			t2 = text(t2_value);
+    			this.h();
     		},
     		l: function claim(nodes) {
-    			t0 = claim_text(nodes, t0_value);
-    			t1 = claim_space(nodes);
-    			t2 = claim_text(nodes, t2_value);
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			t0 = claim_text(p_nodes, t0_value);
+    			t1 = claim_space(p_nodes);
+    			t2 = claim_text(p_nodes, t2_value);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(p, "class", "hidden");
+    			add_location(p, file$g, 81, 4, 2241);
     		},
     		m: function mount(target, anchor) {
-    			insert_dev(target, t0, anchor);
-    			insert_dev(target, t1, anchor);
-    			insert_dev(target, t2, anchor);
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t0);
+    			append_dev(p, t1);
+    			append_dev(p, t2);
     		},
     		p: noop,
     		d: function destroy(detaching) {
-    			if (detaching) detach_dev(t0);
-    			if (detaching) detach_dev(t1);
-    			if (detaching) detach_dev(t2);
+    			if (detaching) detach_dev(p);
     		}
     	};
 
@@ -18085,8 +18097,9 @@
     	return block;
     }
 
-    // (82:2) <Route path="itec">
+    // (84:2) <Route path="itec">
     function create_default_slot_3$1(ctx) {
+    	let p;
     	let t0_value = /*setcompany*/ ctx[3]() + "";
     	let t0;
     	let t1;
@@ -18095,25 +18108,34 @@
 
     	const block = {
     		c: function create() {
+    			p = element("p");
     			t0 = text(t0_value);
     			t1 = space();
     			t2 = text(t2_value);
+    			this.h();
     		},
     		l: function claim(nodes) {
-    			t0 = claim_text(nodes, t0_value);
-    			t1 = claim_space(nodes);
-    			t2 = claim_text(nodes, t2_value);
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			t0 = claim_text(p_nodes, t0_value);
+    			t1 = claim_space(p_nodes);
+    			t2 = claim_text(p_nodes, t2_value);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(p, "class", "hidden");
+    			add_location(p, file$g, 84, 4, 2332);
     		},
     		m: function mount(target, anchor) {
-    			insert_dev(target, t0, anchor);
-    			insert_dev(target, t1, anchor);
-    			insert_dev(target, t2, anchor);
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t0);
+    			append_dev(p, t1);
+    			append_dev(p, t2);
     		},
     		p: noop,
     		d: function destroy(detaching) {
-    			if (detaching) detach_dev(t0);
-    			if (detaching) detach_dev(t1);
-    			if (detaching) detach_dev(t2);
+    			if (detaching) detach_dev(p);
     		}
     	};
 
@@ -18121,15 +18143,16 @@
     		block,
     		id: create_default_slot_3$1.name,
     		type: "slot",
-    		source: "(82:2) <Route path=\\\"itec\\\">",
+    		source: "(84:2) <Route path=\\\"itec\\\">",
     		ctx
     	});
 
     	return block;
     }
 
-    // (83:2) <Route path="thread">
+    // (87:2) <Route path="thread">
     function create_default_slot_2$1(ctx) {
+    	let p;
     	let t0_value = /*setcompany*/ ctx[3]() + "";
     	let t0;
     	let t1;
@@ -18138,25 +18161,34 @@
 
     	const block = {
     		c: function create() {
+    			p = element("p");
     			t0 = text(t0_value);
     			t1 = space();
     			t2 = text(t2_value);
+    			this.h();
     		},
     		l: function claim(nodes) {
-    			t0 = claim_text(nodes, t0_value);
-    			t1 = claim_space(nodes);
-    			t2 = claim_text(nodes, t2_value);
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			t0 = claim_text(p_nodes, t0_value);
+    			t1 = claim_space(p_nodes);
+    			t2 = claim_text(p_nodes, t2_value);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(p, "class", "hidden");
+    			add_location(p, file$g, 87, 4, 2425);
     		},
     		m: function mount(target, anchor) {
-    			insert_dev(target, t0, anchor);
-    			insert_dev(target, t1, anchor);
-    			insert_dev(target, t2, anchor);
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t0);
+    			append_dev(p, t1);
+    			append_dev(p, t2);
     		},
     		p: noop,
     		d: function destroy(detaching) {
-    			if (detaching) detach_dev(t0);
-    			if (detaching) detach_dev(t1);
-    			if (detaching) detach_dev(t2);
+    			if (detaching) detach_dev(p);
     		}
     	};
 
@@ -18164,15 +18196,16 @@
     		block,
     		id: create_default_slot_2$1.name,
     		type: "slot",
-    		source: "(83:2) <Route path=\\\"thread\\\">",
+    		source: "(87:2) <Route path=\\\"thread\\\">",
     		ctx
     	});
 
     	return block;
     }
 
-    // (84:2) <Route path="pending">
+    // (90:2) <Route path="pending">
     function create_default_slot_1$1(ctx) {
+    	let p;
     	let t0_value = /*setcompany*/ ctx[3]() + "";
     	let t0;
     	let t1;
@@ -18181,25 +18214,34 @@
 
     	const block = {
     		c: function create() {
+    			p = element("p");
     			t0 = text(t0_value);
     			t1 = space();
     			t2 = text(t2_value);
+    			this.h();
     		},
     		l: function claim(nodes) {
-    			t0 = claim_text(nodes, t0_value);
-    			t1 = claim_space(nodes);
-    			t2 = claim_text(nodes, t2_value);
+    			p = claim_element(nodes, "P", { class: true });
+    			var p_nodes = children(p);
+    			t0 = claim_text(p_nodes, t0_value);
+    			t1 = claim_space(p_nodes);
+    			t2 = claim_text(p_nodes, t2_value);
+    			p_nodes.forEach(detach_dev);
+    			this.h();
+    		},
+    		h: function hydrate() {
+    			attr_dev(p, "class", "hidden");
+    			add_location(p, file$g, 90, 4, 2519);
     		},
     		m: function mount(target, anchor) {
-    			insert_dev(target, t0, anchor);
-    			insert_dev(target, t1, anchor);
-    			insert_dev(target, t2, anchor);
+    			insert_dev(target, p, anchor);
+    			append_dev(p, t0);
+    			append_dev(p, t1);
+    			append_dev(p, t2);
     		},
     		p: noop,
     		d: function destroy(detaching) {
-    			if (detaching) detach_dev(t0);
-    			if (detaching) detach_dev(t1);
-    			if (detaching) detach_dev(t2);
+    			if (detaching) detach_dev(p);
     		}
     	};
 
@@ -18207,7 +18249,7 @@
     		block,
     		id: create_default_slot_1$1.name,
     		type: "slot",
-    		source: "(84:2) <Route path=\\\"pending\\\">",
+    		source: "(90:2) <Route path=\\\"pending\\\">",
     		ctx
     	});
 
@@ -18445,7 +18487,7 @@
     	return block;
     }
 
-    // (88:24)       <Spinner />    {/await}
+    // (96:24)       <Spinner />    {/await}
     function create_pending_block$2(ctx) {
     	let current;
     	const spinner = new Spinner({ $$inline: true });
@@ -18479,7 +18521,7 @@
     		block,
     		id: create_pending_block$2.name,
     		type: "pending",
-    		source: "(88:24)       <Spinner />    {/await}",
+    		source: "(96:24)       <Spinner />    {/await}",
     		ctx
     	});
 
@@ -18558,8 +18600,8 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div0, file$g, 90, 2, 2532);
-    			add_location(div1, file$g, 86, 0, 2468);
+    			add_location(div0, file$g, 98, 2, 2660);
+    			add_location(div1, file$g, 94, 0, 2596);
     		},
     		m: function mount(target, anchor) {
     			mount_component(router, target, anchor);

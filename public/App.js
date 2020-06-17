@@ -992,12 +992,12 @@ function getProps({ location, href, isPartiallyCurrent, isCurrent }) {
 	// The object returned here is spread on the anchor element's attributes
 	if (isActive) {
 		return {
-			class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 bg-gray-300 focus:outline-orange focus:text-white focus:bg-gray-400 transition duration-150 ease-in-out"
+			class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 bg-gray-300 focus:outline-orange focus:bg-gray-400 transition duration-150 ease-in-out"
 		};
 	}
 
 	return {
-		class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:text-white focus:bg-gray-400 transition duration-150 ease-in-out"
+		class: "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out"
 	};
 }
 
@@ -1027,7 +1027,7 @@ const Src = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
 
 const css$1 = {
 	code: ".dropdown.svelte-16nbp9j:hover .dropdown-menu.svelte-16nbp9j{display:block;z-index:100}",
-	map: "{\"version\":3,\"file\":\"NavBar.svelte\",\"sources\":[\"NavBar.svelte\"],\"sourcesContent\":[\"<script>\\r\\n  import NavLink from \\\"./NavLink.svelte\\\";\\r\\n  import { slide } from \\\"svelte/transition\\\";\\r\\n  import ClickOutside from \\\"svelte-click-outside\\\";\\r\\n  // 0 means false\\r\\n  let isprofileDropdown = 0;\\r\\n  let ismobileMenuOpen = 0;\\r\\n\\r\\n  let toggleDisplay = { 0: \\\"hidden\\\", 1: \\\"block\\\" };\\r\\n</script>\\r\\n\\r\\n<svelte:head>\\r\\n  <link\\r\\n    href=\\\"https://fonts.googleapis.com/css?family=Gelasio\\\"\\r\\n    rel=\\\"stylesheet\\\" />\\r\\n</svelte:head>\\r\\n\\r\\n<nav class=\\\"bg-gray-100 shadow\\\">\\r\\n  <div class=\\\"max-w-7xl mx-auto px-2 sm:px-6 lg:px-8\\\">\\r\\n    <div class=\\\"relative flex items-center justify-between h-16\\\">\\r\\n      <div class=\\\"absolute inset-y-0 left-0 flex items-center sm:hidden\\\">\\r\\n        <!-- Mobile menu button-->\\r\\n        <button\\r\\n          class=\\\"inline-flex items-center justify-center p-2 rounded-md\\r\\n          text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none\\r\\n          focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out\\\"\\r\\n          aria-label=\\\"Main menu\\\"\\r\\n          aria-expanded=\\\"false\\\"\\r\\n          on:click=\\\"{() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}\\\">\\r\\n          <!-- Icon when menu is closed. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[+!ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M4 6h16M4 12h16M4 18h16\\\"></path>\\r\\n          </svg>\\r\\n          <!-- Icon when menu is open. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M6 18L18 6M6 6l12 12\\\"></path>\\r\\n          </svg>\\r\\n        </button>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"flex-1 flex items-center justify-center sm:items-stretch\\r\\n        sm:justify-start\\\">\\r\\n        <div class=\\\"flex-shrink-0\\\">\\r\\n          <img\\r\\n            class=\\\"block lg:hidden h-12 w-auto\\\"\\r\\n            src=\\\"img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n          <img\\r\\n            class=\\\"hidden lg:block h-12 w-auto\\\"\\r\\n            src=\\\"img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n        </div>\\r\\n        <div class=\\\"hidden sm:block sm:ml-6\\\">\\r\\n          <div class=\\\"flex\\\">\\r\\n            <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Clients</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"orders\\\">Leads</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Revenue + Stats</NavLink>\\r\\n\\r\\n            <div\\r\\n              class=\\\"dropdown inline-block relative py-3\\\"\\r\\n              style=\\\"margin-top: -2px\\\">\\r\\n              <span\\r\\n                class=\\\"ml-4 px-3 py-3 rounded-md text-base font-medium leading-5\\r\\n                text-gray-900 hover:bg-gray-200 focus:outline-none\\r\\n                focus:text-white focus:bg-gray-400 transition duration-150\\r\\n                ease-in-out\\\">\\r\\n                Collection\\r\\n              </span>\\r\\n              <ul\\r\\n                class=\\\"dropdown-menu px-3 pt-4 absolute hidden text-gray-900\\r\\n                rounded\\\">\\r\\n                <li class=\\\"py-2 pr-3 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/bww\\\">Buffalo</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/itec\\\">iTec</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/thread\\\">Thread</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/pending\\\">Pending</NavLink>\\r\\n                </li>\\r\\n              </ul>\\r\\n            </div>\\r\\n          </div>\\r\\n        </div>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"absolute inset-y-0 right-0 flex items-center pr-2 sm:static\\r\\n        sm:inset-auto sm:ml-6 sm:pr-0\\\">\\r\\n\\r\\n        <ClickOutside on:clickoutside=\\\"{() => (isprofileDropdown = 0)}\\\">\\r\\n          <!-- Profile dropdown -->\\r\\n          <div class=\\\"ml-3 relative\\\">\\r\\n            <div>\\r\\n              <button\\r\\n                class=\\\"flex text-sm border-2 border-black rounded-full\\r\\n                focus:outline-none focus:border-red-500 transition duration-150\\r\\n                ease-in-out\\\"\\r\\n                id=\\\"user-menu\\\"\\r\\n                aria-label=\\\"User menu\\\"\\r\\n                aria-haspopup=\\\"true\\\"\\r\\n                on:click=\\\"{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}\\\">\\r\\n                <img\\r\\n                  class=\\\"h-8 w-8 rounded-full\\\"\\r\\n                  src=\\\"img/avatars/p5.png\\\"\\r\\n                  alt=\\\"\\\" />\\r\\n              </button>\\r\\n            </div>\\r\\n            <!--\\r\\n            Profile dropdown panel, show/hide based on dropdown state.\\r\\n\\r\\n            Entering: \\\"transition ease-out duration-100\\\"\\r\\n              From: \\\"transform opacity-0 scale-95\\\"\\r\\n              To: \\\"transform opacity-100 scale-100\\\"\\r\\n            Leaving: \\\"transition ease-in duration-75\\\"\\r\\n              From: \\\"transform opacity-100 scale-100\\\"\\r\\n              To: \\\"transform opacity-0 scale-95\\\"\\r\\n          -->\\r\\n            <div\\r\\n              class=\\\"origin-top-right absolute right-0 mt-2 w-48 rounded-md\\r\\n              shadow-lg {toggleDisplay[isprofileDropdown]}\\\">\\r\\n              <div\\r\\n                class=\\\"py-1 rounded-md bg-white shadow-xs\\\"\\r\\n                role=\\\"menu\\\"\\r\\n                aria-orientation=\\\"vertical\\\"\\r\\n                aria-labelledby=\\\"user-menu\\\">\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Your Profile\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Settings\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Sign out\\r\\n                </a>\\r\\n              </div>\\r\\n            </div>\\r\\n\\r\\n          </div>\\r\\n        </ClickOutside>\\r\\n      </div>\\r\\n    </div>\\r\\n  </div>\\r\\n\\r\\n  {#if ismobileMenuOpen}\\r\\n    <div\\r\\n      class=\\\"px-2 pt-2 pb-3 sm:hidden\\\"\\r\\n      transition:slide=\\\"{{ duration: 100 }}\\\">\\r\\n      <p class=\\\"block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Clients</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Leads</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Revenue + Stats</NavLink>\\r\\n      </p>\\r\\n    </div>\\r\\n  {/if}\\r\\n</nav>\\r\\n\\r\\n<style>\\r\\n  .dropdown:hover .dropdown-menu {\\r\\n    display: block;\\r\\n    z-index: 100;\\r\\n  }\\r\\n</style>\\r\\n\"],\"names\":[],\"mappings\":\"AAuME,wBAAS,MAAM,CAAC,cAAc,eAAC,CAAC,AAC9B,OAAO,CAAE,KAAK,CACd,OAAO,CAAE,GAAG,AACd,CAAC\"}"
+	map: "{\"version\":3,\"file\":\"NavBar.svelte\",\"sources\":[\"NavBar.svelte\"],\"sourcesContent\":[\"<script>\\r\\n  import NavLink from \\\"./NavLink.svelte\\\";\\r\\n  import { slide } from \\\"svelte/transition\\\";\\r\\n  import ClickOutside from \\\"svelte-click-outside\\\";\\r\\n  // 0 means false\\r\\n  let isprofileDropdown = 0;\\r\\n  let ismobileMenuOpen = 0;\\r\\n\\r\\n  let toggleDisplay = { 0: \\\"hidden\\\", 1: \\\"block\\\" };\\r\\n</script>\\r\\n\\r\\n<svelte:head>\\r\\n  <link\\r\\n    href=\\\"https://fonts.googleapis.com/css?family=Gelasio\\\"\\r\\n    rel=\\\"stylesheet\\\" />\\r\\n</svelte:head>\\r\\n\\r\\n<nav class=\\\"bg-gray-100 shadow\\\">\\r\\n  <div class=\\\"max-w-7xl mx-auto px-2 sm:px-6 lg:px-8\\\">\\r\\n    <div class=\\\"relative flex items-center justify-between h-16\\\">\\r\\n      <div class=\\\"absolute inset-y-0 left-0 flex items-center sm:hidden\\\">\\r\\n        <!-- Mobile menu button-->\\r\\n        <button\\r\\n          class=\\\"inline-flex items-center justify-center p-2 rounded-md\\r\\n          text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none\\r\\n          focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out\\\"\\r\\n          aria-label=\\\"Main menu\\\"\\r\\n          aria-expanded=\\\"false\\\"\\r\\n          on:click=\\\"{() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}\\\">\\r\\n          <!-- Icon when menu is closed. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[+!ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M4 6h16M4 12h16M4 18h16\\\"></path>\\r\\n          </svg>\\r\\n          <!-- Icon when menu is open. -->\\r\\n          <svg\\r\\n            class=\\\"{toggleDisplay[ismobileMenuOpen]} h-6 w-6\\\"\\r\\n            stroke=\\\"currentColor\\\"\\r\\n            fill=\\\"none\\\"\\r\\n            viewBox=\\\"0 0 24 24\\\">\\r\\n            <path\\r\\n              stroke-linecap=\\\"round\\\"\\r\\n              stroke-linejoin=\\\"round\\\"\\r\\n              stroke-width=\\\"2\\\"\\r\\n              d=\\\"M6 18L18 6M6 6l12 12\\\"></path>\\r\\n          </svg>\\r\\n        </button>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"flex-1 flex items-center justify-center sm:items-stretch\\r\\n        sm:justify-start\\\">\\r\\n        <div class=\\\"flex-shrink-0\\\">\\r\\n          <img\\r\\n            class=\\\"block lg:hidden h-12 w-auto\\\"\\r\\n            src=\\\"http://localhost/doc-view/public/img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n          <img\\r\\n            class=\\\"hidden lg:block h-12 w-auto\\\"\\r\\n            src=\\\"http://localhost/doc-view/pubic/img/doc-logo-light.png\\\"\\r\\n            alt=\\\"Workflow logo\\\" />\\r\\n        </div>\\r\\n        <div class=\\\"hidden sm:block sm:ml-6\\\">\\r\\n          <div class=\\\"flex\\\">\\r\\n            <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Clients</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"orders\\\">Leads</NavLink>\\r\\n\\r\\n            <NavLink to=\\\"clients\\\">Revenue + Stats</NavLink>\\r\\n\\r\\n            <div\\r\\n              class=\\\"dropdown inline-block relative py-3\\\"\\r\\n              style=\\\"margin-top: -2px\\\">\\r\\n              <span\\r\\n                class=\\\"ml-4 px-3 py-3 rounded-md text-base font-medium leading-5\\r\\n                text-gray-900 hover:bg-gray-200 focus:outline-none\\r\\n                focus:text-white focus:bg-gray-400 transition duration-150\\r\\n                ease-in-out\\\">\\r\\n                Collection\\r\\n              </span>\\r\\n              <ul\\r\\n                class=\\\"dropdown-menu px-3 pt-4 absolute hidden text-gray-900\\r\\n                rounded\\\">\\r\\n                <li class=\\\"py-2 pr-3 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/bww\\\">Buffalo</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/itec\\\">iTec</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/thread\\\">Thread</NavLink>\\r\\n                </li>\\r\\n                <li class=\\\"py-2 bg-gray-100\\\">\\r\\n                  <NavLink to=\\\"collections/pending\\\">Pending</NavLink>\\r\\n                </li>\\r\\n              </ul>\\r\\n            </div>\\r\\n          </div>\\r\\n        </div>\\r\\n      </div>\\r\\n      <div\\r\\n        class=\\\"absolute inset-y-0 right-0 flex items-center pr-2 sm:static\\r\\n        sm:inset-auto sm:ml-6 sm:pr-0\\\">\\r\\n\\r\\n        <ClickOutside on:clickoutside=\\\"{() => (isprofileDropdown = 0)}\\\">\\r\\n          <!-- Profile dropdown -->\\r\\n          <div class=\\\"ml-3 relative\\\">\\r\\n            <div>\\r\\n              <button\\r\\n                class=\\\"flex text-sm border-2 border-black rounded-full\\r\\n                focus:outline-none focus:border-red-500 transition duration-150\\r\\n                ease-in-out\\\"\\r\\n                id=\\\"user-menu\\\"\\r\\n                aria-label=\\\"User menu\\\"\\r\\n                aria-haspopup=\\\"true\\\"\\r\\n                on:click=\\\"{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}\\\">\\r\\n                <img\\r\\n                  class=\\\"h-8 w-8 rounded-full\\\"\\r\\n                  src=\\\"http://localhost/doc-view/public/img/avatars/p5.png\\\"\\r\\n                  alt=\\\"\\\" />\\r\\n              </button>\\r\\n            </div>\\r\\n            <!--\\r\\n            Profile dropdown panel, show/hide based on dropdown state.\\r\\n\\r\\n            Entering: \\\"transition ease-out duration-100\\\"\\r\\n              From: \\\"transform opacity-0 scale-95\\\"\\r\\n              To: \\\"transform opacity-100 scale-100\\\"\\r\\n            Leaving: \\\"transition ease-in duration-75\\\"\\r\\n              From: \\\"transform opacity-100 scale-100\\\"\\r\\n              To: \\\"transform opacity-0 scale-95\\\"\\r\\n          -->\\r\\n            <div\\r\\n              class=\\\"origin-top-right absolute right-0 mt-2 w-48 rounded-md\\r\\n              shadow-lg {toggleDisplay[isprofileDropdown]}\\\">\\r\\n              <div\\r\\n                class=\\\"py-1 rounded-md bg-white shadow-xs\\\"\\r\\n                role=\\\"menu\\\"\\r\\n                aria-orientation=\\\"vertical\\\"\\r\\n                aria-labelledby=\\\"user-menu\\\">\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Your Profile\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Settings\\r\\n                </a>\\r\\n                <a\\r\\n                  href=\\\"#\\\"\\r\\n                  class=\\\"block px-4 py-2 text-sm leading-5 text-gray-700\\r\\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\\r\\n                  transition duration-150 ease-in-out\\\">\\r\\n                  Sign out\\r\\n                </a>\\r\\n              </div>\\r\\n            </div>\\r\\n\\r\\n          </div>\\r\\n        </ClickOutside>\\r\\n      </div>\\r\\n    </div>\\r\\n  </div>\\r\\n\\r\\n  {#if ismobileMenuOpen}\\r\\n    <div\\r\\n      class=\\\"px-2 pt-2 pb-3 sm:hidden\\\"\\r\\n      transition:slide=\\\"{{ duration: 100 }}\\\">\\r\\n      <p class=\\\"block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Orders</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Clients</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"/\\\">Leads</NavLink>\\r\\n      </p>\\r\\n      <p class=\\\"mt-3 block px-3 py-2 rounded-md text-sm\\\">\\r\\n        <NavLink to=\\\"orders\\\">Revenue + Stats</NavLink>\\r\\n      </p>\\r\\n    </div>\\r\\n  {/if}\\r\\n</nav>\\r\\n\\r\\n<style>\\r\\n  .dropdown:hover .dropdown-menu {\\r\\n    display: block;\\r\\n    z-index: 100;\\r\\n  }\\r\\n</style>\\r\\n\"],\"names\":[],\"mappings\":\"AAuME,wBAAS,MAAM,CAAC,cAAc,eAAC,CAAC,AAC9B,OAAO,CAAE,KAAK,CACd,OAAO,CAAE,GAAG,AACd,CAAC\"}"
 };
 
 const NavBar = create_ssr_component(($$result, $$props, $$bindings, $$slots) => {
@@ -1043,8 +1043,8 @@ const NavBar = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
           <svg class="${escape(toggleDisplay[+!ismobileMenuOpen]) + " h-6 w-6"}" stroke="${"currentColor"}" fill="${"none"}" viewBox="${"0 0 24 24"}"><path stroke-linecap="${"round"}" stroke-linejoin="${"round"}" stroke-width="${"2"}" d="${"M4 6h16M4 12h16M4 18h16"}"></path></svg>
           
           <svg class="${escape(toggleDisplay[ismobileMenuOpen]) + " h-6 w-6"}" stroke="${"currentColor"}" fill="${"none"}" viewBox="${"0 0 24 24"}"><path stroke-linecap="${"round"}" stroke-linejoin="${"round"}" stroke-width="${"2"}" d="${"M6 18L18 6M6 6l12 12"}"></path></svg></button></div>
-      <div class="${"flex-1 flex items-center justify-center sm:items-stretch\r\n        sm:justify-start"}"><div class="${"flex-shrink-0"}"><img class="${"block lg:hidden h-12 w-auto"}" src="${"img/doc-logo-light.png"}" alt="${"Workflow logo"}">
-          <img class="${"hidden lg:block h-12 w-auto"}" src="${"img/doc-logo-light.png"}" alt="${"Workflow logo"}"></div>
+      <div class="${"flex-1 flex items-center justify-center sm:items-stretch\r\n        sm:justify-start"}"><div class="${"flex-shrink-0"}"><img class="${"block lg:hidden h-12 w-auto"}" src="${"http://localhost/doc-view/public/img/doc-logo-light.png"}" alt="${"Workflow logo"}">
+          <img class="${"hidden lg:block h-12 w-auto"}" src="${"http://localhost/doc-view/pubic/img/doc-logo-light.png"}" alt="${"Workflow logo"}"></div>
         <div class="${"hidden sm:block sm:ml-6"}"><div class="${"flex"}">${validate_component(NavLink, "NavLink").$$render($$result, { to: "orders" }, {}, { default: () => `Orders` })}
 
             ${validate_component(NavLink, "NavLink").$$render($$result, { to: "clients" }, {}, { default: () => `Clients` })}
@@ -1061,7 +1061,7 @@ const NavBar = create_ssr_component(($$result, $$props, $$bindings, $$slots) => 
                 <li class="${"py-2 bg-gray-100"}">${validate_component(NavLink, "NavLink").$$render($$result, { to: "collections/pending" }, {}, { default: () => `Pending` })}</li></ul></div></div></div></div>
       <div class="${"absolute inset-y-0 right-0 flex items-center pr-2 sm:static\r\n        sm:inset-auto sm:ml-6 sm:pr-0"}">${validate_component(Src, "ClickOutside").$$render($$result, {}, {}, {
 		default: () => `
-          <div class="${"ml-3 relative"}"><div><button class="${"flex text-sm border-2 border-black rounded-full\r\n                focus:outline-none focus:border-red-500 transition duration-150\r\n                ease-in-out"}" id="${"user-menu"}" aria-label="${"User menu"}" aria-haspopup="${"true"}"><img class="${"h-8 w-8 rounded-full"}" src="${"img/avatars/p5.png"}" alt="${""}"></button></div>
+          <div class="${"ml-3 relative"}"><div><button class="${"flex text-sm border-2 border-black rounded-full\r\n                focus:outline-none focus:border-red-500 transition duration-150\r\n                ease-in-out"}" id="${"user-menu"}" aria-label="${"User menu"}" aria-haspopup="${"true"}"><img class="${"h-8 w-8 rounded-full"}" src="${"http://localhost/doc-view/public/img/avatars/p5.png"}" alt="${""}"></button></div>
             
             <div class="${"origin-top-right absolute right-0 mt-2 w-48 rounded-md\r\n              shadow-lg " + escape(toggleDisplay[isprofileDropdown])}"><div class="${"py-1 rounded-md bg-white shadow-xs"}" role="${"menu"}" aria-orientation="${"vertical"}" aria-labelledby="${"user-menu"}"><a href="${"#"}" class="${"block px-4 py-2 text-sm leading-5 text-gray-700\r\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\r\n                  transition duration-150 ease-in-out"}">Your Profile
                 </a>
@@ -4773,63 +4773,62 @@ const getData = postURL => {
 };
 
 var columns = [
-    // Array of objects
-    {
-        label: "clientid", // Column name
-        field: "clientid", // Field name from row
-        numeric: true, // Affects sorting
-        html: false // Escapes output if false.
+  // Array of objects
+  {
+    label: "clientid", // Column name
+    field: "clientid", // Field name from row
+    numeric: true, // Affects sorting
+    html: false, // Escapes output if false.
+  },
+  {
+    label: "Name", // Column name
+    field: "clientname", // Field name from row
+    numeric: false, // Affects sorting
+    html: false, // Escapes output if false.
+  },
+  {
+    label: "Phone", // Column name
+    field: "phone", // Field name from row
+    numeric: false, // Affects sorting
+    html: false, // Escapes output if false.
+  },
+  {
+    label: "Email", // Column name
+    field: "email", // Field name from row
+    numeric: false, // Affects sorting
+    html: false, // Escapes output if false.
+  },
+  {
+    label: "Employee",
+    field: "employeename",
+    numeric: false,
+    html: false,
+  },
+  {
+    label: "Action",
+    field: function (data) {
+      return (
+        '<div class="py-2">' +
+        '<Button name="editClientBtn" class="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded">Edit</Button>' +
+        '<Button name="deleteClientBtn" class="text-sm mr-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Delete</Button>' +
+        "</div>"
+      );
     },
-    {
-        label: "Name", // Column name
-        field: "name", // Field name from row
-        numeric: false, // Affects sorting
-        html: false // Escapes output if false.
+    numeric: false,
+    html: true,
+  },
+  {
+    label: "Invoice",
+    field: function (data) {
+      return (
+        '<div class="py-2">' +
+        '<Button name="invoiceClientBtn" class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Invoice</Button>' +
+        "</div>"
+      );
     },
-    {
-        label: "Phone", // Column name
-        field: "phone", // Field name from row
-        numeric: false, // Affects sorting
-        html: false // Escapes output if false.
-    },
-    {
-        label: "Email", // Column name
-        field: "email", // Field name from row
-        numeric: false, // Affects sorting
-        html: false // Escapes output if false.
-    },
-    {
-        label: "Employee",
-        field: "employeename",
-        numeric: false,
-        html: false
-    },
-    {
-        label: "Action",
-        field: function (data) {
-            return (
-                '<div class="py-2">' +
-                '<Button name="editClientBtn" class="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded">Edit</Button>'
-                +
-                '<Button name="deleteClientBtn" class="text-sm mr-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Delete</Button>'
-                + '</div>'
-            );
-        },
-        numeric: false,
-        html: true
-    },
-    {
-        label: "Invoice",
-        field: function (data) {
-            return (
-                '<div class="py-2">' +
-                '<Button name="invoiceClientBtn" class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Invoice</Button>'
-                + '</div>'
-            );
-        },
-        numeric: false,
-        html: true
-    }
+    numeric: false,
+    html: true,
+  },
 ];
 
 /* src\routes\Clients.svelte generated by Svelte v3.23.0 */
@@ -5032,16 +5031,16 @@ const Collections = create_ssr_component(($$result, $$props, $$bindings, $$slots
   ${validate_component(Link, "Link").$$render($$result, { to: "pending" }, {}, {})}
 
   ${validate_component(Route, "Route").$$render($$result, { path: "bww" }, {}, {
-			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+			default: () => `<p class="${"hidden"}">${escape(setcompany())} ${escape(fetchData())}</p>`
 		})}
   ${validate_component(Route, "Route").$$render($$result, { path: "itec" }, {}, {
-			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+			default: () => `<p class="${"hidden"}">${escape(setcompany())} ${escape(fetchData())}</p>`
 		})}
   ${validate_component(Route, "Route").$$render($$result, { path: "thread" }, {}, {
-			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+			default: () => `<p class="${"hidden"}">${escape(setcompany())} ${escape(fetchData())}</p>`
 		})}
   ${validate_component(Route, "Route").$$render($$result, { path: "pending" }, {}, {
-			default: () => `${escape(setcompany())} ${escape(fetchData())}`
+			default: () => `<p class="${"hidden"}">${escape(setcompany())} ${escape(fetchData())}</p>`
 		})}`
 	})}
 

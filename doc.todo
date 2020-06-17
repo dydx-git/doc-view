@@ -6,7 +6,7 @@
 ✔ Replace svelte-select with https://github.com/pstanoev/simple-svelte-autocomplete @done(20-06-17 00:10)
 ☐ Use clickOutside.js instead of component
 ✔ Replace empty price value with suggested price @done(20-06-17 22:25)
-☐ Fix payment method select
-☐ Investigate why assets break on collection pages
+✔ Fix payment method select @done(20-06-17 22:49)
+✔ Investigate why assets break on collection pages @done(20-06-17 23:18)
 ☐ Set up a default sort column option in Datatable
 ☐ Clean up the code

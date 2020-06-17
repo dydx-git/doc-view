@@ -19,7 +19,7 @@
   export let fuseLocation = 0;
   export let fuseDistance = 90; //90
   export let searchFields = [labelField];
-  export let height = "15rem";
+  export let height = "12rem";
   export let width = "100%";
   export let itemHeight = undefined;
 
@@ -220,7 +220,7 @@
 
     {#if listIsOpen}
       <ul
-        class="absolute text-gray-700 py-1 border border-black-900 rounded
+        class="absolute text-gray-700 py-1 w-1/2 border border-black-900 rounded
         search-list"
         bind:this="{ulElement}"
         style="height:{height}"
@@ -266,7 +266,7 @@
   }
   .search-list {
     z-index: 11;
-    min-width: 20em;
+    min-width: 12rem;
     /*	position: absolute;
 		left:0;
 		right:0;*/

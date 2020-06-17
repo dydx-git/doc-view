@@ -59,11 +59,11 @@
         <div class="flex-shrink-0">
           <img
             class="block lg:hidden h-12 w-auto"
-            src="img/doc-logo-light.png"
+            src="http://localhost/doc-view/public/img/doc-logo-light.png"
             alt="Workflow logo" />
           <img
             class="hidden lg:block h-12 w-auto"
-            src="img/doc-logo-light.png"
+            src="http://localhost/doc-view/pubic/img/doc-logo-light.png"
             alt="Workflow logo" />
         </div>
         <div class="hidden sm:block sm:ml-6">
@@ -124,7 +124,7 @@
                 on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
-                  src="img/avatars/p5.png"
+                  src="http://localhost/doc-view/public/img/avatars/p5.png"
                   alt="" />
               </button>
             </div>
