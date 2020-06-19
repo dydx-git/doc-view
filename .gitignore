@@ -1,8 +1,4 @@
 /node_modules/
 /public/build/
-/src/datatable/data/data.js
-/public/bundle.js.map
-/public/bundle.js
-/public/App.js
 
 .DS_Store

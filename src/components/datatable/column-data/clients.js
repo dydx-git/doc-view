@@ -35,7 +35,7 @@ export default [
     field: function (data) {
       return (
         '<div class="py-2">' +
-        '<Button name="editClientBtn" class="text-sm mr-2 shadow bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded">Edit</Button>' +
+        '<Button name="editClientBtn" class="text-sm mr-2 shadow bg-gray-300 border-none hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded">Edit</Button>' +
         '<Button name="deleteClientBtn" class="text-sm mr-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 shadow rounded">Delete</Button>' +
         "</div>"
       );

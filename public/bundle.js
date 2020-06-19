@@ -3177,7 +3177,7 @@
     	return block;
     }
 
-    // (75:12) <NavLink to="orders">
+    // (75:12) <NavLink to="leads">
     function create_default_slot_10(ctx) {
     	let t;
 
@@ -3200,7 +3200,7 @@
     		block,
     		id: create_default_slot_10.name,
     		type: "slot",
-    		source: "(75:12) <NavLink to=\\\"orders\\\">",
+    		source: "(75:12) <NavLink to=\\\"leads\\\">",
     		ctx
     	});
 
@@ -3450,31 +3450,31 @@
     			attr_dev(img, "class", "h-8 w-8 rounded-full");
     			if (img.src !== (img_src_value = "http://localhost/doc-view/public/img/avatars/p5.png")) attr_dev(img, "src", img_src_value);
     			attr_dev(img, "alt", "");
-    			add_location(img, file$2, 124, 16, 4701);
+    			add_location(img, file$2, 124, 16, 4700);
     			attr_dev(button, "class", "flex text-sm border-2 border-black rounded-full\r\n                focus:outline-none focus:border-red-500 transition duration-150\r\n                ease-in-out");
     			attr_dev(button, "id", "user-menu");
     			attr_dev(button, "aria-label", "User menu");
     			attr_dev(button, "aria-haspopup", "true");
-    			add_location(button, file$2, 116, 14, 4298);
-    			add_location(div0, file$2, 115, 12, 4277);
+    			add_location(button, file$2, 116, 14, 4297);
+    			add_location(div0, file$2, 115, 12, 4276);
     			attr_dev(a0, "href", "#");
     			attr_dev(a0, "class", "block px-4 py-2 text-sm leading-5 text-gray-700\r\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\r\n                  transition duration-150 ease-in-out");
-    			add_location(a0, file$2, 148, 16, 5709);
+    			add_location(a0, file$2, 148, 16, 5708);
     			attr_dev(a1, "href", "#");
     			attr_dev(a1, "class", "block px-4 py-2 text-sm leading-5 text-gray-700\r\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\r\n                  transition duration-150 ease-in-out");
-    			add_location(a1, file$2, 155, 16, 6016);
+    			add_location(a1, file$2, 155, 16, 6015);
     			attr_dev(a2, "href", "#");
     			attr_dev(a2, "class", "block px-4 py-2 text-sm leading-5 text-gray-700\r\n                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100\r\n                  transition duration-150 ease-in-out");
-    			add_location(a2, file$2, 162, 16, 6319);
+    			add_location(a2, file$2, 162, 16, 6318);
     			attr_dev(div1, "class", "py-1 rounded-md bg-white shadow-xs");
     			attr_dev(div1, "role", "menu");
     			attr_dev(div1, "aria-orientation", "vertical");
     			attr_dev(div1, "aria-labelledby", "user-menu");
-    			add_location(div1, file$2, 143, 14, 5507);
+    			add_location(div1, file$2, 143, 14, 5506);
     			attr_dev(div2, "class", div2_class_value = "origin-top-right absolute right-0 mt-2 w-48 rounded-md\r\n              shadow-lg " + /*toggleDisplay*/ ctx[2][/*isprofileDropdown*/ ctx[0]]);
-    			add_location(div2, file$2, 140, 12, 5348);
+    			add_location(div2, file$2, 140, 12, 5347);
     			attr_dev(div3, "class", "ml-3 relative");
-    			add_location(div3, file$2, 114, 10, 4236);
+    			add_location(div3, file$2, 114, 10, 4235);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div3, anchor);
@@ -3613,15 +3613,15 @@
     		},
     		h: function hydrate() {
     			attr_dev(p0, "class", "block px-3 py-2 rounded-md text-sm");
-    			add_location(p0, file$2, 182, 6, 6860);
+    			add_location(p0, file$2, 182, 6, 6859);
     			attr_dev(p1, "class", "mt-3 block px-3 py-2 rounded-md text-sm");
-    			add_location(p1, file$2, 185, 6, 6973);
+    			add_location(p1, file$2, 185, 6, 6972);
     			attr_dev(p2, "class", "mt-3 block px-3 py-2 rounded-md text-sm");
-    			add_location(p2, file$2, 188, 6, 7087);
+    			add_location(p2, file$2, 188, 6, 7086);
     			attr_dev(p3, "class", "mt-3 block px-3 py-2 rounded-md text-sm");
-    			add_location(p3, file$2, 191, 6, 7199);
+    			add_location(p3, file$2, 191, 6, 7198);
     			attr_dev(div, "class", "px-2 pt-2 pb-3 sm:hidden");
-    			add_location(div, file$2, 179, 4, 6761);
+    			add_location(div, file$2, 179, 4, 6760);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -3871,7 +3871,7 @@
 
     	const navlink2 = new NavLink({
     			props: {
-    				to: "orders",
+    				to: "leads",
     				$$slots: { default: [create_default_slot_10] },
     				$$scope: { ctx }
     			},
@@ -4178,20 +4178,20 @@
     			attr_dev(div1, "class", "flex-shrink-0");
     			add_location(div1, file$2, 58, 8, 2071);
     			attr_dev(span, "class", "ml-4 px-3 py-3 rounded-md text-base font-medium leading-5\r\n                text-gray-900 hover:bg-gray-200 focus:outline-none\r\n                focus:text-white focus:bg-gray-400 transition duration-150\r\n                ease-in-out");
-    			add_location(span, file$2, 81, 14, 2899);
+    			add_location(span, file$2, 81, 14, 2898);
     			attr_dev(li0, "class", "py-2 pr-3 bg-gray-100");
-    			add_location(li0, file$2, 91, 16, 3354);
+    			add_location(li0, file$2, 91, 16, 3353);
     			attr_dev(li1, "class", "py-2 bg-gray-100");
-    			add_location(li1, file$2, 94, 16, 3496);
+    			add_location(li1, file$2, 94, 16, 3495);
     			attr_dev(li2, "class", "py-2 bg-gray-100");
-    			add_location(li2, file$2, 97, 16, 3631);
+    			add_location(li2, file$2, 97, 16, 3630);
     			attr_dev(li3, "class", "py-2 bg-gray-100");
-    			add_location(li3, file$2, 100, 16, 3770);
+    			add_location(li3, file$2, 100, 16, 3769);
     			attr_dev(ul, "class", "dropdown-menu px-3 pt-4 absolute hidden text-gray-900\r\n                rounded svelte-1x0milc");
-    			add_location(ul, file$2, 88, 14, 3228);
+    			add_location(ul, file$2, 88, 14, 3227);
     			attr_dev(div2, "class", "dropdown inline-block relative py-3 svelte-1x0milc");
     			set_style(div2, "margin-top", "-2px");
-    			add_location(div2, file$2, 78, 12, 2779);
+    			add_location(div2, file$2, 78, 12, 2778);
     			attr_dev(div3, "class", "flex");
     			add_location(div3, file$2, 69, 10, 2524);
     			attr_dev(div4, "class", "hidden sm:block sm:ml-6");
@@ -4199,7 +4199,7 @@
     			attr_dev(div5, "class", "flex-1 flex items-center justify-center sm:items-stretch\r\n        sm:justify-start");
     			add_location(div5, file$2, 55, 6, 1956);
     			attr_dev(div6, "class", "absolute inset-y-0 right-0 flex items-center pr-2 sm:static\r\n        sm:inset-auto sm:ml-6 sm:pr-0");
-    			add_location(div6, file$2, 108, 6, 3990);
+    			add_location(div6, file$2, 108, 6, 3989);
     			attr_dev(div7, "class", "relative flex items-center justify-between h-16");
     			add_location(div7, file$2, 19, 4, 518);
     			attr_dev(div8, "class", "max-w-7xl mx-auto px-2 sm:px-6 lg:px-8");
@@ -6912,7 +6912,6 @@
      */
 
     var finishDraft = immer.finishDraft.bind(immer);
-    //# sourceMappingURL=immer.module.js.map
 
     function immerStore(value) {
     	const { set, update, subscribe } = writable(value);
@@ -20943,7 +20942,7 @@
     	return block;
     }
 
-    // (41:0) {:then}
+    // (1:0) <script>    import { onMount, onDestroy }
     function create_then_block$5(ctx) {
     	const block = {
     		c: noop,
@@ -20958,14 +20957,14 @@
     		block,
     		id: create_then_block$5.name,
     		type: "then",
-    		source: "(41:0) {:then}",
+    		source: "(1:0) <script>    import { onMount, onDestroy }",
     		ctx
     	});
 
     	return block;
     }
 
-    // (35:20)     <div class="flex flex-wrap absolute top-2 right-0">      <div class="px-4 py-10 m-2">        <Circle2 />      </div>    </div>  {:then}
+    // (35:20)     <div class="flex flex-wrap absolute top-2 right-0">      <div class="px-4 py-10 m-2">        <Circle2 />      </div>    </div>  {/await}
     function create_pending_block$5(ctx) {
     	let div1;
     	let div0;
@@ -20991,9 +20990,9 @@
     		},
     		h: function hydrate() {
     			attr_dev(div0, "class", "px-4 py-10 m-2");
-    			add_location(div0, file$j, 36, 4, 979);
+    			add_location(div0, file$j, 36, 4, 980);
     			attr_dev(div1, "class", "flex flex-wrap absolute top-2 right-0");
-    			add_location(div1, file$j, 35, 2, 922);
+    			add_location(div1, file$j, 35, 2, 923);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div1, anchor);
@@ -21020,7 +21019,7 @@
     		block,
     		id: create_pending_block$5.name,
     		type: "pending",
-    		source: "(35:20)     <div class=\\\"flex flex-wrap absolute top-2 right-0\\\">      <div class=\\\"px-4 py-10 m-2\\\">        <Circle2 />      </div>    </div>  {:then}",
+    		source: "(35:20)     <div class=\\\"flex flex-wrap absolute top-2 right-0\\\">      <div class=\\\"px-4 py-10 m-2\\\">        <Circle2 />      </div>    </div>  {/await}",
     		ctx
     	});
 
@@ -21074,7 +21073,7 @@
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$j, 43, 0, 1071);
+    			add_location(div, file$j, 41, 0, 1061);
     		},
     		m: function mount(target, anchor) {
     			info.block.m(target, info.anchor = anchor);
@@ -21206,10 +21205,60 @@
     	}
     }
 
+    /* src\routes\Leads.svelte generated by Svelte v3.23.0 */
+
+    function create_fragment$o(ctx) {
+    	const block = {
+    		c: noop,
+    		l: noop,
+    		m: noop,
+    		p: noop,
+    		i: noop,
+    		o: noop,
+    		d: noop
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_fragment$o.name,
+    		type: "component",
+    		source: "",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    function instance$o($$self, $$props) {
+    	const writable_props = [];
+
+    	Object.keys($$props).forEach(key => {
+    		if (!~writable_props.indexOf(key) && key.slice(0, 2) !== "$$") console.warn(`<Leads> was created with unknown prop '${key}'`);
+    	});
+
+    	let { $$slots = {}, $$scope } = $$props;
+    	validate_slots("Leads", $$slots, []);
+    	return [];
+    }
+
+    class Leads extends SvelteComponentDev {
+    	constructor(options) {
+    		super(options);
+    		init(this, options, instance$o, create_fragment$o, safe_not_equal, {});
+
+    		dispatch_dev("SvelteRegisterComponent", {
+    			component: this,
+    			tagName: "Leads",
+    			options,
+    			id: create_fragment$o.name
+    		});
+    	}
+    }
+
     /* src\App.svelte generated by Svelte v3.23.0 */
     const file$k = "src\\App.svelte";
 
-    // (15:0) <Router {url}>
+    // (16:0) <Router {url}>
     function create_default_slot$9(ctx) {
     	let t0;
     	let div;
@@ -21217,6 +21266,7 @@
     	let t2;
     	let t3;
     	let t4;
+    	let t5;
     	let current;
     	const navbar = new NavBar({ $$inline: true });
 
@@ -21251,6 +21301,11 @@
     			$$inline: true
     		});
 
+    	const route5 = new Route({
+    			props: { path: "leads", component: Leads },
+    			$$inline: true
+    		});
+
     	const block = {
     		c: function create() {
     			create_component(navbar.$$.fragment);
@@ -21265,6 +21320,8 @@
     			create_component(route3.$$.fragment);
     			t4 = space();
     			create_component(route4.$$.fragment);
+    			t5 = space();
+    			create_component(route5.$$.fragment);
     			this.h();
     		},
     		l: function claim(nodes) {
@@ -21281,11 +21338,13 @@
     			claim_component(route3.$$.fragment, div_nodes);
     			t4 = claim_space(div_nodes);
     			claim_component(route4.$$.fragment, div_nodes);
+    			t5 = claim_space(div_nodes);
+    			claim_component(route5.$$.fragment, div_nodes);
     			div_nodes.forEach(detach_dev);
     			this.h();
     		},
     		h: function hydrate() {
-    			add_location(div, file$k, 17, 2, 573);
+    			add_location(div, file$k, 18, 2, 619);
     		},
     		m: function mount(target, anchor) {
     			mount_component(navbar, target, anchor);
@@ -21300,6 +21359,8 @@
     			mount_component(route3, div, null);
     			append_dev(div, t4);
     			mount_component(route4, div, null);
+    			append_dev(div, t5);
+    			mount_component(route5, div, null);
     			current = true;
     		},
     		p: noop,
@@ -21311,6 +21372,7 @@
     			transition_in(route2.$$.fragment, local);
     			transition_in(route3.$$.fragment, local);
     			transition_in(route4.$$.fragment, local);
+    			transition_in(route5.$$.fragment, local);
     			current = true;
     		},
     		o: function outro(local) {
@@ -21320,6 +21382,7 @@
     			transition_out(route2.$$.fragment, local);
     			transition_out(route3.$$.fragment, local);
     			transition_out(route4.$$.fragment, local);
+    			transition_out(route5.$$.fragment, local);
     			current = false;
     		},
     		d: function destroy(detaching) {
@@ -21331,6 +21394,7 @@
     			destroy_component(route2);
     			destroy_component(route3);
     			destroy_component(route4);
+    			destroy_component(route5);
     		}
     	};
 
@@ -21338,14 +21402,14 @@
     		block,
     		id: create_default_slot$9.name,
     		type: "slot",
-    		source: "(15:0) <Router {url}>",
+    		source: "(16:0) <Router {url}>",
     		ctx
     	});
 
     	return block;
     }
 
-    function create_fragment$o(ctx) {
+    function create_fragment$p(ctx) {
     	let current;
 
     	const router = new Router({
@@ -21394,7 +21458,7 @@
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_fragment$o.name,
+    		id: create_fragment$p.name,
     		type: "component",
     		source: "",
     		ctx
@@ -21403,7 +21467,7 @@
     	return block;
     }
 
-    function instance$o($$self, $$props, $$invalidate) {
+    function instance$p($$self, $$props, $$invalidate) {
     	let { url = "" } = $$props;
     	const writable_props = ["url"];
 
@@ -21428,6 +21492,7 @@
     		Collections,
     		Orders,
     		AllOrders,
+    		Leads,
     		url
     	});
 
@@ -21445,13 +21510,13 @@
     class App extends SvelteComponentDev {
     	constructor(options) {
     		super(options);
-    		init(this, options, instance$o, create_fragment$o, safe_not_equal, { url: 0 });
+    		init(this, options, instance$p, create_fragment$p, safe_not_equal, { url: 0 });
 
     		dispatch_dev("SvelteRegisterComponent", {
     			component: this,
     			tagName: "App",
     			options,
-    			id: create_fragment$o.name
+    			id: create_fragment$p.name
     		});
     	}
 
