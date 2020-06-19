@@ -11,22 +11,18 @@
 
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
-
-  if (window !== undefined) {
-    console.log(document.currentScript);
-  }
 </script>
 
 <Router {url}>
   <NavBar />
 
   <div>
-    <Route path="clients" component={Clients} />
-    <Route path="collections/*" component={Collections} />
-    <Route path="orders" component={Orders} />
-    <Route path="/" component={Home} />
-    <Route path="/all-orders" component={AllOrders} />
-    <Route path="leads" component={Leads} />
+    <Route path="clients" component="{Clients}" />
+    <Route path="collections/*" component="{Collections}" />
+    <Route path="orders" component="{Orders}" />
+    <Route path="/" component="{Home}" />
+    <Route path="/all-orders" component="{AllOrders}" />
+    <Route path="leads" component="{Leads}" />
   </div>
 
 </Router>
