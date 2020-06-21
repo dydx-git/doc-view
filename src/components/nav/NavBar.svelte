@@ -10,18 +10,11 @@
   let toggleDisplay = { 0: "hidden", 1: "block" };
 </script>
 
-<style>
-  .dropdown:hover .dropdown-menu {
-    display: block;
-    z-index: 100;
-  }
-</style>
-
-<svelte:head>
+<!-- <svelte:head>
   <link
     href="https://fonts.googleapis.com/css?family=Gelasio"
     rel="stylesheet" />
-</svelte:head>
+</svelte:head> -->
 
 <nav class="bg-gray-100 shadow">
   <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
@@ -34,7 +27,7 @@
           focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out"
           aria-label="Main menu"
           aria-expanded="false"
-          on:click={() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}>
+          on:click="{() => (ismobileMenuOpen = ismobileMenuOpen ? 0 : 1)}">
           <!-- Icon when menu is closed. -->
           <svg
             class="{toggleDisplay[+!ismobileMenuOpen]} h-6 w-6"
@@ -45,7 +38,7 @@
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M4 6h16M4 12h16M4 18h16" />
+              d="M4 6h16M4 12h16M4 18h16"></path>
           </svg>
           <!-- Icon when menu is open. -->
           <svg
@@ -57,7 +50,7 @@
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M6 18L18 6M6 6l12 12" />
+              d="M6 18L18 6M6 6l12 12"></path>
           </svg>
         </button>
       </div>
@@ -118,7 +111,7 @@
         class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static
         sm:inset-auto sm:ml-6 sm:pr-0">
 
-        <ClickOutside on:clickoutside={() => (isprofileDropdown = 0)}>
+        <ClickOutside on:clickoutside="{() => (isprofileDropdown = 0)}">
           <!-- Profile dropdown -->
           <div class="ml-3 relative">
             <div>
@@ -129,7 +122,7 @@
                 id="user-menu"
                 aria-label="User menu"
                 aria-haspopup="true"
-                on:click={() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}>
+                on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
                   src="http://localhost/doc-view/public/img/avatars/p5.png"
@@ -185,7 +178,9 @@
   </div>
 
   {#if ismobileMenuOpen}
-    <div class="px-2 pt-2 pb-3 sm:hidden" transition:slide={{ duration: 100 }}>
+    <div
+      class="px-2 pt-2 pb-3 sm:hidden"
+      transition:slide="{{ duration: 100 }}">
       <p class="block px-3 py-2 rounded-md text-sm">
         <NavLink to="orders">Orders</NavLink>
       </p>
@@ -201,3 +196,10 @@
     </div>
   {/if}
 </nav>
+
+<style>
+  .dropdown:hover .dropdown-menu {
+    display: block;
+    z-index: 100;
+  }
+</style>
