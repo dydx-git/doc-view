@@ -1,39 +1,69 @@
 <script>
   import { onMount } from "svelte";
+  import { getData } from "../services/fetchData.js";
+  import { submitData } from "../services/postData.js";
   import Quill from "quill";
-  let quill = null;
 
   onMount(() => {
-    let container = document.getElementById("editor");
+    const Delta = Quill.import("delta");
 
     const toolbarOptions = [
-        ['bold', 'italic', 'underline', 'strike'],
+      ["save", "load"],
+      ["bold", "italic", "underline", "strike"],
 
-        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-        [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+      [{ list: "ordered" }, { list: "bullet" }],
+      [{ script: "sub" }, { script: "super" }], // superscript/subscript
 
-        [{ 'size': ['small', false, 'large', 'huge'] }],
+      [{ size: ["small", false, "large", "huge"] }],
 
-        [{ 'color': [] }, { 'background': [] }],
-        [{ 'align': [] }],
+      [{ color: [] }, { background: [] }],
+      [{ align: [] }],
 
-        ['clean']                                         // remove formatting button
+      ["clean"], // remove formatting button
     ];
 
-    quill = new Quill(container, {
+    const saveLeads = () => {
+      let contents = JSON.stringify(quill.getContents());
+      console.log("changes saved");
+    };
+
+    const loadLeads = () => {
+      let contents = JSON.stringify(quill.getContents());
+      console.log("loaded");
+    };
+
+    let quill = new Quill("#editor", {
       modules: {
-        toolbar: toolbarOptions
+        toolbar: {
+          container: toolbarOptions,
+          handlers: {
+            save: saveLeads,
+            load: loadLeads,
+          },
+        },
       },
       placeholder: "Type something...",
       theme: "snow", // or 'bubble'
     });
 
-    quill.keyboard.addBinding(
-        { key: 'S', ctrlKey: true, 
-        handler: function (range, context) {
-            let contents = JSON.stringify(quill.getContents());
-        }
+    let change = new Delta();
+    quill.on("text-change", function (delta) {
+      change = change.compose(delta);
     });
+
+    quill.keyboard.addBinding({
+      key: "S",
+      ctrlKey: true,
+      handler: saveLeads,
+    });
+
+    // Save periodically
+    setInterval(function () {
+      if (change.length() > 0) {
+        saveLeads();
+        change = new Delta();
+      }
+    }, 5 * 1000);
   });
 </script>
 
@@ -42,11 +72,11 @@
 </svelte:head>
 
 <div class="container mx-auto px-8 py-8">
-    <div id="editor" class="editor"></div>
+  <div id="editor" class="editor"></div>
 </div>
 
 <style>
-    .editor {
-        @apply h-screen
-    }    
+  .editor {
+    @apply h-screen;
+  }
 </style>
