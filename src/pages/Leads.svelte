@@ -24,11 +24,12 @@
 
     const saveLeads = () => {
       let contents = JSON.stringify(quill.getContents());
+      submitData("http://localhost/doc-api/leads/write", contents);
       console.log("changes saved");
     };
 
     const loadLeads = () => {
-      let contents = JSON.stringify(quill.getContents());
+      let contents = getData("http://localhost/doc-api/leads/read");
       console.log("loaded");
     };
 
