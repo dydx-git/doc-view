@@ -236,21 +236,6 @@
   });
 </script>
 
-<style>
-  .icon {
-    color: black;
-    width: 16px;
-    height: 16px;
-  }
-
-  .truncate {
-    max-width: 200px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-</style>
-
 <!-- component starts here -->
 <div class="container mx-auto px-4 sm:px-8">
   <div class="py-8">
@@ -264,9 +249,9 @@
             class="h-10 rounded-l border block w-full bg-white border-gray-400
             border-dotted text-gray-700 py-2 px-2 leading-tight
             focus:outline-none focus:bg-white focus:border-gray-500"
-            bind:value={currentPerPage}>
+            bind:value="{currentPerPage}">
             {#each perPageOptions as option, x}
-              <option value={option}>{option === -1 ? 'All' : option}</option>
+              <option value="{option}">{option === -1 ? 'All' : option}</option>
             {/each}
           </select>
         </div>
@@ -276,15 +261,15 @@
           <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current text-gray-500">
             <path
               d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387
-              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z" />
+              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"></path>
           </svg>
         </span>
         <input
           placeholder="Search"
           type="search"
           id="search-input"
-          bind:this={searchInputRef}
-          bind:value={searchInput}
+          bind:this="{searchInputRef}"
+          bind:value="{searchInput}"
           class="appearance-none rounded-r rounded-l sm:rounded-l-none border
           border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full
           bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white
@@ -292,7 +277,7 @@
       </div>
       {#if printable}
         <div class="mx-2 h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded">
-          <a href="#!" on:click={() => print(columns, rows)}>
+          <a href="#!" on:click="{() => print(columns, rows)}">
             <div class="h-6 w-6 mx-auto my-2 text-gray-800">
               <FaPrint />
             </div>
@@ -301,7 +286,7 @@
       {/if}
       {#if exportable}
         <div class="h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded">
-          <a href="#!" on:click={() => exportExcel(columns, rows, title)}>
+          <a href="#!" on:click="{() => exportExcel(columns, rows, title)}">
             <div class="h-6 w-6 mx-auto my-2 text-gray-800">
               <FaRegFileExcel />
             </div>
@@ -321,7 +306,7 @@
             <tr>
               {#each columns as column, x}
                 <th
-                  on:click={() => sort(x)}
+                  on:click="{() => sort(x)}"
                   class="{sortable ? 'sorting ' : ''}
                   {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
                   {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
@@ -336,8 +321,8 @@
           <tbody>
             {#each $paginated.paginatedRows as row, y}
               <tr
-                class={clickable ? 'clickable' : ''}
-                on:click={(e) => click({ target: e.target, row })}>
+                class="{clickable ? 'clickable' : ''}"
+                on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
@@ -351,7 +336,7 @@
                           <span
                             aria-hidden
                             class="absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200
-                            opacity-50 rounded-full" />
+                            opacity-50 rounded-full"></span>
                           <p class=" truncate relative">
                             {#if column.html}
                               {@html collect(row, column.field)}
@@ -402,4 +387,19 @@
 </div>
 <!-- component ends here -->
 
-<svelte:window on:keydown={handleKeydown} />
+<svelte:window on:keydown="{handleKeydown}" />
+
+<style>
+  .icon {
+    color: black;
+    width: 16px;
+    height: 16px;
+  }
+
+  .truncate {
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

@@ -44,7 +44,7 @@ function processRows(rows, searchText, paginated) {
   }
 
   if (sortable !== false && sortColumn > -1 && columns) {
-    computedRows = computedRows.sort((x, y) => {
+    computedRows = computedRows.slice().sort((x, y) => {
       if (!columns[sortColumn]) return 0;
 
       const cook = (x) => {
