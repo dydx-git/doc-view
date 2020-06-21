@@ -2,6 +2,7 @@
   import { Router, Route } from "svelte-routing";
   import Tailwindcss from "./components/Tailwindcss.svelte";
   import NavBar from "./components/nav/NavBar.svelte";
+  import Page from "./Page.svelte";
   import Home from "./pages/Home.svelte";
   import Clients from "./pages/Clients.svelte";
   import Collections from "./pages/Collections.svelte";
@@ -17,12 +18,36 @@
   <NavBar />
 
   <div>
-    <Route path="clients" component="{Clients}" />
-    <Route path="collections/*" component="{Collections}" />
-    <Route path="orders" component="{Orders}" />
-    <Route path="/" component="{Home}" />
-    <Route path="/all-orders" component="{AllOrders}" />
-    <Route path="leads" component="{Leads}" />
+    <Route path="clients">
+      <Page>
+        <Clients />
+      </Page>
+    </Route>
+    <Route path="collections/*">
+      <Page>
+        <Collections />
+      </Page>
+    </Route>
+    <Route path="/">
+      <Page>
+        <Home />
+      </Page>
+    </Route>
+    <Route path="orders">
+      <Page>
+        <Orders />
+      </Page>
+    </Route>
+    <Route path="all-orders">
+      <Page>
+        <AllOrders />
+      </Page>
+    </Route>
+    <Route path="leads">
+      <Page>
+        <Leads />
+      </Page>
+    </Route>
   </div>
 
 </Router>
