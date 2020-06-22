@@ -63,6 +63,9 @@
       handler: saveLeads,
     });
 
+    //load leads when page loads
+    loadLeads();
+
     // Save periodically
     setInterval(function () {
       if (change.length() > 0) {
@@ -82,7 +85,7 @@
 {/await}
 
 <div class="container mx-auto px-8 py-8">
-  <div id="editor" class="editor"></div>
+  <div id="editor" class="editor" on:copy="{(e) => e.preventDefault}"></div>
 </div>
 
 <style>
