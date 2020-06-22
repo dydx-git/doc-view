@@ -4,8 +4,17 @@ body {
 
 .ql-save:after {
 	content: "💾";
-  }
+}
 
-  .ql-load:after {
-	content: "🔃";
-  }
+.ql-load:after {
+  content: "🔃";
+}
+
+.ql-toolbar.ql-snow {
+  border-radius: 5px; 
+  border-color: #edf2f7;
+}
+
+.ql-container.ql-snow {
+  border: none
+}

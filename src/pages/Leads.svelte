@@ -90,6 +90,6 @@
 
 <style>
   .editor {
-    @apply h-screen;
+    @apply h-screen shadow border-none rounded;
   }
 </style>
