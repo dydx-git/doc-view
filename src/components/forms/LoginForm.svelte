@@ -1,19 +1,23 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import Spinner from "../Spinner.svelte";
-  import { submitData } from "../../services/postData.js";
 
   export let login;
-  export let cancel;
+  export let forgotPassword;
 
-  let username = "";
-  let password = "";
+  export let username = "";
+  export let password = "";
+
+  export let isUsernameEmpty;
+  export let isFormInvalid;
 
   let isUsernameDirty,
     isPasswordDirty = false;
 
   $: isUsernameEmpty = username.length < 1 ? true : false;
   $: isPasswordEmpty = password.length < 1 ? true : false;
+
+  $: isFormInvalid = isUsernameEmpty || isPasswordEmpty;
 
   const title = "Login";
 </script>
@@ -64,9 +68,9 @@
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
         py-2 px-4 rounded-r shadow"
-        on:click="{cancel}"
+        on:click="{forgotPassword}"
         type="button">
-        Cancel
+        Forgot Password
       </button>
     </div>
   </div>

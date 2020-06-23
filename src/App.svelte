@@ -10,14 +10,28 @@
   import AllOrders from "./pages/AllOrders.svelte";
   import Leads from "./pages/Leads.svelte";
   import Form from "./components/forms/LoginForm.svelte";
+  import ResetForm from "./components/forms/ResetPasswordForm.svelte";
   import { getData } from "./services/fetchData";
+  import { submitData } from "./services/postData";
+  import { usernameStore } from "./components/forms/stores/index";
 
   let isLoggedIn = true;
+
+  let username = $usernameStore,
+    password = "";
+
+  let isUsernameEmpty;
+  let isFormInvalid;
+
+  let currentURL = new URL(window.location.href);
+  let showResetForm = currentURL.pathname === "/resetPassword";
 
   let loginStatus = async () =>
     (isLoggedIn = await getData("http://localhost/doc-api/user/status"));
 
-  let login = () => {
+  const login = () => {
+    if (isFormInvalid) return;
+    usernameStore.set(username);
     submitData("http://localhost/doc-api/user/login", {
       username: username,
       password: password,
@@ -25,7 +39,16 @@
     loginStatus();
   };
 
-  loginStatus();
+  const forgotPassword = () => {
+    if (isUsernameEmpty) return;
+    usernameStore.set(username);
+    submitData("http://localhost/doc-api/user/forgotPassword", {
+      username: username,
+      password: password,
+    });
+  };
+
+  // loginStatus();
 
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
@@ -71,6 +94,14 @@
     </div>
 
   </Router>
+{:else if showResetForm}
+  <ResetForm {username} cancel="{() => (showResetForm = false)}" />
 {:else}
-  <Form {login} />
+  <Form
+    {login}
+    {forgotPassword}
+    bind:username
+    bind:password
+    {isFormInvalid}
+    {isUsernameEmpty} />
 {/if}
