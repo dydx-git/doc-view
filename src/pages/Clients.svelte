@@ -1,6 +1,5 @@
 <script>
   import { onMount, onDestroy } from "svelte";
-  import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
@@ -122,27 +121,25 @@
   });
 </script>
 
-<Tailwindcss />
-
 <div>
   {#await fetchClients}
     <Spinner />
   {/await}
 
   {#if !showForm}
-    <div transition:slide={{ duration: 100 }}>
+    <div transition:slide="{{ duration: 100 }}">
       <Datatable
-        rows={clientsData}
+        rows="{clientsData}"
         title="Clients"
         {columns}
         process="local"
         {printable}
         {exportable}
-        on:row-click={handleRowClick}>
+        on:row-click="{handleRowClick}">
         <button
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
           font-semibold shadow py-2 px-4 rounded"
-          on:click={handleNewClient}>
+          on:click="{handleNewClient}">
           Add new client
         </button>
       </Datatable>
@@ -160,9 +157,9 @@
         bind:isFormInvalid
         {submit}
         bind:showForm
-        title={formTitle} />
+        title="{formTitle}" />
     </div>
   {/if}
 </div>
 
-<svelte:window on:keydown={handleKeydown} />
+<svelte:window on:keydown="{handleKeydown}" />

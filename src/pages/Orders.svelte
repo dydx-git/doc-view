@@ -1,6 +1,5 @@
 <script>
   import { onMount, onDestroy } from "svelte";
-  import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/OrderForm.svelte";
@@ -109,27 +108,25 @@
   });
 </script>
 
-<Tailwindcss />
-
 <div>
   {#await fetchOrders}
     <Spinner />
   {/await}
 
   {#if !showForm}
-    <div transition:slide={{ duration: 100 }}>
+    <div transition:slide="{{ duration: 100 }}">
       <Datatable
         title="Orders"
-        rows={ordersData}
+        rows="{ordersData}"
         {columns}
         process="local"
-        on:row-click={handleRowClick}
+        on:row-click="{handleRowClick}"
         columnToCustomize="status"
-        customizedTargetColor={{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}>
+        customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
         <button
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
           font-semibold shadow py-2 px-4 rounded"
-          on:click={handleNewOrder}>
+          on:click="{handleNewOrder}">
           Add new design
         </button>
       </Datatable>
@@ -138,15 +135,15 @@
     <div>
       <Form
         bind:orderName
-        bind:suggestedPrice={price}
+        bind:suggestedPrice="{price}"
         bind:selectedClient
         bind:selectedVendor
         bind:rush
         bind:isFormInvalid
         {submit}
         bind:showForm
-        title={formTitle} />
+        title="{formTitle}" />
     </div>
   {/if}
 </div>
-<svelte:window on:keydown={handleKeydown} />
+<svelte:window on:keydown="{handleKeydown}" />

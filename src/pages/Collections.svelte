@@ -4,7 +4,6 @@
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/invoice.js";
-  import Tailwindcss from "../components/Tailwindcss.svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
 

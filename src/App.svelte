@@ -14,6 +14,7 @@
   export let url = "";
 </script>
 
+<Tailwindcss />
 <Router {url}>
   <NavBar />
 
