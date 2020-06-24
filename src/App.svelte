@@ -12,7 +12,7 @@
   import Form from "./components/forms/LoginForm.svelte";
   import { getData } from "./services/fetchData";
 
-  let isLoggedIn = false;
+  let isLoggedIn = true;
 
   (async () => {
     isLoggedIn = await getData("http://localhost/doc-api/user/status");

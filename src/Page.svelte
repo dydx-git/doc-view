@@ -1,7 +1,8 @@
 <script>
+  import { linear } from "svelte/easing";
   import { fly } from "svelte/transition";
 </script>
 
-<div transition:fly>
+<div transition:fly="{{ opacity: 1, easing: linear }}">
   <slot />
 </div>
