@@ -14,9 +14,18 @@
 
   let isLoggedIn = true;
 
-  (async () => {
-    isLoggedIn = await getData("http://localhost/doc-api/user/status");
-  })();
+  let loginStatus = async () =>
+    (isLoggedIn = await getData("http://localhost/doc-api/user/status"));
+
+  let login = () => {
+    submitData("http://localhost/doc-api/user/login", {
+      username: username,
+      password: password,
+    });
+    loginStatus();
+  };
+
+  loginStatus();
 
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
@@ -63,5 +72,5 @@
 
   </Router>
 {:else}
-  <Form />
+  <Form {login} />
 {/if}

@@ -3,13 +3,8 @@
   import Spinner from "../Spinner.svelte";
   import { submitData } from "../../services/postData.js";
 
-  let login = () =>
-    submitData("http://localhost/doc-api/user/login", {
-      username: username,
-      password: password,
-    });
-
-  let cancel;
+  export let login;
+  export let cancel;
 
   let username = "";
   let password = "";
