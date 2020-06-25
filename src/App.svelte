@@ -9,6 +9,7 @@
   import Orders from "./pages/Orders.svelte";
   import AllOrders from "./pages/AllOrders.svelte";
   import Leads from "./pages/Leads.svelte";
+  import Stats from "./pages/Stats.svelte";
   import Form from "./components/forms/LoginForm.svelte";
   import ResetForm from "./components/forms/ResetPasswordForm.svelte";
   import { getData } from "./services/fetchData";
@@ -89,6 +90,11 @@
       <Route path="leads">
         <Page>
           <Leads />
+        </Page>
+      </Route>
+      <Route path="stats">
+        <Page>
+          <Stats />
         </Page>
       </Route>
     </div>

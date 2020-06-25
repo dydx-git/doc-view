@@ -6,10 +6,12 @@
   import { get } from "svelte/store";
 
   let reset = () => {
+    if (password1 !== password2) return;
     submitData("http://localhost/doc-api/user/resetPassword", {
       selector: selector,
       token: token,
       username: get(usernameStore),
+      password: password1,
     });
   };
   export let cancel;
