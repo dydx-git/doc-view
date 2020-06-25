@@ -61,11 +61,11 @@
           <img
             class="block lg:hidden h-12 w-auto"
             src="http://localhost/doc-view/public/img/doc-logo-light.png"
-            alt="Workflow logo" />
+            alt="DOC logo" />
           <img
             class="hidden lg:block h-12 w-auto"
             src="http://localhost/doc-view/public/img/doc-logo-light.png"
-            alt="Workflow logo" />
+            alt="DOC logo" />
         </div>
         <div class="hidden sm:block sm:ml-6">
           <div class="flex">

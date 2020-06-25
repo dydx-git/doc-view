@@ -3,31 +3,30 @@
 </script>
 
 <!--Container-->
-<div class="container w-full mx-auto pt-20">
+<div class="container w-full mx-auto pt-10">
 
-  <div class="w-full px-4 md:px-0 md:mt-8 mb-16 text-gray-800 leading-normal">
-
-    <!--Console Content-->
-
+  <div class="w-full px-4 md:px-0 mb-16 text-gray-800 leading-normal">
+    <p class="text-center mb-10">
+      The current week is being recorded. Check back on Mondays and Fridays
+    </p>
     <div class="flex flex-wrap">
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
         <div class="bg-white border rounded shadow p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
-              <div class="rounded p-3 bg-green-600">
-                <i class="fa fa-wallet fa-2x fa-fw fa-inverse"></i>
-              </div>
+              <img
+                class="block h-16 w-16"
+                src="http://localhost/doc-view/public/img/icons/job.svg"
+                alt="Job logo" />
             </div>
-            <div class="flex-1 text-right md:text-center">
-              <h5 class="text-xl font-semibold leading-tight text-gray-500">
-                Total Revenue
+            <div class="flex-1 text-center md:text-center">
+              <h5 class="font-medium leading-tight text-gray-500 uppercase">
+                Avg. jobs in a week
               </h5>
-              <h3 class="font-bold text-3xl">
-                $3249
-                <span class="text-green-500">
-                  <i class="fas fa-caret-up"></i>
-                </span>
+              <h3 class="font-semibold text-2xl">
+                121
+                <span class="text-green-500">▲</span>
               </h3>
             </div>
           </div>
@@ -39,17 +38,18 @@
         <div class="bg-white border rounded shadow p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
-              <div class="rounded p-3 bg-orange-600">
-                <i class="fas fa-users fa-2x fa-fw fa-inverse"></i>
-              </div>
+              <img
+                class="block h-16 w-16"
+                src="http://localhost/doc-view/public/img/icons/money-flow.svg"
+                alt="Avg price of a job" />
             </div>
-            <div class="flex-1 text-right md:text-center">
-              <h5 class="font-bold uppercase text-gray-500">Total Users</h5>
-              <h3 class="font-bold text-3xl">
-                249
-                <span class="text-orange-500">
-                  <i class="fas fa-exchange-alt"></i>
-                </span>
+            <div class="flex-1 text-center md:text-center">
+              <h5 class="font-medium leading-tight text-gray-500 uppercase">
+                Avg. price of a job
+              </h5>
+              <h3 class="font-semibold text-2xl">
+                $9.25
+                <span class="text-green-500">▲</span>
               </h3>
             </div>
           </div>
@@ -61,73 +61,18 @@
         <div class="bg-white border rounded shadow p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
-              <div class="rounded p-3 bg-yellow-600">
-                <i class="fas fa-user-plus fa-2x fa-fw fa-inverse"></i>
-              </div>
+              <img
+                class="block h-16 w-16"
+                src="http://localhost/doc-view/public/img/icons/winner.svg"
+                alt="Jobs weekly" />
             </div>
-            <div class="flex-1 text-right md:text-center">
-              <h5 class="font-bold uppercase text-gray-500">New Users</h5>
-              <h3 class="font-bold text-3xl">
-                2
-                <span class="text-yellow-600">
-                  <i class="fas fa-caret-up"></i>
-                </span>
-              </h3>
-            </div>
-          </div>
-        </div>
-        <!--/Metric Card-->
-      </div>
-      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
-        <!--Metric Card-->
-        <div class="bg-white border rounded shadow p-2">
-          <div class="flex flex-row items-center">
-            <div class="flex-shrink pr-4">
-              <div class="rounded p-3 bg-blue-600">
-                <i class="fas fa-server fa-2x fa-fw fa-inverse"></i>
-              </div>
-            </div>
-            <div class="flex-1 text-right md:text-center">
-              <h5 class="font-bold uppercase text-gray-500">Server Uptime</h5>
-              <h3 class="font-bold text-3xl">152 days</h3>
-            </div>
-          </div>
-        </div>
-        <!--/Metric Card-->
-      </div>
-      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
-        <!--Metric Card-->
-        <div class="bg-white border rounded shadow p-2">
-          <div class="flex flex-row items-center">
-            <div class="flex-shrink pr-4">
-              <div class="rounded p-3 bg-indigo-600">
-                <i class="fas fa-tasks fa-2x fa-fw fa-inverse"></i>
-              </div>
-            </div>
-            <div class="flex-1 text-right md:text-center">
-              <h5 class="font-bold uppercase text-gray-500">To Do List</h5>
-              <h3 class="font-bold text-3xl">7 tasks</h3>
-            </div>
-          </div>
-        </div>
-        <!--/Metric Card-->
-      </div>
-      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
-        <!--Metric Card-->
-        <div class="bg-white border rounded shadow p-2">
-          <div class="flex flex-row items-center">
-            <div class="flex-shrink pr-4">
-              <div class="rounded p-3 bg-red-600">
-                <i class="fas fa-inbox fa-2x fa-fw fa-inverse"></i>
-              </div>
-            </div>
-            <div class="flex-1 text-right md:text-center">
-              <h5 class="font-bold uppercase text-gray-500">Issues</h5>
-              <h3 class="font-bold text-3xl">
-                3
-                <span class="text-red-500">
-                  <i class="fas fa-caret-up"></i>
-                </span>
+            <div class="flex-1 text-center md:text-center">
+              <h5 class="font-medium leading-tight text-gray-500 uppercase">
+                Rep with most new clients
+              </h5>
+              <h3 class="font-semibold text-2xl">
+                Jeff Terrance
+                <span class="text-green-500">+500</span>
               </h3>
             </div>
           </div>
