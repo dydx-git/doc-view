@@ -3,6 +3,7 @@
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import Spinner from "../components/Spinner.svelte";
+  import { avgWeeklyJobsStore, avgJobPriceStore } from "./stores/index";
 
   let isMounted = false;
 
@@ -12,6 +13,11 @@
   let avgWeeklyJobs;
   let avgJobPrice;
   let repWithMostNewClients;
+
+  let olderAvgWeeklyJobs = $avgWeeklyJobsStore;
+  let olderAvgJobPrice = $avgJobPriceStore;
+
+  let currentDate = new Date();
 
   const fetchData = () => {
     let fetchLastWeekCompare = getData(
@@ -38,6 +44,12 @@
       avgWeeklyJobs = await fetchAvgWeeklyJobs;
       avgJobPrice = await fetchAvgJobPrice;
       repWithMostNewClients = await fetchRepWithMostNewClients;
+
+      if (olderAvgWeeklyJobs == 0 || currentDate.getDay() == 1)
+        avgWeeklyJobsStore.set(await avgWeeklyJobs);
+
+      if (olderAvgJobPrice == 0 || currentDate.getDay() == 1)
+        avgJobPriceStore.set(await avgJobPrice);
     })();
   };
 
@@ -91,7 +103,11 @@
               </h5>
               <h3 class="font-semibold text-2xl">
                 {avgWeeklyJobs}
-                <span class="text-green-500">▲</span>
+                <span
+                  class:text-green-500="{avgWeeklyJobs - olderAvgWeeklyJobs >= 0}"
+                  class:text-red-500="{avgWeeklyJobs - olderAvgWeeklyJobs < 0}">
+                  {avgWeeklyJobs - olderAvgWeeklyJobs >= 0 ? '▲' : '▼'}
+                </span>
               </h3>
             </div>
           </div>
@@ -114,7 +130,11 @@
               </h5>
               <h3 class="font-semibold text-2xl">
                 ${avgJobPrice}
-                <span class="text-green-500">▲</span>
+                <span
+                  class:text-green-500="{avgJobPrice - olderAvgJobPrice >= 0}"
+                  class:text-red-500="{avgJobPrice - olderAvgJobPrice < 0}">
+                  {avgJobPrice - olderAvgJobPrice >= 0 ? '▲' : '▼'}
+                </span>
               </h3>
             </div>
           </div>
