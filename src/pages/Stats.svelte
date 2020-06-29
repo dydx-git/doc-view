@@ -1,14 +1,79 @@
 <script>
+  import { onMount, onDestroy } from "svelte";
+  import { getData } from "../services/fetchData.js";
+  import { submitData } from "../services/postData.js";
+  import Spinner from "../components/Spinner.svelte";
 
+  let isMounted = false;
+
+  let allPromises;
+
+  let lastWeekCompare;
+  let avgWeeklyJobs;
+  let avgJobPrice;
+  let repWithMostNewClients;
+
+  const fetchData = () => {
+    let fetchLastWeekCompare = getData(
+      "http://localhost/doc-api/statistics/compareLastWeekJobs"
+    );
+    let fetchAvgWeeklyJobs = getData(
+      "http://localhost/doc-api/statistics/avgWeeklyJobs"
+    );
+    let fetchAvgJobPrice = getData(
+      "http://localhost/doc-api/statistics/avgJobPrice"
+    );
+    let fetchRepWithMostNewClients = getData(
+      "http://localhost/doc-api/statistics/mostNewClients"
+    );
+
+    allPromises = Promise.all([
+      fetchLastWeekCompare,
+      fetchAvgWeeklyJobs,
+      fetchAvgJobPrice,
+      fetchRepWithMostNewClients,
+    ]);
+    (async function () {
+      lastWeekCompare = await fetchLastWeekCompare;
+      avgWeeklyJobs = await fetchAvgWeeklyJobs;
+      avgJobPrice = await fetchAvgJobPrice;
+      repWithMostNewClients = await fetchRepWithMostNewClients;
+    })();
+  };
+
+  onMount(() => {
+    isMounted = true;
+    fetchData();
+  });
+
+  onDestroy(() => {
+    isMounted = false;
+  });
 </script>
+
+{#await allPromises}
+  <Spinner />
+{/await}
 
 <!--Container-->
 <div class="container w-full mx-auto pt-10">
 
   <div class="w-full px-4 md:px-0 mb-16 text-gray-800 leading-normal">
-    <p class="text-center mb-10">
-      The current week is being recorded. Check back on Mondays and Fridays
-    </p>
+    {#if !isNaN(lastWeekCompare)}
+      <p class="text-center mb-10">
+        We received
+        <span
+          class:text-green-500="{lastWeekCompare >= 0}"
+          class:text-red-500="{lastWeekCompare < 0}">
+          {Math.abs(lastWeekCompare)} {lastWeekCompare >= 0 ? 'more' : 'less'}
+        </span>
+        designs than the previous week.
+      </p>
+    {:else}
+      <p class="text-center mb-10">
+        The current week is being recorded. Check back on Mondays and Fridays.
+      </p>
+    {/if}
     <div class="flex flex-wrap">
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
@@ -25,7 +90,7 @@
                 Avg. jobs in a week
               </h5>
               <h3 class="font-semibold text-2xl">
-                121
+                {avgWeeklyJobs}
                 <span class="text-green-500">▲</span>
               </h3>
             </div>
@@ -48,7 +113,7 @@
                 Avg. price of a job
               </h5>
               <h3 class="font-semibold text-2xl">
-                $9.25
+                ${avgJobPrice}
                 <span class="text-green-500">▲</span>
               </h3>
             </div>
@@ -71,7 +136,7 @@
                 Rep with most new clients
               </h5>
               <h3 class="font-semibold text-2xl">
-                Jeff Terrance
+                {repWithMostNewClients}
                 <span class="text-green-500">+500</span>
               </h3>
             </div>

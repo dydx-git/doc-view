@@ -4,7 +4,7 @@
 </script>
 
 <div
-  in:fly="{{ y: 300, easing: linear, duration: 200 }}"
-  out:fly="{{ y: -1000 }}">
+  in:fly="{{ x: -300, easing: linear, delay: 100, duration: 300 }}"
+  out:fly="{{ x: 1000, duration: 500 }}">
   <slot />
 </div>
