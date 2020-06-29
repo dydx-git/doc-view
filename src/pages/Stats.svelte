@@ -174,8 +174,10 @@
       <div class="w-full md:w-1/2 p-3">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
-          <div class="border-b p-3">
-            <h5 class="font-bold uppercase text-gray-600">Graph</h5>
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Graph</h5>
           </div>
           <div class="p-5">
             <canvas
