@@ -74,6 +74,21 @@
       }
     }, 5 * 1000);
   });
+
+  const truncateText = (event) => {
+    event.preventDefault();
+
+    let selectedText = window.getSelection().toString();
+
+    let clipboardData =
+      event.clipboardData ||
+      window.clipboardData ||
+      event.originalEvent.clipboardData;
+
+    clipboardData.setData("Text", selectedText.slice(0, 50));
+
+    console.log(selectedText.slice(0, 50));
+  };
 </script>
 
 <svelte:head>
@@ -85,7 +100,7 @@
 {/await}
 
 <div class="container mx-auto px-8 py-8">
-  <div id="editor" class="editor" on:copy="{(e) => e.preventDefault}"></div>
+  <div id="editor" class="editor" on:copy="{(e) => truncateText(e)}"></div>
 </div>
 
 <style>
