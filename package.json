@@ -23,7 +23,6 @@
     "svelte": "^3.0.0",
     "svelte-checkbox": "^1.0.0-beta.9",
     "svelte-click-outside": "^1.0.0",
-    "svelte-icons": "^2.1.0",
     "svelte-loading-spinners": "0.0.19",
     "svelte-preprocess": "^3.7.4",
     "svelte-routing": "^1.4.2",
@@ -36,6 +35,7 @@
     "fuse.js": "^3.4.4",
     "immer": "^3.1.1",
     "quill": "^1.3.7",
-    "sirv-cli": "^1.0.1"
+    "sirv-cli": "^1.0.1",
+    "svelte-chartjs": "^1.0.5"
   }
 }

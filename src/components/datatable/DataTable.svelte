@@ -1,8 +1,6 @@
 <script>
   import { beforeUpdate, createEventDispatcher, onMount } from "svelte";
   import Fuse from "fuse.js";
-  import FaPrint from "svelte-icons/fa/FaPrint.svelte";
-  import FaRegFileExcel from "svelte-icons/fa/FaRegFileExcel.svelte";
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
@@ -276,19 +274,26 @@
           focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none" />
       </div>
       {#if printable}
-        <div class="mx-2 h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded">
+        <div class="mx-2 h-10 w-10">
           <a href="#!" on:click="{() => print(columns, rows)}">
-            <div class="h-6 w-6 mx-auto my-2 text-gray-800">
-              <FaPrint />
+            <div class="mx-auto">
+              <img
+                class="h-10 w-10"
+                src="http://localhost/doc-view/public/img/icons/pdf.svg"
+                alt="" />
             </div>
           </a>
         </div>
       {/if}
       {#if exportable}
-        <div class="h-10 w-10 bg-gray-300 hover:bg-gray-400 rounded">
+        <div class="h-10 w-10">
           <a href="#!" on:click="{() => exportExcel(columns, rows, title)}">
-            <div class="h-6 w-6 mx-auto my-2 text-gray-800">
-              <FaRegFileExcel />
+            <div class="mx-auto">
+              <img
+                class="h-10 w-10"
+                src="http://localhost/doc-view/public/img/icons/excel.svg"
+                alt="" />
+
             </div>
           </a>
         </div>
