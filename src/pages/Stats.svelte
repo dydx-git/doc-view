@@ -3,8 +3,13 @@
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import Spinner from "../components/Spinner.svelte";
+  import Chart from "chart.js";
   import { avgWeeklyJobsStore, avgJobPriceStore } from "./stores/index";
-  import { groupBy } from "../helpers/functions";
+  import {
+    groupBy,
+    formatSalesContributionLineChartData,
+    formatSalesContributionBarChartData,
+  } from "../helpers/functions";
 
   let isMounted = false;
 
@@ -18,6 +23,8 @@
   let departedClients;
   let slowerClients;
   let topClients;
+  let employeesJobsContribution;
+  let employeesJobsContributionThisMonth;
 
   let departedClientsEmployees;
   let newClientsEmployees;
@@ -44,6 +51,9 @@
     let fetchClientsStatusInfo = getData(
       "http://localhost/doc-api/statistics/read"
     );
+    let fetchEmployeesJobContribution = getData(
+      "http://localhost/doc-api/statistics/salesContributionByEmployee"
+    );
 
     allPromises = Promise.all([
       fetchLastWeekCompare,
@@ -51,38 +61,108 @@
       fetchAvgJobPrice,
       fetchRepWithMostNewClients,
       fetchClientsStatusInfo,
+      fetchEmployeesJobContribution,
     ]);
+
     (async function () {
       lastWeekCompare = await fetchLastWeekCompare;
       avgWeeklyJobs = await fetchAvgWeeklyJobs;
       avgJobPrice = await fetchAvgJobPrice;
       repWithMostNewClients = await fetchRepWithMostNewClients;
+      employeesJobsContribution = await fetchEmployeesJobContribution;
+
       let clientsInfo = await fetchClientsStatusInfo;
-
       topClients = clientsInfo.top;
-
       departedClients = groupBy(clientsInfo.departing, "salesrep");
       newClients = groupBy(clientsInfo.new, "salesrep");
       slowerClients = groupBy(clientsInfo.slow, "salesrep");
-
-      console.log(departedClients);
-
-      if (olderAvgWeeklyJobs == 0 || currentDate.getDay() == 1)
-        avgWeeklyJobsStore.set(await avgWeeklyJobs);
-
-      if (olderAvgJobPrice == 0 || currentDate.getDay() == 1)
-        avgJobPriceStore.set(await avgJobPrice);
     })();
+  };
+
+  const storeNumericalStats = async () => {
+    // this function may not need to be async. TODO
+    if (olderAvgWeeklyJobs == 0 || currentDate.getDay() == 1)
+      avgWeeklyJobsStore.set(await avgWeeklyJobs);
+
+    if (olderAvgJobPrice == 0 || currentDate.getDay() == 1)
+      avgJobPriceStore.set(await avgJobPrice);
   };
 
   onMount(() => {
     isMounted = true;
     fetchData();
+    storeNumericalStats();
   });
 
   onDestroy(() => {
     isMounted = false;
   });
+
+  $: employeesJobsContributionThisMonth = formatSalesContributionBarChartData(
+    employeesJobsContribution
+  );
+
+  $: employeesJobsContributionData = formatSalesContributionLineChartData(
+    employeesJobsContribution
+  );
+
+  // chart rendering starts below
+
+  $: if (isMounted && employeesJobsContributionThisMonth) {
+    new Chart(document.getElementById("employeeContributionThisMonthChart"), {
+      type: "horizontalBar",
+      data: {
+        labels: employeesJobsContributionThisMonth.label,
+        datasets: [
+          {
+            label: "Design Count",
+            data: employeesJobsContributionThisMonth.data,
+            backgroundColor: [
+              "rgba(247, 92, 82, 0.5)",
+              "rgba(26, 181, 24, 0.5)",
+              "rgba(255, 105, 180, 0.5)",
+              "rgba(65, 105, 225, 0.5)",
+              "rgba(62, 202, 232, 0.5)",
+              "rgba(255, 159, 64, 0.5)",
+            ],
+            borderColor: [
+              "red",
+              "green",
+              "hotpink",
+              "royalblue",
+              "azure",
+              "rgba(255, 159, 64, 1)",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {},
+    });
+  }
+
+  $: if (isMounted && employeesJobsContributionData) {
+    let datasets = [];
+
+    for (const key in employeesJobsContributionData.data) {
+      const element = employeesJobsContributionData.data[key];
+      let dataObject = {
+        label: key,
+        data: element,
+      };
+      datasets.push(dataObject);
+    }
+    console.log();
+
+    new Chart(document.getElementById("employeeContributionChart"), {
+      type: "line",
+      data: {
+        labels: employeesJobsContributionData.label[0],
+        datasets: datasets,
+      },
+      options: {},
+    });
+  }
 </script>
 
 {#await allPromises}
@@ -209,11 +289,11 @@
                       {#each newClients[employee] as client}
                         <li
                           class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-2/3">
+                          <p class="text-left w-3/4">
                             <span class="text-xs text-green-500">⬤</span>
                             {client.name}
                           </p>
-                          <p class="text-right w-1/3">{client.value}</p>
+                          <p class="text-right w-1/4">{client.value}</p>
                         </li>
                       {/each}
                     </ul>
@@ -243,11 +323,11 @@
                       {#each departedClients[employee] as client}
                         <li
                           class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-2/3">
+                          <p class="text-left w-3/4">
                             <span class="text-xs text-red-500">⬤</span>
                             {client.name}
                           </p>
-                          <p class="text-right w-1/3">{client.value}</p>
+                          <p class="text-right w-1/4">{client.value}</p>
                         </li>
                       {/each}
                     </ul>
@@ -277,11 +357,11 @@
                       {#each slowerClients[employee] as client}
                         <li
                           class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-2/3">
+                          <p class="text-left w-3/4">
                             <span class="text-xs text-orange-500">⬤</span>
                             {client.name}
                           </p>
-                          <p class="text-right w-1/3">{client.value}</p>
+                          <p class="text-right w-1/4">{client.value}</p>
                         </li>
                       {/each}
                     </ul>
@@ -298,60 +378,28 @@
 
     <div class="flex flex-row flex-wrap flex-grow mt-2">
 
-      <div class="w-full md:w-1/2 p-3">
+      <div class="w-full md:w-1/3 p-2">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
             leading-tight text-gray-500 uppercase">
-            <h5 class="uppercase text-gray-600">Graph</h5>
+            <h5 class="uppercase text-gray-600">
+              Current Month Sales Performance
+            </h5>
           </div>
-          <div class="p-5">
+          <div class="p-1">
             <canvas
-              id="chartjs-7"
+              id="employeeContributionThisMonthChart"
               class="chartjs"
               width="undefined"
               height="undefined"></canvas>
-            <script>
-              new Chart(document.getElementById("chartjs-7"), {
-                type: "bar",
-                data: {
-                  labels: ["January", "February", "March", "April"],
-                  datasets: [
-                    {
-                      label: "Page Impressions",
-                      data: [10, 20, 30, 40],
-                      borderColor: "rgb(255, 99, 132)",
-                      backgroundColor: "rgba(255, 99, 132, 0.2)",
-                    },
-                    {
-                      label: "Adsense Clicks",
-                      data: [5, 15, 10, 30],
-                      type: "line",
-                      fill: false,
-                      borderColor: "rgb(54, 162, 235)",
-                    },
-                  ],
-                },
-                options: {
-                  scales: {
-                    yAxes: [
-                      {
-                        ticks: {
-                          beginAtZero: true,
-                        },
-                      },
-                    ],
-                  },
-                },
-              });
-            </script>
           </div>
         </div>
         <!--/Graph Card-->
       </div>
 
-      <div class="w-full md:w-1/2 p-3">
+      <div class="w-full md:w-2/3 p-2">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
           <div class="border-b p-3">
@@ -359,7 +407,7 @@
           </div>
           <div class="p-5">
             <canvas
-              id="chartjs-0"
+              id="employeeContributionChart"
               class="chartjs"
               width="undefined"
               height="undefined"></canvas>
