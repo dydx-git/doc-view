@@ -144,15 +144,41 @@
   $: if (isMounted && employeesJobsContributionData) {
     let datasets = [];
 
+    let backgroundColor = [
+        "rgba(247, 92, 82, 0.5)",
+        "rgba(169, 169, 169, 0.5)",
+        "rgba(255, 105, 180, 0.5)",
+        "rgba(65, 105, 225, 0.5)",
+        "rgba(26, 181, 24, 0.5)",
+        "rgba(62, 202, 232, 0.5)",
+        "rgba(169, 169, 169, 0.5)",
+        "rgba(255, 159, 64, 0.5)",
+      ],
+      borderColor = [
+        "red",
+        "rgba(128, 128, 128, 0.5)",
+        "hotpink",
+        "royalblue",
+        "green",
+        "azure",
+        "rgba(128, 128, 128, 0.5)",
+        "rgba(255, 159, 64, 1)",
+      ];
+
+    let i = 0;
+
     for (const key in employeesJobsContributionData.data) {
       const element = employeesJobsContributionData.data[key];
       let dataObject = {
         label: key,
         data: element,
+        backgroundColor: backgroundColor[i],
+        borderColor: borderColor[i],
+        fill: false,
       };
       datasets.push(dataObject);
+      i++;
     }
-    console.log();
 
     new Chart(document.getElementById("employeeContributionChart"), {
       type: "line",

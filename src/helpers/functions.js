@@ -41,7 +41,7 @@ export function formatSalesContributionLineChartData(rawData) {
     }
 
     for (const key in result.data) {
-        result.data[key].pop();
+        result.data[key].pop(); // remove the last month because it's already being used in bar chart
     }
 
     return result;
