@@ -106,8 +106,6 @@
     employeesJobsContribution
   );
 
-  $: console.log(employeesJobsContributionThisMonth);
-
   $: employeesJobsContributionData = formatSalesContributionLineChartData(
     employeesJobsContribution
   );
@@ -175,6 +173,7 @@
 
     for (const key in employeesJobsContributionData.data) {
       const element = employeesJobsContributionData.data[key];
+
       let dataObject = {
         label: key,
         data: element,
@@ -189,7 +188,7 @@
     new Chart(document.getElementById("employeeContributionChart"), {
       type: "line",
       data: {
-        labels: employeesJobsContributionData.label[0],
+        labels: employeesJobsContributionData.label,
         datasets: datasets,
       },
       options: {},

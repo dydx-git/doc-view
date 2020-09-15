@@ -21,28 +21,8 @@ export function formatSalesContributionLineChartData(rawData) {
 
     const result = { label: [], data: {} };
 
-    const months = Object.keys(rawData);
-    months.pop(); // remove the current month
-    delete rawData[months[0]];
-    months.shift() // remove the month at the zeroth place
-    result['label'].push(months);
-
-    for (const key1 in rawData) {
-        const innerObject = rawData[key1];
-        for (const key2 in innerObject) {
-            const element = innerObject[key2];
-            if (result.data.hasOwnProperty(element.name)) {
-                result.data[element.name].push(element.count);
-            } else {
-                result.data[element.name] = [];
-                result.data[element.name].push(element.count);
-            }
-        }
-    }
-
-    for (const key in result.data) {
-        result.data[key].pop(); // remove the last month because it's already being used in bar chart
-    }
+    result.label = rawData.label;
+    result.data = rawData.data;
 
     return result;
 }
@@ -64,7 +44,6 @@ export function formatSalesContributionBarChartData(rawData) {
         }
     }
 
-    console.log(result);
     return result;
     // let currentDate = new Date();
     // this formats the current date as YYYY-MM
