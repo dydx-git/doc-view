@@ -81,11 +81,15 @@
 
   const storeNumericalStats = async () => {
     // this function may not need to be async. TODO
-    if (olderAvgWeeklyJobs == 0 || currentDate.getDay() == 1)
-      avgWeeklyJobsStore.set(await avgWeeklyJobs);
+    if (avgWeeklyJobs) {
+      if (olderAvgWeeklyJobs == 0 || currentDate.getDay() == 1)
+        avgWeeklyJobsStore.set(await avgWeeklyJobs);
+    }
 
-    if (olderAvgJobPrice == 0 || currentDate.getDay() == 1)
-      avgJobPriceStore.set(await avgJobPrice);
+    if (avgJobPrice) {
+      if (olderAvgJobPrice == 0 || currentDate.getDay() == 1)
+        avgJobPriceStore.set(await avgJobPrice); 
+    }
   };
 
   onMount(() => {
@@ -101,6 +105,8 @@
   $: employeesJobsContributionThisMonth = formatSalesContributionBarChartData(
     employeesJobsContribution
   );
+
+  $: console.log(employeesJobsContributionThisMonth);
 
   $: employeesJobsContributionData = formatSalesContributionLineChartData(
     employeesJobsContribution

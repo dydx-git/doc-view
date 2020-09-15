@@ -12,5 +12,10 @@
 }
 
 .ql-container.ql-snow {
-  border: none
+  border: none;
+  height: auto;
+}
+.ql-editor {
+  height: 150px;
+  overflow-y: scroll;
 }
