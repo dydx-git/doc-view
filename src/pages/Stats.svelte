@@ -26,9 +26,9 @@
   let employeesJobsContribution;
   let employeesJobsContributionThisMonth;
 
-  let departedClientsEmployees;
-  let newClientsEmployees;
-  let slowerClientsEmployees;
+  let revenueByCompany;
+
+  let monthlyRevenueDetails;
 
   let olderAvgWeeklyJobs = $avgWeeklyJobsStore;
   let olderAvgJobPrice = $avgJobPriceStore;
@@ -54,6 +54,12 @@
     let fetchEmployeesJobContribution = getData(
       "http://localhost/doc-api/statistics/salesContributionByEmployee"
     );
+    let fetchRevenueByCompany = getData(
+      "http://localhost/doc-api/statistics/revenueByCompany"
+    );
+    let fetchMonthlyRevenueDetails = getData(
+      "http://localhost/doc-api/statistics/monthlyRevenueDetails"
+    );
 
     allPromises = Promise.all([
       fetchLastWeekCompare,
@@ -62,6 +68,8 @@
       fetchRepWithMostNewClients,
       fetchClientsStatusInfo,
       fetchEmployeesJobContribution,
+      fetchRevenueByCompany,
+      fetchMonthlyRevenueDetails,
     ]);
 
     (async function () {
@@ -70,6 +78,8 @@
       avgJobPrice = await fetchAvgJobPrice;
       repWithMostNewClients = await fetchRepWithMostNewClients;
       employeesJobsContribution = await fetchEmployeesJobContribution;
+      revenueByCompany = await fetchRevenueByCompany;
+      monthlyRevenueDetails = await fetchMonthlyRevenueDetails;
 
       let clientsInfo = await fetchClientsStatusInfo;
       topClients = clientsInfo.top;
@@ -88,7 +98,7 @@
 
     if (avgJobPrice) {
       if (olderAvgJobPrice == 0 || currentDate.getDay() == 1)
-        avgJobPriceStore.set(await avgJobPrice); 
+        avgJobPriceStore.set(await avgJobPrice);
     }
   };
 
@@ -111,6 +121,99 @@
   );
 
   // chart rendering starts below
+
+  $: if (isMounted && revenueByCompany) {
+    const data = [];
+    for (const companyName in revenueByCompany) {
+      data.push(Object.values(revenueByCompany[companyName]));
+    }
+    new Chart(document.getElementById("revenueByCompanyChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(revenueByCompany),
+        datasets: [
+          {
+            label: "Issues",
+            data: data,
+            backgroundColor: ["#0361a7", "#270044", "#fd6001"],
+          },
+        ],
+      },
+      options: {
+        legend: {
+          display: false,
+        },
+      },
+    });
+  }
+
+  $: if (isMounted && monthlyRevenueDetails) {
+    new Chart(document.getElementById("monthlyRevenueChart"), {
+      type: "line",
+      data: {
+        labels: monthlyRevenueDetails.label,
+        datasets: [
+          {
+            label: "Revenue Posted",
+            data: monthlyRevenueDetails.data.revenue,
+            borderColor: "#039be6",
+            backgroundColor: "rgba(20, 174, 250, 0.2)",
+          },
+          {
+            label: "Actual Collection",
+            data: monthlyRevenueDetails.data.pending,
+            borderColor: "#f05e23",
+            backgroundColor: "rgba(247, 90, 64, 0.4)",
+          },
+        ],
+      },
+      options: {},
+    });
+  }
+
+  $: if (isMounted && topClients) {
+    const getFirstName = (str) => str.split(" ").shift();
+
+    new Chart(document.getElementById("topClientsChart"), {
+      type: "bar",
+      data: {
+        labels: topClients.label.map(getFirstName),
+        datasets: [
+          {
+            label: "Design Count",
+            data: topClients.data,
+            backgroundColor: [
+              "rgba(139, 0, 255, 0.6)",
+              "rgba(254, 20, 146, 0.6)",
+              "rgba(153, 244, 161, 0.6)",
+              "rgba(255, 246, 212, 0.6)",
+              "rgba(255, 208, 199, 0.6)",
+            ],
+            borderColor: [
+              "purple",
+              "hotpink",
+              "green",
+              "yellow",
+              "red",
+              "black",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                beginAtZero: true,
+              },
+            },
+          ],
+        },
+      },
+    });
+  }
 
   $: if (isMounted && employeesJobsContributionThisMonth) {
     new Chart(document.getElementById("employeeContributionThisMonthChart"), {
@@ -202,17 +305,15 @@
 
 <!--Container-->
 <div class="container w-full mx-auto pt-10">
-
   <div class="w-full px-4 md:px-0 mb-16 text-gray-800 leading-normal">
     {#if !isNaN(lastWeekCompare)}
       <p class="text-center mb-10">
-        We received
-        <span
+        We received <span
           class:text-green-500="{lastWeekCompare >= 0}"
           class:text-red-500="{lastWeekCompare < 0}">
-          {Math.abs(lastWeekCompare)} {lastWeekCompare >= 0 ? 'more' : 'less'}
-        </span>
-        designs than the previous week.
+          {Math.abs(lastWeekCompare)}
+          {lastWeekCompare >= 0 ? 'more' : 'less'}
+        </span> designs than the previous week.
       </p>
     {:else}
       <p class="text-center mb-10">
@@ -308,7 +409,7 @@
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
-              fixed-size-card">
+                fixed-size-card">
               <h5 class="font-medium leading-tight text-gray-500 uppercase">
                 New/Returning Clients 🎉
               </h5>
@@ -342,7 +443,7 @@
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
-              fixed-size-card">
+                fixed-size-card">
               <h5 class="font-medium leading-tight text-gray-500 uppercase">
                 Clients Taking Off ❌
               </h5>
@@ -376,7 +477,7 @@
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
-              fixed-size-card">
+                fixed-size-card">
               <h5 class="font-medium leading-tight text-gray-500 uppercase">
                 Clients w/ slower business ⚠
               </h5>
@@ -408,13 +509,12 @@
     </div>
 
     <div class="flex flex-row flex-wrap flex-grow mt-2">
-
       <div class="w-full md:w-1/3 p-2">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
-            leading-tight text-gray-500 uppercase">
+              leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">
               Current Month Sales Performance
             </h5>
@@ -428,13 +528,33 @@
           </div>
         </div>
         <!--/Graph Card-->
+
+        <!--Graph Card-->
+        <div class="bg-white border rounded shadow mt-5">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Revenue By Company</h5>
+          </div>
+          <div class="p-1">
+            <canvas
+              id="revenueByCompanyChart"
+              class="chartjs"
+              width="undefined"
+              height="116px"></canvas>
+          </div>
+        </div>
       </div>
 
       <div class="w-full md:w-2/3 p-2">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
-          <div class="border-b p-3">
-            <h5 class="font-bold uppercase text-gray-600">Graph</h5>
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">
+              Sales Contribution throughout the year
+            </h5>
           </div>
           <div class="p-5">
             <canvas
@@ -442,102 +562,27 @@
               class="chartjs"
               width="undefined"
               height="undefined"></canvas>
-            <script>
-              new Chart(document.getElementById("chartjs-0"), {
-                type: "line",
-                data: {
-                  labels: [
-                    "January",
-                    "February",
-                    "March",
-                    "April",
-                    "May",
-                    "June",
-                    "July",
-                  ],
-                  datasets: [
-                    {
-                      label: "Views",
-                      data: [65, 59, 80, 81, 56, 55, 40],
-                      fill: false,
-                      borderColor: "rgb(75, 192, 192)",
-                      lineTension: 0.1,
-                    },
-                  ],
-                },
-                options: {},
-              });
-            </script>
           </div>
         </div>
         <!--/Graph Card-->
       </div>
 
-      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
+      <div class="w-full p-2">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
-          <div class="border-b p-3">
-            <h5 class="font-bold uppercase text-gray-600">Graph</h5>
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">
+              Monthly Revenue/Pending Chart
+            </h5>
           </div>
           <div class="p-5">
             <canvas
-              id="chartjs-1"
+              id="monthlyRevenueChart"
               class="chartjs"
               width="undefined"
               height="undefined"></canvas>
-            <script>
-              new Chart(document.getElementById("chartjs-1"), {
-                type: "bar",
-                data: {
-                  labels: [
-                    "January",
-                    "February",
-                    "March",
-                    "April",
-                    "May",
-                    "June",
-                    "July",
-                  ],
-                  datasets: [
-                    {
-                      label: "Likes",
-                      data: [65, 59, 80, 81, 56, 55, 40],
-                      fill: false,
-                      backgroundColor: [
-                        "rgba(255, 99, 132, 0.2)",
-                        "rgba(255, 159, 64, 0.2)",
-                        "rgba(255, 205, 86, 0.2)",
-                        "rgba(75, 192, 192, 0.2)",
-                        "rgba(54, 162, 235, 0.2)",
-                        "rgba(153, 102, 255, 0.2)",
-                        "rgba(201, 203, 207, 0.2)",
-                      ],
-                      borderColor: [
-                        "rgb(255, 99, 132)",
-                        "rgb(255, 159, 64)",
-                        "rgb(255, 205, 86)",
-                        "rgb(75, 192, 192)",
-                        "rgb(54, 162, 235)",
-                        "rgb(153, 102, 255)",
-                        "rgb(201, 203, 207)",
-                      ],
-                      borderWidth: 1,
-                    },
-                  ],
-                },
-                options: {
-                  scales: {
-                    yAxes: [
-                      {
-                        ticks: {
-                          beginAtZero: true,
-                        },
-                      },
-                    ],
-                  },
-                },
-              });
-            </script>
           </div>
         </div>
         <!--/Graph Card-->
@@ -546,8 +591,29 @@
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
-          <div class="border-b p-3">
-            <h5 class="font-bold uppercase text-gray-600">Graph</h5>
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Top Clients This Month</h5>
+          </div>
+          <div class="p-1">
+            <canvas
+              id="topClientsChart"
+              class="chartjs"
+              width="undefined"
+              height="undefined"></canvas>
+          </div>
+        </div>
+        <!--/Graph Card-->
+      </div>
+
+      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
+        <!--Graph Card-->
+        <div class="bg-white border rounded shadow">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Graph</h5>
           </div>
           <div class="p-5">
             <canvas
@@ -582,8 +648,10 @@
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Template Card-->
         <div class="bg-white border rounded shadow">
-          <div class="border-b p-3">
-            <h5 class="font-bold uppercase text-gray-600">Template</h5>
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Template</h5>
           </div>
           <div class="p-5"></div>
         </div>
@@ -593,8 +661,10 @@
       <div class="w-full p-3">
         <!--Table Card-->
         <div class="bg-white border rounded shadow">
-          <div class="border-b p-3">
-            <h5 class="font-bold uppercase text-gray-600">Table</h5>
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Table</h5>
           </div>
           <div class="p-5">
             <table class="w-full p-5 text-gray-700">
@@ -625,21 +695,15 @@
               </tbody>
             </table>
 
-            <p class="py-2">
-              <a href="#">See More issues...</a>
-            </p>
-
+            <p class="py-2"><a href="#">See More issues...</a></p>
           </div>
         </div>
         <!--/table Card-->
       </div>
-
     </div>
 
     <!--/ Console Content-->
-
   </div>
-
 </div>
 <!--/container-->
 
