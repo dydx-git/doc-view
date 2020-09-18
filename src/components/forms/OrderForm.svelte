@@ -32,8 +32,6 @@
     suggestedPrice = " Price";
   }
 
-  $: console.log("Price is now: " + suggestedPrice);
-
   // form validation
   export let isFormInvalid;
 
@@ -105,8 +103,8 @@
       <input
         bind:value="{orderName}"
         class="appearance-none block w-full text-gray-900 border
-        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
-        focus:bg-white focus:border-blue-600"
+          border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
+          focus:bg-white focus:border-blue-600"
         type="text"
         placeholder="Order Name"
         on:focus="{() => (isOrderNameDirty = true)}" />
@@ -130,8 +128,8 @@
       <input
         bind:value="{price}"
         class="appearance-none block w-32 text-gray-900 border border-black-900
-        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
-        focus:border-gray-500"
+          rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
+          focus:border-gray-500"
         type="number"
         placeholder="${suggestedPrice}"
         on:focus="{() => (isPriceDirty = true)}" />
@@ -156,31 +154,28 @@
         <div class="w-1/12> my-1">
           <Checkbox size="2rem" bind:checked="{rush}" />
         </div>
-        <div class="w-1/12 my-1 mx-2 text-xl">
-          <label>Rush?</label>
-        </div>
+        <div class="w-1/12 my-1 mx-2 text-xl"><label>Rush?</label></div>
       </div>
     </div>
   </div>
   <div
     class="px-5 py-5 bg-white border-t flex flex-col xs:flex-row items-center
-    xs:justify-between ">
+      xs:justify-between">
     <div class="mt-2 px-2 xs:mt-0 items-center">
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
-        py-2 px-4 rounded-l shadow"
+          py-2 px-4 rounded-l shadow"
         on:click="{submit}"
         type="button">
         Add
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
-        py-2 px-4 rounded-r shadow"
+          py-2 px-4 rounded-r shadow"
         on:click="{cancel}"
         type="button">
         Cancel
       </button>
     </div>
   </div>
-
 </form>

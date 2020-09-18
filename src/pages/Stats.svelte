@@ -3,7 +3,9 @@
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import Spinner from "../components/Spinner.svelte";
+  import Select from "../components/select/Select.svelte";
   import Chart from "chart.js";
+  import "chartjs-plugin-trendline";
   import { avgWeeklyJobsStore, avgJobPriceStore } from "./stores/index";
   import {
     groupBy,
@@ -18,11 +20,13 @@
   let lastWeekCompare;
   let avgWeeklyJobs;
   let avgJobPrice;
-  let repWithMostNewClients;
+
   let newClients;
   let departedClients;
   let slowerClients;
   let topClients;
+
+  let repWithMostNewClients;
   let employeesJobsContribution;
   let employeesJobsContributionThisMonth;
 
@@ -30,10 +34,25 @@
 
   let monthlyRevenueDetails;
 
+  let vendorAverage;
+
+  let vendorsData;
+  let vendorIdForSummary = 5;
+  let monthAgoForSummary = 1;
+  let vendorSummary;
+
   let olderAvgWeeklyJobs = $avgWeeklyJobsStore;
   let olderAvgJobPrice = $avgJobPriceStore;
 
   let currentDate = new Date();
+
+  const monthsData = [
+    { value: 1, label: "Last Month" },
+    { value: 2, label: "2 months ago" },
+    { value: 3, label: "3 months ago" },
+    { value: 4, label: "4 months ago" },
+    { value: 5, label: "5 months ago" },
+  ];
 
   const fetchData = () => {
     let fetchLastWeekCompare = getData(
@@ -60,6 +79,10 @@
     let fetchMonthlyRevenueDetails = getData(
       "http://localhost/doc-api/statistics/monthlyRevenueDetails"
     );
+    let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
+    let fetchVendorAverage = getData(
+      "http://localhost/doc-api/statistics/vendorAverage"
+    );
 
     allPromises = Promise.all([
       fetchLastWeekCompare,
@@ -70,22 +93,39 @@
       fetchEmployeesJobContribution,
       fetchRevenueByCompany,
       fetchMonthlyRevenueDetails,
+      fetchVendors,
+      fetchVendorAverage,
     ]);
 
     (async function () {
       lastWeekCompare = await fetchLastWeekCompare;
       avgWeeklyJobs = await fetchAvgWeeklyJobs;
       avgJobPrice = await fetchAvgJobPrice;
+
       repWithMostNewClients = await fetchRepWithMostNewClients;
       employeesJobsContribution = await fetchEmployeesJobContribution;
+
       revenueByCompany = await fetchRevenueByCompany;
       monthlyRevenueDetails = await fetchMonthlyRevenueDetails;
+
+      vendorAverage = await fetchVendorAverage;
+      vendorsData = await fetchVendors;
 
       let clientsInfo = await fetchClientsStatusInfo;
       topClients = clientsInfo.top;
       departedClients = groupBy(clientsInfo.departing, "salesrep");
       newClients = groupBy(clientsInfo.new, "salesrep");
       slowerClients = groupBy(clientsInfo.slow, "salesrep");
+    })();
+  };
+
+  const fetchVendorSummary = () => {
+    const fetchSummary = getData(
+      `http://localhost/doc-api/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
+    );
+
+    (async function () {
+      vendorSummary = await fetchSummary;
     })();
   };
 
@@ -105,12 +145,17 @@
   onMount(() => {
     isMounted = true;
     fetchData();
+    fetchVendorSummary();
     storeNumericalStats();
   });
 
   onDestroy(() => {
     isMounted = false;
   });
+
+  $: if (vendorIdForSummary || monthAgoForSummary) {
+    fetchVendorSummary();
+  }
 
   $: employeesJobsContributionThisMonth = formatSalesContributionBarChartData(
     employeesJobsContribution
@@ -182,6 +227,50 @@
           {
             label: "Design Count",
             data: topClients.data,
+            backgroundColor: [
+              "rgba(139, 0, 255, 0.6)",
+              "rgba(254, 20, 146, 0.6)",
+              "rgba(153, 244, 161, 0.6)",
+              "rgba(255, 246, 212, 0.6)",
+              "rgba(255, 208, 199, 0.6)",
+            ],
+            borderColor: [
+              "purple",
+              "hotpink",
+              "green",
+              "yellow",
+              "red",
+              "black",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                beginAtZero: true,
+              },
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  $: if (isMounted && vendorAverage) {
+    const getFirstName = (str) => str.split(" ").shift();
+
+    new Chart(document.getElementById("vendorAverageChart"), {
+      type: "bar",
+      data: {
+        labels: vendorAverage.label.map(getFirstName),
+        datasets: [
+          {
+            label: "Design Count",
+            data: vendorAverage.data,
             backgroundColor: [
               "rgba(139, 0, 255, 0.6)",
               "rgba(254, 20, 146, 0.6)",
@@ -297,6 +386,8 @@
       options: {},
     });
   }
+
+  $: console.log(vendorsData);
 </script>
 
 {#await allPromises}
@@ -582,13 +673,13 @@
               id="monthlyRevenueChart"
               class="chartjs"
               width="undefined"
-              height="undefined"></canvas>
+              height="100px"></canvas>
           </div>
         </div>
         <!--/Graph Card-->
       </div>
 
-      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
+      <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
           <div
@@ -607,98 +698,65 @@
         <!--/Graph Card-->
       </div>
 
-      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
+      <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
         <div class="bg-white border rounded shadow">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
               leading-tight text-gray-500 uppercase">
-            <h5 class="uppercase text-gray-600">Graph</h5>
+            <h5 class="uppercase text-gray-600">Vendors Averages</h5>
           </div>
-          <div class="p-5">
+          <div class="p-1">
             <canvas
-              id="chartjs-4"
+              id="vendorAverageChart"
               class="chartjs"
               width="undefined"
               height="undefined"></canvas>
-            <script>
-              new Chart(document.getElementById("chartjs-4"), {
-                type: "doughnut",
-                data: {
-                  labels: ["P1", "P2", "P3"],
-                  datasets: [
-                    {
-                      label: "Issues",
-                      data: [300, 50, 100],
-                      backgroundColor: [
-                        "rgb(255, 99, 132)",
-                        "rgb(54, 162, 235)",
-                        "rgb(255, 205, 86)",
-                      ],
-                    },
-                  ],
-                },
-              });
-            </script>
           </div>
         </div>
         <!--/Graph Card-->
       </div>
 
-      <div class="w-full md:w-1/2 xl:w-1/3 p-3">
+      <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Template Card-->
         <div class="bg-white border rounded shadow">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
               leading-tight text-gray-500 uppercase">
-            <h5 class="uppercase text-gray-600">Template</h5>
+            <h5 class="uppercase text-gray-600">Design Count Summary</h5>
           </div>
-          <div class="p-5"></div>
+          <div class="p-1">
+            {#if vendorsData}
+              <div class="w-full md:w-3/4 p-2 mb-6 md:mb-0">
+                <Select
+                  items="{vendorsData}"
+                  bind:selectedItemId="{vendorIdForSummary}"
+                  placeholder="{vendorsData[vendorIdForSummary - 1].label}" />
+              </div>
+            {/if}
+            <div class="w-full md:w-3/4 px-2 pb-3 mb-6 md:mb-0">
+              <Select
+                items="{monthsData}"
+                bind:selectedItemId="{monthAgoForSummary}"
+                placeholder="{monthsData[monthAgoForSummary - 1].label}" />
+            </div>
+            {#if vendorSummary}
+              <p class="px-2">
+                <span class="font-semibold">Vendor:</span>
+                {vendorSummary.name}
+                <br /><span class="font-semibold">Simple/Avg:</span>
+                <span class="text-green-500">{vendorSummary.leftchests}
+                  <span
+                    class="text-gray-500">{monthAgoForSummary > 1 ? '(averaged)' : ''}</span></span>
+                <br /><span class="font-semibold">Complicated/Fullback:</span>
+                <span class="text-green-500">{vendorSummary.fullbacks}
+                  <span
+                    class="text-gray-500">{monthAgoForSummary > 1 ? '(averaged)' : ''}</span></span>
+              </p>
+            {/if}
+          </div>
         </div>
         <!--/Template Card-->
-      </div>
-
-      <div class="w-full p-3">
-        <!--Table Card-->
-        <div class="bg-white border rounded shadow">
-          <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
-              leading-tight text-gray-500 uppercase">
-            <h5 class="uppercase text-gray-600">Table</h5>
-          </div>
-          <div class="p-5">
-            <table class="w-full p-5 text-gray-700">
-              <thead>
-                <tr>
-                  <th class="text-left text-blue-900">Name</th>
-                  <th class="text-left text-blue-900">Side</th>
-                  <th class="text-left text-blue-900">Role</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr>
-                  <td>Obi Wan Kenobi</td>
-                  <td>Light</td>
-                  <td>Jedi</td>
-                </tr>
-                <tr>
-                  <td>Greedo</td>
-                  <td>South</td>
-                  <td>Scumbag</td>
-                </tr>
-                <tr>
-                  <td>Darth Vader</td>
-                  <td>Dark</td>
-                  <td>Sith</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <p class="py-2"><a href="#">See More issues...</a></p>
-          </div>
-        </div>
-        <!--/table Card-->
       </div>
     </div>
 
