@@ -26,7 +26,7 @@
   let search = "";
   let search_element;
   let ulElement;
-  let filteredItems = [];
+  $: filteredItems = items;
   let popper;
 
   let fuseOptions = {
@@ -59,7 +59,8 @@
   $: selectedItemObj = !selectedItemId
     ? {}
     : filteredItems.find(function (element) {
-        return element[valueField] == selectedItemId;
+        // for some reason filteredItems is empty
+        return element[valueField] == selectedItemId; // so it returns {} as selectedItemObj
       }) || selectedItemObj;
 
   function onSelect(item) {
@@ -175,14 +176,13 @@
   bind:this="{mainElement}"
   style="width:{width}">
   <div class="search-select" use:clickOutside on:click_outside="{closeList}">
-
     <input
       bind:this="{search_element}"
       type="search"
       style="padding-right: 2rem"
       class="appearance-none block w-full text-gray-900 border border-black-900
-      rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
-      focus:border-blue-600"
+        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
+        focus:border-blue-600"
       bind:value="{search}"
       on:focus="{onFocus}"
       on:click="{openList}"
@@ -221,15 +221,13 @@
     {#if listIsOpen}
       <ul
         class="absolute text-gray-700 py-1 w-1/2 border border-black-900 rounded
-        search-list"
+          search-list"
         bind:this="{ulElement}"
         style="height:{height}"
         tabindex="-1">
-        {#if !items || !items.length}
-          <i>No matches found</i>
-        {/if}
+        {#if !items || !items.length}<i>No matches found</i>{/if}
         <!--						{#each filteredItems as item, ix} -->
-        <VirtualList items="{filteredItems}" let:item {itemHeight}>
+        <VirtualList items="{filteredItems}" let:item itemHeight="{itemHeight}">
           <li
             on:click="{() => onSelect(item)}"
             on:mouseover="{() => {
@@ -239,7 +237,6 @@
             class:bg-gray-300="{selectedItemObj && selectedItemObj[valueField] == item[valueField]}"
             class:bg-gray-400="{highlightedItemObj && highlightedItemObj[valueField] == item[valueField]}">
             <slot prop="{item}">{item[labelField]}</slot>
-
           </li>
         </VirtualList>
       </ul>

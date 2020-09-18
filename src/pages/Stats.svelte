@@ -731,14 +731,14 @@
                 <Select
                   items="{vendorsData}"
                   bind:selectedItemId="{vendorIdForSummary}"
-                  placeholder="{vendorsData[vendorIdForSummary - 1].label}" />
+                  placeholder="Select vendor" />
               </div>
             {/if}
             <div class="w-full md:w-3/4 px-2 pb-3 mb-6 md:mb-0">
               <Select
                 items="{monthsData}"
                 bind:selectedItemId="{monthAgoForSummary}"
-                placeholder="{monthsData[monthAgoForSummary - 1].label}" />
+                placeholder="Select month(s) ago" />
             </div>
             {#if vendorSummary}
               <p class="px-2">

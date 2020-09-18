@@ -23,10 +23,7 @@
 
   $: if (!isPriceEmpty) {
     suggestedPrice = price;
-  } else if (
-    !isClientEmpty &&
-    typeof pricesData[selectedClient] !== "undefined"
-  ) {
+  } else if (!isClientEmpty && pricesData && selectedClient in pricesData) {
     suggestedPrice = pricesData[selectedClient];
   } else {
     suggestedPrice = " Price";
@@ -81,6 +78,7 @@
   onMount(() => {
     isMounted = true;
     fetchData();
+    console.log("the form was mounted");
   });
 
   onDestroy(() => {

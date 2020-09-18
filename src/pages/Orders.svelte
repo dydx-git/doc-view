@@ -75,14 +75,8 @@
     if (e.detail.target.name === "editOrderBtn") {
       orderName = e.detail.row.name;
       price = e.detail.row.price;
-      selectedClient = {
-        value: e.detail.row.clientid,
-        label: e.detail.row.clientname,
-      };
-      selectedVendor = {
-        value: e.detail.row.vendorid,
-        label: e.detail.row.vendorname,
-      };
+      selectedClient = e.detail.row.clientid;
+      selectedVendor = e.detail.row.vendorid;
       rush = e.detail.row.status == "Rush" ? true : false;
       formTitle = "Edit Order";
       showForm = true;
@@ -118,14 +112,14 @@
       <Datatable
         title="Orders"
         rows="{ordersData}"
-        {columns}
+        columns="{columns}"
         process="local"
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
         <button
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
-          font-semibold shadow py-2 px-4 rounded"
+            font-semibold shadow py-2 px-4 rounded"
           on:click="{handleNewOrder}">
           Add new design
         </button>
@@ -140,7 +134,7 @@
         bind:selectedVendor
         bind:rush
         bind:isFormInvalid
-        {submit}
+        submit="{submit}"
         bind:showForm
         title="{formTitle}" />
     </div>
