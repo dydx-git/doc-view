@@ -68,21 +68,33 @@
     if (isMounted) {
       submitData(postURL, body);
       showForm = false;
+      fetchData();
     }
   };
 
   const handleRowClick = (e) => {
-    if (e.detail.target.name === "editOrderBtn") {
-      orderName = e.detail.row.name;
-      price = e.detail.row.price;
-      selectedClient = e.detail.row.clientid;
-      selectedVendor = e.detail.row.vendorid;
-      rush = e.detail.row.status == "Rush" ? true : false;
-      formTitle = "Edit Order";
-      showForm = true;
-      postURL = "http://localhost/doc-api/order/update";
+    switch (e.detail.target.name) {
+      case "editOrderBtn":
+        orderName = e.detail.row.name;
+        price = e.detail.row.price;
+        selectedClient = e.detail.row.clientid;
+        selectedVendor = e.detail.row.vendorid;
+        rush = e.detail.row.status == "Rush" ? true : false;
+        formTitle = "Edit Order";
+        showForm = true;
+        postURL = "http://localhost/doc-api/order/update";
+        break;
+
+      case "statusChangeBtn":
+        postURL = "http://localhost/doc-api/order/toggleStatus";
+        submitData(postURL, { id: e.detail.row.designid });
+        break;
+
+      default:
+        break;
     }
-    if (e.detail.target.name === "statusChangeBtn") fetchData();
+
+    fetchData();
   };
 
   const handleNewOrder = () => {
