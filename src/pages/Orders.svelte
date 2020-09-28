@@ -90,6 +90,11 @@
         submitData(postURL, { id: e.detail.row.designid });
         break;
 
+      case "deleteOrderBtn":
+        postURL = "http://localhost/doc-api/order/delete";
+        submitData(postURL, { id: e.detail.row.designid });
+        break;
+
       default:
         break;
     }

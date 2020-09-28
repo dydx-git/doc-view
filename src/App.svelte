@@ -16,7 +16,7 @@
   import { submitData } from "./services/postData";
   import { usernameStore } from "./components/forms/stores/index";
 
-  let isLoggedIn = true;
+  let isLoggedIn = false;
 
   let username = $usernameStore,
     password = "";
@@ -49,16 +49,16 @@
     });
   };
 
-  // loginStatus();
-
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
+
+  loginStatus();
 </script>
 
 <Tailwindcss />
 
 {#if isLoggedIn}
-  <Router {url}>
+  <Router url="{url}">
     <NavBar />
 
     <div>
@@ -98,16 +98,15 @@
         </Page>
       </Route>
     </div>
-
   </Router>
 {:else if showResetForm}
-  <ResetForm {username} cancel="{() => (showResetForm = false)}" />
+  <ResetForm username="{username}" cancel="{() => (showResetForm = false)}" />
 {:else}
   <Form
-    {login}
-    {forgotPassword}
+    login="{login}"
+    forgotPassword="{forgotPassword}"
     bind:username
     bind:password
-    {isFormInvalid}
-    {isUsernameEmpty} />
+    isFormInvalid="{isFormInvalid}"
+    isUsernameEmpty="{isUsernameEmpty}" />
 {/if}

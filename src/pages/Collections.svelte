@@ -20,11 +20,14 @@
   };
 
   const setcompany = () => {
+    const lastMonth = Date();
+    console.log(lastMonth);
     if (typeof window !== "undefined") {
       let url = window.location.href.toString();
       company = url.substring(url.lastIndexOf("/") + 1);
       if (company in companyToName)
-        tableTitle = companyToName[company] + "'s Collection of May 2020";
+        tableTitle =
+          companyToName[company] + `'s Collection of ${lastMonth.getMonth()}`;
       else tableTitle = "Pending Collections Across Companies";
     }
   };
@@ -99,7 +102,7 @@
     <Datatable
       title="{tableTitle}"
       rows="{invoicesData}"
-      {columns}
+      columns="{columns}"
       process="local"
       on:row-click="{handleRowClick}"
       columnToCustomize="statusInfo"
