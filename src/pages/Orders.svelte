@@ -26,8 +26,6 @@
 
   let body;
 
-  $: console.log(body);
-
   const clearFormInputs = () => {
     orderName = "";
     price = "";
@@ -131,6 +129,7 @@
         rows="{ordersData}"
         columns="{columns}"
         process="local"
+        draggable=true
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">

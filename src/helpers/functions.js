@@ -46,3 +46,9 @@ export function formatSalesContributionBarChartData(rawData) {
 
   return result;
 }
+
+export function getMonthName(monthNumber) {
+  monthNumber = monthNumber < 0 ? 11 : monthNumber;
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  return months[monthNumber];
+}

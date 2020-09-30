@@ -7,18 +7,19 @@
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
+  import RowSorter from "./rowsorter.min.js"
 
   export let title = "";
   export let clickable = true;
   export let printable = true;
   export let exportable = true;
-  export let searchable = true;
-  export let searching = false;
   export let searchInputRef = null;
   export let searchInput = "";
 
   export let columnToCustomize;
   export let customizedTargetColor;
+
+  export let draggable = false;
 
   export let sortable = true;
   export let sortColumn = -1;
@@ -113,6 +114,11 @@
   onMount(() => {
     setPerPageOptions();
     sort(0); // fix this
+    if (draggable) {
+      new RowSorter('#datatable', {
+        handler: 'td.sorter'
+      });
+    }
   });
 
   function getPagedLocal(props, pred) {
@@ -306,13 +312,13 @@
 
     <div class="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
       <div class="inline-block min-w-full shadow-md rounded-lg overflow-hidden">
-        <table class="min-w-full leading-normal">
+        <table class="min-w-full leading-normal" id="datatable">
           <thead>
             <tr>
               {#each columns as column, x}
                 <th
                   on:click="{() => sort(x)}"
-                  class="{sortable ? 'sorting ' : ''}
+                  class="{sortable ? 'sorting ' : ''} {column.field == 'date' && draggable ? 'handle' : ''}
                   {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
                   {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
                   border-gray-200 bg-gray-100 text-left text-xs font-semibold
@@ -331,6 +337,7 @@
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
+                    {column.field === 'date' ? 'sorter' : ''}
                     border-gray-200 bg-white text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
@@ -407,4 +414,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  table.sorting-table {cursor: ns-resize; box-shadow: 0 0 16px rgba(0, 0, 0, 0.2);}
+  table tr.sorting-row td {background-color: #8b8;}
+  table td.sorter {width: 10px; cursor: ns-resize;}
+
+  table.sorting-table tbody tr:not(.sorting-row) td {opacity: 0.2;}
 </style>

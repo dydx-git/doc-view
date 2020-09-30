@@ -2,10 +2,10 @@
   import { onMount, onDestroy } from "svelte";
   import { Router, Link, Route } from "svelte-routing";
   import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/invoice.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
+  import { getMonthName } from "../helpers/functions";
 
   let isMounted;
   let invoicesData;
@@ -20,14 +20,12 @@
   };
 
   const setcompany = () => {
-    const lastMonth = Date();
-    console.log(lastMonth);
     if (typeof window !== "undefined") {
       let url = window.location.href.toString();
       company = url.substring(url.lastIndexOf("/") + 1);
       if (company in companyToName)
         tableTitle =
-          companyToName[company] + `'s Collection of ${lastMonth.getMonth()}`;
+          companyToName[company] + `'s Collection of ${getMonthName(-1)} 2020`;
       else tableTitle = "Pending Collections Across Companies";
     }
   };

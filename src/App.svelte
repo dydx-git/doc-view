@@ -16,7 +16,7 @@
   import { submitData } from "./services/postData";
   import { usernameStore } from "./components/forms/stores/index";
 
-  let isLoggedIn = false;
+  let isLoggedIn = true;
 
   let username = $usernameStore,
     password = "";
@@ -52,7 +52,7 @@
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
 
-  loginStatus();
+  // loginStatus();
 </script>
 
 <Tailwindcss />
