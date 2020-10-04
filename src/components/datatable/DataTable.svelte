@@ -1,13 +1,17 @@
 <script>
-  import { beforeUpdate, createEventDispatcher, onMount } from "svelte";
-  import Fuse from "fuse.js";
+  import {
+    beforeUpdate,
+    createEventDispatcher,
+    onMount,
+    onDestroy,
+  } from "svelte";
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
-  import RowSorter from "./rowsorter.min.js"
+  import RowSorter from "./rowsorter.min.js";
 
   export let title = "";
   export let clickable = true;
@@ -94,6 +98,16 @@
   }
 
   export function click(row) {
+    // the rowsorter initializer shouldn't be here
+    // it should only be initialized in onMount
+    // however it fails to work if we nav to another
+    // page containing a table and then nav back
+    // here. So, putting it here until I can fix that.
+    if (draggable) {
+      new RowSorter("#datatable", {
+        handler: "td.sorter",
+      });
+    }
     if (!clickable) {
       return;
     }
@@ -114,10 +128,19 @@
   onMount(() => {
     setPerPageOptions();
     sort(0); // fix this
+    console.log(draggable);
     if (draggable) {
-      new RowSorter('#datatable', {
-        handler: 'td.sorter'
+      new RowSorter("#datatable", {
+        handler: "td.sorter",
       });
+      console.log("sorter was created");
+    }
+  });
+
+  onDestroy(() => {
+    if (draggable) {
+      console.log("sorter was destroyed");
+      RowSorter.destroy("#datatable");
     }
   });
 
@@ -318,7 +341,7 @@
               {#each columns as column, x}
                 <th
                   on:click="{() => sort(x)}"
-                  class="{sortable ? 'sorting ' : ''} {column.field == 'date' && draggable ? 'handle' : ''}
+                  class="{sortable ? 'sorting ' : ''}
                   {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
                   {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
                   border-gray-200 bg-gray-100 text-left text-xs font-semibold
@@ -337,7 +360,7 @@
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
-                    {column.field === 'date' ? 'sorter' : ''}
+                    {column.field === 'date' && draggable ? 'sorter py-1' : ''}
                     border-gray-200 bg-white text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
@@ -415,9 +438,19 @@
     text-overflow: ellipsis;
   }
 
-  table.sorting-table {cursor: ns-resize; box-shadow: 0 0 16px rgba(0, 0, 0, 0.2);}
-  table tr.sorting-row td {background-color: #8b8;}
-  table td.sorter {width: 10px; cursor: ns-resize;}
+  table.sorting-table {
+    cursor: ns-resize;
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.2);
+  }
+  table tr.sorting-row td {
+    background-color: #8b8;
+  }
+  table td.sorter {
+    width: 10px;
+    cursor: ns-resize;
+  }
 
-  table.sorting-table tbody tr:not(.sorting-row) td {opacity: 0.2;}
+  table.sorting-table tbody tr:not(.sorting-row) td {
+    opacity: 0.2;
+  }
 </style>

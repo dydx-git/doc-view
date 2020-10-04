@@ -125,11 +125,11 @@
   {#if !showForm}
     <div transition:slide="{{ duration: 100 }}">
       <Datatable
+        draggable="true"
         title="Orders"
         rows="{ordersData}"
         columns="{columns}"
         process="local"
-        draggable=true
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
