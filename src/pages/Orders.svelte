@@ -10,6 +10,7 @@
 
   let showForm = false;
 
+  let orderId;
   let orderName;
   let price;
   let selectedClient;
@@ -74,6 +75,7 @@
     switch (e.detail.target.name) {
       case "editOrderBtn":
         orderName = e.detail.row.name;
+        orderId = e.detail.row.designid;
         price = e.detail.row.price;
         selectedClient = e.detail.row.clientid;
         selectedVendor = e.detail.row.vendorid;
@@ -103,6 +105,7 @@
   const handleNewOrder = () => {
     postURL = "http://localhost/doc-api/order/create";
     clearFormInputs();
+    formTitle = "Add Order";
     showForm = true;
   };
 
@@ -150,6 +153,7 @@
         bind:selectedVendor
         bind:rush
         bind:isFormInvalid
+        orderId="{orderId}"
         submit="{submit}"
         bind:showForm
         title="{formTitle}" />

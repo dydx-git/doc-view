@@ -3,6 +3,7 @@
   import Checkbox from "svelte-checkbox";
   import Select from "../select/Select.svelte";
   import Spinner from "../Spinner.svelte";
+  import Timeline from "../Timeline.svelte";
   import { getData } from "../../services/fetchData.js";
 
   export let submit;
@@ -11,6 +12,7 @@
   export let showForm = false;
   export let rush;
   export let title = "Form";
+  export let orderId;
   export let orderName;
   export let suggestedPrice;
   let price;
@@ -18,6 +20,7 @@
   let clientsData;
   let vendorsData;
   let pricesData;
+  let revisionData;
   let isMounted;
   let allPromises;
 
@@ -54,13 +57,22 @@
       let fetchClients = getData("http://localhost/doc-api/entity/read/client");
       let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
       let fetchPrices = getData("http://localhost/doc-api/client/price");
+      let fetchRevision = getData(
+        `http://localhost/doc-api/order/readRevision/${orderId}`
+      );
 
-      allPromises = Promise.all([fetchClients, fetchVendors, fetchPrices]);
+      allPromises = Promise.all([
+        fetchClients,
+        fetchVendors,
+        fetchPrices,
+        fetchRevision,
+      ]);
 
       (async function () {
         clientsData = await fetchClients;
         vendorsData = await fetchVendors;
         pricesData = await fetchPrices;
+        revisionData = await fetchRevision;
       })();
     }
   };
@@ -176,4 +188,12 @@
       </button>
     </div>
   </div>
+
+  {#if revisionData && title == 'Edit Order'}
+    <div class="flex mb-6">
+      <div class="w-full">
+        <Timeline revisionData="{revisionData}" orderId="{orderId}" />
+      </div>
+    </div>
+  {/if}
 </form>
