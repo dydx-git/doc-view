@@ -1,11 +1,9 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
   import Spinner from "../components/Spinner.svelte";
   import Select from "../components/select/Select.svelte";
   import Chart from "chart.js";
-  import "chartjs-plugin-trendline";
   import { avgWeeklyJobsStore, avgJobPriceStore } from "./stores/index";
   import {
     groupBy,
