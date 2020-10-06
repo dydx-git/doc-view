@@ -32,9 +32,7 @@
 
   const fetchData = () => {
     if (isMounted) {
-      fetchInvoices = getData(
-        "http://localhost/doc-api/invoice/read/" + company
-      );
+      fetchInvoices = getData("http://doc-api.test/invoice/read/" + company);
       (async function () {
         invoicesData = await fetchInvoices;
       })();
@@ -56,7 +54,7 @@
       rush = e.detail.row.status == "Rush" ? true : false;
       formTitle = "Edit Order";
       showForm = true;
-      postURL = "http://localhost/doc-api/order/update";
+      postURL = "http://doc-api.test/order/update";
     }
     if (e.detail.target.name === "statusChangeBtn") fetchData();
   };

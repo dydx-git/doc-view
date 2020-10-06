@@ -55,7 +55,7 @@
 
   const fetchData = () => {
     if (isMounted) {
-      fetchClients = getData("http://localhost/doc-api/client/read");
+      fetchClients = getData("http://doc-api.test/client/read");
       (async function () {
         clientsData = await fetchClients;
       })();
@@ -99,13 +99,13 @@
 
       formTitle = "Edit Client";
       showForm = true;
-      postURL = "http://localhost/doc-api/client/update";
+      postURL = "http://doc-api.test/client/update";
     }
     if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
 
   const handleNewClient = () => {
-    postURL = "http://localhost/doc-api/client/create";
+    postURL = "http://doc-api.test/client/create";
     clearFormInputs();
     showForm = true;
   };
@@ -131,10 +131,10 @@
       <Datatable
         rows="{clientsData}"
         title="Clients"
-        {columns}
+        columns="{columns}"
         process="local"
-        {printable}
-        {exportable}
+        printable="{printable}"
+        exportable="{exportable}"
         on:row-click="{handleRowClick}">
         <button
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
@@ -155,7 +155,7 @@
         bind:selectedCompany
         bind:selectedEmployee
         bind:isFormInvalid
-        {submit}
+        submit="{submit}"
         bind:showForm
         title="{formTitle}" />
     </div>

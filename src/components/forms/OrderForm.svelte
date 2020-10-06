@@ -54,11 +54,11 @@
 
   const fetchData = () => {
     if (isMounted) {
-      let fetchClients = getData("http://localhost/doc-api/entity/read/client");
-      let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
-      let fetchPrices = getData("http://localhost/doc-api/client/price");
+      let fetchClients = getData("http://doc-api.test/entity/read/client");
+      let fetchVendors = getData("http://doc-api.test/entity/read/vendor");
+      let fetchPrices = getData("http://doc-api.test/client/price");
       let fetchRevision = getData(
-        `http://localhost/doc-api/order/readRevision/${orderId}`
+        `http://doc-api.test/order/readRevision/${orderId}`
       );
 
       allPromises = Promise.all([

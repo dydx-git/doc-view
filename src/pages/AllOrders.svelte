@@ -14,7 +14,7 @@
 
   const fetchData = () => {
     if (isMounted) {
-      fetchOrders = getData("http://localhost/doc-api/order/read/all");
+      fetchOrders = getData("http://doc-api.test/order/read/all");
       (async function () {
         ordersData = await fetchOrders;
       })();
@@ -42,7 +42,7 @@
   <Datatable
     rows="{ordersData}"
     title="All Orders"
-    {columns}
+    columns="{columns}"
     process="local"
-    {perPage} />
+    perPage="{perPage}" />
 </div>

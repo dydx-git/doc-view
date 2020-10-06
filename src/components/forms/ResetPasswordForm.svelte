@@ -7,7 +7,7 @@
 
   let reset = () => {
     if (password1 !== password2) return;
-    submitData("http://localhost/doc-api/user/resetPassword", {
+    submitData("http://doc-api.test/user/resetPassword", {
       selector: selector,
       token: token,
       username: get(usernameStore),

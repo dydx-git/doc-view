@@ -27,11 +27,11 @@
 
     const saveLeads = () => {
       let contents = JSON.stringify(quill.getContents());
-      submitData("http://localhost/doc-api/leads/write", contents);
+      submitData("http://doc-api.test/leads/write", contents);
     };
 
     const loadLeads = () => {
-      fetchContents = getData("http://localhost/doc-api/leads/read");
+      fetchContents = getData("http://doc-api.test/leads/read");
       (async function () {
         let contentsData = await fetchContents;
         quill.setContents(JSON.parse(await contentsData));

@@ -73,17 +73,11 @@
 
   const fetchData = () => {
     if (isMounted) {
-      let fetchClients = getData("http://localhost/doc-api/entity/read/client");
-      let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
-      let fetchEmployees = getData(
-        "http://localhost/doc-api/entity/read/employee"
-      );
-      let fetchCompanies = getData(
-        "http://localhost/doc-api/entity/read/company"
-      );
-      let fetchPayMethods = getData(
-        "http://localhost/doc-api/entity/read/paym"
-      );
+      let fetchClients = getData("http://doc-api.test/entity/read/client");
+      let fetchVendors = getData("http://doc-api.test/entity/read/vendor");
+      let fetchEmployees = getData("http://doc-api.test/entity/read/employee");
+      let fetchCompanies = getData("http://doc-api.test/entity/read/company");
+      let fetchPayMethods = getData("http://doc-api.test/entity/read/paym");
 
       allPromises = Promise.all([
         fetchClients,
@@ -244,5 +238,4 @@
       </button>
     </div>
   </div>
-
 </form>

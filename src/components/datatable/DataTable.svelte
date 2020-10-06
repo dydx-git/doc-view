@@ -12,6 +12,7 @@
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
   import RowSorter from "./rowsorter.min.js";
+  import { submitData } from "../../services/postData";
 
   export let title = "";
   export let clickable = true;
@@ -128,19 +129,17 @@
   onMount(() => {
     setPerPageOptions();
     sort(0); // fix this
-    console.log(draggable);
     if (draggable) {
       new RowSorter("#datatable", {
         handler: "td.sorter",
+        onDrop: function (tbody, row, new_index, old_index) {
+          const table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
+          submitData("http://doc-api.test/order/reorder", {
+            oldData: rows[old_index].designid,
+            newData: rows[new_index].serial - 1,
+          });
+        },
       });
-      console.log("sorter was created");
-    }
-  });
-
-  onDestroy(() => {
-    if (draggable) {
-      console.log("sorter was destroyed");
-      RowSorter.destroy("#datatable");
     }
   });
 
@@ -308,7 +307,7 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="http://localhost/doc-view/public/img/icons/pdf.svg"
+                src="http://localhost/doc/public/img/icons/pdf.svg"
                 alt="" />
             </div>
           </a>
@@ -320,7 +319,7 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="http://localhost/doc-view/public/img/icons/excel.svg"
+                src="http://localhost/doc/public/img/icons/excel.svg"
                 alt="" />
 
             </div>

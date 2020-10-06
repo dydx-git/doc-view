@@ -56,32 +56,30 @@
 
   const fetchData = () => {
     let fetchLastWeekCompare = getData(
-      "http://localhost/doc-api/statistics/compareLastWeekJobs"
+      "http://doc-api.test/statistics/compareLastWeekJobs"
     );
     let fetchAvgWeeklyJobs = getData(
-      "http://localhost/doc-api/statistics/avgWeeklyJobs"
+      "http://doc-api.test/statistics/avgWeeklyJobs"
     );
     let fetchAvgJobPrice = getData(
-      "http://localhost/doc-api/statistics/avgJobPrice"
+      "http://doc-api.test/statistics/avgJobPrice"
     );
     let fetchRepWithMostNewClients = getData(
-      "http://localhost/doc-api/statistics/mostNewClients"
+      "http://doc-api.test/statistics/mostNewClients"
     );
-    let fetchClientsStatusInfo = getData(
-      "http://localhost/doc-api/statistics/read"
-    );
+    let fetchClientsStatusInfo = getData("http://doc-api.test/statistics/read");
     let fetchEmployeesJobContribution = getData(
-      "http://localhost/doc-api/statistics/salesContributionByEmployee"
+      "http://doc-api.test/statistics/salesContributionByEmployee"
     );
     let fetchRevenueByCompany = getData(
-      "http://localhost/doc-api/statistics/revenueByCompany"
+      "http://doc-api.test/statistics/revenueByCompany"
     );
     let fetchMonthlyRevenueDetails = getData(
-      "http://localhost/doc-api/statistics/monthlyRevenueDetails"
+      "http://doc-api.test/statistics/monthlyRevenueDetails"
     );
-    let fetchVendors = getData("http://localhost/doc-api/entity/read/vendor");
+    let fetchVendors = getData("http://doc-api.test/entity/read/vendor");
     let fetchVendorAverage = getData(
-      "http://localhost/doc-api/statistics/vendorAverage"
+      "http://doc-api.test/statistics/vendorAverage"
     );
 
     allPromises = Promise.all([
@@ -121,7 +119,7 @@
 
   const fetchVendorSummary = () => {
     const fetchSummary = getData(
-      `http://localhost/doc-api/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
+      `http://doc-api.test/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
 
     (async function () {
@@ -419,7 +417,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="http://localhost/doc-view/public/img/icons/job.svg"
+                src="http://localhost/doc/public/img/icons/job.svg"
                 alt="Job logo" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -446,7 +444,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="http://localhost/doc-view/public/img/icons/money-flow.svg"
+                src="http://localhost/doc/public/img/icons/money-flow.svg"
                 alt="Avg price of a job" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -473,7 +471,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="http://localhost/doc-view/public/img/icons/winner.svg"
+                src="http://localhost/doc/public/img/icons/winner.svg"
                 alt="Jobs weekly" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -763,8 +761,8 @@
     <!--/ Console Content-->
   </div>
 </div>
-<!--/container-->
 
+<!--/container-->
 <style>
   .fixed-size-card {
     overflow: scroll;

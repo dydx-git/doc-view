@@ -28,12 +28,12 @@
   let showResetForm = currentURL.pathname === "/resetPassword";
 
   let loginStatus = async () =>
-    (isLoggedIn = await getData("http://localhost/doc-api/user/status"));
+    (isLoggedIn = await getData("http://doc-api.test/user/status"));
 
   const login = () => {
     if (isFormInvalid) return;
     usernameStore.set(username);
-    submitData("http://localhost/doc-api/user/login", {
+    submitData("http://doc-api.test/user/login", {
       username: username,
       password: password,
     });
@@ -43,7 +43,7 @@
   const forgotPassword = () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
-    submitData("http://localhost/doc-api/user/forgotPassword", {
+    submitData("http://doc-api.test/user/forgotPassword", {
       username: username,
       password: password,
     });
