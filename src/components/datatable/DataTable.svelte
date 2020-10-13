@@ -8,6 +8,7 @@
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
+  import { getRelativeTime } from "./relative-time";
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
@@ -380,6 +381,9 @@
                       {/if}
                     {:else}
                       <p class="truncate text-gray-900 whitespace-no-wrap">
+                        {#if collect.field === 'date'}
+                          { getRelativeTime(new Date(collect(row, column.field))) }
+                        {/if}
                         {#if column.html}
                           {@html collect(row, column.field)}
                         {:else}{collect(row, column.field)}{/if}
