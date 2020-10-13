@@ -17,14 +17,17 @@
     let fetchDesignCountPerWeek = getData(
       "http://doc-api.test/statistics/designCountOfEmployee"
     );
+
+    allPromises = Promise.all([
+      fetchDesignCountPerWeek,
+      fetchTopClientsLastWeek,
+    ]);
+
+    (async function () {
+      topClients = await fetchTopClientsLastWeek;
+      designCountPerWeek = await fetchDesignCountPerWeek;
+    })();
   };
-
-  allPromises = Promise.all([fetchDesignCountPerWeek, fetchTopClientsLastWeek]);
-
-  (async function () {
-    topClients = await fetchTopClientsLastWeek;
-    designCountPerWeek = await fetchDesignCountPerWeek;
-  })();
 
   onMount(() => {
     isMounted = true;
@@ -34,28 +37,116 @@
   onDestroy(() => {
     isMounted = false;
   });
+
+  $: if (isMounted && topClients) {
+    const getFirstName = (str) => str.split(" ").shift();
+
+    new Chart(document.getElementById("topClientsLastWeek"), {
+      type: "bar",
+      data: {
+        labels: topClients.label.map(getFirstName),
+        datasets: [
+          {
+            label: "Design Count",
+            data: topClients.data,
+            backgroundColor: [
+              "rgba(139, 0, 255, 0.6)",
+              "rgba(254, 20, 146, 0.6)",
+              "rgba(153, 244, 161, 0.6)",
+              "rgba(255, 246, 212, 0.6)",
+              "rgba(255, 208, 199, 0.6)",
+            ],
+            borderColor: [
+              "purple",
+              "hotpink",
+              "green",
+              "yellow",
+              "red",
+              "black",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                beginAtZero: true,
+              },
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  $: if (isMounted && designCountPerWeek) {
+    new Chart(document.getElementById("designCount"), {
+      type: "bar",
+      data: {
+        labels: designCountPerWeek.label,
+        datasets: [
+          {
+            label: "Design Count",
+            data: designCountPerWeek.data,
+            backgroundColor: [
+              "rgba(139, 0, 255, 0.6)",
+              "rgba(254, 20, 146, 0.6)",
+              "rgba(153, 244, 161, 0.6)",
+              "rgba(255, 246, 212, 0.6)",
+              "rgba(255, 208, 199, 0.6)",
+            ],
+            borderColor: [
+              "purple",
+              "hotpink",
+              "green",
+              "yellow",
+              "red",
+              "black",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                beginAtZero: true,
+              },
+            },
+          ],
+        },
+      },
+    });
+  }
 </script>
 
 <div class="w-full flex flex-col h-screen overflow-y-hidden">
   <div class="w-full overflow-x-hidden border-t flex flex-col">
     <main class="w-full flex-grow p-6">
-      <h1 class="text-3xl text-black pb-6">Dashboard</h1>
+      <h2 class="text-2xl font-semibold leading-tight">Dashboard</h2>
 
       <div class="flex flex-wrap mt-6">
-        <div class="w-full lg:w-1/2 pr-0 lg:pr-2">
-          <p class="text-xl pb-3 flex items-center">
-            <i class="fas fa-plus mr-3"></i>
-            Top Clients Last Week
-          </p>
+        <div class="w-1/2 pr-0 lg:pr-2">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Top Clients Last Week</h5>
+          </div>
           <div class="p-6 bg-white">
             <canvas id="topClientsLastWeek"></canvas>
           </div>
         </div>
-        <div class="w-full lg:w-1/2 pl-0 lg:pl-2 mt-12 lg:mt-0">
-          <p class="text-xl pb-3 flex items-center">
-            <i class="fas fa-check mr-3"></i>
-            Design Count Each Week
-          </p>
+        <div class="w-1/2 pl-0 lg:pl-2 mt-12 lg:mt-0">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Design Count Each Week</h5>
+          </div>
           <div class="p-6 bg-white"><canvas id="designCount"></canvas></div>
         </div>
       </div>
