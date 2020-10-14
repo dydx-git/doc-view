@@ -1,5 +1,5 @@
 // in miliseconds
-var units = {
+const units = {
     year  : 24 * 60 * 60 * 1000 * 365,
     month : 24 * 60 * 60 * 1000 * 365/12,
     day   : 24 * 60 * 60 * 1000,
@@ -8,13 +8,13 @@ var units = {
     second: 1000
 }
 
-const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 export const getRelativeTime = (d1, d2 = new Date()) => {
-const elapsed = d1 - d2
+    const elapsed = d1 - d2;
 
-// "Math.abs" accounts for both "past" & "future" scenarios
-for (const u in units) 
-    if (Math.abs(elapsed) > units[u] || u == 'second') 
-    return rtf.format(Math.round(elapsed/units[u]), u)
+    // "Math.abs" accounts for both "past" & "future" scenarios
+    for (const u in units) 
+        if (Math.abs(elapsed) > units[u] || u == 'second') 
+            return rtf.format(Math.round(elapsed/units[u]), u);
 }

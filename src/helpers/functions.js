@@ -65,3 +65,7 @@ export function getMonthName(monthNumber) {
   ];
   return months[monthNumber];
 }
+
+export function capitalizeFirstLetter(string) {
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}

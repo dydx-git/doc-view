@@ -1,7 +1,7 @@
 <script>
   import { submitData } from "../services/postData.js";
 
-  export let revisionData;
+  export let revisionData = [];
   export let orderId;
 
   let editable = false;
@@ -41,6 +41,7 @@
 <div class="relative w-full m-8">
     <div class="border-r-2 border-gray-500 absolute h-full top-0" style="left: 15px"></div>
     <ul class="list-none m-0 p-0">
+      {#if Array.isArray(revisionData)}
         {#each revisionData as revision, i}
             <li class="mb-2">
                 <div class="flex items-center mb-1">
@@ -56,6 +57,7 @@
                 </div>
             </li>
         {/each}
+      {/if}
         <li class="mb-2">
             <div class="flex items-center mb-1">
                 <div class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">N</div>

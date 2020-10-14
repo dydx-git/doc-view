@@ -12,6 +12,7 @@
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
+  import { capitalizeFirstLetter } from "../../helpers/functions.js";
   import RowSorter from "./rowsorter.min.js";
   import { submitData } from "../../services/postData";
 
@@ -381,12 +382,15 @@
                       {/if}
                     {:else}
                       <p class="truncate text-gray-900 whitespace-no-wrap">
-                        {#if collect.field === 'date'}
-                          { getRelativeTime(new Date(collect(row, column.field))) }
+                        {#if column.field === 'date'}
+                          { capitalizeFirstLetter(getRelativeTime(new Date(collect(row, column.field)))) }
+                        {:else}
+                          {#if column.html}
+                            {@html collect(row, column.field)}
+                          {:else}
+                            {collect(row, column.field)}
+                          {/if}
                         {/if}
-                        {#if column.html}
-                          {@html collect(row, column.field)}
-                        {:else}{collect(row, column.field)}{/if}
                       </p>
                     {/if}
                   </td>
