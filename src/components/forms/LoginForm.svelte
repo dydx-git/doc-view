@@ -11,6 +11,8 @@
   export let isUsernameEmpty;
   export let isFormInvalid;
 
+  export let title = "Login";
+
   let isUsernameDirty,
     isPasswordDirty = false;
 
@@ -18,8 +20,6 @@
   $: isPasswordEmpty = password.length < 1 ? true : false;
 
   $: isFormInvalid = isUsernameEmpty || isPasswordEmpty;
-
-  const title = "Login";
 </script>
 
 <form class="container mx-auto my-48 w-full max-w-lg">

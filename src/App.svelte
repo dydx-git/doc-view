@@ -15,8 +15,17 @@
   import { getData } from "./services/fetchData";
   import { submitData } from "./services/postData";
   import { usernameStore } from "./components/forms/stores/index";
+  import { passwordBitsStore, encryptedStore } from "./stores/index";
+  import { writable } from "./helpers/localStorageStore";
+  import { AES } from "./helpers/crypto";
 
   let isLoggedIn = true;
+  let title = 'Login';
+
+  if ($encryptedStore === 0) {
+    isLoggedIn = false;
+    title = "Master Sign In";
+  }
 
   let username = $usernameStore,
     password = "";
@@ -32,12 +41,20 @@
 
   const login = () => {
     if (isFormInvalid) return;
+    
     usernameStore.set(username);
     submitData("http://doc-api.test/user/login", {
       username: username,
       password: password,
     });
-    loginStatus();
+    if ($encryptedStore === 0 && loginStatus()) {
+      (async function () {
+        let passwordBits = crypto.getRandomValues(new Uint8Array(32));
+        passwordBitsStore.set(passwordBits);
+        let encrypted = await AES().encrypt(`${username}:${password}`,null,passwordBits);
+        encryptedStore.set(encrypted)
+      })();
+    }
   };
 
   const forgotPassword = () => {
@@ -103,6 +120,7 @@
   <ResetForm username="{username}" cancel="{() => (showResetForm = false)}" />
 {:else}
   <Form
+    title="{title}"
     login="{login}"
     forgotPassword="{forgotPassword}"
     bind:username
