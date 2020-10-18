@@ -60,11 +60,11 @@
         <div class="flex-shrink-0">
           <img
             class="block lg:hidden h-12 w-auto"
-            src="http://localhost/doc/public/img/doc-logo-light.png"
+            src="https://localhost/doc/public/img/doc-logo-light.png"
             alt="DOC logo" />
           <img
             class="hidden lg:block h-12 w-auto"
-            src="http://localhost/doc/public/img/doc-logo-light.png"
+            src="https://localhost/doc/public/img/doc-logo-light.png"
             alt="DOC logo" />
         </div>
         <div class="hidden sm:block sm:ml-6">
@@ -110,7 +110,6 @@
       <div
         class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static
         sm:inset-auto sm:ml-6 sm:pr-0">
-
         <ClickOutside on:clickoutside="{() => (isprofileDropdown = 0)}">
           <!-- Profile dropdown -->
           <div class="ml-3 relative">
@@ -125,7 +124,7 @@
                 on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
-                  src="http://localhost/doc/public/img/avatars/p5.png"
+                  src="https://localhost/doc/public/img/avatars/p5.png"
                   alt="" />
               </button>
             </div>
@@ -170,7 +169,6 @@
                 </a>
               </div>
             </div>
-
           </div>
         </ClickOutside>
       </div>

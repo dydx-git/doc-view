@@ -54,30 +54,32 @@
 
   const fetchData = () => {
     let fetchLastWeekCompare = getData(
-      "http://doc-api.test/statistics/compareLastWeekJobs"
+      "https://doc-api.test/statistics/compareLastWeekJobs"
     );
     let fetchAvgWeeklyJobs = getData(
-      "http://doc-api.test/statistics/avgWeeklyJobs"
+      "https://doc-api.test/statistics/avgWeeklyJobs"
     );
     let fetchAvgJobPrice = getData(
-      "http://doc-api.test/statistics/avgJobPrice"
+      "https://doc-api.test/statistics/avgJobPrice"
     );
     let fetchRepWithMostNewClients = getData(
-      "http://doc-api.test/statistics/mostNewClients"
+      "https://doc-api.test/statistics/mostNewClients"
     );
-    let fetchClientsStatusInfo = getData("http://doc-api.test/statistics/read");
+    let fetchClientsStatusInfo = getData(
+      "https://doc-api.test/statistics/read"
+    );
     let fetchEmployeesJobContribution = getData(
-      "http://doc-api.test/statistics/salesContributionByEmployee"
+      "https://doc-api.test/statistics/salesContributionByEmployee"
     );
     let fetchRevenueByCompany = getData(
-      "http://doc-api.test/statistics/revenueByCompany"
+      "https://doc-api.test/statistics/revenueByCompany"
     );
     let fetchMonthlyRevenueDetails = getData(
-      "http://doc-api.test/statistics/monthlyRevenueDetails"
+      "https://doc-api.test/statistics/monthlyRevenueDetails"
     );
-    let fetchVendors = getData("http://doc-api.test/entity/read/vendor");
+    let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
     let fetchVendorAverage = getData(
-      "http://doc-api.test/statistics/vendorAverage"
+      "https://doc-api.test/statistics/vendorAverage"
     );
 
     allPromises = Promise.all([
@@ -117,7 +119,7 @@
 
   const fetchVendorSummary = () => {
     const fetchSummary = getData(
-      `http://doc-api.test/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
+      `https://doc-api.test/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
 
     (async function () {
@@ -395,12 +397,14 @@
   <div class="w-full px-4 md:px-0 mb-16 text-gray-800 leading-normal">
     {#if !isNaN(lastWeekCompare)}
       <p class="text-center mb-10">
-        We received <span
+        We received
+        <span
           class:text-green-500="{lastWeekCompare >= 0}"
           class:text-red-500="{lastWeekCompare < 0}">
           {Math.abs(lastWeekCompare)}
           {lastWeekCompare >= 0 ? 'more' : 'less'}
-        </span> designs than the previous week.
+        </span>
+        designs than the previous week.
       </p>
     {:else}
       <p class="text-center mb-10">
@@ -415,7 +419,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="http://localhost/doc/public/img/icons/job.svg"
+                src="https://localhost/doc/public/img/icons/job.svg"
                 alt="Job logo" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -442,7 +446,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="http://localhost/doc/public/img/icons/money-flow.svg"
+                src="https://localhost/doc/public/img/icons/money-flow.svg"
                 alt="Avg price of a job" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -469,7 +473,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="http://localhost/doc/public/img/icons/winner.svg"
+                src="https://localhost/doc/public/img/icons/winner.svg"
                 alt="Jobs weekly" />
             </div>
             <div class="flex-1 text-center md:text-center">

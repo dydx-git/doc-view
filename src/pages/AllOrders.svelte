@@ -14,7 +14,7 @@
 
   const fetchData = () => {
     if (isMounted) {
-      fetchOrders = getData("http://doc-api.test/order/read/all");
+      fetchOrders = getData("https://doc-api.test/order/read/all");
       (async function () {
         ordersData = await fetchOrders;
       })();

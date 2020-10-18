@@ -15,25 +15,25 @@
 
   const fetchData = () => {
     let fetchTopClientsLastWeek = getData(
-      "http://doc-api.test/statistics/topClientsOfEmployee"
+      "https://doc-api.test/statistics/topClientsOfEmployee"
     );
     let fetchDesignCountPerWeek = getData(
-      "http://doc-api.test/statistics/designCountOfEmployee"
+      "https://doc-api.test/statistics/designCountOfEmployee"
     );
     let fetchOrdersData = getData(
-      "http://doc-api.test/order/employeePendingRead"
+      "https://doc-api.test/order/employeePendingRead"
     );
 
     allPromises = Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
-      fetchOrdersData
+      fetchOrdersData,
     ]);
 
     (async function () {
       topClients = await fetchTopClientsLastWeek;
       designCountPerWeek = await fetchDesignCountPerWeek;
-      ordersData = await fetchOrdersData
+      ordersData = await fetchOrdersData;
     })();
   };
 
@@ -164,7 +164,7 @@
       </div>
 
       <div class="w-full">
-        <Datatable 
+        <Datatable
           title="Client Pending Designs"
           rows="{ordersData}"
           columns="{columns}"

@@ -47,7 +47,7 @@
 
   const fetchData = () => {
     if (isMounted) {
-      fetchOrders = getData("http://doc-api.test/order/read");
+      fetchOrders = getData("https://doc-api.test/order/read");
       (async function () {
         ordersData = await fetchOrders;
       })();
@@ -82,16 +82,16 @@
         rush = e.detail.row.status == "Rush" ? true : false;
         formTitle = "Edit Order";
         showForm = true;
-        postURL = "http://doc-api.test/order/update";
+        postURL = "https://doc-api.test/order/update";
         break;
 
       case "statusChangeBtn":
-        postURL = "http://doc-api.test/order/toggleStatus";
+        postURL = "https://doc-api.test/order/toggleStatus";
         submitData(postURL, { id: e.detail.row.designid });
         break;
 
       case "deleteOrderBtn":
-        postURL = "http://doc-api.test/order/delete";
+        postURL = "https://doc-api.test/order/delete";
         submitData(postURL, { id: e.detail.row.designid });
         break;
 
@@ -103,7 +103,7 @@
   };
 
   const handleNewOrder = () => {
-    postURL = "http://doc-api.test/order/create";
+    postURL = "https://doc-api.test/order/create";
     clearFormInputs();
     formTitle = "Add Order";
     showForm = true;

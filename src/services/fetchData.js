@@ -1,10 +1,8 @@
 export const getData = (postURL) => {
   return (async () => {
     const response = await fetch(postURL, {
-      method: 'post',
-      headers: new Headers({
-        'Authorization': 
-      })
+      method: 'POST',
+      credentials: "include"
     })
       .then((response) => response.json())
       .then((json) => json)

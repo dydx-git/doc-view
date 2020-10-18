@@ -15,17 +15,11 @@
   import { getData } from "./services/fetchData";
   import { submitData } from "./services/postData";
   import { usernameStore } from "./components/forms/stores/index";
-  import { passwordBitsStore, encryptedStore } from "./stores/index";
+  import { masterUsername, masterPassword } from "./stores/index";
   import { writable } from "./helpers/localStorageStore";
-  import { AES } from "./helpers/crypto";
 
   let isLoggedIn = true;
-  let title = 'Login';
-
-  if ($encryptedStore === 0) {
-    isLoggedIn = false;
-    title = "Master Sign In";
-  }
+  let title = "Login";
 
   let username = $usernameStore,
     password = "";
@@ -36,31 +30,36 @@
   let currentURL = new URL(window.location.href);
   let showResetForm = currentURL.pathname === "/resetPassword";
 
-  let loginStatus = async () =>
-    (isLoggedIn = await getData("http://doc-api.test/user/status"));
+  const loginStatus = async () =>
+    (isLoggedIn = await getData("https://doc-api.test/user/status"));
+
+  $: if (isLoggedIn === -1) {
+    isLoggedIn = false;
+    title = "Master Sign In";
+  } else if (!isLoggedIn) {
+    isLoggedIn = false;
+    title = "Login";
+  } else {
+    isLoggedIn = false;
+  }
+
+  $: console.log(isLoggedIn);
+  $: console.log(title);
 
   const login = () => {
     if (isFormInvalid) return;
-    
+
     usernameStore.set(username);
-    submitData("http://doc-api.test/user/login", {
+    submitData("https://doc-api.test/user/login", {
       username: username,
       password: password,
     });
-    if ($encryptedStore === 0 && loginStatus()) {
-      (async function () {
-        let passwordBits = crypto.getRandomValues(new Uint8Array(32));
-        passwordBitsStore.set(passwordBits);
-        let encrypted = await AES().encrypt(`${username}:${password}`,null,passwordBits);
-        encryptedStore.set(encrypted)
-      })();
-    }
   };
 
   const forgotPassword = () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
-    submitData("http://doc-api.test/user/forgotPassword", {
+    submitData("https://doc-api.test/user/forgotPassword", {
       username: username,
       password: password,
     });
@@ -69,7 +68,7 @@
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
 
-  // loginStatus();
+  loginStatus();
 </script>
 
 <Tailwindcss />

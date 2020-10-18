@@ -136,7 +136,7 @@
         handler: "td.sorter",
         onDrop: function (tbody, row, new_index, old_index) {
           const table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
-          submitData("http://doc-api.test/order/reorder", {
+          submitData("https://doc-api.test/order/reorder", {
             oldData: rows[old_index].designid,
             newData: rows[new_index].serial - 1,
           });
@@ -309,7 +309,7 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="http://localhost/doc/public/img/icons/pdf.svg"
+                src="https://localhost/doc/public/img/icons/pdf.svg"
                 alt="" />
             </div>
           </a>
@@ -321,9 +321,8 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="http://localhost/doc/public/img/icons/excel.svg"
+                src="https://localhost/doc/public/img/icons/excel.svg"
                 alt="" />
-
             </div>
           </a>
         </div>
@@ -383,14 +382,10 @@
                     {:else}
                       <p class="truncate text-gray-900 whitespace-no-wrap">
                         {#if column.field === 'date'}
-                          { capitalizeFirstLetter(getRelativeTime(new Date(collect(row, column.field)))) }
-                        {:else}
-                          {#if column.html}
-                            {@html collect(row, column.field)}
-                          {:else}
-                            {collect(row, column.field)}
-                          {/if}
-                        {/if}
+                          {capitalizeFirstLetter(getRelativeTime(new Date(collect(row, column.field))))}
+                        {:else if column.html}
+                          {@html collect(row, column.field)}
+                        {:else}{collect(row, column.field)}{/if}
                       </p>
                     {/if}
                   </td>
@@ -403,8 +398,12 @@
           class="px-5 py-5 bg-white border-t flex flex-col xs:flex-row
           items-center xs:justify-between ">
           <span class="text-xs xs:text-sm text-gray-900">
-            Showing {(currentPage - 1) * currentPerPage ? (currentPage - 1) * currentPerPage : 1}
-            to {Math.min(rowCount, currentPerPage * currentPage)} of {rowCount}
+            Showing
+            {(currentPage - 1) * currentPerPage ? (currentPage - 1) * currentPerPage : 1}
+            to
+            {Math.min(rowCount, currentPerPage * currentPage)}
+            of
+            {rowCount}
             entries
           </span>
           <div class="inline-flex mt-2 xs:mt-0">

@@ -55,7 +55,7 @@
 
   const fetchData = () => {
     if (isMounted) {
-      fetchClients = getData("http://doc-api.test/client/read");
+      fetchClients = getData("https://doc-api.test/client/read");
       (async function () {
         clientsData = await fetchClients;
       })();
@@ -99,13 +99,13 @@
 
       formTitle = "Edit Client";
       showForm = true;
-      postURL = "http://doc-api.test/client/update";
+      postURL = "https://doc-api.test/client/update";
     }
     if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
 
   const handleNewClient = () => {
-    postURL = "http://doc-api.test/client/create";
+    postURL = "https://doc-api.test/client/create";
     clearFormInputs();
     showForm = true;
   };

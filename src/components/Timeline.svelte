@@ -20,8 +20,8 @@
       if (description == revisionData[index].desc) return;
     }
     postUrl = revId
-      ? "http://doc-api.test/order/updateRevision"
-      : "http://doc-api.test/order/revise";
+      ? "https://doc-api.test/order/updateRevision"
+      : "https://doc-api.test/order/revise";
 
     description = description ? description : desc;
 
@@ -39,36 +39,46 @@
 
 <!-- component -->
 <div class="relative w-full m-8">
-    <div class="border-r-2 border-gray-500 absolute h-full top-0" style="left: 15px"></div>
-    <ul class="list-none m-0 p-0">
-      {#if Array.isArray(revisionData)}
-        {#each revisionData as revision, i}
-            <li class="mb-2">
-                <div class="flex items-center mb-1">
-                    <div class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">{i+1}</div>
-                    <div class="flex-1 ml-4 font-medium">{revision.date}</div>
-                </div>
-                <div class="ml-12"
-                id="revField{i}"
-                contenteditable = {editable}
-                on:dblclick={() => editable = true}
-                on:blur={() => handleNewRevision(i)}>
-                    {revision.desc}
-                </div>
-            </li>
-        {/each}
-      {/if}
+  <div
+    class="border-r-2 border-gray-500 absolute h-full top-0"
+    style="left: 15px"></div>
+  <ul class="list-none m-0 p-0">
+    {#if Array.isArray(revisionData)}
+      {#each revisionData as revision, i}
         <li class="mb-2">
-            <div class="flex items-center mb-1">
-                <div class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">N</div>
-                <div class="flex-1 ml-4 font-medium">Add new revision</div>
+          <div class="flex items-center mb-1">
+            <div
+              class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">
+              {i + 1}
             </div>
-            <div class="ml-12" 
-            contenteditable = true
-            on:blur = {handleNewRevision}
-            bind:textContent = {desc}>
-                {desc}
-            </div>
+            <div class="flex-1 ml-4 font-medium">{revision.date}</div>
+          </div>
+          <div
+            class="ml-12"
+            id="revField{i}"
+            contenteditable="{editable}"
+            on:dblclick="{() => (editable = true)}"
+            on:blur="{() => handleNewRevision(i)}">
+            {revision.desc}
+          </div>
         </li>
-    </ul>
-  </div>
+      {/each}
+    {/if}
+    <li class="mb-2">
+      <div class="flex items-center mb-1">
+        <div
+          class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">
+          N
+        </div>
+        <div class="flex-1 ml-4 font-medium">Add new revision</div>
+      </div>
+      <div
+        class="ml-12"
+        contenteditable="true"
+        on:blur="{handleNewRevision}"
+        bind:textContent="{desc}">
+        {desc}
+      </div>
+    </li>
+  </ul>
+</div>

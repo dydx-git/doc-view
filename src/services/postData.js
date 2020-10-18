@@ -2,6 +2,7 @@ export const submitData = (postURL, body) => {
   (async () => {
     const response = await fetch(postURL, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
       },
