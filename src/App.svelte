@@ -15,8 +15,8 @@
   import { getData } from "./services/fetchData";
   import { submitData } from "./services/postData";
   import { usernameStore } from "./components/forms/stores/index";
-  import { masterUsername, masterPassword } from "./stores/index";
-  import { writable } from "./helpers/localStorageStore";
+  import { encryptedBits, passwordBits } from "./stores/index";
+  import { AES } from "./helpers/aes";
 
   let isLoggedIn = true;
   let title = "Login";
@@ -43,12 +43,28 @@
     isLoggedIn = false;
   }
 
-  $: console.log(isLoggedIn);
-  $: console.log(title);
-
-  const login = () => {
+  const login = async () => {
     if (isFormInvalid) return;
 
+    if (title === "Master Sign In") {
+      if ($encryptedBits === 0 && $passwordBits === 0) {
+        const passwordBits = crypto.getRandomValues(new Uint8Array(32));
+        const encrypted = await AES().encrypt(
+          `${username}:${password}`,
+          null,
+          passwordBits
+        );
+        encryptedBits.set(encrypted);
+        passwordBits.set(passwordBits);
+      } else {
+        title = "Login";
+        const encrypted = $encryptedBits;
+        const passwordBits = $passwordBits;
+
+        let decrypted = await AES().decrypt(encrypted, null, passwordBits);
+        console.log(decrypted);
+      }
+    }
     usernameStore.set(username);
     submitData("https://doc-api.test/user/login", {
       username: username,

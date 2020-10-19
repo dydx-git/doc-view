@@ -1,4 +1,4 @@
 import { writable } from "../helpers/localStorageStore.js";
 
-export let masterUsername = writable("masterUsername", 0);
-export let masterPassword = writable("masterPassword", 0);
+export let encryptedBits = writable("encryptedBits", 0);
+export let passwordBits = writable("passwordBits", 0);
