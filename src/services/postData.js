@@ -1,4 +1,4 @@
-export const submitData = (postURL, body) => {
+export const submitData = async (postURL, body) => {
   (async () => {
     const response = await fetch(postURL, {
       method: "POST",

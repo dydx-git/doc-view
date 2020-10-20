@@ -25,7 +25,7 @@
     password = "";
 
   let isUsernameEmpty;
-  let isFormInvalid;
+  let isFormInvalid = false;
 
   let currentURL = new URL(window.location.href);
   let showResetForm = currentURL.pathname === "/resetPassword";
@@ -43,29 +43,47 @@
     isLoggedIn = false;
   }
 
+  const encryptCredentials = async () => {
+    const randompassCode = crypto.getRandomValues(new Uint8Array(32));
+    const encrypted = await AES().encrypt(
+      `${username}:${password}`,
+      null,
+      randompassCode
+    );
+    encryptedBits.set(encrypted);
+    passwordBits.set([randompassCode]);
+  }
+
+  const decryptCredentials = async () => {
+    const encrypted = $encryptedBits;
+    const randompassCode = $passwordBits;
+
+    try {
+      const decrypted = await AES().decrypt(encrypted, null, Object.values(randompassCode[0]));
+      const credentials = decrypted.split(':');
+      return credentials;
+    } catch(error) {
+      console.log(error);
+    }
+  }
+
   const login = async () => {
     if (isFormInvalid) return;
 
+    if (!isUsernameEmpty) usernameStore.set(username);
+
     if (title === "Master Sign In") {
       if ($encryptedBits === 0 && $passwordBits === 0) {
-        const passwordBits = crypto.getRandomValues(new Uint8Array(32));
-        const encrypted = await AES().encrypt(
-          `${username}:${password}`,
-          null,
-          passwordBits
-        );
-        encryptedBits.set(encrypted);
-        passwordBits.set(passwordBits);
+        encryptCredentials();
       } else {
         title = "Login";
-        const encrypted = $encryptedBits;
-        const passwordBits = $passwordBits;
-
-        let decrypted = await AES().decrypt(encrypted, null, passwordBits);
-        console.log(decrypted);
+        const credentials = decryptCredentials();
+        console.log(credentials);
+        username = credentials[0];
+        password = credentials[1];
       }
     }
-    usernameStore.set(username);
+    
     submitData("https://doc-api.test/user/login", {
       username: username,
       password: password,
