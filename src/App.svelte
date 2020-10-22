@@ -78,7 +78,6 @@
       } else {
         title = "Login";
         const credentials = decryptCredentials();
-        console.log(credentials);
         username = credentials[0];
         password = credentials[1];
       }
