@@ -69,3 +69,30 @@ export function getMonthName(monthNumber) {
 export function capitalizeFirstLetter(string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
+
+export function getKeyWithMostValues(rawData) {
+  if (rawData === undefined) return;
+
+  const arr = rawData.map(a => a.salesrep);
+  const obj = {};
+  let mostFreq = 0, which = [];
+
+  arr.forEach(ea => {
+    if (!obj[ea]) {
+      obj[ea] = 1;
+    } else {
+      obj[ea]++;
+    }
+
+    if (obj[ea] > mostFreq) {
+      mostFreq = obj[ea];
+      which = [ea];
+    } else if (obj[ea] === mostFreq) {
+      which.push(ea);
+    }
+  });
+
+  console.log(which);
+
+  return which;
+}

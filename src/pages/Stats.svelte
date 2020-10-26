@@ -9,6 +9,7 @@
     groupBy,
     formatSalesContributionLineChartData,
     formatSalesContributionBarChartData,
+    getKeyWithMostValues,
   } from "../helpers/functions";
 
   let isMounted = false;
@@ -62,9 +63,6 @@
     let fetchAvgJobPrice = getData(
       "https://doc-api.test/statistics/avgJobPrice"
     );
-    let fetchRepWithMostNewClients = getData(
-      "https://doc-api.test/statistics/mostNewClients"
-    );
     let fetchClientsStatusInfo = getData(
       "https://doc-api.test/statistics/read"
     );
@@ -86,7 +84,6 @@
       fetchLastWeekCompare,
       fetchAvgWeeklyJobs,
       fetchAvgJobPrice,
-      fetchRepWithMostNewClients,
       fetchClientsStatusInfo,
       fetchEmployeesJobContribution,
       fetchRevenueByCompany,
@@ -100,7 +97,6 @@
       avgWeeklyJobs = await fetchAvgWeeklyJobs;
       avgJobPrice = await fetchAvgJobPrice;
 
-      repWithMostNewClients = await fetchRepWithMostNewClients;
       employeesJobsContribution = await fetchEmployeesJobContribution;
 
       revenueByCompany = await fetchRevenueByCompany;
@@ -112,6 +108,7 @@
       let clientsInfo = await fetchClientsStatusInfo;
       topClients = clientsInfo.top;
       departedClients = groupBy(clientsInfo.departing, "salesrep");
+      repWithMostNewClients = getKeyWithMostValues(clientsInfo.new);
       newClients = groupBy(clientsInfo.new, "salesrep");
       slowerClients = groupBy(clientsInfo.slow, "salesrep");
     })();
