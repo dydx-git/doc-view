@@ -15,3 +15,5 @@
 ☐ Add a notification component in appropriate places
 ☐ Add a confirm box when performing certain actions
 ☐ Saving usernameStore sometimes saves non-string values
+☐ Prevent OrderForm from loading full entity list each time
+☐ Fix OrderForm rush binding

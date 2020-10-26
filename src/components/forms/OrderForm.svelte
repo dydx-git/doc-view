@@ -58,7 +58,7 @@
       let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
       let fetchPrices = getData("https://doc-api.test/client/price");
       let fetchRevision = getData(
-        `https://doc-api.test/order/readRevision/${orderId}`
+        `https://doc-api.test/revision/read/${orderId}`
       );
 
       allPromises = Promise.all([

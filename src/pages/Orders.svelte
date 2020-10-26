@@ -3,6 +3,7 @@
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/OrderForm.svelte";
+  import { linear } from "svelte/easing";
   import { slide } from "svelte/transition";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
@@ -125,8 +126,11 @@
     <Spinner />
   {/await}
 
+  
   {#if !showForm}
-    <div transition:slide="{{ duration: 100 }}">
+    <div 
+        in:slide="{{ y: -300, easing: linear, duration: 100 }}"
+        out:slide="{{ y: 1000, duration: 500 }}">
       <Datatable
         draggable="true"
         title="Orders"
