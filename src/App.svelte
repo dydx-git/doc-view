@@ -39,8 +39,6 @@
   } else if (!isLoggedIn) {
     isLoggedIn = false;
     title = "Login";
-  } else {
-    isLoggedIn = false;
   }
 
   const encryptCredentials = async () => {
@@ -101,7 +99,7 @@
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
 
-  loginStatus();
+  // loginStatus();
 </script>
 
 <Tailwindcss />

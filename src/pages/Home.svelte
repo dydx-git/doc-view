@@ -137,8 +137,8 @@
   <Spinner />
 {/await}
 
-<div class="w-full flex flex-col h-screen overflow-y-hidden">
-  <div class="w-full overflow-x-hidden border-t flex flex-col">
+<div class="w-full flex flex-col">
+  <div class="w-full border-t flex flex-col">
     <main class="w-full flex-grow p-6">
       <h2 class="text-2xl font-semibold leading-tight">Dashboard</h2>
 

@@ -20,8 +20,6 @@
   $: isPasswordEmpty = password.length < 1 ? true : false;
 
   $: isFormInvalid = isUsernameEmpty || isPasswordEmpty;
-
-  $: console.log(isFormInvalid);
 </script>
 
 <form class="container mx-auto my-48 w-full max-w-lg">
