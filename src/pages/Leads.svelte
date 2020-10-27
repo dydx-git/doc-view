@@ -100,7 +100,7 @@
 {/await}
 
 <div class="container mx-auto px-8 py-8">
-  <div id="editor" class="editor" on:copy="{(e) => truncateText(e)}"></div>
+  <div id="editor" class="editor" on:copy="{(e) => truncateText(e)}" on:cut="{(e) => truncateText(e)}"></div>
 </div>
 
 <style>
