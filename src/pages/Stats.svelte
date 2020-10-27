@@ -491,111 +491,6 @@
     <!--Divider-->
     <hr class="border-b-2 border-gray-400 my-8 mx-4" />
 
-    <div class="flex content-center flex-wrap">
-      <div class="w-1/3 p-2 h-20">
-        <div class="bg-white border rounded shadow pt-2 px-2">
-          <div class="flex flex-row items-center">
-            <div
-              class="flex-1 text-center md:text-center h-64 overflow-auto
-                fixed-size-card">
-              <h5 class="font-medium leading-tight text-gray-500 uppercase">
-                New/Returning Clients 🎉
-              </h5>
-              {#if newClients}
-                {#each Object.keys(newClients) as employee}
-                  <li class="text-left list-none text-lg py-2 font-semibold">
-                    {employee}
-                    <ul>
-                      {#each newClients[employee] as client}
-                        <li
-                          class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-3/4">
-                            <span class="text-xs text-green-500">⬤</span>
-                            {client.name}
-                          </p>
-                          <p class="text-right w-1/4">{client.value}</p>
-                        </li>
-                      {/each}
-                    </ul>
-                  </li>
-                {/each}
-              {:else}
-                <p class="p-2">No new clients this month</p>
-              {/if}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="w-1/3 p-2">
-        <div class="bg-white border rounded shadow pt-2 px-2">
-          <div class="flex flex-row items-center">
-            <div
-              class="flex-1 text-center md:text-center h-64 overflow-auto
-                fixed-size-card">
-              <h5 class="font-medium leading-tight text-gray-500 uppercase">
-                Clients Taking Off ❌
-              </h5>
-              {#if departedClients}
-                {#each Object.keys(departedClients) as employee}
-                  <li class="text-left list-none text-lg py-2 font-semibold">
-                    {employee}
-                    <ul>
-                      {#each departedClients[employee] as client}
-                        <li
-                          class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-3/4">
-                            <span class="text-xs text-red-500">⬤</span>
-                            {client.name}
-                          </p>
-                          <p class="text-right w-1/4">{client.value}</p>
-                        </li>
-                      {/each}
-                    </ul>
-                  </li>
-                {/each}
-              {:else}
-                <p class="p-2">No clients leaving this month</p>
-              {/if}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="w-1/3 p-2">
-        <div class="bg-white border rounded shadow pt-2 px-2">
-          <div class="flex flex-row items-center">
-            <div
-              class="flex-1 text-center md:text-center h-64 overflow-auto
-                fixed-size-card">
-              <h5 class="font-medium leading-tight text-gray-500 uppercase">
-                Clients w/ slower business ⚠
-              </h5>
-              {#if slowerClients}
-                {#each Object.keys(slowerClients) as employee}
-                  <li class="text-left list-none text-lg py-2 font-semibold">
-                    {employee}
-                    <ul>
-                      {#each slowerClients[employee] as client}
-                        <li
-                          class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-3/4">
-                            <span class="text-xs text-orange-500">⬤</span>
-                            {client.name}
-                          </p>
-                          <p class="text-right w-1/4">{client.value}</p>
-                        </li>
-                      {/each}
-                    </ul>
-                  </li>
-                {/each}
-              {:else}
-                <p class="p-2">No clients with slower business</p>
-              {/if}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="flex flex-row flex-wrap flex-grow mt-2">
       <div class="w-full md:w-1/3 p-2">
         <!--Graph Card-->
@@ -754,6 +649,111 @@
           </div>
         </div>
         <!--/Template Card-->
+      </div>
+    </div>
+
+    <div class="flex content-center flex-wrap">
+      <div class="w-1/3 p-2 h-20">
+        <div class="bg-white border rounded shadow pt-2 px-2">
+          <div class="flex flex-row items-center">
+            <div
+              class="flex-1 text-center md:text-center h-64 overflow-auto
+                fixed-size-card">
+              <h5 class="font-medium leading-tight text-gray-500 uppercase">
+                New/Returning Clients 🎉
+              </h5>
+              {#if newClients}
+                {#each Object.keys(newClients) as employee}
+                  <li class="text-left list-none text-lg py-2 font-semibold">
+                    {employee}
+                    <ul>
+                      {#each newClients[employee] as client}
+                        <li
+                          class="list-disc flex flex-wrap text-base font-normal">
+                          <p class="text-left w-3/4">
+                            <span class="text-xs text-green-500">⬤</span>
+                            {client.name}
+                          </p>
+                          <p class="text-right w-1/4">{client.value}</p>
+                        </li>
+                      {/each}
+                    </ul>
+                  </li>
+                {/each}
+              {:else}
+                <p class="p-2">No new clients this month</p>
+              {/if}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-1/3 p-2">
+        <div class="bg-white border rounded shadow pt-2 px-2">
+          <div class="flex flex-row items-center">
+            <div
+              class="flex-1 text-center md:text-center h-64 overflow-auto
+                fixed-size-card">
+              <h5 class="font-medium leading-tight text-gray-500 uppercase">
+                Clients Taking Off ❌
+              </h5>
+              {#if departedClients}
+                {#each Object.keys(departedClients) as employee}
+                  <li class="text-left list-none text-lg py-2 font-semibold">
+                    {employee}
+                    <ul>
+                      {#each departedClients[employee] as client}
+                        <li
+                          class="list-disc flex flex-wrap text-base font-normal">
+                          <p class="text-left w-3/4">
+                            <span class="text-xs text-red-500">⬤</span>
+                            {client.name}
+                          </p>
+                          <p class="text-right w-1/4">{client.value}</p>
+                        </li>
+                      {/each}
+                    </ul>
+                  </li>
+                {/each}
+              {:else}
+                <p class="p-2">No clients leaving this month</p>
+              {/if}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-1/3 p-2">
+        <div class="bg-white border rounded shadow pt-2 px-2">
+          <div class="flex flex-row items-center">
+            <div
+              class="flex-1 text-center md:text-center h-64 overflow-auto
+                fixed-size-card">
+              <h5 class="font-medium leading-tight text-gray-500 uppercase">
+                Clients w/ slower business ⚠
+              </h5>
+              {#if slowerClients}
+                {#each Object.keys(slowerClients) as employee}
+                  <li class="text-left list-none text-lg py-2 font-semibold">
+                    {employee}
+                    <ul>
+                      {#each slowerClients[employee] as client}
+                        <li
+                          class="list-disc flex flex-wrap text-base font-normal">
+                          <p class="text-left w-3/4">
+                            <span class="text-xs text-orange-500">⬤</span>
+                            {client.name}
+                          </p>
+                          <p class="text-right w-1/4">{client.value}</p>
+                        </li>
+                      {/each}
+                    </ul>
+                  </li>
+                {/each}
+              {:else}
+                <p class="p-2">No clients with slower business</p>
+              {/if}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

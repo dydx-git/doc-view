@@ -3,6 +3,8 @@
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/OrderForm.svelte";
+  import { linear } from "svelte/easing";
+  import { slide } from "svelte/transition";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/orders.js";
@@ -16,7 +18,12 @@
   let selectedVendor;
   let rush;
 
-  let fetchOrders;
+  let clientsData;
+  let vendorsData;
+  let pricesData;
+
+  let allPromises;
+
   let ordersData;
   let isMounted;
 
@@ -46,9 +53,23 @@
 
   const fetchData = () => {
     if (isMounted) {
-      fetchOrders = getData("https://doc-api.test/order/read");
+      let fetchClients = getData("https://doc-api.test/entity/read/client");
+      let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
+      let fetchPrices = getData("https://doc-api.test/client/price");
+      let fetchOrders = getData("https://doc-api.test/order/read");
+
+      allPromises = Promise.all([
+        fetchClients,
+        fetchVendors,
+        fetchPrices,
+        fetchOrders
+      ]);
+
       (async function () {
         ordersData = await fetchOrders;
+        clientsData = await fetchClients;
+        vendorsData = await fetchVendors;
+        pricesData = await fetchPrices;
       })();
     }
   };
@@ -120,13 +141,15 @@
 </script>
 
 <div>
-  {#await fetchOrders}
+  {#await allPromises}
     <Spinner />
   {/await}
 
   
   {#if !showForm}
-    <div>
+    <div 
+        in:slide="{{ y: -300, easing: linear, duration: 100 }}"
+        out:slide="{{ y: 1000, duration: 500 }}">
       <Datatable
         draggable="true"
         title="Orders"
@@ -153,6 +176,9 @@
         bind:selectedVendor
         bind:rush
         bind:isFormInvalid
+        {clientsData}
+        {pricesData}
+        {vendorsData}
         orderId="{orderId}"
         submit="{submit}"
         bind:showForm

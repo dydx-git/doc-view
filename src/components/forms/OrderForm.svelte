@@ -17,9 +17,9 @@
   export let suggestedPrice;
   let price;
 
-  let clientsData;
-  let vendorsData;
-  let pricesData;
+  export let clientsData;
+  export let vendorsData;
+  export let pricesData;
   let revisionData;
   let isMounted;
   let allPromises;
@@ -54,24 +54,15 @@
 
   const fetchData = () => {
     if (isMounted) {
-      let fetchClients = getData("https://doc-api.test/entity/read/client");
-      let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
-      let fetchPrices = getData("https://doc-api.test/client/price");
       let fetchRevision = getData(
         `https://doc-api.test/revision/read/${orderId}`
       );
 
       allPromises = Promise.all([
-        fetchClients,
-        fetchVendors,
-        fetchPrices,
         fetchRevision,
       ]);
 
       (async function () {
-        clientsData = await fetchClients;
-        vendorsData = await fetchVendors;
-        pricesData = await fetchPrices;
         revisionData = await fetchRevision;
       })();
     }
