@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from "svelte";
   import Checkbox from "svelte-checkbox";
   import Select from "../select/Select.svelte";
-  import Spinner from "../Spinner.svelte";
+  import Calendar from "svelte-calendar";
   import Timeline from "../Timeline.svelte";
   import { getData } from "../../services/fetchData.js";
 
@@ -24,6 +24,9 @@
   export let pricesData;
   let revisionData;
   let isMounted;
+
+  let dateFormat = '#{F} #{j}';
+  export let selectedDate;
 
   $: if (!isPriceEmpty) {
     suggestedPrice = price;
@@ -107,19 +110,13 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
-    <div class="w-full md:w-1/2 px-3">
-      <input
-        bind:value="{price}"
-        class="appearance-none block w-32 text-gray-900 border border-black-900
-          rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
-          focus:border-gray-500"
-        type="number"
-        placeholder="${suggestedPrice}"
-        on:focus="{() => (isPriceDirty = true)}" />
-      {#if isPriceDirty && isPriceEmpty && isNaN(suggestedPrice)}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
-    </div>
+    {#if title.includes('Edit')}
+      <div class="w-full md:w-1/2 px-3">
+        <Calendar 
+          format={dateFormat}
+          bind:selected={selectedDate} />
+      </div>
+    {/if}
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">

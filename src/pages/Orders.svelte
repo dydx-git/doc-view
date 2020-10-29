@@ -16,6 +16,7 @@
   let price;
   let selectedClient;
   let selectedVendor;
+  let selectedDate;
   let rush;
 
   let clientsData;
@@ -47,7 +48,9 @@
       price: price,
       clientid: selectedClient,
       vendorid: selectedVendor,
+      date: selectedDate,
       rush: rush,
+      id: orderId
     };
   };
 
@@ -102,6 +105,8 @@
         price = e.detail.row.price;
         selectedClient = e.detail.row.clientid;
         selectedVendor = e.detail.row.vendorid;
+        const timestamp = parseInt(Date.parse(e.detail.row.date)) + (2*86400);
+        selectedDate = new Date(timestamp);
         rush = e.detail.row.status == "Rush" ? true : false;
         formTitle = "Edit Order";
         showForm = true;
@@ -187,6 +192,7 @@
         bind:selectedVendor
         bind:rush
         bind:isFormInvalid
+        bind:selectedDate
         {clientsData}
         {pricesData}
         {vendorsData}
