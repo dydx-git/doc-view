@@ -107,6 +107,19 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
+    <div class="w-full md:w-1/2 px-3">
+      <input
+        bind:value="{price}"
+        class="appearance-none block w-32 text-gray-900 border border-black-900
+          rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
+          focus:border-gray-500"
+        type="number"
+        placeholder="${suggestedPrice}"
+        on:focus="{() => (isPriceDirty = true)}" />
+      {#if isPriceDirty && isPriceEmpty && isNaN(suggestedPrice)}
+        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
+      {/if}
+    </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
@@ -162,7 +175,7 @@
           py-2 px-4 rounded-l shadow"
         on:click="{submit}"
         type="button">
-        Add
+        {title.split(' ')[0]}
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
