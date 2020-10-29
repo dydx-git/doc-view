@@ -1,5 +1,5 @@
 export const submitData = async (postURL, body) => {
-  (async () => {
+  return (async () => {
     const response = await fetch(postURL, {
       method: "POST",
       credentials: "include",

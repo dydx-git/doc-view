@@ -17,12 +17,13 @@
   export let suggestedPrice;
   let price;
 
+  let fetchRevision;
+
   export let clientsData;
   export let vendorsData;
   export let pricesData;
   let revisionData;
   let isMounted;
-  let allPromises;
 
   $: if (!isPriceEmpty) {
     suggestedPrice = price;
@@ -54,13 +55,11 @@
 
   const fetchData = () => {
     if (isMounted) {
-      let fetchRevision = getData(
+      if (!orderId) return;
+
+      fetchRevision = getData(
         `https://doc-api.test/revision/read/${orderId}`
       );
-
-      allPromises = Promise.all([
-        fetchRevision,
-      ]);
 
       (async function () {
         revisionData = await fetchRevision;
@@ -81,7 +80,6 @@
   onMount(() => {
     isMounted = true;
     fetchData();
-    console.log("the form was mounted");
   });
 
   onDestroy(() => {
@@ -91,11 +89,7 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-{#await allPromises}
-  <Spinner />
-{/await}
-
-<form class="container mx-auto my-48 w-full max-w-lg">
+<form class="container mx-auto my-32 w-full max-w-lg">
   <div>
     <h2 class="text-2xl my-6 font-semibold leading-tight">{title}</h2>
   </div>

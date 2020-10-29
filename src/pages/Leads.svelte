@@ -86,8 +86,6 @@
       event.originalEvent.clipboardData;
 
     clipboardData.setData("Text", selectedText.slice(0, 50));
-
-    console.log(selectedText.slice(0, 50));
   };
 </script>
 

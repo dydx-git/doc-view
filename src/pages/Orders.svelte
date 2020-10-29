@@ -80,14 +80,17 @@
     }
   };
 
-  let submit = () => {
+  let submit = async () => {
     if (isFormInvalid) return;
     prepareBody();
 
     if (isMounted) {
-      submitData(postURL, body);
+      let isDataSubmitted = await submitData(postURL, body);
       showForm = false;
-      fetchData();
+      
+      if (isDataSubmitted) {
+        reloadTable();
+      }
     }
   };
 
@@ -128,6 +131,14 @@
     formTitle = "Add Order";
     showForm = true;
   };
+
+  const reloadTable = () => {
+    let fetchOrders = getData("https://doc-api.test/order/read");
+
+    (async function () {
+      ordersData = await fetchOrders;
+    })();
+  }
 
   onMount(() => {
     isMounted = true;
