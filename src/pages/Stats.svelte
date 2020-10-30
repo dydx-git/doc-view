@@ -175,7 +175,7 @@
           {
             label: "Issues",
             data: data,
-            backgroundColor: ["#0361a7", "#fd6001", "#270044"],
+            backgroundColor: ["#270044", "#0361a7", "#fd6001"],
           },
         ],
       },
