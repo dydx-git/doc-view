@@ -136,7 +136,7 @@
         printable="{printable}"
         exportable="{exportable}"
         on:row-click="{handleRowClick}">
-        <button
+        <button slot="action-button"
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
           font-semibold shadow py-2 px-4 rounded"
           on:click="{handleNewClient}">

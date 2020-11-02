@@ -22,6 +22,7 @@
   let clientsData;
   let vendorsData;
   let pricesData;
+  let numberOfOrders = "[calculating...]";
 
   let allPromises;
 
@@ -48,7 +49,7 @@
       price: price,
       clientid: selectedClient,
       vendorid: selectedVendor,
-      date: selectedDate.toLocaleString('en-US', { timeZone: 'Asia/Karachi' }),
+      date: typeof selectedDate !== "undefined" ? selectedDate.toLocaleString('en-US', { timeZone: 'Asia/Karachi' }) : null,
       rush: rush,
       id: orderId
     };
@@ -60,12 +61,14 @@
       let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
       let fetchPrices = getData("https://doc-api.test/client/price");
       let fetchOrders = getData("https://doc-api.test/order/read");
+      let fetchNumberOfOrdersToday = getData("https://doc-api.test/statistics/getTotalDesignsReceivedToday");
 
       allPromises = Promise.all([
         fetchClients,
         fetchVendors,
         fetchPrices,
-        fetchOrders
+        fetchOrders,
+        fetchNumberOfOrdersToday
       ]);
 
       (async function () {
@@ -73,6 +76,7 @@
         clientsData = await fetchClients;
         vendorsData = await fetchVendors;
         pricesData = await fetchPrices;
+        numberOfOrders = await fetchNumberOfOrdersToday
       })();
     }
   };
@@ -139,9 +143,11 @@
 
   const reloadTable = () => {
     let fetchOrders = getData("https://doc-api.test/order/read");
+    let fetchNumberOfOrdersToday = getData("https://doc-api.test/statistics/getTotalDesignsReceivedToday");
 
     (async function () {
       ordersData = await fetchOrders;
+      numberOfOrders = await fetchNumberOfOrdersToday;
     })();
   }
 
@@ -175,7 +181,8 @@
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
-        <button
+        <p slot="info">We received {numberOfOrders} orders today.</p>
+        <button slot="action-button"
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
             font-semibold shadow py-2 px-4 rounded"
           on:click="{handleNewOrder}">

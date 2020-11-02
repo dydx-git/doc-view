@@ -327,9 +327,11 @@
           </a>
         </div>
       {/if}
-
+        <div class="m-auto">
+          <slot name="info" />
+        </div>
       <div class="flex ml-auto">
-        <slot />
+        <slot name="action-button" />
       </div>
     </div>
 
