@@ -1,5 +1,5 @@
-import Fuse from "fuse.js";
 import { collect } from "./data-grid";
+import { fuzzy } from "../../helpers/fuzzy";
 
 export function getPaged(props, pred, paginated) {
   const { selectedPage } = paginated;
@@ -27,6 +27,15 @@ function paginateRows(rows, paginated) {
   paginated.paginatedRows = paginatedRows;
 }
 
+function combineAllKeyValues(obj, separator) {
+  if (obj.hasOwnProperty('all')) {
+    return obj;
+  }
+  separator = separator || " ";
+  obj.all = Object.keys(obj).map(s => /[a-zA-Z]/g.test(obj[s]) ? obj[s] : '').filter(String).join(separator);
+  return obj;
+}
+
 function processRows(rows, searchText, paginated) {
   let computedRows = rows;
   const {
@@ -35,8 +44,7 @@ function processRows(rows, searchText, paginated) {
     sortable,
     sortColumn,
     sortType,
-    searchInput,
-    exactSearch,
+    searchInput
   } = paginated;
 
   if (!searchText) {
@@ -65,21 +73,10 @@ function processRows(rows, searchText, paginated) {
   }
 
   if (searchText) {
-    const searchConfig = { keys: columns.map((c) => c.field) };
+    computedRows = computedRows.map( v => combineAllKeyValues(v));
 
-    // Enable searching of numbers (non-string)
-    // Temporary fix of https://github.com/krisk/Fuse/issues/144
-    searchConfig.getFn = function (obj, path) {
-      if (Number.isInteger(obj[path])) return JSON.stringify(obj[path]);
-      return obj[path];
-    };
-
-    if (exactSearch) {
-      //return only exact matches
-      (searchConfig.threshold = 0), (searchConfig.distance = 0);
-    }
-
-    computedRows = new Fuse(computedRows, searchConfig).search(searchText);
+    const searchAll = fuzzy(computedRows, 'all');
+    computedRows = searchAll(searchText);
   }
 
   paginated.pageCount = Math.ceil(computedRows.length / currentPerPage);

@@ -3,7 +3,6 @@
     beforeUpdate,
     createEventDispatcher,
     onMount,
-    onDestroy,
   } from "svelte";
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
@@ -42,7 +41,6 @@
   export let perPage = [15, 20, 30, 40, 50];
   export let paginate = { size: perPage[0], page: 1 };
   export let defaultPerPage = $defaultPerPageStore;
-  export let exactSearch = false;
 
   export let columns = [];
   export let process = "server";
@@ -155,7 +153,6 @@
       sortColumn,
       sortType,
       searchInput,
-      exactSearch,
       rowCount,
       pageCount,
       rows,
@@ -170,7 +167,6 @@
       sortColumn,
       sortType,
       searchInput,
-      exactSearch,
       rowCount,
       pageCount,
       rows,

@@ -181,7 +181,7 @@
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
-        <p slot="info">We received {numberOfOrders} orders today.</p>
+        <p slot="info">We received <span class="text-green-500">{numberOfOrders}</span> orders today.</p>
         <button slot="action-button"
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
             font-semibold shadow py-2 px-4 rounded"

@@ -1,9 +1,9 @@
 <script>
   import VirtualList from "./VirtualList.svelte";
   import { clickOutside } from "./clickOutside.js";
-  import Fuse from "fuse.js";
   import { tick } from "svelte";
   import { createPopper } from "@popperjs/core";
+  import { fuzzy } from "../../helpers/fuzzy";
 
   import { createEventDispatcher } from "svelte";
   const dispatch = createEventDispatcher();
@@ -14,11 +14,6 @@
   export let valueField = "value";
   export let placeholder = "Select item";
   export let openOnFocus = true;
-  export let fuseShouldSort = true;
-  export let fuseThreshold = 0.6; //0.6
-  export let fuseLocation = 0;
-  export let fuseDistance = 90; //90
-  export let searchFields = [labelField];
   export let height = "12rem";
   export let width = "100%";
   export let itemHeight = undefined;
@@ -29,25 +24,13 @@
   $: filteredItems = items;
   let popper;
 
-  let fuseOptions = {
-    shouldSort: fuseShouldSort,
-    threshold: fuseThreshold,
-    location: fuseLocation,
-    distance: fuseDistance,
-    maxPatternLength: 32,
-    minMatchCharLength: 1,
-    keys: searchFields,
-  };
-
   $: if (listIsOpen)
     if (!search) {
-      //    console.log( 'filteredItems = items' )
       filteredItems = items;
     } else {
-      //      console.log( 'filteredItems = fuse.search(search)' )
-      let fuse = new Fuse(items, fuseOptions);
-      filteredItems = fuse.search(search);
-      //      console.log('filteredItems.count = ', filteredItems.length)
+      
+      const searchAll = fuzzy(items, labelField);
+      filteredItems = searchAll(search);
     }
 
   let highlightedItemIndex = -1;

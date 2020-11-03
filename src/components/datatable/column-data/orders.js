@@ -52,7 +52,7 @@ export default [
   },
   {
     label: "Status",
-    field: "statusInfo",
+    field: "statusDesc",
     numeric: true,
     html: false,
   },
