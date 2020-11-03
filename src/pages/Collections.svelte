@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from "svelte";
   import { Router, Link, Route } from "svelte-routing";
   import { getData } from "../services/fetchData.js";
+  import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/invoice.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
@@ -12,6 +13,7 @@
   let fetchInvoices;
   let company;
   let tableTitle;
+  let sortable = false;  
 
   let companyToName = {
     bww: "Buffalo",
@@ -39,24 +41,16 @@
     }
   };
 
-  const handleRowClick = (e) => {
-    if (e.detail.target.name === "editOrderBtn") {
-      orderName = e.detail.row.name;
-      price = e.detail.row.price;
-      selectedClient = {
-        value: e.detail.row.clientid,
-        label: e.detail.row.clientname,
-      };
-      selectedVendor = {
-        value: e.detail.row.vendorid,
-        label: e.detail.row.vendorname,
-      };
-      rush = e.detail.row.status == "Rush" ? true : false;
-      formTitle = "Edit Order";
-      showForm = true;
-      postURL = "https://doc-api.test/order/update";
+  const handleRowClick = async (e) => {
+    switch (e.detail.target.name) {
+      case "statusChangeBtn":
+        const postURL = "https://doc-api.test/invoice/updateStatus";
+        const isDataSubmitted = await submitData(postURL, { id: e.detail.row.id });
+
+        if (isDataSubmitted) fetchData();
+
+        break;
     }
-    if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
 
   onMount(() => {
@@ -96,6 +90,7 @@
   {/await}
   <div>
     <Datatable
+      sortable="{sortable}"
       title="{tableTitle}"
       rows="{invoicesData}"
       columns="{columns}"

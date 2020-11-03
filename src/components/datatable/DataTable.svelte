@@ -128,7 +128,7 @@
 
   onMount(() => {
     setPerPageOptions();
-    sort(0); // fix this
+    !sortable || sort(0); // fix this
     if (draggable) {
       new RowSorter("#datatable", {
         handler: "td.sorter",

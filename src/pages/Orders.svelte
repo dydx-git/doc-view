@@ -92,12 +92,10 @@
     prepareBody();
 
     if (isMounted) {
-      let isDataSubmitted = await submitData(postURL, body);
+      const isDataSubmitted = await submitData(postURL, body);
       showForm = false;
       
-      if (isDataSubmitted) {
-        reloadTable();
-      }
+      if (isDataSubmitted) reloadTable();
     }
   };
 
