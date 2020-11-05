@@ -160,6 +160,18 @@
     return (new Set(array)).size !== array.length;
   }
 
+  function getRowSerials(table) {
+    const rowItemSerials = [];
+
+    for (let index = 1; index < table.rows.length; index++) {
+      rowItemSerials.push({
+        index: parseInt(table.rows[index].dataset.serial)
+      });
+    }
+
+    return rowItemSerials;
+  }
+
   function getUniqueBoundedSerial (table, row) {
     const draggedRowIndex = [...table.rows].indexOf(row);
     const itemBeforeDraggedRow = draggedRowIndex - 1;
@@ -168,21 +180,38 @@
     const lowerBound = table.rows[itemAfterDraggedRow].dataset.serial;
     let possibleUniqueSerial = randomIntFromInterval(parseInt(lowerBound) + 1, parseInt(upperBound) - 1);
 
-    const rowItemSerials = [];
-
-    for (let index = 1; index < table.rows.length; index++) {
-      rowItemSerials.push(table.rows[index].dataset.serial);
-    }
-
-    // while (rowItemSerials.includes(possibleUniqueSerial.toString())) {
-    //   possibleUniqueSerial = randomIntFromInterval(parseInt(lowerBound) + 1, parseInt(upperBound) + 1);
+    // if (hasDuplicates(rowItemSerials)) {
+    //   console.log('Offending row: ');
+    //   console.log(rowItemSerials);
     // }
-
-    if (hasDuplicates(rowItemSerials)) {
-      console.log('Offending row: ');
-      console.log(rowItemSerials);
-    }
     return possibleUniqueSerial;
+  }
+
+  function containsOutlier(dataObject) {
+    const dataKeys = Object.keys(dataObject);
+
+    for (let i = 0; i < dataKeys.length; i++) {
+      const firstElementIndex = dataKeys[i];
+      const secondElementIndex = dataKeys[i+1];
+      if (dataObject[firstElementIndex] < dataObject[secondElementIndex]) {
+        return [firstElementIndex, secondElementIndex];
+      }
+    }
+
+    return false;
+  }
+
+  function reorderMonitor(table) {
+    const rowItemSerials = getRowSerials(table);
+    const outlierRowIndices = containsOutlier(rowItemSerials);
+
+    if (!outlierRowIndices) {
+      return;
+    }
+    
+    const firstOutlier = table.rows[outlierRowIndices[0]];
+    const secondOutlier = table.rows[outlierRowIndices[1]];
+    [firstOutlier.dataset.serial, secondOutlier.dataset.serial] = [secondOutlier.dataset.serial, firstOutlier.dataset.serial];
   }
 
   onMount(() => {
@@ -208,7 +237,6 @@
             const element = rowsDisplacedIndices[index];
             const offset = rowsDisplacedIndices.length - index;
             const newSerial = isDraggingDown ? draggedRowSerial + (offset*8) : draggedRowSerial - (index*8 + 1);
-            // console.log(table.rows[element]);
             console.log(table.rows[element].dataset.serial + ":" + newSerial);
             table.rows[element].dataset.serial = newSerial;
 
@@ -217,6 +245,7 @@
               newData: newSerial,
             });
           }
+          reorderMonitor(table);
           rowsDisplaced.push({
             oldData: row.id,
             newData: draggedRowSerial,
