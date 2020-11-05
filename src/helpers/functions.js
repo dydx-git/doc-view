@@ -92,7 +92,19 @@ export function getKeyWithMostValues(rawData) {
     }
   });
 
-  console.log(which);
-
   return which;
+}
+
+export function range(a,b,c){
+  if (a > b) [a, b] = [b, a];
+  a=b-a+1;
+  c=[];
+  while(a--)c[a]=b--;
+  return c
+}
+
+export function randomIntFromInterval(min, max) { // min and max included 
+  min = parseInt(min);
+  max = parseInt(max);
+  return Math.floor(Math.random() * (max - min + 1) + min);
 }

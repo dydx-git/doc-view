@@ -11,7 +11,7 @@
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
-  import { capitalizeFirstLetter } from "../../helpers/functions.js";
+  import { capitalizeFirstLetter, range, randomIntFromInterval } from "../../helpers/functions.js";
   import RowSorter from "./rowsorter.min.js";
   import { submitData } from "../../services/postData";
 
@@ -105,9 +105,39 @@
     // page containing a table and then nav back
     // here. So, putting it here until I can fix that.
     if (draggable) {
-      new RowSorter("#datatable", {
-        handler: "td.sorter",
-      });
+      // new RowSorter("#datatable", {
+      //   handler: "td.sorter",
+      //   onDrop: function (tbody, row, new_index, old_index) {
+      //     const table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
+      //     console.log(old_index + ":" + new_index);
+      //     old_index = old_index + 1;
+      //     new_index = new_index || new_index + 1;
+      //     const isDraggingDown = old_index < new_index;
+      //     new_index = !isDraggingDown ? new_index + 2 : new_index;
+      //     old_index = !isDraggingDown ? old_index + 1 : old_index;
+      //     console.log(old_index + ":" + new_index);
+      //     const rowsDisplacedIndices = range(old_index, new_index);
+      //     const rowsDisplaced = [];
+
+      //     const draggedRow = table.rows[new_index];
+
+      //     for (let index = 0; index < rowsDisplacedIndices.length; index++) {
+      //       const element = rowsDisplacedIndices[index];
+      //       const draggedRowSerial = parseInt(draggedRow.dataset.serial);
+      //       const displacementInfo = {
+      //         oldData: table.rows[element].id,
+      //         newData: isDraggingDown ? draggedRowSerial + (index + 1) : draggedRowSerial - (index + 1),
+      //       };
+      //       console.log(table.rows[element]);
+      //       rowsDisplaced.push(displacementInfo);
+      //     }
+      //     rowsDisplaced.push({
+      //       oldData: row.id,
+      //       newData: draggedRow.dataset.serial,
+      //     });
+      //     submitData("https://doc-api.test/order/reorder", rowsDisplaced);
+      //   },
+      // });
     }
     if (!clickable) {
       return;
@@ -126,6 +156,35 @@
     }
   }
 
+  function hasDuplicates(array) {
+    return (new Set(array)).size !== array.length;
+  }
+
+  function getUniqueBoundedSerial (table, row) {
+    const draggedRowIndex = [...table.rows].indexOf(row);
+    const itemBeforeDraggedRow = draggedRowIndex - 1;
+    const itemAfterDraggedRow = draggedRowIndex + 1;
+    const upperBound = table.rows[itemBeforeDraggedRow].dataset.serial || row.dataset.serial;
+    const lowerBound = table.rows[itemAfterDraggedRow].dataset.serial;
+    let possibleUniqueSerial = randomIntFromInterval(parseInt(lowerBound) + 1, parseInt(upperBound) - 1);
+
+    const rowItemSerials = [];
+
+    for (let index = 1; index < table.rows.length; index++) {
+      rowItemSerials.push(table.rows[index].dataset.serial);
+    }
+
+    // while (rowItemSerials.includes(possibleUniqueSerial.toString())) {
+    //   possibleUniqueSerial = randomIntFromInterval(parseInt(lowerBound) + 1, parseInt(upperBound) + 1);
+    // }
+
+    if (hasDuplicates(rowItemSerials)) {
+      console.log('Offending row: ');
+      console.log(rowItemSerials);
+    }
+    return possibleUniqueSerial;
+  }
+
   onMount(() => {
     setPerPageOptions();
     !sortable || sort(0); // fix this
@@ -134,10 +193,35 @@
         handler: "td.sorter",
         onDrop: function (tbody, row, new_index, old_index) {
           const table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
-          submitData("https://doc-api.test/order/reorder", {
-            oldData: rows[old_index].designid,
-            newData: rows[new_index].serial - 1,
+
+          const draggedRowSerial = getUniqueBoundedSerial(table, row);
+          row.dataset.serial = draggedRowSerial;
+          console.log(draggedRowSerial);
+
+          old_index = old_index + 1;
+          const isDraggingDown = old_index < new_index;
+          new_index = !isDraggingDown ? new_index + 2 : new_index;
+          const rowsDisplacedIndices = range(old_index, new_index);
+          const rowsDisplaced = [];
+
+          for (let index = 0; index < rowsDisplacedIndices.length; index++) {
+            const element = rowsDisplacedIndices[index];
+            const offset = rowsDisplacedIndices.length - index;
+            const newSerial = isDraggingDown ? draggedRowSerial + (offset*8) : draggedRowSerial - (index*8 + 1);
+            // console.log(table.rows[element]);
+            console.log(table.rows[element].dataset.serial + ":" + newSerial);
+            table.rows[element].dataset.serial = newSerial;
+
+            rowsDisplaced.push({
+              oldData: table.rows[element].id,
+              newData: newSerial,
+            });
+          }
+          rowsDisplaced.push({
+            oldData: row.id,
+            newData: draggedRowSerial,
           });
+          submitData("https://doc-api.test/order/reorder", rowsDisplaced);
         },
       });
     }
@@ -353,12 +437,14 @@
           <tbody>
             {#each $paginated.paginatedRows as row, y}
               <tr
+                id="{collect(row, 'designid')}"
+                data-serial="{collect(row, 'serial')}"
                 class="{clickable ? 'clickable' : ''}"
                 on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
-                    {column.field === 'date' && draggable ? 'sorter py-1' : ''}
+                    {column.field === 'date' && draggable ? 'sorter py-1 unselectable' : ''}
                     border-gray-200 bg-white text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
@@ -429,6 +515,15 @@
 <svelte:window on:keydown="{handleKeydown}" />
 
 <style>
+  .unselectable {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
   .icon {
     color: black;
     width: 16px;
@@ -450,7 +545,6 @@
     background-color: #8b8;
   }
   table td.sorter {
-    width: 10px;
     cursor: ns-resize;
   }
 
