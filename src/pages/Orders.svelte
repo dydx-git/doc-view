@@ -109,7 +109,7 @@
         selectedVendor = e.detail.row.vendorid;
         const timestamp = parseInt(Date.parse(e.detail.row.date));
         selectedDate = new Date(timestamp);
-        rush = e.detail.row.status == "Rush" ? true : false;
+        rush = e.detail.row.statusInfo == "Rush" ? true : false;
         formTitle = "Edit Order";
         showForm = true;
         postURL = "https://doc-api.test/order/update";
@@ -118,18 +118,18 @@
       case "statusChangeBtn":
         postURL = "https://doc-api.test/order/toggleStatus";
         submitData(postURL, { id: e.detail.row.designid });
+        fetchData();
         break;
 
       case "deleteOrderBtn":
         postURL = "https://doc-api.test/order/delete";
         submitData(postURL, { id: e.detail.row.designid });
+        fetchData();
         break;
 
       default:
         break;
     }
-
-    fetchData();
   };
 
   const handleNewOrder = () => {
