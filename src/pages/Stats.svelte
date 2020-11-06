@@ -416,7 +416,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="https://localhost/doc/public/img/icons/job.svg"
+                src="/img/icons/job.svg"
                 alt="Job logo" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -443,7 +443,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="https://localhost/doc/public/img/icons/money-flow.svg"
+                src="/img/icons/money-flow.svg"
                 alt="Avg price of a job" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -470,7 +470,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="https://localhost/doc/public/img/icons/winner.svg"
+                src="/img/icons/winner.svg"
                 alt="Jobs weekly" />
             </div>
             <div class="flex-1 text-center md:text-center">

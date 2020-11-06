@@ -484,7 +484,7 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="https://localhost/doc/public/img/icons/pdf.svg"
+                src="/img/icons/pdf.svg"
                 alt="" />
             </div>
           </a>
@@ -496,7 +496,7 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="https://localhost/doc/public/img/icons/excel.svg"
+                src="/img/icons/excel.svg"
                 alt="" />
             </div>
           </a>

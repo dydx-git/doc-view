@@ -60,11 +60,11 @@
         <div class="flex-shrink-0">
           <img
             class="block lg:hidden h-12 w-auto"
-            src="https://localhost/doc/public/img/doc-logo-light.png"
+            src="/img/doc-logo-light.png"
             alt="DOC logo" />
           <img
             class="hidden lg:block h-12 w-auto"
-            src="https://localhost/doc/public/img/doc-logo-light.png"
+            src="/img/doc-logo-light.png"
             alt="DOC logo" />
         </div>
         <div class="hidden sm:block sm:ml-6">
@@ -124,7 +124,7 @@
                 on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
-                  src="https://localhost/doc/public/img/avatars/p5.png"
+                  src="/img/avatars/p5.png"
                   alt="" />
               </button>
             </div>

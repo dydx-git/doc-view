@@ -208,4 +208,4 @@
     </div>
   {/if}
 </div>
-<svelte:window on:keydown="{handleKeydown}" />
+<svelte:window on:keydown="{handleKeydown}" class="text-orange-900 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 bg-green-200 text-red-900 bg-red-200"/>
