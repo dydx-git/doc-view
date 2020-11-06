@@ -1,9 +1,5 @@
 <script>
-  import {
-    beforeUpdate,
-    createEventDispatcher,
-    onMount,
-  } from "svelte";
+  import { beforeUpdate, createEventDispatcher, onMount } from "svelte";
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
@@ -11,7 +7,11 @@
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
-  import { capitalizeFirstLetter, range, randomIntFromInterval } from "../../helpers/functions.js";
+  import {
+    capitalizeFirstLetter,
+    range,
+    randomIntFromInterval,
+  } from "../../helpers/functions.js";
   import RowSorter from "./rowsorter.min.js";
   import { submitData } from "../../services/postData";
 
@@ -118,9 +118,7 @@
       //     console.log(old_index + ":" + new_index);
       //     const rowsDisplacedIndices = range(old_index, new_index);
       //     const rowsDisplaced = [];
-
       //     const draggedRow = table.rows[new_index];
-
       //     for (let index = 0; index < rowsDisplacedIndices.length; index++) {
       //       const element = rowsDisplacedIndices[index];
       //       const draggedRowSerial = parseInt(draggedRow.dataset.serial);
@@ -157,28 +155,30 @@
   }
 
   function hasDuplicates(array) {
-    return (new Set(array)).size !== array.length;
+    return new Set(array).size !== array.length;
   }
 
   function getRowSerials(table) {
-    const rowItemSerials = [];
+    const indexToSerialObj = {};
 
     for (let index = 1; index < table.rows.length; index++) {
-      rowItemSerials.push({
-        index: parseInt(table.rows[index].dataset.serial)
-      });
+      indexToSerialObj[index] = parseInt(table.rows[index].dataset.serial);
     }
 
-    return rowItemSerials;
+    return indexToSerialObj;
   }
 
-  function getUniqueBoundedSerial (table, row) {
+  function getUniqueBoundedSerial(table, row) {
     const draggedRowIndex = [...table.rows].indexOf(row);
     const itemBeforeDraggedRow = draggedRowIndex - 1;
     const itemAfterDraggedRow = draggedRowIndex + 1;
-    const upperBound = table.rows[itemBeforeDraggedRow].dataset.serial || row.dataset.serial;
+    const upperBound =
+      table.rows[itemBeforeDraggedRow].dataset.serial || row.dataset.serial;
     const lowerBound = table.rows[itemAfterDraggedRow].dataset.serial;
-    let possibleUniqueSerial = randomIntFromInterval(parseInt(lowerBound) + 1, parseInt(upperBound) - 1);
+    let possibleUniqueSerial = randomIntFromInterval(
+      parseInt(lowerBound) + 1,
+      parseInt(upperBound) - 1
+    );
 
     // if (hasDuplicates(rowItemSerials)) {
     //   console.log('Offending row: ');
@@ -192,7 +192,7 @@
 
     for (let i = 0; i < dataKeys.length; i++) {
       const firstElementIndex = dataKeys[i];
-      const secondElementIndex = dataKeys[i+1];
+      const secondElementIndex = dataKeys[i + 1];
       if (dataObject[firstElementIndex] < dataObject[secondElementIndex]) {
         return [firstElementIndex, secondElementIndex];
       }
@@ -201,17 +201,82 @@
     return false;
   }
 
-  function reorderMonitor(table) {
+  // Returns swapped values if only one swap is required to sort
+  function almostSorted(unsortedObj) {
+    const A = Object.values(unsortedObj);
+
+    for (var i = 1; i < A.length; ++i) {
+      // Look for an inverted adjacent pair.
+      if (A[i - 1] <= A[i]) {
+        continue;
+      }
+      var x = A[i - 1],
+        left = i - 1;
+      // If x is one of a sequence of identical elements, take the leftmost.
+      while (left - 1 >= 0 && A[left - 1] == x) {
+        --left;
+      }
+      // Scan past the inverted pair for the earliest element no smaller than x.
+      for (++i; i < A.length; ++i) {
+        if (A[i] >= x) {
+          break; // If we never break here, i will be equal to A.length.
+        }
+      }
+      // Let y be the element before the earliest element no smaller than x.
+      var right = i - 1,
+        y = A[right];
+      // Swap x and y.
+      A[left] = y;
+      A[right] = x;
+      // Is the array sorted now?
+      for (i = left == 0 ? 1 : left; i < A.length; ++i) {
+        if (A[i - 1] > A[i]) {
+          return false;
+        }
+      }
+      const swap1Key = Object.keys(unsortedObj).find(
+        (key) => unsortedObj[key] === y
+      );
+      const swap2Key = Object.keys(unsortedObj).find(
+        (key) => unsortedObj[key] === x
+      );
+      return [swap1Key, swap2Key]; // One swap was enough to sort the array.
+    }
+    return [swap1Key, swap2Key]; // The array is already sorted.
+  }
+
+  function orderCorrector(table) {
     const rowItemSerials = getRowSerials(table);
-    const outlierRowIndices = containsOutlier(rowItemSerials);
+    const outlierRowIndices = almostSorted(rowItemSerials);
+
+    console.log(outlierRowIndices);
 
     if (!outlierRowIndices) {
-      return;
+      return [];
     }
-    
+
+    console.log("inconsistency found in: ");
+
     const firstOutlier = table.rows[outlierRowIndices[0]];
     const secondOutlier = table.rows[outlierRowIndices[1]];
-    [firstOutlier.dataset.serial, secondOutlier.dataset.serial] = [secondOutlier.dataset.serial, firstOutlier.dataset.serial];
+    console.log(firstOutlier);
+    console.log(secondOutlier);
+    console.log(rowItemSerials);
+    [firstOutlier.dataset.serial, secondOutlier.dataset.serial] = [
+      secondOutlier.dataset.serial,
+      firstOutlier.dataset.serial,
+    ];
+
+    return [
+      {
+        oldData: firstOutlier.id,
+        newData: firstOutlier.dataset.serial,
+      },
+      {
+        oldData: secondOutlier.id,
+        newData: secondOutlier.dataset.serial,
+      },
+    ];
   }
 
   onMount(() => {
@@ -225,7 +290,6 @@
 
           const draggedRowSerial = getUniqueBoundedSerial(table, row);
           row.dataset.serial = draggedRowSerial;
-          console.log(draggedRowSerial);
 
           old_index = old_index + 1;
           const isDraggingDown = old_index < new_index;
@@ -236,8 +300,9 @@
           for (let index = 0; index < rowsDisplacedIndices.length; index++) {
             const element = rowsDisplacedIndices[index];
             const offset = rowsDisplacedIndices.length - index;
-            const newSerial = isDraggingDown ? draggedRowSerial + (offset*8) : draggedRowSerial - (index*8 + 1);
-            console.log(table.rows[element].dataset.serial + ":" + newSerial);
+            const newSerial = isDraggingDown
+              ? draggedRowSerial + offset * 8
+              : draggedRowSerial - (index * 8 + 1);
             table.rows[element].dataset.serial = newSerial;
 
             rowsDisplaced.push({
@@ -245,11 +310,12 @@
               newData: newSerial,
             });
           }
-          reorderMonitor(table);
           rowsDisplaced.push({
             oldData: row.id,
             newData: draggedRowSerial,
           });
+          // const corrections = orderCorrector(table);
+          // const reorderData = [...rowsDisplaced, ...corrections];
           submitData("https://doc-api.test/order/reorder", rowsDisplaced);
         },
       });
@@ -436,9 +502,9 @@
           </a>
         </div>
       {/if}
-        <div class="m-auto">
-          <slot name="info" />
-        </div>
+      <div class="m-auto">
+        <slot name="info" />
+      </div>
       <div class="flex ml-auto">
         <slot name="action-button" />
       </div>

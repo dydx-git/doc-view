@@ -50,20 +50,24 @@
     );
     encryptedBits.set(encrypted);
     passwordBits.set([randompassCode]);
-  }
+  };
 
   const decryptCredentials = async () => {
     const encrypted = $encryptedBits;
     const randompassCode = $passwordBits;
 
     try {
-      const decrypted = await AES().decrypt(encrypted, null, Object.values(randompassCode[0]));
-      const credentials = decrypted.split(':');
+      const decrypted = await AES().decrypt(
+        encrypted,
+        null,
+        Object.values(randompassCode[0])
+      );
+      const credentials = decrypted.split(":");
       return credentials;
-    } catch(error) {
+    } catch (error) {
       console.log(error);
     }
-  }
+  };
 
   const login = async () => {
     if (isFormInvalid) return;
@@ -80,7 +84,7 @@
         password = credentials[1];
       }
     }
-    
+
     submitData("https://doc-api.test/user/login", {
       username: username,
       password: password,
