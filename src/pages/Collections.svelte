@@ -13,7 +13,7 @@
   let fetchInvoices;
   let company;
   let tableTitle;
-  let sortable = false;  
+  let sortable = false;
 
   let companyToName = {
     bww: "Buffalo",
@@ -45,7 +45,9 @@
     switch (e.detail.target.name) {
       case "statusChangeBtn":
         const postURL = "https://doc-api.test/invoice/updateStatus";
-        const isDataSubmitted = await submitData(postURL, { id: e.detail.row.id });
+        const isDataSubmitted = await submitData(postURL, {
+          id: e.detail.row.id,
+        });
 
         if (isDataSubmitted) fetchData();
 

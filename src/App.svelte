@@ -30,18 +30,33 @@
   let currentURL = new URL(window.location.href);
   let showResetForm = currentURL.pathname === "/resetPassword";
 
-  const loginStatus = async () =>
-    (isLoggedIn = await getData("https://doc-api.test/user/status"));
+  const loginStatus = async () => {
+    isLoggedIn = await getData("https://doc-api.test/user/status");
+    return isLoggedIn;
+  };
 
   $: if (isLoggedIn === -1) {
     isLoggedIn = false;
-    title = "Master Sign In";
-  } else if (!isLoggedIn) {
-    isLoggedIn = false;
-    title = "Login";
+    title = "Authenticating";
+    if (!$encryptedBits) {
+      title = "Master Sign In";
+      isLoggedIn = false;
+    } else {
+      (async () => {
+        const credentials = await decryptCredentials();
+        [username, password] = [credentials[0], credentials[1]];
+        login();
+        if (loginStatus() !== -1) {
+          title = "Login";
+          isLoggedIn = false;
+        }
+      })();
+    }
   }
 
   const encryptCredentials = async () => {
+    if (isFormInvalid) return;
+
     const randompassCode = crypto.getRandomValues(new Uint8Array(32));
     const encrypted = await AES().encrypt(
       `${username}:${password}`,
@@ -72,23 +87,22 @@
   const login = async () => {
     if (isFormInvalid) return;
 
-    if (!isUsernameEmpty) usernameStore.set(username);
+    if (!isUsernameEmpty && typeof username === "string")
+      usernameStore.set(username);
 
     if (title === "Master Sign In") {
       if ($encryptedBits === 0 && $passwordBits === 0) {
         encryptCredentials();
-      } else {
-        title = "Login";
-        const credentials = decryptCredentials();
-        username = credentials[0];
-        password = credentials[1];
       }
     }
-
-    submitData("https://doc-api.test/user/login", {
+    const isDataSubmitted = submitData("https://doc-api.test/user/login", {
       username: username,
       password: password,
     });
+
+    if (Boolean(isDataSubmitted) === true) {
+      isLoggedIn = true;
+    }
   };
 
   const forgotPassword = () => {

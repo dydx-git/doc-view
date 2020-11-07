@@ -24,7 +24,11 @@
 
 <form class="container mx-auto my-48 w-full max-w-lg">
   <div>
-    <h2 class="text-2xl my-6 font-semibold leading-tight">{title}</h2>
+    <h2
+      class="text-2xl my-6 font-semibold leading-tight"
+      class:loading="{'Authenticating' === title}">
+      {title}
+    </h2>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
@@ -75,3 +79,31 @@
     </div>
   </div>
 </form>
+
+<style>
+  .loading {
+    font-size: 30px;
+  }
+
+  .loading:after {
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: bottom;
+    -webkit-animation: ellipsis steps(4, end) 900ms infinite;
+    animation: ellipsis steps(4, end) 900ms infinite;
+    content: "\2026"; /* ascii code for the ellipsis character */
+    width: 0px;
+  }
+
+  @keyframes ellipsis {
+    to {
+      width: 1.25em;
+    }
+  }
+
+  @-webkit-keyframes ellipsis {
+    to {
+      width: 1.25em;
+    }
+  }
+</style>
