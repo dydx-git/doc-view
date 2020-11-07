@@ -1,4 +1,8 @@
 export const submitData = async (postURL, body) => {
+  if (typeof postURL === 'undefined') {
+    console.log('no postURL given');
+    return;
+  }
   return (async () => {
     const response = await fetch(postURL, {
       method: "POST",

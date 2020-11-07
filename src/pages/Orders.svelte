@@ -49,9 +49,12 @@
       price: price,
       clientid: selectedClient,
       vendorid: selectedVendor,
-      date: typeof selectedDate !== "undefined" ? selectedDate.toLocaleString('en-US', { timeZone: 'Asia/Karachi' }) : null,
+      date:
+        typeof selectedDate !== "undefined"
+          ? selectedDate.toLocaleString("en-US", { timeZone: "Asia/Karachi" })
+          : null,
       rush: rush,
-      id: orderId
+      id: orderId,
     };
   };
 
@@ -61,14 +64,16 @@
       let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
       let fetchPrices = getData("https://doc-api.test/client/price");
       let fetchOrders = getData("https://doc-api.test/order/read");
-      let fetchNumberOfOrdersToday = getData("https://doc-api.test/statistics/getTotalDesignsReceivedToday");
+      let fetchNumberOfOrdersToday = getData(
+        "https://doc-api.test/statistics/getTotalDesignsReceivedToday"
+      );
 
       allPromises = Promise.all([
         fetchClients,
         fetchVendors,
         fetchPrices,
         fetchOrders,
-        fetchNumberOfOrdersToday
+        fetchNumberOfOrdersToday,
       ]);
 
       (async function () {
@@ -76,7 +81,7 @@
         clientsData = await fetchClients;
         vendorsData = await fetchVendors;
         pricesData = await fetchPrices;
-        numberOfOrders = await fetchNumberOfOrdersToday
+        numberOfOrders = await fetchNumberOfOrdersToday;
       })();
     }
   };
@@ -90,12 +95,14 @@
   let submit = async () => {
     if (isFormInvalid) return;
     prepareBody();
-
     if (isMounted) {
       const isDataSubmitted = await submitData(postURL, body);
       showForm = false;
-      
-      if (isDataSubmitted) reloadTable();
+
+      if (isDataSubmitted) {
+        reloadTable();
+        clearFormInputs();
+      }
     }
   };
 
@@ -141,13 +148,15 @@
 
   const reloadTable = () => {
     let fetchOrders = getData("https://doc-api.test/order/read");
-    let fetchNumberOfOrdersToday = getData("https://doc-api.test/statistics/getTotalDesignsReceivedToday");
+    let fetchNumberOfOrdersToday = getData(
+      "https://doc-api.test/statistics/getTotalDesignsReceivedToday"
+    );
 
     (async function () {
       ordersData = await fetchOrders;
       numberOfOrders = await fetchNumberOfOrdersToday;
     })();
-  }
+  };
 
   onMount(() => {
     isMounted = true;
@@ -165,11 +174,10 @@
     <Spinner />
   {/await}
 
-  
   {#if !showForm}
-    <div 
-        in:slide="{{ y: -300, easing: linear, duration: 100 }}"
-        out:slide="{{ y: 1000, duration: 500 }}">
+    <div
+      in:slide="{{ y: -300, easing: linear, duration: 100 }}"
+      out:slide="{{ y: 1000, duration: 500 }}">
       <Datatable
         draggable="true"
         title="Orders"
@@ -179,8 +187,13 @@
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
-        <p slot="info">We received <span class="text-green-500">{numberOfOrders}</span> orders today.</p>
-        <button slot="action-button"
+        <p slot="info">
+          We received
+          <span class="text-green-500">{numberOfOrders}</span>
+          orders today.
+        </p>
+        <button
+          slot="action-button"
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
             font-semibold shadow py-2 px-4 rounded"
           on:click="{handleNewOrder}">
@@ -198,9 +211,9 @@
         bind:rush
         bind:isFormInvalid
         bind:selectedDate
-        {clientsData}
-        {pricesData}
-        {vendorsData}
+        clientsData="{clientsData}"
+        pricesData="{pricesData}"
+        vendorsData="{vendorsData}"
         orderId="{orderId}"
         submit="{submit}"
         bind:showForm
@@ -208,4 +221,6 @@
     </div>
   {/if}
 </div>
-<svelte:window on:keydown="{handleKeydown}" class="text-orange-900 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 bg-green-200 text-red-900 bg-red-200"/>
+<svelte:window
+  on:keydown="{handleKeydown}"
+  class="text-orange-900 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
