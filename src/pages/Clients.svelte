@@ -31,6 +31,8 @@
 
   let body;
 
+  $: console.log(selectedPaymentMethod);
+
   const clearFormInputs = () => {
     clientName = "";
     email = "";
@@ -79,29 +81,36 @@
   };
 
   const handleRowClick = (e) => {
-    if (e.detail.target.name === "editClientBtn") {
-      clientName = e.detail.row.name;
-      email = e.detail.row.email;
-      phone = e.detail.row.phone;
-      address = e.detail.row.address;
-      selectedPaymentMethod = {
-        value: e.detail.row.paymid, // this does not exist
-        label: e.detail.row.paym,
-      };
-      selectedCompany = {
-        value: e.detail.row.companyid,
-        label: e.detail.row.companyname,
-      };
-      selectedEmployee = {
-        value: e.detail.row.employeeid,
-        label: e.detail.row.employeename,
-      };
+    switch (e.detail.target.name) {
+      case "editClientBtn":
+        clientName = e.detail.row.clientname;
+        email = e.detail.row.email;
+        phone = e.detail.row.phone;
+        address = e.detail.row.address;
+        selectedPaymentMethod = e.detail.row.paym;
+        selectedCompany = e.detail.row.companyid;
+        selectedEmployee = e.detail.row.employeeid;
 
-      formTitle = "Edit Client";
-      showForm = true;
-      postURL = "https://doc-api.test/client/update";
+        formTitle = "Edit Client";
+        showForm = true;
+        postURL = "https://doc-api.test/client/update";
+        break;
+
+      case "statusChangeBtn":
+        postURL = "https://doc-api.test/order/toggleStatus";
+        submitData(postURL, { id: e.detail.row.designid });
+        reloadTable();
+        break;
+
+      case "deleteClientBtn":
+        postURL = "https://doc-api.test/order/delete";
+        submitData(postURL, { id: e.detail.row.designid });
+        reloadTable();
+        break;
+
+      default:
+        break;
     }
-    if (e.detail.target.name === "statusChangeBtn") fetchData();
   };
 
   const handleNewClient = () => {
@@ -136,7 +145,8 @@
         printable="{printable}"
         exportable="{exportable}"
         on:row-click="{handleRowClick}">
-        <button slot="action-button"
+        <button
+          slot="action-button"
           class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
           font-semibold shadow py-2 px-4 rounded"
           on:click="{handleNewClient}">

@@ -2,9 +2,10 @@
   import { onMount, onDestroy } from "svelte";
   import Checkbox from "svelte-checkbox";
   import Select from "../select/Select.svelte";
-  import Calendar from "svelte-calendar";
+  import Spinner from "../Spinner.svelte";
   import Timeline from "../Timeline.svelte";
   import { getData } from "../../services/fetchData.js";
+  import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
 
   export let submit;
   export let cancel = () => (showForm = false);
@@ -17,16 +18,13 @@
   export let suggestedPrice;
   let price;
 
-  let fetchRevision;
-
-  export let clientsData;
-  export let vendorsData;
-  export let pricesData;
   let revisionData;
   let isMounted;
+  let allPromises;
 
-  let dateFormat = '#{F} #{j}';
-  export let selectedDate;
+  $: clientsData = $clientsStore;
+  $: vendorsData = $vendorsStore;
+  $: pricesData = $pricesStore;
 
   $: if (!isPriceEmpty) {
     suggestedPrice = price;
@@ -58,13 +56,24 @@
 
   const fetchData = () => {
     if (isMounted) {
-      if (!orderId) return;
-
-      fetchRevision = getData(
+      let fetchClients = getData("https://doc-api.test/entity/read/client");
+      let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
+      let fetchPrices = getData("https://doc-api.test/client/price");
+      let fetchRevision = getData(
         `https://doc-api.test/revision/read/${orderId}`
       );
 
+      allPromises = Promise.all([
+        fetchClients,
+        fetchVendors,
+        fetchPrices,
+        fetchRevision,
+      ]);
+
       (async function () {
+        $clientsStore = await fetchClients;
+        $vendorsStore = await fetchVendors;
+        $pricesStore = await fetchPrices;
         revisionData = await fetchRevision;
       })();
     }
@@ -83,6 +92,7 @@
   onMount(() => {
     isMounted = true;
     fetchData();
+    console.log("the form was mounted");
   });
 
   onDestroy(() => {
@@ -92,7 +102,11 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-<form class="container mx-auto my-32 w-full max-w-lg">
+{#await allPromises}
+  <Spinner />
+{/await}
+
+<form class="container mx-auto my-48 w-full max-w-lg">
   <div>
     <h2 class="text-2xl my-6 font-semibold leading-tight">{title}</h2>
   </div>
@@ -110,13 +124,6 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
-    {#if title.includes('Edit')}
-      <div class="w-full md:w-1/2 px-3">
-        <Calendar 
-          format={dateFormat}
-          bind:selected={selectedDate} />
-      </div>
-    {/if}
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">

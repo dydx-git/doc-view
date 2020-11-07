@@ -3,7 +3,11 @@
   import { getData } from "../../services/fetchData.js";
   import Spinner from "../Spinner.svelte";
   import Select from "../select/Select.svelte";
-  import Checkbox from "svelte-checkbox";
+  import {
+    employeesStore,
+    companiesStore,
+    payMethodsStore,
+  } from "./stores/index2";
 
   export let submit;
   export let cancel = () => (showForm = false);
@@ -20,12 +24,11 @@
   export let selectedEmployee;
 
   let isMounted;
-  let clientsData;
-  let vendorsData;
-  let employeesData;
-  let companiesData;
-  let payMethodData;
   let allPromises;
+
+  $: employeesData = $employeesStore;
+  $: companiesData = $companiesStore;
+  $: payMethodData = $payMethodsStore;
 
   // form validation
   export let isFormInvalid;
@@ -72,26 +75,25 @@
   // end form validation
 
   const fetchData = () => {
-    if (isMounted) {
-      let fetchClients = getData("https://doc-api.test/entity/read/client");
-      let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
+    if (
+      isMounted &&
+      !$employeesStore &&
+      !$companiesStore &&
+      !$payMethodsStore
+    ) {
       let fetchEmployees = getData("https://doc-api.test/entity/read/employee");
       let fetchCompanies = getData("https://doc-api.test/entity/read/company");
       let fetchPayMethods = getData("https://doc-api.test/entity/read/paym");
 
       allPromises = Promise.all([
-        fetchClients,
-        fetchVendors,
         fetchEmployees,
         fetchCompanies,
         fetchPayMethods,
       ]);
       (async function () {
-        clientsData = await fetchClients;
-        vendorsData = await fetchVendors;
-        employeesData = await fetchEmployees;
-        companiesData = await fetchCompanies;
-        payMethodData = await fetchPayMethods;
+        $employeesStore = await fetchEmployees;
+        $companiesStore = await fetchCompanies;
+        $payMethodsStore = await fetchPayMethods;
       })();
     }
   };
@@ -227,7 +229,7 @@
         py-2 px-4 rounded-l shadow"
         on:click="{submit}"
         type="button">
-        Add
+        {title.split(' ')[0]}
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold

@@ -19,9 +19,6 @@
   let selectedDate;
   let rush;
 
-  let clientsData;
-  let vendorsData;
-  let pricesData;
   let numberOfOrders = "[calculating...]";
 
   let allPromises;
@@ -60,27 +57,15 @@
 
   const fetchData = () => {
     if (isMounted) {
-      let fetchClients = getData("https://doc-api.test/entity/read/client");
-      let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
-      let fetchPrices = getData("https://doc-api.test/client/price");
       let fetchOrders = getData("https://doc-api.test/order/read");
       let fetchNumberOfOrdersToday = getData(
         "https://doc-api.test/statistics/getTotalDesignsReceivedToday"
       );
 
-      allPromises = Promise.all([
-        fetchClients,
-        fetchVendors,
-        fetchPrices,
-        fetchOrders,
-        fetchNumberOfOrdersToday,
-      ]);
+      allPromises = Promise.all([fetchOrders, fetchNumberOfOrdersToday]);
 
       (async function () {
         ordersData = await fetchOrders;
-        clientsData = await fetchClients;
-        vendorsData = await fetchVendors;
-        pricesData = await fetchPrices;
         numberOfOrders = await fetchNumberOfOrdersToday;
       })();
     }
@@ -211,9 +196,6 @@
         bind:rush
         bind:isFormInvalid
         bind:selectedDate
-        clientsData="{clientsData}"
-        pricesData="{pricesData}"
-        vendorsData="{vendorsData}"
         orderId="{orderId}"
         submit="{submit}"
         bind:showForm
