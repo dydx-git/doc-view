@@ -100,9 +100,7 @@
       password: password,
     });
 
-    if (Boolean(isDataSubmitted) === true) {
-      isLoggedIn = true;
-    }
+    isLoggedIn = Boolean(isDataSubmitted);
   };
 
   const forgotPassword = () => {
