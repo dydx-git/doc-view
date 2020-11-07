@@ -69,9 +69,9 @@ export default [
     html: false,
   },
   {
-    label: "Charges",
+    label: "W/O Charges",
     field: function (data) {
-      return "$" + (data.awss - data.amount).toFixed(2);
+      return "$" + (parseInt(data.amount)).toFixed(2);
     },
     numeric: false,
     html: true,
