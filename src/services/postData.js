@@ -1,4 +1,4 @@
-export const submitData = async (postURL, body) => {
+export const submitData = (postURL, body) => {
   if (typeof postURL === 'undefined') {
     console.log('no postURL given');
     return;
