@@ -33,6 +33,7 @@
   let body;
 
   const clearFormInputs = () => {
+    orderId = null;
     orderName = "";
     price = "";
     selectedClient = null;

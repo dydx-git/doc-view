@@ -77,9 +77,9 @@
   const fetchData = () => {
     if (
       isMounted &&
-      !$employeesStore &&
-      !$companiesStore &&
-      !$payMethodsStore
+      $employeesStore.length === 0 &&
+      $companiesStore.length === 0 &&
+      $payMethodsStore.length === 0
     ) {
       let fetchEmployees = getData("https://doc-api.test/entity/read/employee");
       let fetchCompanies = getData("https://doc-api.test/entity/read/company");

@@ -54,29 +54,38 @@
 
   // validation portion complete
 
-  const fetchData = () => {
-    if (isMounted) {
-      let fetchClients = getData("https://doc-api.test/entity/read/client");
-      let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
-      let fetchPrices = getData("https://doc-api.test/client/price");
-      let fetchRevision = getData(
+  const fetchRevision = () => {
+    if (isMounted && orderId) {
+      const fetchRevision = getData(
         `https://doc-api.test/revision/read/${orderId}`
       );
 
-      allPromises = Promise.all([
-        fetchClients,
-        fetchVendors,
-        fetchPrices,
-        fetchRevision,
-      ]);
+      (async function () {
+        revisionData = await fetchRevision;
+      })();
+    }
+  };
+
+  const fetchData = () => {
+    if (
+      isMounted &&
+      $clientsStore.length === 0 &&
+      $vendorsStore.length === 0 &&
+      $pricesStore.length === 0
+    ) {
+      const fetchClients = getData("https://doc-api.test/entity/read/client");
+      const fetchVendors = getData("https://doc-api.test/entity/read/vendor");
+      const fetchPrices = getData("https://doc-api.test/client/price");
+
+      allPromises = Promise.all([fetchClients, fetchVendors, fetchPrices]);
 
       (async function () {
         $clientsStore = await fetchClients;
         $vendorsStore = await fetchVendors;
         $pricesStore = await fetchPrices;
-        revisionData = await fetchRevision;
       })();
     }
+    fetchRevision();
   };
 
   export let selectedClient;
