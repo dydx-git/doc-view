@@ -81,6 +81,7 @@
     if (isFormInvalid) return;
     prepareBody();
     if (isMounted) {
+      console.log(postURL);
       const isDataSubmitted = await submitData(postURL, body);
 
       if (isDataSubmitted) {
@@ -125,10 +126,10 @@
   };
 
   const handleNewOrder = () => {
-    postURL = "https://doc-api.test/order/create";
     clearFormInputs();
     formTitle = "Add Order";
     showForm = true;
+    postURL = "https://doc-api.test/order/create";
   };
 
   const reloadTable = () => {
