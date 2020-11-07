@@ -97,10 +97,10 @@
     prepareBody();
     if (isMounted) {
       const isDataSubmitted = await submitData(postURL, body);
-      showForm = false;
 
       if (isDataSubmitted) {
         reloadTable();
+        showForm = false;
         clearFormInputs();
       }
     }
@@ -125,13 +125,13 @@
       case "statusChangeBtn":
         postURL = "https://doc-api.test/order/toggleStatus";
         submitData(postURL, { id: e.detail.row.designid });
-        fetchData();
+        reloadTable();
         break;
 
       case "deleteOrderBtn":
         postURL = "https://doc-api.test/order/delete";
         submitData(postURL, { id: e.detail.row.designid });
-        fetchData();
+        reloadTable();
         break;
 
       default:
