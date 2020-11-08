@@ -42,7 +42,7 @@
   let isEmployeeDirty = false;
 
   $: isClientNameEmpty = clientName.length < 1 ? true : false;
-  $: isEmailInvalid = !validateEmail(email);
+  $: isEmailInvalid = !validateEmail(email.split(" ")[0]);
   $: isPhoneEmpty = phone.length < 1 ? true : false;
   $: isAddressEmpty = address.length < 1 ? true : false;
 

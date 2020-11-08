@@ -13,6 +13,7 @@
 
   let showForm = false;
 
+  let clientId;
   let clientName;
   let email;
   let phone;
@@ -31,8 +32,6 @@
 
   let body;
 
-  $: console.log(selectedPaymentMethod);
-
   const clearFormInputs = () => {
     clientName = "";
     email = "";
@@ -45,6 +44,7 @@
 
   const prepareBody = () => {
     body = {
+      id: clientId,
       name: clientName,
       email: email,
       phone: phone,
@@ -70,19 +70,23 @@
     }
   };
 
-  let submit = () => {
+  let submit = async () => {
     if (isFormInvalid) return;
     prepareBody();
-
     if (isMounted) {
-      submitData(postURL, body);
-      showForm = false;
+      const isDataSubmitted = await submitData(postURL, body);
+      if (isDataSubmitted) {
+        showForm = false;
+        clearFormInputs();
+        fetchClients();
+      }
     }
   };
 
   const handleRowClick = (e) => {
     switch (e.detail.target.name) {
       case "editClientBtn":
+        clientId = e.detail.row.clientid;
         clientName = e.detail.row.clientname;
         email = e.detail.row.email;
         phone = e.detail.row.phone;

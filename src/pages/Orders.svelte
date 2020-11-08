@@ -82,7 +82,6 @@
     if (isFormInvalid) return;
     prepareBody();
     if (isMounted) {
-      console.log(postURL);
       const isDataSubmitted = await submitData(postURL, body);
 
       if (isDataSubmitted) {
