@@ -28,10 +28,14 @@
 
   $: if (!isPriceEmpty) {
     suggestedPrice = price;
-  } else if (!isClientEmpty && pricesData && selectedClient in pricesData) {
+  } else if (!isClientEmpty && pricesData && selectedClient in pricesData && title !== 'Edit Order') {
     suggestedPrice = pricesData[selectedClient];
-  } else {
+  } else if (title !== 'Edit Order') {
     suggestedPrice = " Price";
+  }
+
+  if (title === 'Edit Order') {
+    price = suggestedPrice; 
   }
 
   // form validation

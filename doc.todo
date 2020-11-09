@@ -17,3 +17,4 @@
 ☐ Saving usernameStore sometimes saves non-string values
 ✔ Prevent OrderForm from loading full entity list each time @done(20-10-28 00:55)
 ☐ Fix OrderForm rush binding
+☐ Fix suggested pricing logic to be more robust

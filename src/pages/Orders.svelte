@@ -19,7 +19,7 @@
   let selectedDate;
   let rush;
 
-  let numberOfOrders = "[calculating...]";
+  let numberOfOrders = "calculating";
 
   let allPromises;
 
@@ -74,19 +74,20 @@
 
   const handleKeydown = (e) => {
     if (e.key === "a" && e.altKey) {
-      showForm = true;
+      handleNewOrder();
     }
   };
 
-  let submit = () => {
+  let submit = async () => {
     if (isFormInvalid) return;
     prepareBody();
     if (isMounted) {
-      submitData(postURL, body);
-      
-      reloadTable();
-      showForm = false;
-      clearFormInputs();
+      const isDataSubmitted = await submitData(postURL, body);
+      if (Boolean(isDataSubmitted)) {
+        reloadTable();
+        showForm = false;
+        clearFormInputs();
+      }
     }
   };
 
@@ -175,7 +176,9 @@
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
         <p slot="info">
           We received
-          <span class="text-green-500">{numberOfOrders}</span>
+          <span 
+          class="text-green-500"
+          class:loading="{'calculating' === numberOfOrders}">{numberOfOrders}</span>
           orders today.
         </p>
         <button
@@ -191,7 +194,7 @@
     <div>
       <Form
         bind:orderName
-        bind:suggestedPrice="{price}"
+        suggestedPrice="{price}"
         bind:selectedClient
         bind:selectedVendor
         bind:rush
