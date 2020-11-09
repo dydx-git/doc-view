@@ -78,17 +78,15 @@
     }
   };
 
-  let submit = async () => {
+  let submit = () => {
     if (isFormInvalid) return;
     prepareBody();
     if (isMounted) {
-      const isDataSubmitted = await submitData(postURL, body);
-
-      if (isDataSubmitted) {
-        reloadTable();
-        showForm = false;
-        clearFormInputs();
-      }
+      submitData(postURL, body);
+      
+      reloadTable();
+      showForm = false;
+      clearFormInputs();
     }
   };
 
@@ -137,6 +135,8 @@
     let fetchNumberOfOrdersToday = getData(
       "https://doc-api.test/statistics/getTotalDesignsReceivedToday"
     );
+
+    allPromises = Promise.all([fetchOrders, fetchNumberOfOrdersToday]);
 
     (async function () {
       ordersData = await fetchOrders;
