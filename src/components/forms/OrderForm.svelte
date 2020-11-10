@@ -44,7 +44,7 @@
   let isOrderNameDirty = false;
   let isPriceDirty = false;
   $: isOrderNameEmpty = orderName.length < 1 ? true : false;
-  $: isPriceEmpty = !price || price.length < 1 ? true : false;
+  $: isPriceEmpty = (!price || price.length < 1) && price != 0 ? true : false;
 
   let isClientSelectDirty = false;
   let isVendorSelectDirty = false;
