@@ -54,6 +54,8 @@
   const dispatch = createEventDispatcher();
   const isServerProcess = process === "server";
 
+  let table;
+
   const paginated = immerStore({
     paginatedRows,
     rows,
@@ -66,6 +68,8 @@
     if (e.key === "/" && e.altKey) {
       searchInputRef.focus();
       searchInput = "";
+    } else if ((e.key === "Enter")) {
+      draggable = !draggable;
     }
   };
 
@@ -98,45 +102,33 @@
     (currentPerPage = currentPerPage), (perPageOptions = options);
   }
 
+  $: if (draggable) {
+      new RowSorter("#datatable", {
+        handler: "td.sorter",
+        onDrop: function (tbody, row, new_index, old_index) {
+          table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
+        },
+      });
+    }
+
+  $: if (!!(!draggable && table)) {
+    const upperBound = Math.min(rowCount, $defaultPerPageStore);
+    const rowIndicesInConsideration = range(1, upperBound);
+    const currentTableStateSnapshot = [];
+    rowIndicesInConsideration.map(x => currentTableStateSnapshot.push({
+      id: parseInt(table.rows[x].id),
+      serial: upperBound - x + 1
+    }));
+    // rowIndicesInConsideration.map(x => typeof table.rows[x] === 'undefined' ? console.log(x) : '');
+    submitData("https://doc-api.test/order/reorder", currentTableStateSnapshot);
+  }
+
   export function click(row) {
     // the rowsorter initializer shouldn't be here
     // it should only be initialized in onMount
     // however it fails to work if we nav to another
     // page containing a table and then nav back
     // here. So, putting it here until I can fix that.
-    if (draggable) {
-      // new RowSorter("#datatable", {
-      //   handler: "td.sorter",
-      //   onDrop: function (tbody, row, new_index, old_index) {
-      //     const table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
-      //     console.log(old_index + ":" + new_index);
-      //     old_index = old_index + 1;
-      //     new_index = new_index || new_index + 1;
-      //     const isDraggingDown = old_index < new_index;
-      //     new_index = !isDraggingDown ? new_index + 2 : new_index;
-      //     old_index = !isDraggingDown ? old_index + 1 : old_index;
-      //     console.log(old_index + ":" + new_index);
-      //     const rowsDisplacedIndices = range(old_index, new_index);
-      //     const rowsDisplaced = [];
-      //     const draggedRow = table.rows[new_index];
-      //     for (let index = 0; index < rowsDisplacedIndices.length; index++) {
-      //       const element = rowsDisplacedIndices[index];
-      //       const draggedRowSerial = parseInt(draggedRow.dataset.serial);
-      //       const displacementInfo = {
-      //         oldData: table.rows[element].id,
-      //         newData: isDraggingDown ? draggedRowSerial + (index + 1) : draggedRowSerial - (index + 1),
-      //       };
-      //       console.log(table.rows[element]);
-      //       rowsDisplaced.push(displacementInfo);
-      //     }
-      //     rowsDisplaced.push({
-      //       oldData: row.id,
-      //       newData: draggedRow.dataset.serial,
-      //     });
-      //     submitData("https://doc-api.test/order/reorder", rowsDisplaced);
-      //   },
-      // });
-    }
     if (!clickable) {
       return;
     }
@@ -154,172 +146,9 @@
     }
   }
 
-  function hasDuplicates(array) {
-    return new Set(array).size !== array.length;
-  }
-
-  function getRowSerials(table) {
-    const indexToSerialObj = {};
-
-    for (let index = 1; index < table.rows.length; index++) {
-      indexToSerialObj[index] = parseInt(table.rows[index].dataset.serial);
-    }
-
-    return indexToSerialObj;
-  }
-
-  function getUniqueBoundedSerial(table, row) {
-    const draggedRowIndex = [...table.rows].indexOf(row);
-    const itemBeforeDraggedRow = draggedRowIndex - 1;
-    const itemAfterDraggedRow = draggedRowIndex + 1;
-    const upperBound =
-      table.rows[itemBeforeDraggedRow].dataset.serial || row.dataset.serial;
-    const lowerBound = table.rows[itemAfterDraggedRow].dataset.serial;
-    let possibleUniqueSerial = randomIntFromInterval(
-      parseInt(lowerBound) + 1,
-      parseInt(upperBound) - 1
-    );
-
-    // if (hasDuplicates(rowItemSerials)) {
-    //   console.log('Offending row: ');
-    //   console.log(rowItemSerials);
-    // }
-    return possibleUniqueSerial;
-  }
-
-  function containsOutlier(dataObject) {
-    const dataKeys = Object.keys(dataObject);
-
-    for (let i = 0; i < dataKeys.length; i++) {
-      const firstElementIndex = dataKeys[i];
-      const secondElementIndex = dataKeys[i + 1];
-      if (dataObject[firstElementIndex] < dataObject[secondElementIndex]) {
-        return [firstElementIndex, secondElementIndex];
-      }
-    }
-
-    return false;
-  }
-
-  // Returns swapped values if only one swap is required to sort
-  function almostSorted(unsortedObj) {
-    const A = Object.values(unsortedObj);
-
-    for (var i = 1; i < A.length; ++i) {
-      // Look for an inverted adjacent pair.
-      if (A[i - 1] <= A[i]) {
-        continue;
-      }
-      var x = A[i - 1],
-        left = i - 1;
-      // If x is one of a sequence of identical elements, take the leftmost.
-      while (left - 1 >= 0 && A[left - 1] == x) {
-        --left;
-      }
-      // Scan past the inverted pair for the earliest element no smaller than x.
-      for (++i; i < A.length; ++i) {
-        if (A[i] >= x) {
-          break; // If we never break here, i will be equal to A.length.
-        }
-      }
-      // Let y be the element before the earliest element no smaller than x.
-      var right = i - 1,
-        y = A[right];
-      // Swap x and y.
-      A[left] = y;
-      A[right] = x;
-      // Is the array sorted now?
-      for (i = left == 0 ? 1 : left; i < A.length; ++i) {
-        if (A[i - 1] > A[i]) {
-          return false;
-        }
-      }
-      const swap1Key = Object.keys(unsortedObj).find(
-        (key) => unsortedObj[key] === y
-      );
-      const swap2Key = Object.keys(unsortedObj).find(
-        (key) => unsortedObj[key] === x
-      );
-      return [swap1Key, swap2Key]; // One swap was enough to sort the array.
-    }
-    return [swap1Key, swap2Key]; // The array is already sorted.
-  }
-
-  function orderCorrector(table) {
-    const rowItemSerials = getRowSerials(table);
-    const outlierRowIndices = almostSorted(rowItemSerials);
-
-    console.log(outlierRowIndices);
-
-    if (!outlierRowIndices) {
-      return [];
-    }
-
-    console.log("inconsistency found in: ");
-
-    const firstOutlier = table.rows[outlierRowIndices[0]];
-    const secondOutlier = table.rows[outlierRowIndices[1]];
-    console.log(firstOutlier);
-    console.log(secondOutlier);
-    console.log(rowItemSerials);
-    [firstOutlier.dataset.serial, secondOutlier.dataset.serial] = [
-      secondOutlier.dataset.serial,
-      firstOutlier.dataset.serial,
-    ];
-
-    return [
-      {
-        oldData: firstOutlier.id,
-        newData: firstOutlier.dataset.serial,
-      },
-      {
-        oldData: secondOutlier.id,
-        newData: secondOutlier.dataset.serial,
-      },
-    ];
-  }
-
   onMount(() => {
     setPerPageOptions();
     !sortable || sort(0); // fix this
-    if (draggable) {
-      new RowSorter("#datatable", {
-        handler: "td.sorter",
-        onDrop: function (tbody, row, new_index, old_index) {
-          const table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
-
-          const draggedRowSerial = getUniqueBoundedSerial(table, row);
-          row.dataset.serial = draggedRowSerial;
-
-          old_index = old_index + 1;
-          const isDraggingDown = old_index < new_index;
-          new_index = !isDraggingDown ? new_index + 2 : new_index;
-          const rowsDisplacedIndices = range(old_index, new_index);
-          const rowsDisplaced = [];
-
-          for (let index = 0; index < rowsDisplacedIndices.length; index++) {
-            const element = rowsDisplacedIndices[index];
-            const offset = rowsDisplacedIndices.length - index;
-            const newSerial = isDraggingDown
-              ? draggedRowSerial + offset * 8
-              : draggedRowSerial - (index * 8 + 1);
-            table.rows[element].dataset.serial = newSerial;
-
-            rowsDisplaced.push({
-              oldData: table.rows[element].id,
-              newData: newSerial,
-            });
-          }
-          rowsDisplaced.push({
-            oldData: row.id,
-            newData: draggedRowSerial,
-          });
-          // const corrections = orderCorrector(table);
-          // const reorderData = [...rowsDisplaced, ...corrections];
-          submitData("https://doc-api.test/order/reorder", rowsDisplaced);
-        },
-      });
-    }
   });
 
   function getPagedLocal(props, pred) {
@@ -515,10 +344,10 @@
                   class="{sortable ? 'sorting ' : ''}
                   {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
                   {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
-                  border-gray-200 bg-gray-100 text-left text-xs font-semibold
-                  text-gray-600 uppercase tracking-wider"
+                  border-gray-200 text-left text-xs font-semibold
+                  text-gray-600 uppercase tracking-wider {draggable ? 'bg-gray-900' : 'bg-gray-100'}"
                   style="width: {column.width ? column.width : 'auto'}">
-                  {column.label}
+                  <div class="{draggable ? 'anim' : ''}">{column.label}</div>
                 </th>
               {/each}
             </tr>
@@ -527,13 +356,12 @@
             {#each $paginated.paginatedRows as row, y}
               <tr
                 id="{collect(row, 'designid')}"
-                data-serial="{collect(row, 'serial')}"
                 class="{clickable ? 'clickable' : ''}"
                 on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
-                    {column.field === 'date' && draggable ? 'sorter py-1 unselectable' : ''}
+                    {draggable ? 'sorter unselectable' : ''}
                     border-gray-200 bg-white text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
@@ -633,6 +461,95 @@
   table tr.sorting-row td {
     background-color: #8b8;
   }
+
+.anim {
+  animation-name: buzz;
+  animation-duration: 1s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+@keyframes buzz {
+  1% {
+    transform: translate(1px, -1px) rotate(1deg);
+  }
+  2% {
+    transform: translate(-1px, 2px) rotate(-1deg);
+  }
+  3% {
+    transform: translate(-3px, 1px) rotate(0deg);
+  }
+  4% {
+    transform: translate(2px, 1px) rotate(-1deg);
+  }
+  5% {
+    transform: translate(-1px, -1px) rotate(1deg);
+  }
+  6% {
+    transform: translate(2px, 2px) rotate(0deg);
+  }
+  7% {
+    transform: translate(1px, -1px) rotate(1deg);
+  }
+  9% {
+    transform: translate(-1px, 2px) rotate(-1deg);
+  }
+  10% {
+    transform: translate(-3px, 1px) rotate(0deg);
+  }
+  11% {
+    transform: translate(2px, 1px) rotate(-1deg);
+  }
+  12% {
+    transform: translate(-1px, -1px) rotate(1deg);
+  }
+  13% {
+    transform: translate(2px, 2px) rotate(0deg);
+  }
+  14% {
+    transform: translate(1px, -2px) rotate(-1deg);
+  }
+  15% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  16% {
+    transform: translate(1px, -1px) rotate(1deg);
+  }
+  17% {
+    transform: translate(-1px, 2px) rotate(-1deg);
+  }
+  18% {
+    transform: translate(-3px, 1px) rotate(0deg);
+  }
+  19% {
+    transform: translate(2px, 1px) rotate(-1deg);
+  }
+  20% {
+    transform: translate(-1px, -1px) rotate(1deg);
+  }
+  21% {
+    transform: translate(2px, 2px) rotate(0deg);
+  }
+  22% {
+    transform: translate(1px, -1px) rotate(1deg);
+  }
+  23% {
+    transform: translate(-1px, 2px) rotate(-1deg);
+  }
+  24% {
+    transform: translate(-3px, 1px) rotate(0deg);
+  }
+  25% {
+    transform: translate(2px, 1px) rotate(-1deg);
+  }
+  26% {
+    transform: translate(1px, -1px) rotate(1deg);
+  }
+  27% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
   table td.sorter {
     cursor: ns-resize;
   }
