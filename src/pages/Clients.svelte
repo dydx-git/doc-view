@@ -66,7 +66,7 @@
 
   const handleKeydown = (e) => {
     if (e.key === "a" && e.altKey) {
-      showForm = true;
+      handleNewClient();
     }
   };
 
@@ -75,6 +75,7 @@
     prepareBody();
     if (isMounted) {
       const isDataSubmitted = await submitData(postURL, body);
+
       if (isDataSubmitted) {
         showForm = false;
         clearFormInputs();
@@ -103,13 +104,14 @@
       case "statusChangeBtn":
         postURL = "https://doc-api.test/order/toggleStatus";
         submitData(postURL, { id: e.detail.row.designid });
-        reloadTable();
+        fetchData();
         break;
 
       case "deleteClientBtn":
         postURL = "https://doc-api.test/order/delete";
         submitData(postURL, { id: e.detail.row.designid });
-        reloadTable();
+        console.log("clicked del button");
+        fetchData();
         break;
 
       default:
