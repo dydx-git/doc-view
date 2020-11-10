@@ -194,7 +194,7 @@
     <div>
       <Form
         bind:orderName
-        suggestedPrice="{price}"
+        bind:suggestedPrice="{price}"
         bind:selectedClient
         bind:selectedVendor
         bind:rush
