@@ -447,13 +447,6 @@
     height: 16px;
   }
 
-  .truncate {
-    max-width: 200px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   table.sorting-table {
     cursor: ns-resize;
     box-shadow: 0 0 16px rgba(0, 0, 0, 0.2);

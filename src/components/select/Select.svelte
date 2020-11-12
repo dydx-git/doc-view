@@ -179,7 +179,7 @@
 
     <!-- selected item overlay -->
     {#if !search && !listIsOpen && selectedItemObj && selectedItemObj[labelField]}
-      <div class="text-gray-900 mb-2 ml-4 padding-top-2125">
+      <div class="text-gray-900 mb-2 ml-4 padding-top-2125 truncate">
         {(selectedItemObj && selectedItemObj[labelField]) || placeholder}
       </div>
     {/if}
