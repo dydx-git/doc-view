@@ -104,7 +104,6 @@
 
   $: if (draggable) {
       new RowSorter("#datatable", {
-        handler: "td.sorter",
         onDrop: function (tbody, row, new_index, old_index) {
           table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
         },
