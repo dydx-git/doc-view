@@ -25,9 +25,11 @@
     if (typeof window !== "undefined") {
       let url = window.location.href.toString();
       company = url.substring(url.lastIndexOf("/") + 1);
+      const now = new Date();
       if (company in companyToName)
         tableTitle =
-          companyToName[company] + `'s Collection of ${getMonthName(-1)} 2020`;
+          companyToName[company] + `'s Collection of ${getMonthName(now.getMonth()-1)} 2020`;
+      else if (company === 'all') tableTitle = "Total Collection Across Companies";
       else tableTitle = "Pending Collections Across Companies";
     }
   };
@@ -71,6 +73,7 @@
   <Link to="itec" />
   <Link to="thread" />
   <Link to="pending" />
+  <Link to="all" />
 
   <Route path="bww">
     <p class="hidden">{setcompany()} {fetchData()}</p>
@@ -82,6 +85,9 @@
     <p class="hidden">{setcompany()} {fetchData()}</p>
   </Route>
   <Route path="pending">
+    <p class="hidden">{setcompany()} {fetchData()}</p>
+  </Route>
+  <Route path="all">
     <p class="hidden">{setcompany()} {fetchData()}</p>
   </Route>
 </Router>

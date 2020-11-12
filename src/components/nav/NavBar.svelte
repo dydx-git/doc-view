@@ -102,6 +102,9 @@
                 <li class="py-2 bg-gray-100">
                   <NavLink to="collections/pending">Pending</NavLink>
                 </li>
+                <li class="py-2 bg-gray-100">
+                  <NavLink to="collections/all">Total</NavLink>
+                </li>
               </ul>
             </div>
           </div>
