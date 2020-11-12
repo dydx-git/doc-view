@@ -33,11 +33,13 @@
       filteredItems = searchAll(search);
     }
 
-  let highlightedItemIndex = -1;
+  let highlightedItemIndex = 0;
   let highlightedItemObj = {};
   export let selectedItemId = null;
   let selectedItemObj = {};
   let mainElement; // DOM reference
+
+  $: highlightedItemObj = filteredItems[highlightedItemIndex];
 
   $: selectedItemObj = !selectedItemId
     ? {}
@@ -59,7 +61,7 @@
     if (popper) popper.destroy();
     listIsOpen = false;
     highlightedItemObj = null;
-    highlightedItemIndex = -1;
+    highlightedItemIndex = 0;
     search = null;
   }
 

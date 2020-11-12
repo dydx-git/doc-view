@@ -114,8 +114,13 @@
 
       case "statusChangeBtn":
         postURL = "https://doc-api.test/order/toggleStatus";
-        submitData(postURL, { id: e.detail.row.designid });
-        reloadTable();
+        (async () => {
+          const isDataSubmitted = await submitData(postURL, { id: e.detail.row.designid });
+          if (Boolean(isDataSubmitted)) {
+            reloadTable();
+          }
+        })();
+        
         break;
 
       case "deleteOrderBtn":
@@ -171,7 +176,7 @@
       in:slide="{{ y: -300, easing: linear, duration: 100 }}"
       out:slide="{{ y: 1000, duration: 500 }}">
       <Datatable
-        {draggable}
+        bind:draggable={draggable}
         title="Orders"
         rows="{ordersData}"
         columns="{columns}"
