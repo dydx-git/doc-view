@@ -40,7 +40,9 @@ export default [
   },
   {
     label: "Inv. #",
-    field: "id",
+    field: function (data) {
+      return "#" + data.id;
+    },
     numeric: false,
     html: false,
   },

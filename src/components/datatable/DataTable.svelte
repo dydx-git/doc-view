@@ -118,8 +118,26 @@
       id: parseInt(table.rows[x].id),
       serial: upperBound - x + 1
     }));
-    // rowIndicesInConsideration.map(x => typeof table.rows[x] === 'undefined' ? console.log(x) : '');
+    
     submitData("https://doc-api.test/order/reorder", currentTableStateSnapshot);
+  }
+
+  function copyInvoiceNumber(event) {
+    event.preventDefault();
+
+    let selectedText = window.getSelection().toString();
+    
+    if (selectedText.includes('#')) { 
+      let clipboardData =
+      event.clipboardData ||
+      window.clipboardData ||
+      event.originalEvent.clipboardData;
+
+      const today = new Date(); 
+      today.setDate(0); 
+      const currentMonth = today.toLocaleString('default', { month: 'long' }); 
+      clipboardData.setData('Text', 'Invoice ' + selectedText + ' for the month of ' + currentMonth + ' ' + today.getFullYear()); 
+    }
   }
 
   export function click(row) {
@@ -131,10 +149,7 @@
     if (!clickable) {
       return;
     }
-    if (getSelection().toString()) {
-      // Return if some text is selected instead of firing the row-click event.
-      return;
-    }
+    
     dispatch("row-click", row);
   }
 
@@ -380,7 +395,7 @@
                         </span>
                       {/if}
                     {:else}
-                      <p class="truncate text-gray-900 whitespace-no-wrap">
+                      <p class="truncate text-gray-900 whitespace-no-wrap" on:copy={e => copyInvoiceNumber(e)}>
                         {#if column.field === 'date'}
                           {capitalizeFirstLetter(getRelativeTime(new Date(collect(row, column.field))))}
                         {:else if column.html}
