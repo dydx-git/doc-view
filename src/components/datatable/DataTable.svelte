@@ -123,11 +123,11 @@
   }
 
   function copyInvoiceNumber(event) {
-    event.preventDefault();
-
     let selectedText = window.getSelection().toString();
     
-    if (selectedText.includes('#')) { 
+    if (selectedText.includes('#')) {
+      event.preventDefault();
+      
       let clipboardData =
       event.clipboardData ||
       window.clipboardData ||
