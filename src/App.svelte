@@ -27,32 +27,65 @@
   let isUsernameEmpty;
   let isFormInvalid = false;
 
+  let isDataSubmitted;
+
   let currentURL = new URL(window.location.href);
   let showResetForm = currentURL.pathname === "/resetPassword";
 
+  const showLoginForm = () => {
+    title = "Login";
+    isLoggedIn = false;
+    username = $usernameStore;
+    password = "";
+  }
+
   const loginStatus = async () => {
-    isLoggedIn = await getData("https://doc-api.test/user/status");
-    return isLoggedIn;
+    return await getData("https://doc-api.test/user/status");
   };
 
-  $: if (isLoggedIn === -1) {
-    isLoggedIn = false;
-    title = "Authenticating";
-    if (!$encryptedBits) {
-      title = "Master Sign In";
-      isLoggedIn = false;
-    } else {
-      (async () => {
+  const evaluateLogin = async() => {
+    const currentStatus = await loginStatus();
+    if (currentStatus === -1) {
+      if(!$encryptedBits) {
+        title = "Master Sign In";
+        isLoggedIn = false;
+        console.log('please enter master sign in');
+      } else {
         const credentials = await decryptCredentials();
         [username, password] = [credentials[0], credentials[1]];
+        console.log('attempting master sign in');
         login();
-        if (loginStatus() !== -1) {
-          title = "Login";
-          isLoggedIn = false;
-        }
-      })();
+      }
+    } else if(currentStatus !== true) {
+      showLoginForm();
+    } else {
+      isLoggedIn = true;
+    }
+  };
+
+  const login = async () => {
+    if (isFormInvalid) return;
+    
+    if (!isUsernameEmpty && typeof username === "string" && title !== "Master Sign In")
+      usernameStore.set(username);
+
+    isDataSubmitted = submitData("https://doc-api.test/user/login", {
+        username: username,
+        password: password,
+    });
+
+    if (title === "Master Sign In") {
+      if ($encryptedBits === 0 && $passwordBits === 0 && await isDataSubmitted === 1) {
+        encryptCredentials();
+      }
+    }
+    
+    if (await isDataSubmitted) {
+      evaluateLogin();
     }
   }
+
+  $: console.log("data: " + isDataSubmitted);
 
   const encryptCredentials = async () => {
     if (isFormInvalid) return;
@@ -84,25 +117,6 @@
     }
   };
 
-  const login = async () => {
-    if (isFormInvalid) return;
-
-    if (!isUsernameEmpty && typeof username === "string")
-      usernameStore.set(username);
-
-    if (title === "Master Sign In") {
-      if ($encryptedBits === 0 && $passwordBits === 0) {
-        encryptCredentials();
-      }
-    }
-    const isDataSubmitted = submitData("https://doc-api.test/user/login", {
-      username: username,
-      password: password,
-    });
-
-    isLoggedIn = Boolean(isDataSubmitted);
-  };
-
   const forgotPassword = () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
@@ -115,11 +129,10 @@
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
 
-  loginStatus();
+  evaluateLogin();
 </script>
 
 <Tailwindcss />
-
 {#if isLoggedIn}
   <Router url="{url}">
     <NavBar />

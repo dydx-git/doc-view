@@ -141,11 +141,6 @@
   }
 
   export function click(row) {
-    // the rowsorter initializer shouldn't be here
-    // it should only be initialized in onMount
-    // however it fails to work if we nav to another
-    // page containing a table and then nav back
-    // here. So, putting it here until I can fix that.
     if (!clickable) {
       return;
     }
