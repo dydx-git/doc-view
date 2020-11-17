@@ -7,11 +7,7 @@
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { writable } from "../../helpers/localStorageStore.js";
-  import {
-    capitalizeFirstLetter,
-    range,
-    randomIntFromInterval,
-  } from "../../helpers/functions.js";
+  import { capitalizeFirstLetter, range } from "../../helpers/functions.js";
   import RowSorter from "./rowsorter.min.js";
   import { submitData } from "../../services/postData";
 
@@ -25,6 +21,7 @@
   export let columnToCustomize;
   export let customizedTargetColor;
 
+  export let allowDrag = false;
   export let draggable = false;
 
   export let sortable = true;
@@ -68,8 +65,8 @@
     if (e.key === "/" && e.altKey) {
       searchInputRef.focus();
       searchInput = "";
-    } else if ((e.key === "Enter")) {
-      draggable = !draggable;
+    } else if (e.key === "Enter") {
+      allowDrag = !allowDrag;
     }
   };
 
@@ -102,41 +99,68 @@
     (currentPerPage = currentPerPage), (perPageOptions = options);
   }
 
-  $: if (draggable) {
-      new RowSorter("#datatable", {
-        onDrop: function (tbody, row, new_index, old_index) {
-          table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
-        },
-      });
-    }
+  $: if (draggable && allowDrag) {
+    new RowSorter("#datatable", {
+      onDrop: function (tbody, row, new_index, old_index) {
+        table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
+      },
+    });
+  } else {
+    RowSorter.destroy("#datatable");
+  }
 
-  $: if (!!(!draggable && table)) {
-    const upperBound = Math.min(rowCount, $defaultPerPageStore);
+  $: if (!!(draggable && !allowDrag && table)) {
+    calculateRowReorder();
+    table = undefined;
+  }
+
+  setInterval(function () {
+    console.log(draggable);
+    console.log(table);
+    console.log(allowDrag);
+    if (!!(draggable && table && allowDrag)) {
+      console.log("row was sent automatically");
+      calculateRowReorder();
+      table = undefined;
+    }
+  }, 5 * 1000); // time in milliseconds = 5 seconds
+
+  function calculateRowReorder() {
+    const upperBound = Math.min(rowCount, currentPerPage);
     const rowIndicesInConsideration = range(1, upperBound);
     const currentTableStateSnapshot = [];
-    rowIndicesInConsideration.map(x => currentTableStateSnapshot.push({
-      id: parseInt(table.rows[x].id),
-      serial: upperBound - x + 1
-    }));
-    
+    rowIndicesInConsideration.map((x) =>
+      currentTableStateSnapshot.push({
+        id: parseInt(table.rows[x].id),
+        serial: upperBound - x + 1,
+      })
+    );
     submitData("https://doc-api.test/order/reorder", currentTableStateSnapshot);
   }
 
   function copyInvoiceNumber(event) {
     let selectedText = window.getSelection().toString();
-    
-    if (selectedText.includes('#')) {
-      event.preventDefault();
-      
-      let clipboardData =
-      event.clipboardData ||
-      window.clipboardData ||
-      event.originalEvent.clipboardData;
 
-      const today = new Date(); 
-      today.setDate(0); 
-      const currentMonth = today.toLocaleString('default', { month: 'long' }); 
-      clipboardData.setData('Text', 'Invoice ' + selectedText + ' for the month of ' + currentMonth + ' ' + today.getFullYear()); 
+    if (selectedText.includes("#")) {
+      event.preventDefault();
+
+      let clipboardData =
+        event.clipboardData ||
+        window.clipboardData ||
+        event.originalEvent.clipboardData;
+
+      const today = new Date();
+      today.setDate(0);
+      const currentMonth = today.toLocaleString("default", { month: "long" });
+      clipboardData.setData(
+        "Text",
+        "Invoice " +
+          selectedText +
+          " for the month of " +
+          currentMonth +
+          " " +
+          today.getFullYear()
+      );
     }
   }
 
@@ -149,7 +173,7 @@
     if (!clickable) {
       return;
     }
-    
+
     dispatch("row-click", row);
   }
 
@@ -359,9 +383,11 @@
                   {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
                   {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
                   border-gray-200 text-left text-xs font-semibold
-                  text-gray-600 uppercase tracking-wider {draggable ? 'bg-gray-900' : 'bg-gray-100'}"
+                  text-gray-600 uppercase tracking-wider {draggable && allowDrag ? 'bg-gray-900' : 'bg-gray-100'}"
                   style="width: {column.width ? column.width : 'auto'}">
-                  <div class="{draggable ? 'anim' : ''}">{column.label}</div>
+                  <div class="{draggable && allowDrag ? 'anim' : ''}">
+                    {column.label}
+                  </div>
                 </th>
               {/each}
             </tr>
@@ -375,7 +401,7 @@
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
-                    {draggable ? 'sorter unselectable' : ''}
+                    {draggable && allowDrag ? 'sorter unselectable' : ''}
                     border-gray-200 bg-white text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
@@ -395,7 +421,9 @@
                         </span>
                       {/if}
                     {:else}
-                      <p class="truncate text-gray-900 whitespace-no-wrap" on:copy={e => copyInvoiceNumber(e)}>
+                      <p
+                        class="truncate text-gray-900 whitespace-no-wrap"
+                        on:copy="{(e) => copyInvoiceNumber(e)}">
                         {#if column.field === 'date'}
                           {capitalizeFirstLetter(getRelativeTime(new Date(collect(row, column.field))))}
                         {:else if column.html}
@@ -469,93 +497,93 @@
     background-color: #8b8;
   }
 
-.anim {
-  animation-name: buzz;
-  animation-duration: 1s;
-  animation-iteration-count: infinite;
-  animation-timing-function: linear;
-}
+  .anim {
+    animation-name: buzz;
+    animation-duration: 1s;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
 
-@keyframes buzz {
-  1% {
-    transform: translate(1px, -1px) rotate(1deg);
+  @keyframes buzz {
+    1% {
+      transform: translate(1px, -1px) rotate(1deg);
+    }
+    2% {
+      transform: translate(-1px, 2px) rotate(-1deg);
+    }
+    3% {
+      transform: translate(-3px, 1px) rotate(0deg);
+    }
+    4% {
+      transform: translate(2px, 1px) rotate(-1deg);
+    }
+    5% {
+      transform: translate(-1px, -1px) rotate(1deg);
+    }
+    6% {
+      transform: translate(2px, 2px) rotate(0deg);
+    }
+    7% {
+      transform: translate(1px, -1px) rotate(1deg);
+    }
+    9% {
+      transform: translate(-1px, 2px) rotate(-1deg);
+    }
+    10% {
+      transform: translate(-3px, 1px) rotate(0deg);
+    }
+    11% {
+      transform: translate(2px, 1px) rotate(-1deg);
+    }
+    12% {
+      transform: translate(-1px, -1px) rotate(1deg);
+    }
+    13% {
+      transform: translate(2px, 2px) rotate(0deg);
+    }
+    14% {
+      transform: translate(1px, -2px) rotate(-1deg);
+    }
+    15% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    16% {
+      transform: translate(1px, -1px) rotate(1deg);
+    }
+    17% {
+      transform: translate(-1px, 2px) rotate(-1deg);
+    }
+    18% {
+      transform: translate(-3px, 1px) rotate(0deg);
+    }
+    19% {
+      transform: translate(2px, 1px) rotate(-1deg);
+    }
+    20% {
+      transform: translate(-1px, -1px) rotate(1deg);
+    }
+    21% {
+      transform: translate(2px, 2px) rotate(0deg);
+    }
+    22% {
+      transform: translate(1px, -1px) rotate(1deg);
+    }
+    23% {
+      transform: translate(-1px, 2px) rotate(-1deg);
+    }
+    24% {
+      transform: translate(-3px, 1px) rotate(0deg);
+    }
+    25% {
+      transform: translate(2px, 1px) rotate(-1deg);
+    }
+    26% {
+      transform: translate(1px, -1px) rotate(1deg);
+    }
+    27% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
   }
-  2% {
-    transform: translate(-1px, 2px) rotate(-1deg);
-  }
-  3% {
-    transform: translate(-3px, 1px) rotate(0deg);
-  }
-  4% {
-    transform: translate(2px, 1px) rotate(-1deg);
-  }
-  5% {
-    transform: translate(-1px, -1px) rotate(1deg);
-  }
-  6% {
-    transform: translate(2px, 2px) rotate(0deg);
-  }
-  7% {
-    transform: translate(1px, -1px) rotate(1deg);
-  }
-  9% {
-    transform: translate(-1px, 2px) rotate(-1deg);
-  }
-  10% {
-    transform: translate(-3px, 1px) rotate(0deg);
-  }
-  11% {
-    transform: translate(2px, 1px) rotate(-1deg);
-  }
-  12% {
-    transform: translate(-1px, -1px) rotate(1deg);
-  }
-  13% {
-    transform: translate(2px, 2px) rotate(0deg);
-  }
-  14% {
-    transform: translate(1px, -2px) rotate(-1deg);
-  }
-  15% {
-    transform: translate(0px, 0px) rotate(0deg);
-  }
-  16% {
-    transform: translate(1px, -1px) rotate(1deg);
-  }
-  17% {
-    transform: translate(-1px, 2px) rotate(-1deg);
-  }
-  18% {
-    transform: translate(-3px, 1px) rotate(0deg);
-  }
-  19% {
-    transform: translate(2px, 1px) rotate(-1deg);
-  }
-  20% {
-    transform: translate(-1px, -1px) rotate(1deg);
-  }
-  21% {
-    transform: translate(2px, 2px) rotate(0deg);
-  }
-  22% {
-    transform: translate(1px, -1px) rotate(1deg);
-  }
-  23% {
-    transform: translate(-1px, 2px) rotate(-1deg);
-  }
-  24% {
-    transform: translate(-3px, 1px) rotate(0deg);
-  }
-  25% {
-    transform: translate(2px, 1px) rotate(-1deg);
-  }
-  26% {
-    transform: translate(1px, -1px) rotate(1deg);
-  }
-  27% {
-    transform: translate(0px, 0px) rotate(0deg);
-  }
-}
 
   table td.sorter {
     cursor: ns-resize;

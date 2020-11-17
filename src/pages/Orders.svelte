@@ -11,7 +11,8 @@
 
   let showForm = false;
 
-  let draggable = false;
+  let allowDrag = false;
+  let draggable = true;
 
   let orderId;
   let orderName;
@@ -115,18 +116,27 @@
       case "statusChangeBtn":
         postURL = "https://doc-api.test/order/toggleStatus";
         (async () => {
-          const isDataSubmitted = await submitData(postURL, { id: e.detail.row.designid });
+          const isDataSubmitted = await submitData(postURL, {
+            id: e.detail.row.designid,
+          });
           if (Boolean(isDataSubmitted)) {
             reloadTable();
           }
         })();
-        
+
         break;
 
       case "deleteOrderBtn":
         postURL = "https://doc-api.test/order/delete";
-        submitData(postURL, { id: e.detail.row.designid });
-        reloadTable();
+        (async () => {
+          const isDataSubmitted = await submitData(postURL, {
+            id: e.detail.row.designid,
+          });
+          if (Boolean(isDataSubmitted)) {
+            reloadTable();
+          }
+        })();
+
         break;
 
       default:
@@ -176,7 +186,8 @@
       in:slide="{{ y: -300, easing: linear, duration: 100 }}"
       out:slide="{{ y: 1000, duration: 500 }}">
       <Datatable
-        bind:draggable={draggable}
+        bind:allowDrag
+        draggable="{draggable}"
         title="Orders"
         rows="{ordersData}"
         columns="{columns}"
@@ -186,25 +197,26 @@
         customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
         <p slot="info">
           We received
-          <span 
-          class="text-green-500"
-          class:loading="{'calculating' === numberOfOrders}">{numberOfOrders}</span>
+          <span
+            class="text-green-500"
+            class:loading="{'calculating' === numberOfOrders}">{numberOfOrders}</span>
           orders today.
         </p>
         <div slot="action-button">
-          <button
-            class="border-none px-1 rounded-l"
-            on:click="{reloadTable}">
+          <button class="border-none px-1 rounded-l" on:click="{reloadTable}">
             <img class="h-10 w-10" src="/img/icons/refresh.svg" alt="" />
           </button>
           <button
             class="border-none px-1 rounded-l"
-            on:click="{() => {draggable = !draggable}}">
-            <img class="h-10 w-10" src="/img/icons/vertical{draggable ? '-red' : ''}.svg" alt="" />
+            on:click="{() => {
+              allowDrag = !allowDrag;
+            }}">
+            <img
+              class="h-10 w-10"
+              src="/img/icons/vertical{allowDrag ? '-red' : ''}.svg"
+              alt="" />
           </button>
-          <button
-            class="border-none rounded-r"
-            on:click="{handleNewOrder}">
+          <button class="border-none rounded-r" on:click="{handleNewOrder}">
             <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
           </button>
         </div>
