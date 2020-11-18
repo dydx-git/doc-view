@@ -1,138 +1,117 @@
 <script>
-  import { Router, Route } from "svelte-routing";
-  import Tailwindcss from "./components/Tailwindcss.svelte";
-  import NavBar from "./components/nav/NavBar.svelte";
-  import Page from "./Page.svelte";
-  import Home from "./pages/Home.svelte";
-  import Clients from "./pages/Clients.svelte";
-  import Collections from "./pages/Collections.svelte";
-  import Orders from "./pages/Orders.svelte";
-  import AllOrders from "./pages/AllOrders.svelte";
-  import Leads from "./pages/Leads.svelte";
-  import Stats from "./pages/Stats.svelte";
-  import Form from "./components/forms/LoginForm.svelte";
-  import ResetForm from "./components/forms/ResetPasswordForm.svelte";
-  import { getData } from "./services/fetchData";
-  import { submitData } from "./services/postData";
-  import { usernameStore } from "./components/forms/stores/index";
-  import { encryptedBits, passwordBits } from "./stores/index";
-  import { AES } from "./helpers/aes";
+    import { Router, Route } from "svelte-routing";
+    import Tailwindcss from "./components/Tailwindcss.svelte";
+    import NavBar from "./components/nav/NavBar.svelte";
+    import Page from "./Page.svelte";
+    import Home from "./pages/Home.svelte";
+    import Clients from "./pages/Clients.svelte";
+    import Collections from "./pages/Collections.svelte";
+    import Orders from "./pages/Orders.svelte";
+    import AllOrders from "./pages/AllOrders.svelte";
+    import Leads from "./pages/Leads.svelte";
+    import Stats from "./pages/Stats.svelte";
+    import Form from "./components/forms/LoginForm.svelte";    
+    import ResetForm from "./components/forms/ResetPasswordForm.svelte";
+    import { getData } from "./services/fetchData";
+    import { submitData } from "./services/postData";
+    import { usernameStore } from "./components/forms/stores/index";
+    import { encryptedBits, passwordBits } from "./stores/index";
+    import { AES } from "./helpers/aes";
 
-  let isLoggedIn = true;
-  let title = "Login";
-
-  let username = $usernameStore,
-    password = "";
-
-  let isUsernameEmpty;
-  let isFormInvalid = false;
-
-  let isDataSubmitted;
-
-  let currentURL = new URL(window.location.href);
-  let showResetForm = currentURL.pathname === "/resetPassword";
-
-  const showLoginForm = () => {
-    title = "Login";
-    isLoggedIn = false;
-    username = $usernameStore;
-    password = "";
-  }
-
-  const loginStatus = async () => {
-    return await getData("https://doc-api.test/user/status");
-  };
-
-  const evaluateLogin = async() => {
-    const currentStatus = await loginStatus();
-    if (currentStatus === -1) {
-      if(!$encryptedBits) {
-        title = "Master Sign In";
-        isLoggedIn = false;
-        console.log('please enter master sign in');
-      } else {
-        const credentials = await decryptCredentials();
-        [username, password] = [credentials[0], credentials[1]];
-        console.log('attempting master sign in');
-        login();
-      }
-    } else if(currentStatus !== true) {
-      showLoginForm();
-    } else {
-      isLoggedIn = true;
-    }
-  };
-
-  const login = async () => {
-    if (isFormInvalid) return;
+    let isLoggedIn = false;
     
-    if (!isUsernameEmpty && typeof username === "string" && title !== "Master Sign In")
-      usernameStore.set(username);
+    const signInTypeEnum = {"master": 1, "client": 0};
+    Object.freeze(signInTypeEnum);
+    let signInType = signInTypeEnum.client;
 
-    isDataSubmitted = submitData("https://doc-api.test/user/login", {
+    let isFormInvalid = false;
+    let isUsernameEmpty;
+
+    let username = $usernameStore,
+    password = "";
+
+    $: title = signInType === signInTypeEnum.client ? "Login" : "Master Sign In";
+
+    let currentURL = new URL(window.location.href);
+    let showResetForm = currentURL.pathname === "/resetPassword";
+
+    const login = async () => {
+        if (isFormInvalid) return false;
+
+        const isDataSubmitted = await submitData("https://doc-api.test/user/login", {
+            username: username,
+            password: password,
+        });
+
+        if (!isUsernameEmpty 
+            && typeof username === "string" 
+            && signInType !== signInTypeEnum.master)
+            usernameStore.set(username);
+
+        if (signInType === signInTypeEnum.master
+            && $encryptedBits === 0 && $passwordBits === 0 
+            && isDataSubmitted === 1)
+            encryptCredentials();
+        
+        if (isDataSubmitted === 1) evaluateLogin();
+    }
+
+    const evaluateLogin = async () => {
+        const currentStatus = await loginStatus();
+        if (currentStatus === -1) isLoggedIn = true;
+    }
+
+    const encryptCredentials = async () => {
+        if (isFormInvalid) return;
+
+        const randompassCode = crypto.getRandomValues(new Uint8Array(32));
+        const encrypted = await AES().encrypt(
+        `${username}:${password}`,
+        null,
+        randompassCode
+        );
+        encryptedBits.set(encrypted);
+        passwordBits.set([randompassCode]);
+    };
+
+    const decryptCredentials = async () => {
+        const encrypted = $encryptedBits;
+        const randompassCode = $passwordBits;
+
+        try {
+        const decrypted = await AES().decrypt(
+            encrypted,
+            null,
+            Object.values(randompassCode[0])
+        );
+        const credentials = decrypted.split(":");
+        return credentials;
+        } catch (error) {
+        console.log(error);
+        }
+    };
+
+    const loginStatus = async () => {
+        return await getData("https://doc-api.test/user/status");
+    };
+
+    const forgotPassword = () => {
+        if (isUsernameEmpty) return;
+        usernameStore.set(username);
+        submitData("https://doc-api.test/user/forgotPassword", {
         username: username,
         password: password,
-    });
+        });
+    };
 
-    if (title === "Master Sign In") {
-      if ($encryptedBits === 0 && $passwordBits === 0 && await isDataSubmitted === 1) {
-        encryptCredentials();
-      }
-    }
-    
-    if (await isDataSubmitted) {
-      evaluateLogin();
-    }
-  }
+    // Used for SSR. A falsy value is ignored by the Router.
+    export let url = "";
 
-  $: console.log("data: " + isDataSubmitted);
-
-  const encryptCredentials = async () => {
-    if (isFormInvalid) return;
-
-    const randompassCode = crypto.getRandomValues(new Uint8Array(32));
-    const encrypted = await AES().encrypt(
-      `${username}:${password}`,
-      null,
-      randompassCode
-    );
-    encryptedBits.set(encrypted);
-    passwordBits.set([randompassCode]);
-  };
-
-  const decryptCredentials = async () => {
-    const encrypted = $encryptedBits;
-    const randompassCode = $passwordBits;
-
-    try {
-      const decrypted = await AES().decrypt(
-        encrypted,
-        null,
-        Object.values(randompassCode[0])
-      );
-      const credentials = decrypted.split(":");
-      return credentials;
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const forgotPassword = () => {
-    if (isUsernameEmpty) return;
-    usernameStore.set(username);
-    submitData("https://doc-api.test/user/forgotPassword", {
-      username: username,
-      password: password,
-    });
-  };
-
-  // Used for SSR. A falsy value is ignored by the Router.
-  export let url = "";
-
-  evaluateLogin();
+    evaluateLogin();
 </script>
 
 <Tailwindcss />
+<h2>{isLoggedIn}</h2>
 {#if isLoggedIn}
   <Router url="{url}">
     <NavBar />
