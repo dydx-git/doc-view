@@ -18,11 +18,13 @@
     import { encryptedBits, passwordBits } from "./stores/index";
     import { AES } from "./helpers/aes";
 
-    let isLoggedIn = false;
+    let isLoggedIn = true;
     
     const signInTypeEnum = {"master": 1, "client": 0};
     Object.freeze(signInTypeEnum);
     let signInType = signInTypeEnum.client;
+
+    let signInAttempts = 1;
 
     let isFormInvalid = false;
     let isUsernameEmpty;
@@ -43,6 +45,9 @@
             password: password,
         });
 
+        signInAttempts += 1;
+        console.log(signInAttempts);
+
         if (!isUsernameEmpty 
             && typeof username === "string" 
             && signInType !== signInTypeEnum.master)
@@ -53,12 +58,53 @@
             && isDataSubmitted === 1)
             encryptCredentials();
         
-        if (isDataSubmitted === 1) evaluateLogin();
+        if (isDataSubmitted === 1 || isDataSubmitted === -1) evaluateLogin();
     }
 
     const evaluateLogin = async () => {
         const currentStatus = await loginStatus();
-        if (currentStatus === -1) isLoggedIn = true;
+
+        while (currentStatus === -1) {
+          login();
+          if (signInAttempts > 3) {
+            isLoggedIn = false;
+            return;
+          }
+        }
+        if (currentStatus === -1) {
+          if (signInAttempts > 3 || !$encryptedBits) {
+            isLoggedIn = false;
+            signInType = signInTypeEnum.master;
+            return;
+          }
+        }
+
+        signInAttempts += 1;
+        console.log(signInAttempts);
+        evaluateLogin();
+        // if (currentStatus !== true) {
+        //   showLoginForm();
+        //   return;
+        // }
+
+        // if (currentStatus === -1) {
+        //     if (signInAttempts > 3 || !$encryptedBits) {
+        //         isLoggedIn = false;
+        //         console.log('isLoggedIn should be false now: ' + isLoggedIn);
+        //         // signInType = signInTypeEnum.master;
+        //     } else {
+        //         const credentials = await decryptCredentials();
+        //         [username, password] = [credentials[0], credentials[1]];
+        //         signInAttempts += 1;
+        //         isLoggedIn = false;
+        //         console.log('isLoggedIn should be false now: ' + isLoggedIn);
+        //         login();
+        //     }
+        // } else if(currentStatus !== true) {
+        //      showLoginForm();
+        // } else {
+        //     isLoggedIn = true;
+        // }
     }
 
     const encryptCredentials = async () => {
@@ -95,6 +141,13 @@
         return await getData("https://doc-api.test/user/status");
     };
 
+    const showLoginForm = () => {
+      title = "Login";
+      isLoggedIn = false;
+      username = $usernameStore;
+      password = "";
+    }
+
     const forgotPassword = () => {
         if (isUsernameEmpty) return;
         usernameStore.set(username);
@@ -111,7 +164,7 @@
 </script>
 
 <Tailwindcss />
-<h2>{isLoggedIn}</h2>
+<h2>{signInAttempts}</h2>
 {#if isLoggedIn}
   <Router url="{url}">
     <NavBar />

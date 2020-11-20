@@ -114,17 +114,16 @@
     table = undefined;
   }
 
-  setInterval(function () {
-    console.log(draggable);
-    console.log(table);
-    console.log(allowDrag);
-    if (!!(draggable && table && allowDrag)) {
-      console.log("row was sent automatically");
-      calculateRowReorder();
-      table = undefined;
-    }
-  }, 5 * 1000); // time in milliseconds = 5 seconds
-
+  if (draggable) {
+    setInterval(function () {
+      if (!!(draggable && table && allowDrag)) {
+        console.log("row was sent automatically");
+        calculateRowReorder();
+        table = undefined;
+      }
+    }, 5 * 1000); // time in milliseconds = 5 seconds
+  }
+  
   function calculateRowReorder() {
     const upperBound = Math.min(rowCount, currentPerPage);
     const rowIndicesInConsideration = range(1, upperBound);
