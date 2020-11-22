@@ -123,7 +123,7 @@
       }
     }, 5 * 1000); // time in milliseconds = 5 seconds
   }
-  
+
   function calculateRowReorder() {
     const upperBound = Math.min(rowCount, currentPerPage);
     const rowIndicesInConsideration = range(1, upperBound);
@@ -390,13 +390,13 @@
             {#each $paginated.paginatedRows as row, y}
               <tr
                 id="{collect(row, 'designid')}"
-                class="{clickable ? 'clickable' : ''}"
+                class="{clickable ? 'clickable' : ''} hover:bg-gray-200"
                 on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
                     class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
                     {draggable && allowDrag ? 'sorter unselectable' : ''}
-                    border-gray-200 bg-white text-sm">
+                    border-gray-200 text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
                         <span
