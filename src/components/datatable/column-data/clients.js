@@ -47,7 +47,7 @@ export default [
     label: "Invoice",
     field: function (data) {
       return (
-        '<div class="py-2">' +
+        '<div>' +
         '<Button class="border-none"><img class="h-10 w-10" name="invoiceClientBtn" src="/img/icons/pdf.svg"/></Button>' +
         "</div>"
       );
