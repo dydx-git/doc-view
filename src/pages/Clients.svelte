@@ -152,11 +152,10 @@
         exportable="{exportable}"
         on:row-click="{handleRowClick}">
         <button
-          slot="action-button"
-          class="text-sm bg-gray-300 border-none hover:bg-gray-400 text-gray-800
-          font-semibold shadow py-2 px-4 rounded"
-          on:click="{handleNewClient}">
-          Add new client
+          class="border-none rounded-r"
+          on:click="{handleNewClient}"
+          slot="action-button">
+          <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
         </button>
       </Datatable>
     </div>
