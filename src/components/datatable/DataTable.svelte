@@ -114,6 +114,8 @@
     table = undefined;
   }
 
+  $: console.log(table);
+
   if (draggable) {
     setInterval(function () {
       if (!!(draggable && table && allowDrag)) {
@@ -180,7 +182,6 @@
 
   onMount(() => {
     setPerPageOptions();
-    !sortable || sort(0); // fix this
   });
 
   function getPagedLocal(props, pred) {

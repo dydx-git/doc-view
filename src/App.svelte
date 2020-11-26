@@ -67,8 +67,6 @@
     evaluateLogin();
   };
 
-  $: console.log(isLoggedIn);
-
   const evaluateLogin = async () => {
     let currentStatus = await loginStatus();
 
