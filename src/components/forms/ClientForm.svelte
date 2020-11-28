@@ -133,7 +133,8 @@
         focus:bg-white focus:border-blue-600"
         type="text"
         placeholder="Client Name"
-        on:focus="{() => (isClientNameDirty = true)}" />
+        on:focus="{() => (isClientNameDirty = true)}"
+        autofocus />
       {#if isClientNameDirty && isClientNameEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}

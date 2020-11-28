@@ -28,14 +28,19 @@
 
   $: if (!isPriceEmpty) {
     suggestedPrice = price;
-  } else if (!isClientEmpty && pricesData && selectedClient in pricesData && title !== 'Edit Order') {
+  } else if (
+    !isClientEmpty &&
+    pricesData &&
+    selectedClient in pricesData &&
+    title !== "Edit Order"
+  ) {
     suggestedPrice = pricesData[selectedClient];
-  } else if (title !== 'Edit Order') {
+  } else if (title !== "Edit Order") {
     suggestedPrice = " Price";
   }
 
-  if (title === 'Edit Order') {
-    price = suggestedPrice; 
+  if (title === "Edit Order") {
+    price = suggestedPrice;
   }
 
   // form validation
@@ -132,7 +137,8 @@
           focus:bg-white focus:border-blue-600"
         type="text"
         placeholder="Order Name"
-        on:focus="{() => (isOrderNameDirty = true)}" />
+        on:focus="{() => (isOrderNameDirty = true)}"
+        autofocus />
       {#if isOrderNameDirty && isOrderNameEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
