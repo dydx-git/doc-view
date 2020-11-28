@@ -174,6 +174,8 @@
   onDestroy(() => {
     isMounted = false;
   });
+
+  $: console.log(showForm);
 </script>
 
 <div>
@@ -181,49 +183,46 @@
     <Spinner />
   {/await}
 
-  {#if !showForm}
-    <div
-      in:slide="{{ y: -300, easing: linear, duration: 100 }}"
-      out:slide="{{ y: 1000, duration: 500 }}">
-      <Datatable
-        bind:allowDrag
-        draggable="{draggable}"
-        title="Orders"
-        rows="{ordersData}"
-        columns="{columns}"
-        process="local"
-        on:row-click="{handleRowClick}"
-        columnToCustomize="status"
-        customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
-        <p slot="info">
-          We received
-          <span
-            class="text-green-500"
-            class:loading="{'calculating' === numberOfOrders}">{numberOfOrders}</span>
-          orders today.
-        </p>
-        <div slot="action-button">
-          <button class="border-none px-1 rounded-l" on:click="{reloadTable}">
-            <img class="h-10 w-10" src="/img/icons/refresh.svg" alt="" />
-          </button>
-          <button
-            class="border-none px-1 rounded-l"
-            on:click="{() => {
-              allowDrag = !allowDrag;
-            }}">
-            <img
-              class="h-10 w-10"
-              src="/img/icons/vertical{allowDrag ? '-red' : ''}.svg"
-              alt="" />
-          </button>
-          <button class="border-none rounded-r" on:click="{handleNewOrder}">
-            <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
-          </button>
-        </div>
-      </Datatable>
-    </div>
-  {:else}
-    <div>
+  <div class:show="{!showForm}" class:hide="{showForm}">
+    <Datatable
+      bind:allowDrag
+      draggable="{draggable}"
+      title="Orders"
+      rows="{ordersData}"
+      columns="{columns}"
+      process="local"
+      on:row-click="{handleRowClick}"
+      columnToCustomize="status"
+      customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
+      <p slot="info">
+        We received
+        <span
+          class="text-green-500"
+          class:loading="{'calculating' === numberOfOrders}">{numberOfOrders}</span>
+        orders today.
+      </p>
+      <div slot="action-button">
+        <button class="border-none px-1 rounded-l" on:click="{reloadTable}">
+          <img class="h-10 w-10" src="/img/icons/refresh.svg" alt="" />
+        </button>
+        <button
+          class="border-none px-1 rounded-l"
+          on:click="{() => {
+            allowDrag = !allowDrag;
+          }}">
+          <img
+            class="h-10 w-10"
+            src="/img/icons/vertical{allowDrag ? '-red' : ''}.svg"
+            alt="" />
+        </button>
+        <button class="border-none rounded-r" on:click="{handleNewOrder}">
+          <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
+        </button>
+      </div>
+    </Datatable>
+  </div>
+  {#if showForm}
+    <div class="form">
       <Form
         bind:orderName
         bind:suggestedPrice="{price}"
@@ -242,3 +241,35 @@
 <svelte:window
   on:keydown="{handleKeydown}"
   class="text-orange-900 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
+
+<style>
+  .hide {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .show {
+    position: static;
+    opacity: 1;
+  }
+
+  .form {
+    opacity: 0;
+    animation: fadeInUp 0.5s ease 0s forwards;
+  }
+
+  /* defines the animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      -webkit-transform: translate3d(0, 50%, 0);
+      transform: translate3d(0, 50%, 0);
+    }
+
+    to {
+      opacity: 1;
+      -webkit-transform: none;
+      transform: none;
+    }
+  }
+</style>
