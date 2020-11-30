@@ -123,7 +123,7 @@
         calculateRowReorder();
         table = undefined;
       }
-    }, 5 * 1000); // time in milliseconds = 5 seconds
+    }, 60 * 1000); // time in milliseconds = 60 seconds
   }
 
   function calculateRowReorder() {
