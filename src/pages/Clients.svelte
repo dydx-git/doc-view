@@ -141,26 +141,26 @@
     <Spinner />
   {/await}
 
-  {#if !showForm}
-    <div transition:slide="{{ duration: 100 }}">
-      <Datatable
-        rows="{clientsData}"
-        title="Clients"
-        columns="{columns}"
-        process="local"
-        printable="{printable}"
-        exportable="{exportable}"
-        on:row-click="{handleRowClick}">
-        <button
-          class="border-none rounded-r"
-          on:click="{handleNewClient}"
-          slot="action-button">
-          <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
-        </button>
-      </Datatable>
-    </div>
-  {:else}
-    <div>
+  <div class:show="{!showForm}" class:hide="{showForm}">
+    <Datatable
+      rows="{clientsData}"
+      title="Clients"
+      columns="{columns}"
+      process="local"
+      printable="{printable}"
+      exportable="{exportable}"
+      on:row-click="{handleRowClick}">
+      <button
+        class="border-none rounded-r"
+        on:click="{handleNewClient}"
+        slot="action-button">
+        <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
+      </button>
+    </Datatable>
+  </div>
+
+  {#if showForm}
+    <div class="form">
       <Form
         bind:clientName
         bind:email
@@ -178,3 +178,35 @@
 </div>
 
 <svelte:window on:keydown="{handleKeydown}" />
+
+<style>
+  .hide {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .show {
+    position: static;
+    opacity: 1;
+  }
+
+  .form {
+    opacity: 0;
+    animation: fadeInUp 0.5s ease 0s forwards;
+  }
+
+  /* defines the animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      -webkit-transform: translate3d(0, 50%, 0);
+      transform: translate3d(0, 50%, 0);
+    }
+
+    to {
+      opacity: 1;
+      -webkit-transform: none;
+      transform: none;
+    }
+  }
+</style>

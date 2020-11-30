@@ -76,7 +76,7 @@
   };
 
   const handleKeydown = (e) => {
-    if (e.key === "a" && e.altKey) {
+    if ((e.key === "a" || e.key === ".") && e.altKey) {
       handleNewOrder();
     }
     if (e.key === "r" && e.altKey) {
