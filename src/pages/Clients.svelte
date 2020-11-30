@@ -121,7 +121,6 @@
 
   const handleNewClient = () => {
     postURL = "https://doc-api.test/client/create";
-    clearFormInputs();
     showForm = true;
   };
 

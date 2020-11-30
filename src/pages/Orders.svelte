@@ -145,7 +145,6 @@
   };
 
   const handleNewOrder = () => {
-    clearFormInputs();
     formTitle = "Add Order";
     showForm = true;
     postURL = "https://doc-api.test/order/create";

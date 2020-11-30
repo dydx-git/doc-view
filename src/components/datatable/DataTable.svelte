@@ -65,7 +65,7 @@
     if (e.key === "/" && e.altKey) {
       searchInputRef.focus();
       searchInput = "";
-    } else if (e.key === "Enter") {
+    } else if (e.key === "Enter" && e.altKey) {
       allowDrag = !allowDrag;
     }
   };
