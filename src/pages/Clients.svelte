@@ -1,6 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
+  import Switch from "../components/Switch.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
   import Checkbox from "svelte-checkbox";
@@ -13,7 +14,7 @@
 
   let showForm = false;
 
-  let invoiceMode;
+  let invoiceMode = false;
 
   let clientId;
   let clientName;
@@ -224,10 +225,7 @@
       exportable="{exportable}"
       on:row-click="{handleRowClick}">
       <div slot="info">
-        <div class="flex">
-          <Checkbox size="1.5rem" bind:checked="{invoiceMode}" />
-          <div class="mx-2 text-l">Email Invoices?</div>
-        </div>
+        <Switch bind:checked="{invoiceMode}" id="emailInvoiceSwitch" text="Email Invoices?" />
       </div>
       <div slot="action-button">
         <button class="border-none rounded-l" on:click="{generateRevenue}">

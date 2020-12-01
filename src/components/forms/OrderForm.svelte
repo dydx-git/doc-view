@@ -1,11 +1,11 @@
 <script>
   import { onMount, onDestroy } from "svelte";
-  import Checkbox from "svelte-checkbox";
   import Select from "../select/Select.svelte";
   import Spinner from "../Spinner.svelte";
   import Timeline from "../Timeline.svelte";
   import { getData } from "../../services/fetchData.js";
   import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
+import Switch from "../Switch.svelte";
 
   export let submit;
   export let cancel = () => (showForm = false);
@@ -181,12 +181,9 @@
       {/if}
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-      <div class="flex mb-2">
-        <div class="my-1">
-          <Checkbox size="2rem" bind:checked="{rush}" />
+        <div class="my-1 mb-2">
+          <Switch bind:checked="{rush}" id="rushSwitch" text="Rush?" />
         </div>
-        <div class="my-1 mx-2 text-xl"><label>Rush?</label></div>
-      </div>
     </div>
   </div>
   <div
