@@ -3,7 +3,7 @@
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
-  import { slide } from "svelte/transition";
+  import Checkbox from "svelte-checkbox";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/clients.js";
@@ -12,6 +12,8 @@
   let exportable = false;
 
   let showForm = false;
+
+  let invoiceMode;
 
   let clientId;
   let clientName;
@@ -101,17 +103,27 @@
         postURL = "https://doc-api.test/client/update";
         break;
 
-      case "statusChangeBtn":
-        postURL = "https://doc-api.test/order/toggleStatus";
-        submitData(postURL, { id: e.detail.row.designid });
+      case "deleteClientBtn":
+        postURL = "https://doc-api.test/client/delete";
+        submitData(postURL, { id: e.detail.row.clientid });
+        console.log("clicked del button");
         fetchData();
         break;
 
-      case "deleteClientBtn":
-        postURL = "https://doc-api.test/order/delete";
-        submitData(postURL, { id: e.detail.row.designid });
-        console.log("clicked del button");
-        fetchData();
+      case "invoiceClientBtn":
+        (async () => {
+          const content = await submitData(
+            "https://doc-api.test/invoice/sendInvoicePDF",
+            {
+              id: e.detail.row.clientid,
+              mode: invoiceMode ? "S" : "D",
+            }
+          );
+          console.log(content);
+          // if (Boolean(content)) {
+          //   window.location = content;
+          // }
+        })();
         break;
 
       default:
@@ -122,6 +134,18 @@
   const handleNewClient = () => {
     postURL = "https://doc-api.test/client/create";
     showForm = true;
+  };
+
+  const generateRevenue = async () => {
+    const isSuccessful = await getData("https://doc-api.test/revenue/write");
+    console.log(isSuccessful);
+  };
+
+  const emailAllInvoices = async () => {
+    const isSuccessful = await submitData(
+      "https://doc-api.test/invoice/sendAllInvoicesPDF"
+    );
+    console.log(isSuccessful);
   };
 
   onMount(() => {
@@ -149,12 +173,28 @@
       printable="{printable}"
       exportable="{exportable}"
       on:row-click="{handleRowClick}">
-      <button
-        class="border-none rounded-r"
-        on:click="{handleNewClient}"
-        slot="action-button">
-        <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
-      </button>
+      <div slot="info">
+        <div class="flex">
+          <Checkbox size="1.5rem" bind:checked="{invoiceMode}" />
+          <div class="mx-2 text-l">Email Invoices?</div>
+        </div>
+      </div>
+      <div slot="action-button">
+        <button class="border-none rounded-l" on:click="{generateRevenue}">
+          <img class="h-10 w-10" src="/img/icons/statistics.svg" alt="" />
+        </button>
+        <button
+          class="border-none px-1 rounded-l"
+          on:click="{emailAllInvoices}">
+          <img
+            class="h-10 w-10"
+            src="/img/icons/invoice-{invoiceMode ? 'send' : 'download'}.svg"
+            alt="" />
+        </button>
+        <button class="border-none rounded-r" on:click="{handleNewClient}">
+          <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
+        </button>
+      </div>
     </Datatable>
   </div>
 

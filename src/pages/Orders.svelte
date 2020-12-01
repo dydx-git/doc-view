@@ -201,7 +201,7 @@
         orders today.
       </p>
       <div slot="action-button">
-        <button class="border-none px-1 rounded-l" on:click="{reloadTable}">
+        <button class="border-none rounded-l" on:click="{reloadTable}">
           <img class="h-10 w-10" src="/img/icons/refresh.svg" alt="" />
         </button>
         <button

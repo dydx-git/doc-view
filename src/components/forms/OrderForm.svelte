@@ -182,10 +182,10 @@
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <div class="flex mb-2">
-        <div class="w-1/12> my-1">
+        <div class="my-1">
           <Checkbox size="2rem" bind:checked="{rush}" />
         </div>
-        <div class="w-1/12 my-1 mx-2 text-xl"><label>Rush?</label></div>
+        <div class="my-1 mx-2 text-xl"><label>Rush?</label></div>
       </div>
     </div>
   </div>
