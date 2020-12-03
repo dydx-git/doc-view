@@ -417,7 +417,7 @@
                       {/if}
                     {:else}
                       <p
-                        class="truncate text-gray-900 whitespace-no-wrap"
+                        class="truncate text-gray-900 whitespace-nowrap"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
                         {#if column.field === 'date'}
                           {capitalizeFirstLetter(getRelativeTime(new Date(collect(row, column.field))))}
