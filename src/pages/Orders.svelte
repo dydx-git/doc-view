@@ -3,8 +3,7 @@
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/OrderForm.svelte";
-  import { linear } from "svelte/easing";
-  import { slide } from "svelte/transition";
+  import { toast } from '@zerodevx/svelte-toast';
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/orders.js";
@@ -34,6 +33,15 @@
   let isFormInvalid;
 
   let body;
+
+  const pushSuccessNotification = (text) => {
+    toast.push(text, {
+      theme: {
+        '--toastBackground': '#48BB78',
+        '--toastColor': '#ffffff',
+      }
+    });
+  };
 
   const clearFormInputs = () => {
     orderId = null;
@@ -90,6 +98,7 @@
     if (isMounted) {
       const isDataSubmitted = await submitData(postURL, body);
       if (Boolean(isDataSubmitted)) {
+        pushSuccessNotification('Successfully added/edited');
         reloadTable();
         showForm = false;
         clearFormInputs();
@@ -120,6 +129,7 @@
             id: e.detail.row.designid,
           });
           if (Boolean(isDataSubmitted)) {
+            pushSuccessNotification('Status updated');
             reloadTable();
           }
         })();
@@ -133,6 +143,7 @@
             id: e.detail.row.designid,
           });
           if (Boolean(isDataSubmitted)) {
+            pushSuccessNotification('Successfully deleted');
             reloadTable();
           }
         })();

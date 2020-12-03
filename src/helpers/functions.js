@@ -108,3 +108,56 @@ export function randomIntFromInterval(min, max) { // min and max included
   max = parseInt(max);
   return Math.floor(Math.random() * (max - min + 1) + min);
 }
+
+
+
+const fnGetFileNameFromContentDispostionHeader = function (header) {
+  const contentDisposition = header.split(';')[1];
+  
+  const result = contentDisposition.split('"')[1];
+
+  return result;
+};
+
+export const downloadPDF = async(postURL, body) => {
+  if (typeof postURL === 'undefined') {
+    console.log('no postURL given');
+    return;
+  }
+  let headers = new Headers();
+  headers.append('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+
+  fetch(postURL, {
+      method: 'POST',
+      credentials: "include",
+      headers: headers,
+      body: JSON.stringify(body)
+  })
+  .then(async res => ({
+      filename: fnGetFileNameFromContentDispostionHeader(res.headers.get('Content-Disposition')),
+      blob: await res.arrayBuffer()
+  }))
+  .then(resObj => {
+      // It is necessary to create a new blob object with mime-type explicitly set for all browsers except Chrome, but it works for Chrome too.
+      const newBlob = new Blob([resObj.blob], { type: 'application/pdf' });
+
+      // MS Edge and IE don't allow using a blob object directly as link href, instead it is necessary to use msSaveOrOpenBlob
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+          window.navigator.msSaveOrOpenBlob(newBlob);
+      } else {
+          // For other browsers: create a link pointing to the ObjectURL containing the blob.
+          const objUrl = window.URL.createObjectURL(newBlob);
+
+          let link = document.createElement('a');
+          link.href = objUrl;
+          link.download = resObj.filename;
+          link.click();
+
+          // For Firefox it is necessary to delay revoking the ObjectURL.
+          setTimeout(() => { window.URL.revokeObjectURL(objUrl); }, 250);
+      }
+  })
+  .catch((error) => {
+      console.log('DOWNLOAD ERROR', error);
+  });
+}

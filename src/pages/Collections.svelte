@@ -3,6 +3,7 @@
   import { Router, Link, Route } from "svelte-routing";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
+  import { toast } from '@zerodevx/svelte-toast';
   import columns from "../components/datatable/column-data/invoice.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
@@ -34,6 +35,15 @@
     }
   };
 
+  const pushSuccessNotification = (text) => {
+    toast.push(text, {
+      theme: {
+        '--toastBackground': '#48BB78',
+        '--toastColor': '#ffffff',
+      }
+    });
+  };
+
   const fetchData = () => {
     if (isMounted) {
       fetchInvoices = getData("https://doc-api.test/invoice/read/" + company);
@@ -51,7 +61,10 @@
           id: e.detail.row.id,
         });
 
-        if (isDataSubmitted) fetchData();
+        if (isDataSubmitted) {
+          pushSuccessNotification('Status updated');
+          fetchData();
+        }
 
         break;
     }

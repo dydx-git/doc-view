@@ -4,7 +4,8 @@
   import Switch from "../components/Switch.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
-  import Checkbox from "svelte-checkbox";
+  import { toast } from '@zerodevx/svelte-toast';
+  import { downloadPDF } from "../helpers/functions.js";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/clients.js";
@@ -34,6 +35,15 @@
   let isFormInvalid;
 
   let body;
+
+  const pushSuccessNotification = (text) => {
+    toast.push(text, {
+      theme: {
+        '--toastBackground': '#48BB78',
+        '--toastColor': '#ffffff',
+      }
+    });
+  };
 
   const clearFormInputs = () => {
     clientName = "";
@@ -80,63 +90,13 @@
       const isDataSubmitted = await submitData(postURL, body);
 
       if (isDataSubmitted) {
+        pushSuccessNotification('Successfully added/edited');
         showForm = false;
         clearFormInputs();
-        fetchClients();
+        fetchData();
       }
     }
   };
-
-  const fnGetFileNameFromContentDispostionHeader = function (header) {
-    const contentDisposition = header.split(';')[1];
-    
-    const result = contentDisposition.split('"')[1];
-
-    return result;
-};
-
-  const downloadPDF = async(postURL, body) => {
-    if (typeof postURL === 'undefined') {
-      console.log('no postURL given');
-      return;
-    }
-    let headers = new Headers();
-    headers.append('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
-
-    fetch(postURL, {
-        method: 'POST',
-        credentials: "include",
-        headers: headers,
-        body: JSON.stringify(body)
-    })
-    .then(async res => ({
-        filename: fnGetFileNameFromContentDispostionHeader(res.headers.get('Content-Disposition')),
-        blob: await res.arrayBuffer()
-    }))
-    .then(resObj => {
-        // It is necessary to create a new blob object with mime-type explicitly set for all browsers except Chrome, but it works for Chrome too.
-        const newBlob = new Blob([resObj.blob], { type: 'application/pdf' });
-
-        // MS Edge and IE don't allow using a blob object directly as link href, instead it is necessary to use msSaveOrOpenBlob
-        if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-            window.navigator.msSaveOrOpenBlob(newBlob);
-        } else {
-            // For other browsers: create a link pointing to the ObjectURL containing the blob.
-            const objUrl = window.URL.createObjectURL(newBlob);
-
-            let link = document.createElement('a');
-            link.href = objUrl;
-            link.download = resObj.filename;
-            link.click();
-
-            // For Firefox it is necessary to delay revoking the ObjectURL.
-            setTimeout(() => { window.URL.revokeObjectURL(objUrl); }, 250);
-        }
-    })
-    .catch((error) => {
-        console.log('DOWNLOAD ERROR', error);
-    });
-  }
 
   const handleRowClick = (e) => {
     switch (e.detail.target.name) {
@@ -157,24 +117,24 @@
 
       case "deleteClientBtn":
         postURL = "https://doc-api.test/client/delete";
-        submitData(postURL, { id: e.detail.row.clientid });
-        console.log("clicked del button");
-        fetchData();
+        (async () => {
+          const isDataSubmitted = await submitData(postURL, { id: e.detail.row.clientid });
+          if (Boolean(isDataSubmitted)) {
+            pushSuccessNotification('Successfully deleted');
+            fetchData();
+          }
+        })();
         break;
 
       case "invoiceClientBtn":
-        (async () => {
-          const content = await downloadPDF(
+        pushSuccessNotification('The invoice should download momentarily');
+        downloadPDF(
             "https://doc-api.test/invoice/sendInvoicePDF",
             {
               id: e.detail.row.clientid,
               mode: invoiceMode ? "S" : "D",
             }
-          );
-          // if (Boolean(content)) {
-          //   window.location = content;
-          // }
-        })();
+        );
         break;
 
       default:
@@ -196,7 +156,9 @@
     const isSuccessful = await submitData(
       "https://doc-api.test/invoice/sendAllInvoicesPDF"
     );
-    console.log(isSuccessful);
+    if (isSuccessful) {
+      pushSuccessNotification('Email process started');
+    }
   };
 
   onMount(() => {
@@ -236,7 +198,7 @@
           on:click="{emailAllInvoices}">
           <img
             class="h-10 w-10"
-            src="/img/icons/invoice-{invoiceMode ? 'send' : 'download'}.svg"
+            src="/img/icons/invoice-send.svg"
             alt="" />
         </button>
         <button class="border-none rounded-r" on:click="{handleNewClient}">
