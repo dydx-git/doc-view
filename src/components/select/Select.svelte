@@ -18,18 +18,21 @@
   export let width = "100%";
   export let itemHeight = undefined;
 
+  const allItemsUniqueStrings = new Set();
+
   let search = "";
   let search_element;
   let ulElement;
   $: filteredItems = items;
   let popper;
 
+  $: attachAllUniqueLabelStrings(items);
+
   $: if (listIsOpen)
     if (!search) {
       filteredItems = items;
     } else {
-      
-      const searchAll = fuzzy(items, labelField);
+      const searchAll = fuzzy(items, labelField, [...allItemsUniqueStrings]);
       filteredItems = searchAll(search);
     }
 
@@ -55,6 +58,17 @@
     selectedItemId = item[valueField];
     search = null; //item[labelField]
     closeList();
+  }
+
+  function attachAllUniqueLabelStrings(items) {
+    if (allItemsUniqueStrings.size !== 0) return false;
+
+    items.map((v) => {
+      const words = v[labelField].split(" ");
+      words.forEach((word) => {
+        allItemsUniqueStrings.add(word);
+      });
+    });
   }
 
   function closeList() {

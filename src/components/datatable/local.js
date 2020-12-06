@@ -1,6 +1,8 @@
 import { collect } from "./data-grid";
 import { fuzzy } from "../../helpers/fuzzy";
 
+const allItemsUniqueStrings = new Set();
+
 export function getPaged(props, pred, paginated) {
   const { selectedPage } = paginated;
   if (!pred || pred({ page: selectedPage })) {
@@ -31,8 +33,22 @@ function combineAllKeyValues(obj, separator) {
   if (obj.hasOwnProperty('all')) {
     return obj;
   }
+
+  function getTextToAdd(element) {
+    const textToAdd = /[a-zA-Z]/g.test(obj[element]) ? obj[element] : '';
+    const listOfText = textToAdd.trim().split(/\s+/);
+
+    if (listOfText[0] !== "") {
+      listOfText.forEach(element => {
+        allItemsUniqueStrings.add(element);
+      });
+    }
+
+    return textToAdd;
+  }
+
   separator = separator || " ";
-  obj.all = Object.keys(obj).map(s => /[a-zA-Z]/g.test(obj[s]) ? obj[s] : '').filter(String).join(separator);
+  obj.all = Object.keys(obj).map(getTextToAdd).filter(String).join(separator);
   return obj;
 }
 
@@ -73,9 +89,8 @@ function processRows(rows, searchText, paginated) {
   }
 
   if (searchText) {
-    computedRows = computedRows.map( v => combineAllKeyValues(v));
-
-    const searchAll = fuzzy(computedRows, 'all');
+    computedRows = computedRows.map(v => combineAllKeyValues(v));
+    const searchAll = fuzzy(computedRows, 'all', [...allItemsUniqueStrings]);
     computedRows = searchAll(searchText);
   }
 
