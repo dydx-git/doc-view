@@ -52,9 +52,12 @@
     if (
       !isUsernameEmpty &&
       typeof username === "string" &&
-      signInType !== signInTypeEnum.master
-    )
+      signInType !== signInTypeEnum.master &&
+      isDataSubmitted === true
+    ) {
       usernameStore.set(username);
+      console.log(username + " was saved in localStorage");
+    }
 
     if (
       signInType === signInTypeEnum.master &&
@@ -124,7 +127,7 @@
   };
 
   const showLoginForm = () => {
-    title = "Login";
+    signInType = signInTypeEnum.client;
     isLoggedIn = false;
     username = $usernameStore;
     password = "";
@@ -205,5 +208,5 @@
     bind:username
     bind:password
     isFormInvalid="{isFormInvalid}"
-    isUsernameEmpty="{isUsernameEmpty}" />
+    bind:isUsernameEmpty />
 {/if}
