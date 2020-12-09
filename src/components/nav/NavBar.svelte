@@ -58,14 +58,16 @@
         class="flex-1 flex items-center justify-center sm:items-stretch
         sm:justify-start">
         <div class="flex-shrink-0">
-          <img
-            class="block lg:hidden h-12 w-auto"
-            src="/img/doc-logo-light.png"
-            alt="DOC logo" />
-          <img
-            class="hidden lg:block h-12 w-auto"
-            src="/img/doc-logo-light.png"
-            alt="DOC logo" />
+          <a href="/">
+            <img
+              class="block lg:hidden h-12 w-auto"
+              src="/img/doc-logo-light.png"
+              alt="DOC logo" />
+            <img
+              class="hidden lg:block h-12 w-auto"
+              src="/img/doc-logo-light.png"
+              alt="DOC logo" />
+          </a>
         </div>
         <div class="hidden sm:block sm:ml-6">
           <div class="flex">
