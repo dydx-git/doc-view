@@ -1,6 +1,10 @@
 module.exports = {
   purge: [],
+  corePlugins: {
+    container: false
+  },
   theme: {
+
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
@@ -121,5 +125,32 @@ module.exports = {
     }
   },
   variants: {},
-  plugins: [],
+  plugins: [
+    ({ addComponents, theme }) => {
+      addComponents({
+        ".container": {
+          marginInline: "auto",
+          paddingInline: theme("spacing.4"),
+          maxWidth: theme("screens.xl"),
+
+          // Breakpoints
+          "@screen sm": {
+            maxWidth: theme("screens.sm"),
+          },
+          "@screen md": {
+            maxWidth: theme("screens.md"),
+          },
+          "@screen lg": {
+            maxWidth: theme("screens.lg"),
+          },
+          "@screen xl": {
+            maxWidth: theme("screens.xl"),
+          },
+          "@screen 2xl": {
+            maxWidth: theme("screens.xl"),
+          },
+        },
+      });
+    },
+  ],
 }

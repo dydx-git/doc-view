@@ -3,7 +3,6 @@
   import { onMount } from "svelte";
   import Tailwindcss from "./components/Tailwindcss.svelte";
   import NavBar from "./components/nav/NavBar.svelte";
-  import { SvelteToast } from '@zerodevx/svelte-toast'
   import Page from "./Page.svelte";
   import Home from "./pages/Home.svelte";
   import Clients from "./pages/Clients.svelte";
@@ -147,7 +146,6 @@
 </script>
 
 <Tailwindcss />
-<SvelteToast options={{ duration: 1000 }}/>
 
 {#if isLoggedIn}
   <Router url="{url}">
@@ -209,12 +207,3 @@
     isFormInvalid="{isFormInvalid}"
     isUsernameEmpty="{isUsernameEmpty}" />
 {/if}
-
-<style>
-  :root {
-  --toastContainerTop: 4.5rem;
-  --toastContainerRight: 2rem;
-  --toastContainerBottom: auto;
-  --toastContainerLeft: auto;
-}
-</style>

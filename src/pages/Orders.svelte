@@ -2,8 +2,8 @@
   import { onMount, onDestroy } from "svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
+  import Chip from "../components/Chip.svelte";
   import Form from "../components/forms/OrderForm.svelte";
-  import { toast } from '@zerodevx/svelte-toast';
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/orders.js";
@@ -34,14 +34,7 @@
 
   let body;
 
-  const pushSuccessNotification = (text) => {
-    toast.push(text, {
-      theme: {
-        '--toastBackground': '#48BB78',
-        '--toastColor': '#ffffff',
-      }
-    });
-  };
+  const pushSuccessNotification = (text) => {};
 
   const clearFormInputs = () => {
     orderId = null;
@@ -98,7 +91,7 @@
     if (isMounted) {
       const isDataSubmitted = await submitData(postURL, body);
       if (Boolean(isDataSubmitted)) {
-        pushSuccessNotification('Successfully added/edited');
+        pushSuccessNotification("Successfully added/edited");
         reloadTable();
         showForm = false;
         clearFormInputs();
@@ -129,7 +122,7 @@
             id: e.detail.row.designid,
           });
           if (Boolean(isDataSubmitted)) {
-            pushSuccessNotification('Status updated');
+            pushSuccessNotification("Status updated");
             reloadTable();
           }
         })();
@@ -143,7 +136,7 @@
             id: e.detail.row.designid,
           });
           if (Boolean(isDataSubmitted)) {
-            pushSuccessNotification('Successfully deleted');
+            pushSuccessNotification("Successfully deleted");
             reloadTable();
           }
         })();
@@ -190,6 +183,8 @@
   {#await allPromises}
     <Spinner />
   {/await}
+
+  <Chip mildError="true">This is a custom error</Chip>
 
   <div class:show="{!showForm}" class:hide="{showForm}">
     <Datatable

@@ -4,7 +4,7 @@
   import Switch from "../components/Switch.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
-  import { toast } from '@zerodevx/svelte-toast';
+
   import { downloadPDF } from "../helpers/functions.js";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
@@ -36,14 +36,7 @@
 
   let body;
 
-  const pushSuccessNotification = (text) => {
-    toast.push(text, {
-      theme: {
-        '--toastBackground': '#48BB78',
-        '--toastColor': '#ffffff',
-      }
-    });
-  };
+  const pushSuccessNotification = (text) => {};
 
   const clearFormInputs = () => {
     clientName = "";
@@ -90,7 +83,7 @@
       const isDataSubmitted = await submitData(postURL, body);
 
       if (isDataSubmitted) {
-        pushSuccessNotification('Successfully added/edited');
+        pushSuccessNotification("Successfully added/edited");
         showForm = false;
         clearFormInputs();
         fetchData();
@@ -118,23 +111,22 @@
       case "deleteClientBtn":
         postURL = "https://doc-api.test/client/delete";
         (async () => {
-          const isDataSubmitted = await submitData(postURL, { id: e.detail.row.clientid });
+          const isDataSubmitted = await submitData(postURL, {
+            id: e.detail.row.clientid,
+          });
           if (Boolean(isDataSubmitted)) {
-            pushSuccessNotification('Successfully deleted');
+            pushSuccessNotification("Successfully deleted");
             fetchData();
           }
         })();
         break;
 
       case "invoiceClientBtn":
-        pushSuccessNotification('The invoice should download momentarily');
-        downloadPDF(
-            "https://doc-api.test/invoice/sendInvoicePDF",
-            {
-              id: e.detail.row.clientid,
-              mode: invoiceMode ? "S" : "D",
-            }
-        );
+        pushSuccessNotification("The invoice should download momentarily");
+        downloadPDF("https://doc-api.test/invoice/sendInvoicePDF", {
+          id: e.detail.row.clientid,
+          mode: invoiceMode ? "S" : "D",
+        });
         break;
 
       default:
@@ -157,7 +149,7 @@
       "https://doc-api.test/invoice/sendAllInvoicesPDF"
     );
     if (isSuccessful) {
-      pushSuccessNotification('Email process started');
+      pushSuccessNotification("Email process started");
     }
   };
 
@@ -187,7 +179,10 @@
       exportable="{exportable}"
       on:row-click="{handleRowClick}">
       <div slot="info">
-        <Switch bind:checked="{invoiceMode}" id="emailInvoiceSwitch" text="Email Invoices?" />
+        <Switch
+          bind:checked="{invoiceMode}"
+          id="emailInvoiceSwitch"
+          text="Email Invoices?" />
       </div>
       <div slot="action-button">
         <button class="border-none rounded-l" on:click="{generateRevenue}">
@@ -196,10 +191,7 @@
         <button
           class="border-none px-1 rounded-l"
           on:click="{emailAllInvoices}">
-          <img
-            class="h-10 w-10"
-            src="/img/icons/invoice-send.svg"
-            alt="" />
+          <img class="h-10 w-10" src="/img/icons/invoice-send.svg" alt="" />
         </button>
         <button class="border-none rounded-r" on:click="{handleNewClient}">
           <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
