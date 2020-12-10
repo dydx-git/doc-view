@@ -108,7 +108,7 @@
         selectedClient = e.detail.row.clientid;
         selectedVendor = e.detail.row.vendorid;
         const timestamp = parseInt(Date.parse(e.detail.row.date));
-        selectedDate = new Date(timestamp);
+        selectedDate = timestamp;
         rush = e.detail.row.statusInfo == "Rush" ? true : false;
         formTitle = "Edit Order";
         showForm = true;
@@ -233,7 +233,7 @@
         bind:selectedVendor
         bind:rush
         bind:isFormInvalid
-        bind:selectedDate
+        bind:timestamp="{selectedDate}"
         orderId="{orderId}"
         submit="{submit}"
         bind:showForm

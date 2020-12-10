@@ -5,7 +5,8 @@
   import Timeline from "../Timeline.svelte";
   import { getData } from "../../services/fetchData.js";
   import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
-import Switch from "../Switch.svelte";
+  import Switch from "../Switch.svelte";
+  import Datepicker from "svelte-calendar";
 
   export let submit;
   export let cancel = () => (showForm = false);
@@ -16,8 +17,14 @@ import Switch from "../Switch.svelte";
   export let orderId;
   export let orderName;
   export let suggestedPrice;
-  let price;
+  export let timestamp;
 
+  $: selectedDate = timestamp ? new Date(timestamp) : new Date();
+
+  let price;
+  let startDate = new Date(2019, 12, 1);
+
+  const dateFormat = "#{M} #{j}";
   let revisionData;
   let isMounted;
   let allPromises;
@@ -116,6 +123,8 @@ import Switch from "../Switch.svelte";
   onDestroy(() => {
     isMounted = false;
   });
+
+  $: console.log(selectedDate);
 </script>
 
 <svelte:window on:keydown="{handleKeydown}" />
@@ -142,6 +151,18 @@ import Switch from "../Switch.svelte";
       {#if isOrderNameDirty && isOrderNameEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
+    </div>
+
+    <div class="w-full md:w-1/2 px-3">
+      <Datepicker
+        selected="{selectedDate}"
+        start="{startDate}"
+        dayHighlightedBackgroundColor="#e20074"
+        dayHighlightedTextColor="#fff">
+        <input
+          class="appearance-none block w-32 text-gray-900 border border-black-900 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+          placeholder="{selectedDate}" />
+      </Datepicker>
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
@@ -181,9 +202,9 @@ import Switch from "../Switch.svelte";
       {/if}
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-        <div class="my-1 mb-2">
-          <Switch bind:checked="{rush}" id="rushSwitch" text="Rush?" />
-        </div>
+      <div class="my-1 mb-2">
+        <Switch bind:checked="{rush}" id="rushSwitch" text="Rush?" />
+      </div>
     </div>
   </div>
   <div
