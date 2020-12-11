@@ -179,9 +179,9 @@
 </script>
 
 <div>
-  <!-- {#await allPromises} -->
-  <Spinner />
-  <!-- {/await} -->
+  {#await allPromises}
+    <Spinner />
+  {/await}
 
   <Chip mildError="true">This is a custom error</Chip>
 
