@@ -6,7 +6,6 @@
   import { getData } from "../../services/fetchData.js";
   import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
   import Switch from "../Switch.svelte";
-  import Datepicker from "svelte-calendar";
 
   export let submit;
   export let cancel = () => (showForm = false);
@@ -17,14 +16,10 @@
   export let orderId;
   export let orderName;
   export let suggestedPrice;
-  export let timestamp;
-
-  $: selectedDate = timestamp ? new Date(timestamp) : new Date();
+  export let selectedDate;
 
   let price;
-  let startDate = new Date(2019, 12, 1);
 
-  const dateFormat = "#{M} #{j}";
   let revisionData;
   let isMounted;
   let allPromises;
@@ -154,15 +149,9 @@
     </div>
 
     <div class="w-full md:w-1/2 px-3">
-      <Datepicker
-        selected="{selectedDate}"
-        start="{startDate}"
-        dayHighlightedBackgroundColor="#e20074"
-        dayHighlightedTextColor="#fff">
-        <input
-          class="appearance-none block w-32 text-gray-900 border border-black-900 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-          placeholder="{selectedDate}" />
-      </Datepicker>
+      <input
+        class="appearance-none block w-32 text-gray-900 border border-black-900 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+        bind:value="{selectedDate}" />
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">

@@ -107,8 +107,7 @@
         price = e.detail.row.price;
         selectedClient = e.detail.row.clientid;
         selectedVendor = e.detail.row.vendorid;
-        const timestamp = parseInt(Date.parse(e.detail.row.date));
-        selectedDate = timestamp;
+        selectedDate = e.detail.row.date;
         rush = e.detail.row.statusInfo == "Rush" ? true : false;
         formTitle = "Edit Order";
         showForm = true;
@@ -180,9 +179,9 @@
 </script>
 
 <div>
-  {#await allPromises}
-    <Spinner />
-  {/await}
+  <!-- {#await allPromises} -->
+  <Spinner />
+  <!-- {/await} -->
 
   <Chip mildError="true">This is a custom error</Chip>
 
@@ -233,7 +232,7 @@
         bind:selectedVendor
         bind:rush
         bind:isFormInvalid
-        bind:timestamp="{selectedDate}"
+        bind:selectedDate
         orderId="{orderId}"
         submit="{submit}"
         bind:showForm
