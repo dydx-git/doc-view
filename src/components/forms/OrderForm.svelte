@@ -147,12 +147,13 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
-
-    <div class="w-full md:w-1/2 px-3">
-      <input
-        class="appearance-none block w-32 text-gray-900 border border-black-900 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-        bind:value="{selectedDate}" />
-    </div>
+    {#if title === 'Edit Order'}
+      <div class="w-full md:w-1/2 px-3">
+        <input
+          class="appearance-none block w-32 text-gray-900 border border-black-900 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+          bind:value="{selectedDate}" />
+      </div>
+    {/if}
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
