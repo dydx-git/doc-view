@@ -77,8 +77,9 @@
 
             <NavLink to="leads">Leads</NavLink>
 
-            <NavLink to="stats">Revenue + Stats</NavLink>
+            <NavLink to="inbox">Inbox</NavLink>
 
+            <NavLink to="stats">Revenue + Stats</NavLink>
             <div
               class="dropdown inline-block relative py-3"
               style="margin-top: -2px">

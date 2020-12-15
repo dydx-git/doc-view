@@ -9,12 +9,13 @@
 ✔ Replace empty price value with suggested price @done(20-06-17 22:25)
 ✔ Fix payment method select @done(20-06-17 22:49)
 ✔ Investigate why assets break on collection pages @done(20-06-17 23:18)
-☐ Set up a default sort column option in Datatable
-☐ Clean up the code
+✔ Set up a default sort column option in Datatable @done(20-12-16 01:49)
+✔ Clean up the code @done(20-12-16 01:49)
 ✔ Manipulate clipboard when copying leads @done(20-06-24 01:32)
 ☐ Add a notification component in appropriate places
 ☐ Add a confirm box when performing certain actions
-☐ Saving usernameStore sometimes saves non-string values
+✔ Saving usernameStore sometimes saves non-string values @done(20-12-16 01:49)
 ✔ Prevent OrderForm from loading full entity list each time @done(20-10-28 00:55)
-☐ Fix OrderForm rush binding
-☐ Fix suggested pricing logic to be more robust
+✔ Fix OrderForm rush binding @done(20-12-16 01:49)
+✔ Fix suggested pricing logic to be more robust @done(20-12-16 01:49)
+☐ ctrl+enter to immediately send form
