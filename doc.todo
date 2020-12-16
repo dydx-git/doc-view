@@ -18,4 +18,4 @@
 ✔ Prevent OrderForm from loading full entity list each time @done(20-10-28 00:55)
 ✔ Fix OrderForm rush binding @done(20-12-16 01:49)
 ✔ Fix suggested pricing logic to be more robust @done(20-12-16 01:49)
-☐ ctrl+enter to immediately send form
+✔ ctrl+enter to immediately send form @done(20-12-16 23:54)

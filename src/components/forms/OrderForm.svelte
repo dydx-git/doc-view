@@ -107,19 +107,23 @@
     if (e.key === "Escape") {
       cancel();
     }
+    if (e.key === "Enter" && e.ctrlKey) {
+      isClientSelectDirty = true;
+      isPriceDirty = true;
+      isOrderNameDirty = true;
+      isVendorSelectDirty = true;
+      submit();
+    }
   };
 
   onMount(() => {
     isMounted = true;
     fetchData();
-    console.log("the form was mounted");
   });
 
   onDestroy(() => {
     isMounted = false;
   });
-
-  $: console.log(selectedDate);
 </script>
 
 <svelte:window on:keydown="{handleKeydown}" />
