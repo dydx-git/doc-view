@@ -6,6 +6,7 @@
   import Spinner from "../components/Spinner.svelte";
 
   let fetchContents;
+  let openTab = 1;
 
   onMount(() => {
     const Delta = Quill.import("delta");
@@ -63,6 +64,20 @@
       handler: saveLeads,
     });
 
+    let quill2 = new Quill("#editor2", {
+      modules: {
+        toolbar: {
+          container: toolbarOptions,
+          handlers: {
+            save: saveLeads,
+            load: loadLeads,
+          },
+        },
+      },
+      placeholder: "Type something...",
+      theme: "snow", // or 'bubble'
+    });
+
     //load leads when page loads
     loadLeads();
 
@@ -74,6 +89,10 @@
       }
     }, 5 * 1000);
   });
+
+  function toggleTabs(tabNumber) {
+    openTab = tabNumber;
+  }
 
   const truncateText = (event) => {
     event.preventDefault();
@@ -98,11 +117,54 @@
 {/await}
 
 <div class="container mx-auto px-8 py-8">
-  <div
-    id="editor"
-    class="editor"
-    on:copy="{(e) => truncateText(e)}"
-    on:cut="{(e) => truncateText(e)}"></div>
+  <div class="flex flex-wrap">
+    <div class="w-full">
+      <ul class="flex mb-0 list-none flex-wrap pt-3 pb-4 flex-row">
+        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
+          <button
+            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab === 1 ? 'bg-gray-300 focus:outline-orange' : 'hover:bg-gray-200'}"
+            on:click="{() => toggleTabs(1)}">
+            Leads 1
+          </button>
+        </li>
+        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
+          <button
+            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab === 2 ? 'bg-gray-300 focus:outline-orange' : 'hover:bg-gray-200'}"
+            on:click="{() => toggleTabs(2)}">
+            Leads 2
+          </button>
+        </li>
+        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
+          <button
+            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab === 3 ? 'bg-gray-300 focus:outline-orange' : 'hover:bg-gray-200'}"
+            on:click="{() => toggleTabs(3)}">
+            Leads 3
+          </button>
+        </li>
+      </ul>
+      <div
+        class="relative flex flex-col min-w-0 break-words bg-white w-full mb-6 shadow-lg rounded">
+        <div class="px-4 py-5 flex-auto">
+          <div class="tab-content tab-space">
+            <div class="{openTab === 1 ? 'block' : 'hidden'}">
+              <div
+                id="editor"
+                class="editor"
+                on:copy="{(e) => truncateText(e)}"
+                on:cut="{(e) => truncateText(e)}"></div>
+            </div>
+            <div class="{openTab === 2 ? 'block' : 'hidden'}">
+              <div
+                id="editor2"
+                class="editor"
+                on:copy="{(e) => truncateText(e)}"
+                on:cut="{(e) => truncateText(e)}"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
