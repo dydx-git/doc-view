@@ -7,39 +7,58 @@
 
   let fetchContents;
   let openTab = 1;
+  let quill;
+  let change;
+  const toolbarOptions = [
+    ["save", "load"],
+    ["bold", "italic", "underline", "strike"],
 
-  onMount(() => {
-    const Delta = Quill.import("delta");
+    [{ list: "ordered" }, { list: "bullet" }],
+    [{ script: "sub" }, { script: "super" }], // superscript/subscript
 
-    const toolbarOptions = [
-      ["save", "load"],
-      ["bold", "italic", "underline", "strike"],
+    [{ size: ["small", false, "large", "huge"] }],
 
-      [{ list: "ordered" }, { list: "bullet" }],
-      [{ script: "sub" }, { script: "super" }], // superscript/subscript
+    [{ color: [] }, { background: [] }],
+    [{ align: [] }],
 
-      [{ size: ["small", false, "large", "huge"] }],
+    ["clean"], // remove formatting button
+  ];
 
-      [{ color: [] }, { background: [] }],
-      [{ align: [] }],
+  const saveLeads = () => {
+    let contents = JSON.stringify(quill.getContents());
+    submitData("https://doc-api.test/leads/write", {
+      pageNum: openTab,
+      content: contents,
+    });
+  };
 
-      ["clean"], // remove formatting button
-    ];
+  const loadLeads = () => {
+    fetchContents = getData(`https://doc-api.test/leads/read/${openTab}`);
+    (async function () {
+      let contentsData = await fetchContents;
+      quill.setContents(JSON.parse(contentsData));
+    })();
+  };
 
-    const saveLeads = () => {
-      let contents = JSON.stringify(quill.getContents());
-      submitData("https://doc-api.test/leads/write", contents);
-    };
+  const destroyCurrentEditorToolbar = (currentTab) => {
+    const toolbar = document.querySelector(`#editor${currentTab}`);
 
-    const loadLeads = () => {
-      fetchContents = getData("https://doc-api.test/leads/read");
-      (async function () {
-        let contentsData = await fetchContents;
-        quill.setContents(JSON.parse(await contentsData));
-      })();
-    };
+    if (!toolbar) return false;
 
-    let quill = new Quill("#editor", {
+    toolbar.parentNode.removeChild(
+      toolbar.parentNode.getElementsByClassName("ql-toolbar ql-snow")[0]
+    );
+  };
+
+  const toggleTabs = (tabNumber) => {
+    if (quill) {
+      if (tabNumber == openTab) return false;
+
+      destroyCurrentEditorToolbar(openTab);
+    }
+
+    openTab = tabNumber;
+    quill = new Quill(`#editor${tabNumber}`, {
       modules: {
         toolbar: {
           container: toolbarOptions,
@@ -53,7 +72,6 @@
       theme: "snow", // or 'bubble'
     });
 
-    let change = new Delta();
     quill.on("text-change", function (delta) {
       change = change.compose(delta);
     });
@@ -64,35 +82,8 @@
       handler: saveLeads,
     });
 
-    let quill2 = new Quill("#editor2", {
-      modules: {
-        toolbar: {
-          container: toolbarOptions,
-          handlers: {
-            save: saveLeads,
-            load: loadLeads,
-          },
-        },
-      },
-      placeholder: "Type something...",
-      theme: "snow", // or 'bubble'
-    });
-
-    //load leads when page loads
     loadLeads();
-
-    // Save periodically
-    setInterval(function () {
-      if (change.length() > 0) {
-        saveLeads();
-        change = new Delta();
-      }
-    }, 5 * 1000);
-  });
-
-  function toggleTabs(tabNumber) {
-    openTab = tabNumber;
-  }
+  };
 
   const truncateText = (event) => {
     event.preventDefault();
@@ -106,6 +97,21 @@
 
     clipboardData.setData("Text", selectedText.slice(0, 50));
   };
+
+  onMount(() => {
+    const Delta = Quill.import("delta");
+    change = new Delta();
+
+    toggleTabs(1);
+
+    // Save periodically
+    setInterval(function () {
+      if (change.length() > 0) {
+        saveLeads();
+        change = new Delta();
+      }
+    }, 5 * 1000);
+  });
 </script>
 
 <svelte:head>
@@ -148,7 +154,7 @@
           <div class="tab-content tab-space">
             <div class="{openTab === 1 ? 'block' : 'hidden'}">
               <div
-                id="editor"
+                id="editor1"
                 class="editor"
                 on:copy="{(e) => truncateText(e)}"
                 on:cut="{(e) => truncateText(e)}"></div>
@@ -156,6 +162,13 @@
             <div class="{openTab === 2 ? 'block' : 'hidden'}">
               <div
                 id="editor2"
+                class="editor"
+                on:copy="{(e) => truncateText(e)}"
+                on:cut="{(e) => truncateText(e)}"></div>
+            </div>
+            <div class="{openTab === 3 ? 'block' : 'hidden'}">
+              <div
+                id="editor3"
                 class="editor"
                 on:copy="{(e) => truncateText(e)}"
                 on:cut="{(e) => truncateText(e)}"></div>

@@ -11,7 +11,7 @@
   import AllOrders from "./pages/AllOrders.svelte";
   import Leads from "./pages/Leads.svelte";
   import Stats from "./pages/Stats.svelte";
-  import Inbox from "./pages/Inbox.svelte";
+  // import Inbox from "./pages/Inbox.svelte";
   import Form from "./components/forms/LoginForm.svelte";
   import ResetForm from "./components/forms/ResetPasswordForm.svelte";
   import { getData } from "./services/fetchData";
@@ -174,11 +174,11 @@
         </Page>
       </Route>
 
-      <Route path="inbox">
+      <!-- <Route path="inbox">
         <Page>
           <Inbox />
         </Page>
-      </Route>
+      </Route> -->
 
       <Route path="orders">
         <Page>

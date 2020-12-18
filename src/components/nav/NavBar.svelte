@@ -77,7 +77,7 @@
 
             <NavLink to="leads">Leads</NavLink>
 
-            <NavLink to="inbox">Inbox</NavLink>
+            <!-- <NavLink to="inbox">Inbox</NavLink> -->
 
             <NavLink to="stats">Revenue + Stats</NavLink>
             <div
