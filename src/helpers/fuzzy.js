@@ -6,6 +6,10 @@ export const fuzzy = function (items, key, itemsString) {
     const words = query.toLowerCase().split(' ');
     const correctedWords = [];
     words.forEach(word => {
+      if (word.length <= 3) {
+        correctedWords.push(word);
+        return;
+      }
       const result = fuzzysort.go(word, itemsString, {
         limit: 1,
         allowTypo: true
@@ -16,6 +20,7 @@ export const fuzzy = function (items, key, itemsString) {
         correctedWords.push(word)
       }
     });
+    console.log(correctedWords);
     return items.filter(function (item) {
       const normalizedTerm = item[key].toLowerCase();
       return correctedWords.every(function (word) {
