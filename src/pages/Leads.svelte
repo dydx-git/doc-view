@@ -48,6 +48,7 @@
     toolbar.parentNode.removeChild(
       toolbar.parentNode.getElementsByClassName("ql-toolbar ql-snow")[0]
     );
+    toolbar.parentNode.getElementsByClassName("ql-editor")[0].remove();
   };
 
   const toggleTabs = (tabNumber) => {
