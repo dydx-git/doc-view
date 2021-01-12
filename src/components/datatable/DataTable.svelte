@@ -28,7 +28,7 @@
   export let sortColumn = -1;
   export let sortType = "desc";
 
-  export let defaultPerPageStore = writable("defaultPerPageStore", 0);
+  export let defaultPerPageStore = writable(`defaultPerPageStore-${title}`, 0);
   export let currentPerPage = 15;
   export let perPageOptions = [];
   export let currentPage = 1;
