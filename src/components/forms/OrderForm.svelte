@@ -20,9 +20,9 @@
 
   let price;
 
+  let fetchClients, fetchVendors, fetchPrices;
   let revisionData;
   let isMounted;
-  let allPromises;
 
   $: clientsData = $clientsStore;
   $: vendorsData = $vendorsStore;
@@ -65,36 +65,36 @@
 
   // validation portion complete
 
-  const fetchRevision = () => {
+  const fetchRevision = async () => {
     if (isMounted && orderId) {
-      const fetchRevision = getData(
+      const fetchRevision = await getData(
         `https://doc-api.test/revision/read/${orderId}`
       );
 
-      (async function () {
-        revisionData = await fetchRevision;
-      })();
+      revisionData = await fetchRevision.json();
     }
   };
 
-  const fetchData = () => {
+  const fetchData = async () => {
     if (
       isMounted &&
       $clientsStore.length === 0 &&
       $vendorsStore.length === 0 &&
       $pricesStore.length === 0
     ) {
-      const fetchClients = getData("https://doc-api.test/entity/read/client");
-      const fetchVendors = getData("https://doc-api.test/entity/read/vendor");
-      const fetchPrices = getData("https://doc-api.test/client/price");
+      fetchClients = getData("https://doc-api.test/entity/read/client");
+      fetchVendors = getData("https://doc-api.test/entity/read/vendor");
+      fetchPrices = getData("https://doc-api.test/client/price");
 
-      allPromises = Promise.all([fetchClients, fetchVendors, fetchPrices]);
+      [fetchClients, fetchVendors, fetchPrices] = await Promise.all([
+        fetchClients,
+        fetchVendors,
+        fetchPrices,
+      ]);
 
-      (async function () {
-        $clientsStore = await fetchClients;
-        $vendorsStore = await fetchVendors;
-        $pricesStore = await fetchPrices;
-      })();
+      $clientsStore = await fetchClients.json();
+      $vendorsStore = await fetchVendors.json();
+      $pricesStore = await fetchPrices.json();
     }
     fetchRevision();
   };
@@ -128,7 +128,7 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-{#await allPromises}
+{#await fetchClients && fetchPrices && fetchVendors}
   <Spinner />
 {/await}
 
@@ -151,7 +151,7 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
-    {#if title === 'Edit Order'}
+    {#if title === "Edit Order"}
       <div class="w-full md:w-1/2 px-3">
         <input
           class="appearance-none block w-32 text-gray-900 border border-black-900 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
@@ -210,19 +210,17 @@
           py-2 px-4 rounded-l shadow"
         on:click="{submit}"
         type="button">
-        {title.split(' ')[0]}
+        {title.split(" ")[0]}
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 rounded-r shadow"
         on:click="{cancel}"
-        type="button">
-        Cancel
-      </button>
+        type="button"> Cancel </button>
     </div>
   </div>
 
-  {#if revisionData && title == 'Edit Order'}
+  {#if revisionData && title == "Edit Order"}
     <div class="flex mb-6">
       <div class="w-full">
         <Timeline revisionData="{revisionData}" orderId="{orderId}" />

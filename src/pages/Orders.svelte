@@ -23,8 +23,7 @@
 
   let numberOfOrders = "calculating";
 
-  let allPromises;
-
+  let fetchOrdersResponse, fetchNumberOfOrdersTodayResponse;
   let ordersData;
   let isMounted;
 
@@ -34,7 +33,13 @@
 
   let body;
 
-  const pushSuccessNotification = (text) => {};
+  let chipMessage;
+  let mildError,
+    severeError,
+    infoMsg,
+    warnMsg,
+    actionSuccess,
+    internalSuccess = false;
 
   const clearFormInputs = () => {
     orderId = null;
@@ -60,19 +65,23 @@
     };
   };
 
-  const fetchData = () => {
+  const fetchData = async () => {
     if (isMounted) {
-      let fetchOrders = getData("https://doc-api.test/order/read");
-      let fetchNumberOfOrdersToday = getData(
+      fetchOrdersResponse = getData("https://doc-api.test/order/read");
+      fetchNumberOfOrdersTodayResponse = getData(
         "https://doc-api.test/statistics/getTotalDesignsReceivedToday"
       );
 
-      allPromises = Promise.all([fetchOrders, fetchNumberOfOrdersToday]);
+      [
+        fetchOrdersResponse,
+        fetchNumberOfOrdersTodayResponse,
+      ] = await Promise.all([
+        fetchOrdersResponse,
+        fetchNumberOfOrdersTodayResponse,
+      ]);
 
-      (async function () {
-        ordersData = await fetchOrders;
-        numberOfOrders = await fetchNumberOfOrdersToday;
-      })();
+      ordersData = await fetchOrdersResponse.json();
+      numberOfOrders = await fetchNumberOfOrdersTodayResponse.json();
     }
   };
 
@@ -81,7 +90,7 @@
       handleNewOrder();
     }
     if (e.key === "r" && e.altKey) {
-      reloadTable();
+      fetchData();
     }
   };
 
@@ -89,10 +98,11 @@
     if (isFormInvalid) return;
     prepareBody();
     if (isMounted) {
-      const isDataSubmitted = await submitData(postURL, body);
-      if (Boolean(isDataSubmitted)) {
-        pushSuccessNotification("Successfully added/edited");
-        reloadTable();
+      const response = await submitData(postURL, body);
+      if (response.status == 200) {
+        chipMessage = "Successfully added/edited";
+        actionSuccess = true;
+        fetchData();
         showForm = false;
         clearFormInputs();
       }
@@ -117,12 +127,13 @@
       case "statusChangeBtn":
         postURL = "https://doc-api.test/order/toggleStatus";
         (async () => {
-          const isDataSubmitted = await submitData(postURL, {
+          const response = await submitData(postURL, {
             id: e.detail.row.designid,
           });
-          if (Boolean(isDataSubmitted)) {
-            pushSuccessNotification("Status updated");
-            reloadTable();
+          if (response.status == 200) {
+            chipMessage = "Status updated";
+            actionSuccess = true;
+            fetchData();
           }
         })();
 
@@ -131,12 +142,13 @@
       case "deleteOrderBtn":
         postURL = "https://doc-api.test/order/delete";
         (async () => {
-          const isDataSubmitted = await submitData(postURL, {
+          const response = await submitData(postURL, {
             id: e.detail.row.designid,
           });
-          if (Boolean(isDataSubmitted)) {
-            pushSuccessNotification("Successfully deleted");
-            reloadTable();
+          if (response.status == 200) {
+            chipMessage = "Successfully deleted";
+            warnMsg = true;
+            fetchData();
           }
         })();
 
@@ -153,20 +165,6 @@
     postURL = "https://doc-api.test/order/create";
   };
 
-  const reloadTable = () => {
-    let fetchOrders = getData("https://doc-api.test/order/read");
-    let fetchNumberOfOrdersToday = getData(
-      "https://doc-api.test/statistics/getTotalDesignsReceivedToday"
-    );
-
-    allPromises = Promise.all([fetchOrders, fetchNumberOfOrdersToday]);
-
-    (async function () {
-      ordersData = await fetchOrders;
-      numberOfOrders = await fetchNumberOfOrdersToday;
-    })();
-  };
-
   onMount(() => {
     isMounted = true;
     fetchData();
@@ -179,11 +177,17 @@
 </script>
 
 <div>
-  {#await allPromises}
+  {#await fetchOrdersResponse && fetchNumberOfOrdersTodayResponse}
     <Spinner />
   {/await}
 
-  <Chip mildError="true">This is a custom error</Chip>
+  <Chip
+    bind:mildError
+    bind:severeError
+    bind:internalSuccess
+    bind:actionSuccess
+    bind:warnMsg
+    bind:infoMsg>{chipMessage}</Chip>
 
   <div class:show="{!showForm}" class:hide="{showForm}">
     <Datatable
@@ -195,16 +199,22 @@
       process="local"
       on:row-click="{handleRowClick}"
       columnToCustomize="status"
-      customizedTargetColor="{{ Pending: 'yellow', Rush: 'orange', Completed: 'green', Overdue: 'red' }}">
+      customizedTargetColor="{{
+        Pending: 'yellow',
+        Rush: 'orange',
+        Completed: 'green',
+        Overdue: 'red',
+      }}">
       <p slot="info">
         We received
         <span
           class="text-green-500"
-          class:loading="{'calculating' === numberOfOrders}">{numberOfOrders}</span>
+          class:loading="{'calculating' === numberOfOrders}"
+          >{numberOfOrders}</span>
         orders today.
       </p>
       <div slot="action-button">
-        <button class="border-none px-1 rounded-l" on:click="{reloadTable}">
+        <button class="border-none px-1 rounded-l" on:click="{fetchData}">
           <img class="h-10 w-10" src="/img/icons/refresh.svg" alt="" />
         </button>
         <button

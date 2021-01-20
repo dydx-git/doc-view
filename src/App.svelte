@@ -42,14 +42,11 @@
   const login = async () => {
     if (isFormInvalid) return false;
 
-    const isDataSubmitted = await submitData(
-      "https://doc-api.test/user/login",
-      {
-        username: username,
-        password: password,
-      }
-    );
-
+    const response = await submitData("https://doc-api.test/user/login", {
+      username: username,
+      password: password,
+    });
+    const isDataSubmitted = await response.json();
     if (
       !isUsernameEmpty &&
       typeof username === "string" &&
@@ -64,7 +61,7 @@
       signInType === signInTypeEnum.master &&
       $encryptedBits === 0 &&
       $passwordBits === 0 &&
-      isDataSubmitted === 1
+      response.json() === 1
     )
       encryptCredentials();
 
@@ -124,7 +121,8 @@
   };
 
   const loginStatus = async () => {
-    return await getData("https://doc-api.test/user/status");
+    const response = await getData("https://doc-api.test/user/status");
+    return response.json();
   };
 
   const showLoginForm = () => {

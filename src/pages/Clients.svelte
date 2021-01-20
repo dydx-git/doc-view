@@ -4,7 +4,7 @@
   import Switch from "../components/Switch.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
-
+  import Chip from "../components/Chip.svelte";
   import { downloadPDF } from "../helpers/functions.js";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
@@ -36,7 +36,13 @@
 
   let body;
 
-  const pushSuccessNotification = (text) => {};
+  let chipMessage;
+  let mildError,
+    severeError,
+    infoMsg,
+    warnMsg,
+    actionSuccess,
+    internalSuccess = false;
 
   const clearFormInputs = () => {
     clientName = "";
@@ -61,12 +67,11 @@
     };
   };
 
-  const fetchData = () => {
+  const fetchData = async () => {
     if (isMounted) {
       fetchClients = getData("https://doc-api.test/client/read");
-      (async function () {
-        clientsData = await fetchClients;
-      })();
+      [fetchClients] = await Promise.all([fetchClients]);
+      clientsData = await fetchClients.json();
     }
   };
 
@@ -80,13 +85,14 @@
     if (isFormInvalid) return;
     prepareBody();
     if (isMounted) {
-      const isDataSubmitted = await submitData(postURL, body);
+      const response = await submitData(postURL, body);
 
-      if (isDataSubmitted) {
-        pushSuccessNotification("Successfully added/edited");
+      if (response.status == 200) {
+        chipMessage = "Successfully added/edited";
+        actionSuccess = true;
+        fetchData();
         showForm = false;
         clearFormInputs();
-        fetchData();
       }
     }
   };
@@ -111,11 +117,12 @@
       case "deleteClientBtn":
         postURL = "https://doc-api.test/client/delete";
         (async () => {
-          const isDataSubmitted = await submitData(postURL, {
+          const response = await submitData(postURL, {
             id: e.detail.row.clientid,
           });
-          if (Boolean(isDataSubmitted)) {
-            pushSuccessNotification("Successfully deleted");
+          if (response.status == 200) {
+            chipMessage = "Successfully deleted";
+            warnMsg = true;
             fetchData();
           }
         })();
@@ -140,16 +147,20 @@
   };
 
   const generateRevenue = async () => {
-    const isSuccessful = await getData("https://doc-api.test/revenue/write");
-    console.log(isSuccessful);
+    const response = await getData("https://doc-api.test/revenue/write");
+    if (response.status == 200) {
+      chipMessage = "Revenue succesfully generated";
+      internalSuccess = true;
+    }
   };
 
   const emailAllInvoices = async () => {
-    const isSuccessful = await submitData(
+    const response = await submitData(
       "https://doc-api.test/invoice/sendAllInvoicesPDF"
     );
-    if (isSuccessful) {
-      pushSuccessNotification("Email process started");
+    if (response.status == 200) {
+      chipMessage = "Emails should now be sent to all clients";
+      internalSuccess = true;
     }
   };
 
@@ -168,6 +179,14 @@
   {#await fetchClients}
     <Spinner />
   {/await}
+
+  <Chip
+    bind:mildError
+    bind:severeError
+    bind:internalSuccess
+    bind:actionSuccess
+    bind:warnMsg
+    bind:infoMsg>{chipMessage}</Chip>
 
   <div class:show="{!showForm}" class:hide="{showForm}">
     <Datatable

@@ -3,7 +3,7 @@ export const submitData = async (postURL, body) => {
     console.log('no postURL given');
     return;
   }
-  const response = await fetch(postURL, {
+  const response = fetch(postURL, {
     method: "POST",
     credentials: "include",
     headers: {
@@ -11,5 +11,5 @@ export const submitData = async (postURL, body) => {
     },
     body: JSON.stringify(body),
   });
-  return response.json();
+  return response;
 };

@@ -24,7 +24,7 @@
   export let selectedEmployee;
 
   let isMounted;
-  let allPromises;
+  let fetchEmployees, fetchCompanies, fetchPayMethods;
 
   $: employeesData = $employeesStore;
   $: companiesData = $companiesStore;
@@ -74,27 +74,25 @@
   }
   // end form validation
 
-  const fetchData = () => {
+  const fetchData = async () => {
     if (
       isMounted &&
       $employeesStore.length === 0 &&
       $companiesStore.length === 0 &&
       $payMethodsStore.length === 0
     ) {
-      let fetchEmployees = getData("https://doc-api.test/entity/read/employee");
-      let fetchCompanies = getData("https://doc-api.test/entity/read/company");
-      let fetchPayMethods = getData("https://doc-api.test/entity/read/paym");
+      fetchEmployees = getData("https://doc-api.test/entity/read/employee");
+      fetchCompanies = getData("https://doc-api.test/entity/read/company");
+      fetchPayMethods = getData("https://doc-api.test/entity/read/paym");
 
-      allPromises = Promise.all([
+      [fetchEmployees, fetchCompanies, fetchPayMethods] = await Promise.all([
         fetchEmployees,
         fetchCompanies,
         fetchPayMethods,
       ]);
-      (async function () {
-        $employeesStore = await fetchEmployees;
-        $companiesStore = await fetchCompanies;
-        $payMethodsStore = await fetchPayMethods;
-      })();
+      $employeesStore = await fetchEmployees.json();
+      $companiesStore = await fetchCompanies.json();
+      $payMethodsStore = await fetchPayMethods.json();
     }
   };
 
@@ -116,7 +114,7 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-{#await allPromises}
+{#await fetchCompanies && fetchEmployees && fetchPayMethods}
   <Spinner />
 {/await}
 
@@ -230,15 +228,13 @@
         py-2 px-4 rounded-l shadow"
         on:click="{submit}"
         type="button">
-        {title.split(' ')[0]}
+        {title.split(" ")[0]}
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
         py-2 px-4 rounded-r shadow"
         on:click="{cancel}"
-        type="button">
-        Cancel
-      </button>
+        type="button"> Cancel </button>
     </div>
   </div>
 </form>

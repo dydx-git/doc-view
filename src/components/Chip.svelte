@@ -8,12 +8,20 @@
     actionSuccess = false,
     internalSuccess = false;
 
-  $: {
+  $: if (
+    mildError ||
+    severeError ||
+    infoMsg ||
+    actionSuccess ||
+    internalSuccess ||
+    warnMsg
+  ) {
     setTimeout(() => (mildError = false), 2000);
     setTimeout(() => (severeError = false), 2000);
     setTimeout(() => (infoMsg = false), 2000);
     setTimeout(() => (actionSuccess = false), 2000);
     setTimeout(() => (internalSuccess = false), 2000);
+    setTimeout(() => (warnMsg = false), 2000);
   }
 </script>
 
@@ -32,7 +40,9 @@
             alt="close chip"
             src="/img/icons/crossed.svg" />
         </div>
-        <slot>The initiated action did not complete succesfully</slot>
+        <p class="text-sm font-base">
+          <slot>The initiated action did not complete succesfully</slot>
+        </p>
       </Chip>
     </div>
   {/if}
@@ -49,7 +59,9 @@
           alt="close chip"
           src="/img/icons/crossed.svg" />
       </div>
-      The initiated action did not complete succesfully
+      <p class="text-sm font-base">
+        <slot>The initiated action did not complete succesfully</slot>
+      </p>
     </Chip>
   {/if}
 
@@ -58,29 +70,26 @@
     <Chip
       outline
       rounded="md"
-      color="yellow"
+      color="orange"
       size="xl"
       onDelete="{() => (infoMsg = false)}">
-      <div slot="avatar">
-        <img
-          class="w-5 h-5 mx-2"
-          alt="close chip"
-          src="/img/icons/warning.svg" />
-      </div>
-      <div class="py-2">
-        This is an info message
-        <div class="text-sm font-base">
-          More information about the message can be found
-          <a href="/#">here</a>
+      <img class="w-5 h-5 mx-2" alt="close chip" src="/img/icons/warning.svg" />
+      <slot
+        ><div class="py-2">
+          This is an info message
+          <div class="text-sm font-base">
+            More information about the message can be found
+            <a href="/#">here</a>
+          </div>
         </div>
-      </div>
+      </slot>
     </Chip>
   {/if}
 
   {#if warnMsg}
     <Chip
       rounded="md"
-      color="yellow"
+      color="orange"
       size="xl"
       onDelete="{() => (warnMsg = false)}">
       <div slot="avatar">
@@ -89,11 +98,10 @@
           alt="close chip"
           src="/img/icons/warning.svg" />
       </div>
-      This is an info message
+      <p class="text-sm font-base"><slot>This is an info message</slot></p>
     </Chip>
   {/if}
 
-  <div class="mt-4"></div>
   {#if actionSuccess}
     <Chip
       outline
@@ -104,7 +112,7 @@
       <div slot="avatar">
         <img class="w-5 h-5 mx-2" alt="close chip" src="/img/icons/check.svg" />
       </div>
-      This is a success messsage
+      <p class="text-sm font-base"><slot>This is a success messsage</slot></p>
     </Chip>
   {/if}
 
@@ -117,13 +125,7 @@
       <div slot="avatar">
         <img class="w-5 h-5 mx-2" alt="close chip" src="/img/icons/check.svg" />
       </div>
-      <div class="py-2">
-        This is a success messsage
-        <div class="text-sm font-base">
-          More information about the message can be found
-          <a href="/#">here</a>
-        </div>
-      </div>
+      <p class="text-sm font-base"><slot>This is a success messsage</slot></p>
     </Chip>
   {/if}
 </div>
