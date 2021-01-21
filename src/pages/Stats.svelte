@@ -14,6 +14,15 @@
 
   let isMounted = false;
 
+  let fetchLastWeekCompare,
+    fetchAvgWeeklyJobs,
+    fetchAvgJobPrice,
+    fetchClientsStatusInfo,
+    fetchEmployeesJobContribution,
+    fetchRevenueByCompany,
+    fetchMonthlyRevenueDetails,
+    fetchVendors,
+    fetchVendorAverage;
   let allPromises;
 
   let lastWeekCompare;
@@ -53,34 +62,40 @@
     { value: 5, label: "5 months ago" },
   ];
 
-  const fetchData = () => {
-    let fetchLastWeekCompare = getData(
+  const fetchData = async () => {
+    fetchLastWeekCompare = getData(
       "https://doc-api.test/statistics/compareLastWeekJobs"
     );
-    let fetchAvgWeeklyJobs = getData(
+    fetchAvgWeeklyJobs = getData(
       "https://doc-api.test/statistics/avgWeeklyJobs"
     );
-    let fetchAvgJobPrice = getData(
-      "https://doc-api.test/statistics/avgJobPrice"
-    );
-    let fetchClientsStatusInfo = getData(
-      "https://doc-api.test/statistics/read"
-    );
-    let fetchEmployeesJobContribution = getData(
+    fetchAvgJobPrice = getData("https://doc-api.test/statistics/avgJobPrice");
+    fetchClientsStatusInfo = getData("https://doc-api.test/statistics/read");
+    fetchEmployeesJobContribution = getData(
       "https://doc-api.test/statistics/salesContributionByEmployee"
     );
-    let fetchRevenueByCompany = getData(
+    fetchRevenueByCompany = getData(
       "https://doc-api.test/statistics/revenueByCompany"
     );
-    let fetchMonthlyRevenueDetails = getData(
+    fetchMonthlyRevenueDetails = getData(
       "https://doc-api.test/statistics/monthlyRevenueDetails"
     );
-    let fetchVendors = getData("https://doc-api.test/entity/read/vendor");
-    let fetchVendorAverage = getData(
+    fetchVendors = getData("https://doc-api.test/entity/read/vendor");
+    fetchVendorAverage = getData(
       "https://doc-api.test/statistics/vendorAverage"
     );
 
-    allPromises = Promise.all([
+    [
+      fetchLastWeekCompare,
+      fetchAvgWeeklyJobs,
+      fetchAvgJobPrice,
+      fetchClientsStatusInfo,
+      fetchEmployeesJobContribution,
+      fetchRevenueByCompany,
+      fetchMonthlyRevenueDetails,
+      fetchVendors,
+      fetchVendorAverage,
+    ] = await Promise.all([
       fetchLastWeekCompare,
       fetchAvgWeeklyJobs,
       fetchAvgJobPrice,
@@ -93,19 +108,19 @@
     ]);
 
     (async function () {
-      lastWeekCompare = await fetchLastWeekCompare;
-      avgWeeklyJobs = await fetchAvgWeeklyJobs;
-      avgJobPrice = await fetchAvgJobPrice;
+      lastWeekCompare = await fetchLastWeekCompare.json();
+      avgWeeklyJobs = await fetchAvgWeeklyJobs.json();
+      avgJobPrice = await fetchAvgJobPrice.json();
 
-      employeesJobsContribution = await fetchEmployeesJobContribution;
+      employeesJobsContribution = await fetchEmployeesJobContribution.json();
 
-      revenueByCompany = await fetchRevenueByCompany;
-      monthlyRevenueDetails = await fetchMonthlyRevenueDetails;
+      revenueByCompany = await fetchRevenueByCompany.json();
+      monthlyRevenueDetails = await fetchMonthlyRevenueDetails.json();
 
-      vendorAverage = await fetchVendorAverage;
-      vendorsData = await fetchVendors;
+      vendorAverage = await fetchVendorAverage.json();
+      vendorsData = await fetchVendors.json();
 
-      let clientsInfo = await fetchClientsStatusInfo;
+      let clientsInfo = await fetchClientsStatusInfo.json();
       topClients = clientsInfo.top;
       departedClients = groupBy(clientsInfo.departing, "salesrep");
       repWithMostNewClients = getKeyWithMostValues(clientsInfo.new);
@@ -114,14 +129,12 @@
     })();
   };
 
-  const fetchVendorSummary = () => {
-    const fetchSummary = getData(
+  const fetchVendorSummary = async () => {
+    let fetchSummary = getData(
       `https://doc-api.test/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
-
-    (async function () {
-      vendorSummary = await fetchSummary;
-    })();
+    [fetchSummary] = await Promise.all([fetchSummary]);
+    vendorSummary = await fetchSummary.json();
   };
 
   const storeNumericalStats = async () => {
@@ -381,11 +394,9 @@
       options: {},
     });
   }
-
-  $: console.log(vendorsData);
 </script>
 
-{#await allPromises}
+{#await fetchLastWeekCompare && fetchAvgWeeklyJobs && fetchAvgJobPrice && fetchClientsStatusInfo && fetchEmployeesJobContribution && fetchRevenueByCompany && fetchMonthlyRevenueDetails && fetchVendors && fetchVendorAverage}
   <Spinner />
 {/await}
 
@@ -399,7 +410,7 @@
           class:text-green-500="{lastWeekCompare >= 0}"
           class:text-red-500="{lastWeekCompare < 0}">
           {Math.abs(lastWeekCompare)}
-          {lastWeekCompare >= 0 ? 'more' : 'less'}
+          {lastWeekCompare >= 0 ? "more" : "less"}
         </span>
         designs than the previous week.
       </p>
@@ -426,9 +437,10 @@
               <h3 class="font-semibold text-2xl">
                 {avgWeeklyJobs}
                 <span
-                  class:text-green-500="{avgWeeklyJobs - olderAvgWeeklyJobs >= 0}"
+                  class:text-green-500="{avgWeeklyJobs - olderAvgWeeklyJobs >=
+                    0}"
                   class:text-red-500="{avgWeeklyJobs - olderAvgWeeklyJobs < 0}">
-                  {avgWeeklyJobs - olderAvgWeeklyJobs >= 0 ? '▲' : '▼'}
+                  {avgWeeklyJobs - olderAvgWeeklyJobs >= 0 ? "▲" : "▼"}
                 </span>
               </h3>
             </div>
@@ -455,7 +467,7 @@
                 <span
                   class:text-green-500="{avgJobPrice - olderAvgJobPrice >= 0}"
                   class:text-red-500="{avgJobPrice - olderAvgJobPrice < 0}">
-                  {avgJobPrice - olderAvgJobPrice >= 0 ? '▲' : '▼'}
+                  {avgJobPrice - olderAvgJobPrice >= 0 ? "▲" : "▼"}
                 </span>
               </h3>
             </div>
@@ -478,7 +490,9 @@
                 Rep with most new clients
               </h5>
               <h3 class="font-semibold text-2xl">
-                {repWithMostNewClients != 0 ? repWithMostNewClients : 'No one gets'}
+                {repWithMostNewClients != 0
+                  ? repWithMostNewClients
+                  : "No one gets"}
                 <span class="text-green-500">+500</span>
               </h3>
             </div>
@@ -637,13 +651,17 @@
                 <span class="font-semibold">Vendor:</span>
                 {vendorSummary.name}
                 <br /><span class="font-semibold">Simple/Avg:</span>
-                <span class="text-green-500">{vendorSummary.leftchests}
-                  <span
-                    class="text-gray-500">{monthAgoForSummary > 1 ? '(averaged)' : ''}</span></span>
+                <span class="text-green-500"
+                  >{vendorSummary.leftchests}
+                  <span class="text-gray-500"
+                    >{monthAgoForSummary > 1 ? "(averaged)" : " "}</span
+                  ></span>
                 <br /><span class="font-semibold">Complicated/Fullback:</span>
-                <span class="text-green-500">{vendorSummary.fullbacks}
-                  <span
-                    class="text-gray-500">{monthAgoForSummary > 1 ? '(averaged)' : ''}</span></span>
+                <span class="text-green-500"
+                  >{vendorSummary.fullbacks}
+                  <span class="text-gray-500">
+                    (doubled) {monthAgoForSummary > 1 ? "(averaged)" : ""}</span
+                  ></span>
               </p>
             {/if}
           </div>

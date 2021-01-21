@@ -8,33 +8,33 @@
   let isMounted = false;
 
   let allPromises;
-
+  let fetchTopClientsLastWeek, fetchDesignCountPerWeek, fetchOrdersData;
   let topClients;
   let designCountPerWeek;
   let ordersData;
 
-  const fetchData = () => {
-    let fetchTopClientsLastWeek = getData(
+  const fetchData = async () => {
+    fetchTopClientsLastWeek = getData(
       "https://doc-api.test/statistics/topClientsOfEmployee"
     );
-    let fetchDesignCountPerWeek = getData(
+    fetchDesignCountPerWeek = getData(
       "https://doc-api.test/statistics/designCountOfEmployee"
     );
-    let fetchOrdersData = getData(
-      "https://doc-api.test/order/employeePendingRead"
-    );
+    fetchOrdersData = getData("https://doc-api.test/order/employeePendingRead");
 
-    allPromises = Promise.all([
+    [
+      fetchDesignCountPerWeek,
+      fetchTopClientsLastWeek,
+      fetchOrdersData,
+    ] = Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchOrdersData,
     ]);
 
-    (async function () {
-      topClients = await fetchTopClientsLastWeek;
-      designCountPerWeek = await fetchDesignCountPerWeek;
-      ordersData = await fetchOrdersData;
-    })();
+    topClients = await fetchTopClientsLastWeek;
+    designCountPerWeek = await fetchDesignCountPerWeek;
+    ordersData = await fetchOrdersData;
   };
 
   onMount(() => {
@@ -133,7 +133,7 @@
   }
 </script>
 
-{#await allPromises}
+{#await fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek}
   <Spinner />
 {/await}
 

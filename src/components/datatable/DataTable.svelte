@@ -89,13 +89,10 @@
     currentPerPage = options[0];
     // Sort options
     options.sort((a, b) => a - b);
-    // And add "All"
-    options.push(-1);
     // If defaultPerPage is provided and it's a valid option, set as current per page
     if (options.indexOf(defaultPerPage) > -1) {
       currentPerPage = parseInt(defaultPerPage);
     }
-    console.log("currentPerPage", currentPerPage, options);
     (currentPerPage = currentPerPage), (perPageOptions = options);
   }
 
@@ -316,7 +313,7 @@
             focus:outline-none focus:bg-white focus:border-gray-500"
             bind:value="{currentPerPage}">
             {#each perPageOptions as option, x}
-              <option value="{option}">{option === -1 ? 'All' : option}</option>
+              <option value="{option}">{option}</option>
             {/each}
           </select>
         </div>
@@ -326,7 +323,8 @@
           <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current text-gray-500">
             <path
               d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387
-              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"></path>
+              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"
+              ></path>
           </svg>
         </span>
         <input
@@ -374,11 +372,22 @@
               {#each columns as column, x}
                 <th
                   on:click="{() => sort(x)}"
-                  class="{sortable ? 'sorting ' : ''}
-                  {sortColumn === x ? (sortType === 'desc' ? 'sorting-desc' : 'sorting-asc') : ''}
-                  {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
+                  class="{sortable
+                    ? 'sorting '
+                    : ''}
+                  {sortColumn === x
+                    ? sortType === 'desc'
+                      ? 'sorting-desc'
+                      : 'sorting-asc'
+                    : ''}
+                  {column.numeric
+                    ? 'hidden numeric'
+                    : ''} px-5 py-3 border-b-2
                   border-gray-200 text-left text-xs font-semibold
-                  text-gray-600 uppercase tracking-wider {draggable && allowDrag ? 'bg-gray-900' : 'bg-gray-100'}"
+                  text-gray-600 uppercase tracking-wider {draggable &&
+                  allowDrag
+                    ? 'bg-gray-900'
+                    : 'bg-gray-100'}"
                   style="width: {column.width ? column.width : 'auto'}">
                   <div class="{draggable && allowDrag ? 'anim' : ''}">
                     {column.label}
@@ -395,19 +404,30 @@
                 on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
-                    class="pl-5 border-b {column.numeric ? 'hidden numeric' : ''}
-                    {draggable && allowDrag ? 'sorter unselectable' : ''}
+                    class="pl-5 border-b {column.numeric
+                      ? 'hidden numeric'
+                      : ''}
+                    {draggable && allowDrag
+                      ? 'sorter unselectable'
+                      : ''}
                     border-gray-200 text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
                         <span
                           class="relative inline-block px-3 py-1 font-semibold
-                          text-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-900
+                          text-{collect(
+                            customizedTargetColor,
+                            extractContent(collect(row, column.field))
+                          )}-900
                           leading-tight">
                           <span
                             aria-hidden
-                            class="absolute inset-0 bg-{collect(customizedTargetColor, extractContent(collect(row, column.field)))}-200
-                            opacity-50 rounded-full"></span>
+                            class="absolute inset-0 bg-{collect(
+                              customizedTargetColor,
+                              extractContent(collect(row, column.field))
+                            )}-200
+                            opacity-50 rounded-full"
+                            ></span>
                           <p class=" truncate relative">
                             {#if column.html}
                               {@html collect(row, column.field)}
@@ -419,8 +439,12 @@
                       <p
                         class="truncate text-gray-900 whitespace-nowrap"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
-                        {#if column.field === 'date'}
-                          {capitalizeFirstLetter(getRelativeTime(new Date(collect(row, column.field))))}
+                        {#if column.field === "date"}
+                          {capitalizeFirstLetter(
+                            getRelativeTime(
+                              new Date(collect(row, column.field))
+                            )
+                          )}
                         {:else if column.html}
                           {@html collect(row, column.field)}
                         {:else}{collect(row, column.field)}{/if}
@@ -437,7 +461,9 @@
           items-center xs:justify-between ">
           <span class="text-xs xs:text-sm text-gray-900">
             Showing
-            {(currentPage - 1) * currentPerPage ? (currentPage - 1) * currentPerPage : 1}
+            {(currentPage - 1) * currentPerPage
+              ? (currentPage - 1) * currentPerPage
+              : 1}
             to
             {Math.min(rowCount, currentPerPage * currentPage)}
             of

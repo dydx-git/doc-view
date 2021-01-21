@@ -1,23 +1,21 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
-  import { Circle2 } from "svelte-loading-spinners";
   import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
+  import Spinner from "../components/Spinner.svelte";
   import columns from "../components/datatable/column-data/all-orders.js";
 
-  let fetchOrders;
+  let fetchOrdersResponse;
   let ordersData;
   let isMounted;
 
   const perPage = [50, 1000, 3000, 5000, 7000];
 
-  const fetchData = () => {
+  const fetchData = async () => {
     if (isMounted) {
-      fetchOrders = getData("https://doc-api.test/order/read/all");
-      (async function () {
-        ordersData = await fetchOrders;
-      })();
+      fetchOrdersResponse = getData("https://doc-api.test/order/read/all");
+      [fetchOrdersResponse] = await Promise.all([fetchOrdersResponse]);
+      ordersData = await fetchOrdersResponse.json();
     }
   };
 
@@ -31,12 +29,8 @@
   });
 </script>
 
-{#await fetchOrders}
-  <div class="flex flex-wrap absolute top-2 right-0">
-    <div class="px-4 py-10 m-2">
-      <Circle2 />
-    </div>
-  </div>
+{#await fetchOrdersResponse}
+  <Spinner />
 {/await}
 <div>
   <Datatable

@@ -3,13 +3,22 @@
   import { Router, Link, Route } from "svelte-routing";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
-
+  import Chip from "../components/Chip.svelte";
   import columns from "../components/datatable/column-data/invoice.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import { getMonthName } from "../helpers/functions";
 
   let isMounted;
+
+  let chipMessage;
+  let mildError,
+    severeError,
+    infoMsg,
+    warnMsg,
+    actionSuccess,
+    internalSuccess = false;
+
   let invoicesData;
   let fetchInvoices;
   let company;
@@ -37,14 +46,11 @@
     }
   };
 
-  const pushSuccessNotification = (text) => {};
-
-  const fetchData = () => {
+  const fetchData = async () => {
     if (isMounted) {
       fetchInvoices = getData("https://doc-api.test/invoice/read/" + company);
-      (async function () {
-        invoicesData = await fetchInvoices;
-      })();
+      [fetchInvoices] = await Promise.all([fetchInvoices]);
+      invoicesData = await fetchInvoices.json();
     }
   };
 
@@ -52,12 +58,13 @@
     switch (e.detail.target.name) {
       case "statusChangeBtn":
         const postURL = "https://doc-api.test/invoice/updateStatus";
-        const isDataSubmitted = await submitData(postURL, {
+        const response = await submitData(postURL, {
           id: e.detail.row.id,
         });
 
-        if (isDataSubmitted) {
-          pushSuccessNotification("Status updated");
+        if (response.status == 200) {
+          chipMessage = "Status updated";
+          actionSuccess = true;
           fetchData();
         }
 
@@ -104,6 +111,15 @@
   {#await fetchInvoices}
     <Spinner />
   {/await}
+
+  <Chip
+    bind:mildError
+    bind:severeError
+    bind:internalSuccess
+    bind:actionSuccess
+    bind:warnMsg
+    bind:infoMsg>{chipMessage}</Chip>
+
   <div>
     <Datatable
       sortable="{sortable}"
