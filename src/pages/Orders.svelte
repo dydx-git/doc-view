@@ -99,7 +99,7 @@
     prepareBody();
     if (isMounted) {
       const response = await submitData(postURL, body);
-      if (response.status == 200) {
+      if (response.ok) {
         chipMessage = "Successfully added/edited";
         actionSuccess = true;
         fetchData();
@@ -130,7 +130,7 @@
           const response = await submitData(postURL, {
             id: e.detail.row.designid,
           });
-          if (response.status == 200) {
+          if (response.ok) {
             chipMessage = "Status updated";
             actionSuccess = true;
             fetchData();
@@ -145,7 +145,7 @@
           const response = await submitData(postURL, {
             id: e.detail.row.designid,
           });
-          if (response.status == 200) {
+          if (response.ok) {
             chipMessage = "Successfully deleted";
             warnMsg = true;
             fetchData();

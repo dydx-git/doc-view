@@ -62,7 +62,7 @@
           id: e.detail.row.id,
         });
 
-        if (response.status == 200) {
+        if (response.ok) {
           chipMessage = "Status updated";
           actionSuccess = true;
           fetchData();

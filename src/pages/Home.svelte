@@ -7,7 +7,6 @@
 
   let isMounted = false;
 
-  let allPromises;
   let fetchTopClientsLastWeek, fetchDesignCountPerWeek, fetchOrdersData;
   let topClients;
   let designCountPerWeek;
@@ -26,15 +25,15 @@
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchOrdersData,
-    ] = Promise.all([
+    ] = await Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchOrdersData,
     ]);
 
-    topClients = await fetchTopClientsLastWeek;
-    designCountPerWeek = await fetchDesignCountPerWeek;
-    ordersData = await fetchOrdersData;
+    topClients = await fetchTopClientsLastWeek.json();
+    designCountPerWeek = await fetchDesignCountPerWeek.json();
+    ordersData = await fetchOrdersData.json();
   };
 
   onMount(() => {
@@ -47,12 +46,10 @@
   });
 
   $: if (isMounted && topClients) {
-    const getFirstName = (str) => str.split(" ").shift();
-
     new Chart(document.getElementById("topClientsLastWeek"), {
       type: "bar",
       data: {
-        labels: topClients.label.map(getFirstName),
+        labels: topClients.label,
         datasets: [
           {
             label: "Design Count",

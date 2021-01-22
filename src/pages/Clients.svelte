@@ -87,7 +87,7 @@
     if (isMounted) {
       const response = await submitData(postURL, body);
 
-      if (response.status == 200) {
+      if (response.ok) {
         chipMessage = "Successfully added/edited";
         actionSuccess = true;
         fetchData();
@@ -120,7 +120,7 @@
           const response = await submitData(postURL, {
             id: e.detail.row.clientid,
           });
-          if (response.status == 200) {
+          if (response.ok) {
             chipMessage = "Successfully deleted";
             warnMsg = true;
             fetchData();
@@ -148,7 +148,7 @@
 
   const generateRevenue = async () => {
     const response = await getData("https://doc-api.test/revenue/write");
-    if (response.status == 200) {
+    if (response.ok) {
       chipMessage = "Revenue succesfully generated";
       internalSuccess = true;
     }
@@ -158,7 +158,7 @@
     const response = await submitData(
       "https://doc-api.test/invoice/sendAllInvoicesPDF"
     );
-    if (response.status == 200) {
+    if (response.ok) {
       chipMessage = "Emails should now be sent to all clients";
       internalSuccess = true;
     }

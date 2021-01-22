@@ -40,7 +40,7 @@
       pageNum: openTab,
       content: contents,
     });
-    if (response.status == 200) {
+    if (response.ok) {
       chipMessage = "Leads saved succesfully";
       actionSuccess = true;
     }
@@ -51,7 +51,7 @@
       `https://doc-api.test/leads/read/${openTab}`
     );
     [fetchContentsResponse] = await Promise.all([fetchContentsResponse]);
-    if (fetchContentsResponse.status == 200) {
+    if (fetchContentsResponse.ok) {
       const contentsData = await fetchContentsResponse.json();
       quill.setContents(JSON.parse(contentsData));
     } else {
