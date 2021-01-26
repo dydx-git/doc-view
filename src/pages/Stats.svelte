@@ -9,7 +9,6 @@
     groupBy,
     formatSalesContributionLineChartData,
     formatSalesContributionBarChartData,
-    getKeyWithMostValues,
   } from "../helpers/functions";
 
   let isMounted = false;
@@ -22,8 +21,8 @@
     fetchRevenueByCompany,
     fetchMonthlyRevenueDetails,
     fetchVendors,
+    fetchRepWithMostNewClients,
     fetchVendorAverage;
-  let allPromises;
 
   let lastWeekCompare;
   let avgWeeklyJobs;
@@ -69,6 +68,9 @@
     fetchAvgWeeklyJobs = getData(
       "https://doc-api.test/statistics/avgWeeklyJobs"
     );
+    fetchRepWithMostNewClients = getData(
+      "https://doc-api.test/statistics/repWithMostNewClients"
+    );
     fetchAvgJobPrice = getData("https://doc-api.test/statistics/avgJobPrice");
     fetchClientsStatusInfo = getData("https://doc-api.test/statistics/read");
     fetchEmployeesJobContribution = getData(
@@ -94,6 +96,7 @@
       fetchRevenueByCompany,
       fetchMonthlyRevenueDetails,
       fetchVendors,
+      fetchRepWithMostNewClients,
       fetchVendorAverage,
     ] = await Promise.all([
       fetchLastWeekCompare,
@@ -104,6 +107,7 @@
       fetchRevenueByCompany,
       fetchMonthlyRevenueDetails,
       fetchVendors,
+      fetchRepWithMostNewClients,
       fetchVendorAverage,
     ]);
 
@@ -119,11 +123,11 @@
 
       vendorAverage = await fetchVendorAverage.json();
       vendorsData = await fetchVendors.json();
-
+      repWithMostNewClients = await fetchRepWithMostNewClients.json();
+      console.log(repWithMostNewClients);
       let clientsInfo = await fetchClientsStatusInfo.json();
       topClients = clientsInfo.top;
       departedClients = groupBy(clientsInfo.departing, "salesrep");
-      repWithMostNewClients = getKeyWithMostValues(clientsInfo.new);
       newClients = groupBy(clientsInfo.new, "salesrep");
       slowerClients = groupBy(clientsInfo.slow, "salesrep");
     })();
@@ -489,12 +493,17 @@
               <h5 class="font-medium leading-tight text-gray-500 uppercase">
                 Rep with most new clients
               </h5>
-              <h3 class="font-semibold text-2xl">
-                {repWithMostNewClients != 0
-                  ? repWithMostNewClients
-                  : "No one gets"}
-                <span class="text-green-500">+500</span>
-              </h3>
+              {#if repWithMostNewClients}
+                <h3 class="font-semibold text-2xl">
+                  {#each repWithMostNewClients as rep}
+                    {rep.label}:
+                    <span class="text-green-500">
+                      {rep.count}
+                    </span>
+                    <br />
+                  {/each}
+                </h3>
+              {/if}
             </div>
           </div>
         </div>
