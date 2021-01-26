@@ -123,7 +123,7 @@
     }, 60 * 1000); // time in milliseconds = 60 seconds
   }
 
-  function calculateRowReorder() {
+  const calculateRowReorder = async () => {
     const upperBound = Math.min(rowCount, currentPerPage);
     const rowIndicesInConsideration = range(1, upperBound);
     const currentTableStateSnapshot = [];
@@ -133,8 +133,15 @@
         serial: upperBound - x + 1,
       })
     );
-    submitData("https://doc-api.test/order/reorder", currentTableStateSnapshot);
-  }
+
+    const response = await submitData(
+      "https://doc-api.test/order/reorder",
+      currentTableStateSnapshot
+    );
+    if (response.status != 201) {
+      calculateRowReorder();
+    }
+  };
 
   function copyInvoiceNumber(event) {
     let selectedText = window.getSelection().toString();
@@ -324,7 +331,7 @@
             <path
               d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387
               5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"
-              ></path>
+            ></path>
           </svg>
         </span>
         <input
@@ -427,7 +434,7 @@
                               extractContent(collect(row, column.field))
                             )}-200
                             opacity-50 rounded-full"
-                            ></span>
+                          ></span>
                           <p class=" truncate relative">
                             {#if column.html}
                               {@html collect(row, column.field)}
