@@ -10,6 +10,12 @@
   import { capitalizeFirstLetter, range } from "../../helpers/functions.js";
   import RowSorter from "./rowsorter.min.js";
   import { submitData } from "../../services/postData";
+  import Chip from "../Chip.svelte";
+
+  let chipMessage;
+  let mildError,
+    actionSuccess,
+    internalSuccess = false;
 
   export let title = "";
   export let clickable = true;
@@ -108,19 +114,6 @@
 
   $: if (!!(draggable && !allowDrag && table)) {
     calculateRowReorder();
-    table = undefined;
-  }
-
-  $: console.log(table);
-
-  if (draggable) {
-    setInterval(function () {
-      if (!!(draggable && table && allowDrag)) {
-        console.log("row was sent automatically");
-        calculateRowReorder();
-        table = undefined;
-      }
-    }, 60 * 1000); // time in milliseconds = 60 seconds
   }
 
   const calculateRowReorder = async () => {
@@ -140,6 +133,12 @@
     );
     if (response.status != 201) {
       calculateRowReorder();
+      chipMessage = "Successfully reordered";
+      actionSuccess = true;
+    } else {
+      table = undefined;
+      chipMessage = "Something went wrong. Please refresh this page.";
+      mildError = true;
     }
   };
 
@@ -306,6 +305,8 @@
 </script>
 
 <!-- component starts here -->
+<Chip bind:mildError bind:internalSuccess bind:actionSuccess
+  >{chipMessage}</Chip>
 <div class="container mx-auto px-4 sm:px-8">
   <div class="py-8">
     <div>
