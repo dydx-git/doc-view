@@ -133,12 +133,12 @@
     );
     if (response.status != 201) {
       calculateRowReorder();
-      chipMessage = "Successfully reordered";
-      actionSuccess = true;
-    } else {
-      table = undefined;
       chipMessage = "Something went wrong. Please refresh this page.";
       mildError = true;
+    } else {
+      table = undefined;
+      chipMessage = "Successfully reordered";
+      actionSuccess = true;
     }
   };
 
