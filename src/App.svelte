@@ -61,7 +61,7 @@
       signInType === signInTypeEnum.master &&
       $encryptedBits === 0 &&
       $passwordBits === 0 &&
-      response.json() === 1
+      isDataSubmitted === 1
     )
       encryptCredentials();
 
