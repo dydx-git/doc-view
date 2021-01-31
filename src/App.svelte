@@ -166,23 +166,37 @@
         </Page>
       </Route>
 
+      {#if username == 'admin'}
       <Route path="/">
         <Page>
-          <Home />
+          <Orders />
         </Page>
       </Route>
-
-      <!-- <Route path="inbox">
-        <Page>
-          <Inbox />
-        </Page>
-      </Route> -->
 
       <Route path="orders">
         <Page>
           <Orders />
         </Page>
       </Route>
+
+      <Route path="dashboard">
+        <Page>
+          <Home />
+        </Page>
+      </Route>
+      {:else}
+      <Route path="/">
+        <Page>
+          <Home />
+        </Page>
+      </Route>
+
+      <Route path="orders">
+        <Page>
+          <Orders />
+        </Page>
+      </Route>
+      {/if}
 
       <Route path="all-orders">
         <Page>

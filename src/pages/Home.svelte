@@ -7,10 +7,16 @@
 
   let isMounted = false;
 
-  let fetchTopClientsLastWeek, fetchDesignCountPerWeek, fetchOrdersData;
+  let fetchTopClientsLastWeek, fetchDesignCountPerWeek, fetchOrdersData, fetchGoalsData;
   let topClients;
   let designCountPerWeek;
   let ordersData;
+  let goalsData;
+  let designCountDiff = 0;
+  let clientCountDiff = 0;
+  let designCountGoal = 0;
+  let clientCountGoal = 0;
+  let invoiceThreshold = 0;
 
   const fetchData = async () => {
     fetchTopClientsLastWeek = getData(
@@ -20,20 +26,29 @@
       "https://doc-api.test/statistics/designCountOfEmployee"
     );
     fetchOrdersData = getData("https://doc-api.test/order/employeePendingRead");
+    fetchGoalsData = getData("https://doc-api.test/goal/read");
 
     [
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchOrdersData,
+      fetchGoalsData
     ] = await Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchOrdersData,
+      fetchGoalsData
     ]);
 
     topClients = await fetchTopClientsLastWeek.json();
     designCountPerWeek = await fetchDesignCountPerWeek.json();
     ordersData = await fetchOrdersData.json();
+    goalsData = await fetchGoalsData.json();
+    designCountDiff = goalsData.designcountDiff;
+    clientCountDiff = goalsData.clientcountDiff;
+    designCountGoal = goalsData.designcountGoal;
+    clientCountGoal = goalsData.clientcountGoal;
+    invoiceThreshold = goalsData.invoicethreshold;
   };
 
   onMount(() => {
@@ -130,15 +145,14 @@
   }
 </script>
 
-{#await fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek}
+{#await fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek && goalsData}
   <Spinner />
 {/await}
 
 <div class="w-full flex flex-col">
   <div class="w-full border-t flex flex-col">
-    <main class="w-full flex-grow p-6">
+    <main class="w-full flex-grow p-6 container mx-auto px-4 sm:px-8">
       <h2 class="text-2xl font-semibold leading-tight">Dashboard</h2>
-
       <div class="flex flex-wrap mt-6">
         <div class="w-1/2 pr-0 lg:pr-2">
           <div
@@ -160,13 +174,68 @@
         </div>
       </div>
 
-      <div class="w-full">
-        <Datatable
-          title="Client Pending Designs"
-          rows="{ordersData}"
-          columns="{columns}"
-          process="local" />
+      <div class="flex space-x-4 ... mt-4">
+        <div class="flex-1 ...">
+          <h3 class="text-xl font-semibold leading-tight">Designs Goal</h3>
+          {#if designCountDiff < 100}
+          <p class="text-base">You need <span class="text-green-500">{designCountGoal}</span> more designs to complete your goal</p>
+          {:else}
+          <p class="text-base">You <span class="text-green-500">completed</span> your goal. Congratulations! 🎉</p>
+          {/if}
+          <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
+              <div class="w-full h-full bg-gray-200 absolute"></div>
+              <div id="bar" class="h-full bg-green-500 relative rounded-full" class:shim={designCountDiff < 100} style="width: {designCountDiff}%; transition: width 1s;"></div>
+          </div>
+        </div>
+        <div class="flex-1 ...">
+          <h3 class="text-xl font-semibold leading-tight">Clients Goal</h3>
+          {#if clientCountDiff < 100}
+          <p class="text-base">You need <span class="text-green-500">{clientCountGoal}</span> more clients each with <span class="text-green-500">${invoiceThreshold}</span> or more to complete your goal</p>
+          {:else}
+          <p class="text-base">You <span class="text-green-500">completed</span> your goal. Congratulations! 🎉</p>
+          {/if}
+          <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
+              <div class="w-full h-full bg-gray-200 absolute"></div>
+              <div id="bar" class="h-full bg-green-500 relative rounded-full" class:shim={clientCountDiff < 100} style="width: {clientCountDiff}%; transition: width 1s;"></div>
+          </div>
+        </div>
       </div>
     </main>
+    <div class="w-full">
+      <Datatable
+        title="Client Pending Designs"
+        rows="{ordersData}"
+        columns="{columns}"
+        process="local" />
+    </div>
   </div>
 </div>
+<style>
+  .shim {
+  position: relative;
+  overflow: hidden;
+}
+.shim::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(233, 233, 233, 1) 0,
+    rgba(233, 233, 233, 0.9) 50%,
+    rgba(233, 233, 233, 0.8) 100%
+  );
+  animation: shimmer 2s ease-out infinite;
+  content: "";
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(0%);
+    opacity: 0;
+  }
+}
+</style>

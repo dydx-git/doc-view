@@ -1,6 +1,8 @@
 <script>
+  import { onMount, onDestroy } from "svelte";
   import NavLink from "./NavLink.svelte";
   import { slide } from "svelte/transition";
+  import { getData } from "../../services/fetchData";
   import ClickOutside from "svelte-click-outside";
 
   // 0 means false
@@ -8,6 +10,30 @@
   let ismobileMenuOpen = 0;
 
   let toggleDisplay = { 0: "hidden", 1: "block" };
+
+  let isMounted = false;
+  let currentUser = {};
+  let username;
+  let fetchCurrentUser;
+
+  const fetchData = async () => {
+    if (!isMounted) {
+      return false;
+    }
+    fetchCurrentUser = getData("https://doc-api.test/user/read");
+    [fetchCurrentUser] = await Promise.all([fetchCurrentUser]);
+    currentUser = await fetchCurrentUser.json();
+    username = currentUser.username;
+  }
+
+  onMount(() => {
+    isMounted = true;
+    fetchData();
+  });
+
+  onDestroy(() => {
+    isMounted = false;
+  });
 </script>
 
 <!-- <svelte:head>
@@ -78,8 +104,9 @@
             <NavLink to="leads">Leads</NavLink>
 
             <!-- <NavLink to="inbox">Inbox</NavLink> -->
-
-            <NavLink to="stats">Revenue + Stats</NavLink>
+            {#if username == 'admin'}
+              <NavLink to="stats">Revenue + Stats</NavLink>
+            {/if}
             <div
               class="dropdown inline-block relative py-3"
               style="margin-top: -2px">
@@ -130,7 +157,7 @@
                 on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
-                  src="/img/avatars/p5.png"
+                  src="/img/avatars/{currentUser.avatar}.png"
                   alt="" />
               </button>
             </div>
@@ -167,7 +194,12 @@
                   Settings
                 </a>
                 <a
-                  href="#"
+                  href="#" 
+                  on:click={() => {
+                    getData("https://doc-api.test/user/logout");
+                    location.reload();
+                    return false;
+                  }}
                   class="block px-4 py-2 text-sm leading-5 text-gray-700
                   hover:bg-gray-100 focus:outline-none focus:bg-gray-100
                   transition duration-150 ease-in-out">
@@ -189,13 +221,13 @@
         <NavLink to="orders">Orders</NavLink>
       </p>
       <p class="mt-3 block px-3 py-2 rounded-md text-sm">
-        <NavLink to="/">Clients</NavLink>
+        <NavLink to="clients">Clients</NavLink>
       </p>
       <p class="mt-3 block px-3 py-2 rounded-md text-sm">
-        <NavLink to="/">Leads</NavLink>
+        <NavLink to="leads">Leads</NavLink>
       </p>
       <p class="mt-3 block px-3 py-2 rounded-md text-sm">
-        <NavLink to="orders">Revenue + Stats</NavLink>
+        <NavLink to="stats">Revenue + Stats</NavLink>
       </p>
     </div>
   {/if}
