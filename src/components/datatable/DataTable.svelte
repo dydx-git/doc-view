@@ -310,15 +310,15 @@
 <div class="container mx-auto px-4 sm:px-8">
   <div class="py-8">
     <div>
-      <h2 class="text-2xl font-semibold leading-tight">{title}</h2>
+      <h2 class="text-2xl dark:text-white font-semibold leading-tight">{title}</h2>
     </div>
     <div class="my-2 flex sm:flex-row flex-col">
       <div class="flex flex-row mb-1 sm:mb-0">
         <div class="relative">
           <select
-            class="h-10 rounded-l border block w-full bg-white border-gray-400
-            border-dotted text-gray-700 py-2 px-2 leading-tight
-            focus:outline-none focus:bg-white focus:border-gray-500"
+            class="h-10 rounded-l border block w-full bg-white dark:bg-truegray-900 border-gray-400
+            dark:border-truegray-700 border-dotted text-gray-700 py-2 px-2 leading-tight
+            focus:outline-none focus:bg-white dark:bg-truegray-900 focus:border-gray-500"
             bind:value="{currentPerPage}">
             {#each perPageOptions as option, x}
               <option value="{option}">{option}</option>
@@ -342,8 +342,8 @@
           bind:this="{searchInputRef}"
           bind:value="{searchInput}"
           class="appearance-none rounded-r rounded-l sm:rounded-l-none border
-          border-gray-400 border-dashed block pl-8 pr-8 py-2 h-10 w-full
-          bg-white text-sm placeholder-gray-400 text-gray-700 focus:bg-white
+          border-gray-400 dark:border-truegray-700 border-dashed block pl-8 pr-8 py-2 h-10 w-full
+          bg-white dark:bg-truegray-900 text-sm placeholder-gray-400 text-gray-700 focus:bg-white dark:bg-truegray-900
           focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none" />
       </div>
       {#if printable}
@@ -373,7 +373,7 @@
     </div>
 
     <div class="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
-      <div class="inline-block min-w-full shadow-md rounded-lg overflow-hidden">
+      <div class="inline-block min-w-full shadow-md dark:shadow-blue-md rounded-lg overflow-hidden">
         <table class="min-w-full leading-normal" id="datatable">
           <thead>
             <tr>
@@ -391,11 +391,11 @@
                   {column.numeric
                     ? 'hidden numeric'
                     : ''} px-5 py-3 border-b-2
-                  border-gray-200 text-left text-xs font-semibold
+                  border-gray-200 dark:border-truegray-700 text-left text-xs font-semibold
                   text-gray-600 uppercase tracking-wider {draggable &&
                   allowDrag
                     ? 'bg-gray-900'
-                    : 'bg-gray-100'}"
+                    : 'bg-gray-100 dark:bg-truegray-800'}"
                   style="width: {column.width ? column.width : 'auto'}">
                   <div class="{draggable && allowDrag ? 'anim' : ''}">
                     {column.label}
@@ -408,7 +408,7 @@
             {#each $paginated.paginatedRows as row, y}
               <tr
                 id="{collect(row, 'designid')}"
-                class="{clickable ? 'clickable' : ''} hover:bg-gray-200"
+                class="{clickable ? 'clickable' : ''} hover:bg-gray-200 dark:hover:bg-truegray-800 dark:border-truegray-700"
                 on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
@@ -418,7 +418,7 @@
                     {draggable && allowDrag
                       ? 'sorter unselectable'
                       : ''}
-                    border-gray-200 text-sm">
+                    border-gray-200 dark:border-truegray-700 text-sm">
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
                         <span
@@ -445,7 +445,7 @@
                       {/if}
                     {:else}
                       <p
-                        class="truncate text-gray-900 whitespace-nowrap"
+                        class="truncate text-gray-900 dark:text-truegray-50 whitespace-nowrap"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
                         {#if column.field === "date"}
                           {capitalizeFirstLetter(
@@ -465,9 +465,9 @@
           </tbody>
         </table>
         <div
-          class="px-5 py-5 bg-white border-t flex flex-col xs:flex-row
+          class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row
           items-center xs:justify-between ">
-          <span class="text-xs xs:text-sm text-gray-900">
+          <span class="text-xs xs:text-sm text-gray-900 dark:text-truegray-50">
             Showing
             {(currentPage - 1) * currentPerPage
               ? (currentPage - 1) * currentPerPage
@@ -485,10 +485,10 @@
               pageRange="4"
               bind:selected
               containerClass="inline-flex mt-2 xs:mt-0"
-              prevClass="text-sm mr-2 shadow bg-gray-300 border-none
+              prevClass="text-sm mr-2 shadow dark:shadow-blue bg-gray-300 border-none
               hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-l"
               nextClass="text-sm bg-gray-300 border-none hover:bg-gray-400
-              text-gray-800 font-semibold py-2 px-4 shadow rounded-r">
+              text-gray-800 font-semibold py-2 px-4 shadow dark:shadow-blue rounded-r">
               <button>Prev</button>
               <button>Next</button>
             </Paginate>

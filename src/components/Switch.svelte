@@ -6,7 +6,7 @@
       @apply w-12 h-6 bg-gray-600 rounded-full shadow-inner;
     }
     .thumb {
-      @apply transition-all duration-300 ease-in-out absolute top-0 left-0 w-6 h-6 bg-white border-2 border-gray-600 rounded-full;
+      @apply transition-all duration-300 ease-in-out absolute top-0 left-0 w-6 h-6 bg-white dark:bg-truegray-900 border-2 border-gray-600 rounded-full;
     }
     input[type='checkbox']:checked ~ .thumb {
       @apply transform translate-x-full border-green-500;
@@ -18,7 +18,7 @@
       @apply bg-gray-500;
     }
     input[type='checkbox']:disabled ~ .thumb {
-      @apply bg-gray-100 border-gray-500;
+      @apply bg-gray-100 dark:bg-truegray-800 border-gray-500;
     }
     input[type='checkbox']:focus + .track,
     input[type='checkbox']:active + .track {

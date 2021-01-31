@@ -157,7 +157,7 @@
       <ul class="flex mb-0 list-none flex-wrap pt-3 pb-4 flex-row">
         <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
           <button
-            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
+            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-50 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
             1
               ? 'bg-gray-300 focus:outline-orange'
               : 'hover:bg-gray-200'}"
@@ -165,7 +165,7 @@
         </li>
         <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
           <button
-            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
+            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-50 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
             2
               ? 'bg-gray-300 focus:outline-orange'
               : 'hover:bg-gray-200'}"
@@ -173,7 +173,7 @@
         </li>
         <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
           <button
-            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
+            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-50 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
             3
               ? 'bg-gray-300 focus:outline-orange'
               : 'hover:bg-gray-200'}"
@@ -181,7 +181,7 @@
         </li>
       </ul>
       <div
-        class="relative flex flex-col min-w-0 break-words bg-white w-full mb-6 shadow-lg rounded">
+        class="relative flex flex-col min-w-0 break-words bg-white dark:bg-truegray-900 w-full mb-6 shadow-lg dark:shadow-blue-lg rounded">
         <div class="px-4 py-5 flex-auto">
           <div class="tab-content tab-space">
             <div class="{openTab === 1 ? 'block' : 'hidden'}">
@@ -217,6 +217,6 @@
 
 <style>
   .editor {
-    @apply h-screen shadow border-none rounded;
+    @apply h-screen shadow dark:shadow-blue border-none rounded;
   }
 </style>

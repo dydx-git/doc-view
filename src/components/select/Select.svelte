@@ -179,8 +179,8 @@
       bind:this="{search_element}"
       type="search"
       style="padding-right: 2rem"
-      class="appearance-none block w-full text-gray-900 border border-black-900
-        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white
+      class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border border-black-900
+        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:bg-truegray-900
         focus:border-blue-600"
       bind:value="{search}"
       on:focus="{onFocus}"
@@ -193,7 +193,7 @@
 
     <!-- selected item overlay -->
     {#if !search && !listIsOpen && selectedItemObj && selectedItemObj[labelField]}
-      <div class="text-gray-900 mb-2 ml-4 padding-top-2125 truncate">
+      <div class="text-gray-900 dark:text-truegray-50 mb-2 ml-4 padding-top-2125 truncate">
         {(selectedItemObj && selectedItemObj[labelField]) || placeholder}
       </div>
     {/if}

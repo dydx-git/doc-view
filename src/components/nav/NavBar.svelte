@@ -42,14 +42,14 @@
     rel="stylesheet" />
 </svelte:head> -->
 
-<nav class="bg-gray-100 shadow">
+<nav class="bg-gray-100 dark:bg-truegray-800 shadow dark:shadow-blue">
   <div class="mx-auto px-2 sm:px-6 lg:px-8">
     <div class="relative flex items-center justify-between h-16">
       <div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
         <!-- Mobile menu button-->
         <button
           class="inline-flex items-center justify-center p-2 rounded-md
-          text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none
+          text-gray-400 dark:text-truegray-400 hover:text-white hover:bg-gray-700 focus:outline-none
           focus:bg-gray-700 focus:text-white transition duration-150 ease-in-out"
           aria-label="Main menu"
           aria-expanded="false"
@@ -87,11 +87,11 @@
           <a href="/">
             <img
               class="block lg:hidden h-12 w-auto"
-              src="/img/doc-logo-light.png"
+              src="/img/doc-logo-dark.png"
               alt="DOC logo" />
             <img
               class="hidden lg:block h-12 w-auto"
-              src="/img/doc-logo-light.png"
+              src="/img/doc-logo-dark.png"
               alt="DOC logo" />
           </a>
         </div>
@@ -112,27 +112,27 @@
               style="margin-top: -2px">
               <span
                 class="ml-4 px-3 py-3 rounded-md text-base font-medium leading-5
-                text-gray-900 hover:bg-gray-200 focus:outline-none
+                text-gray-900 dark:text-truegray-50 hover:bg-gray-200 focus:outline-none
                 focus:text-white focus:bg-gray-400 transition duration-150
                 ease-in-out">
                 Collection
               </span>
               <ul
-                class="dropdown-menu px-3 pt-4 absolute hidden text-gray-900
+                class="dropdown-menu px-3 pt-4 absolute hidden text-gray-900 dark:text-truegray-50
                 rounded">
-                <li class="py-2 pr-3 bg-gray-100">
+                <li class="py-2 pr-3 bg-gray-100 dark:bg-truegray-800">
                   <NavLink to="collections/bww">Buffalo</NavLink>
                 </li>
-                <li class="py-2 bg-gray-100">
+                <li class="py-2 bg-gray-100 dark:bg-truegray-800">
                   <NavLink to="collections/itec">iTec</NavLink>
                 </li>
-                <li class="py-2 bg-gray-100">
+                <li class="py-2 bg-gray-100 dark:bg-truegray-800">
                   <NavLink to="collections/thread">Thread</NavLink>
                 </li>
-                <li class="py-2 bg-gray-100">
+                <li class="py-2 bg-gray-100 dark:bg-truegray-800">
                   <NavLink to="collections/pending">Pending</NavLink>
                 </li>
-                <li class="py-2 bg-gray-100">
+                <li class="py-2 bg-gray-100 dark:bg-truegray-800">
                   <NavLink to="collections/all">Total</NavLink>
                 </li>
               </ul>
@@ -173,23 +173,23 @@
           -->
             <div
               class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
-              shadow-lg {toggleDisplay[isprofileDropdown]}">
+              shadow-lg dark:shadow-blue-lg {toggleDisplay[isprofileDropdown]}">
               <div
-                class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5"
+                class="py-1 rounded-md bg-white dark:bg-truegray-900 ring-1 ring-black ring-opacity-5"
                 role="menu"
                 aria-orientation="vertical"
                 aria-labelledby="user-menu">
                 <a
                   href="#"
                   class="block px-4 py-2 text-sm leading-5 text-gray-700
-                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100
+                  hover:bg-gray-100 dark:bg-truegray-800 focus:outline-none focus:bg-gray-100 dark:bg-truegray-800
                   transition duration-150 ease-in-out">
                   Your Profile
                 </a>
                 <a
                   href="#"
                   class="block px-4 py-2 text-sm leading-5 text-gray-700
-                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100
+                  hover:bg-gray-100 dark:bg-truegray-800 focus:outline-none focus:bg-gray-100 dark:bg-truegray-800
                   transition duration-150 ease-in-out">
                   Settings
                 </a>
@@ -201,7 +201,7 @@
                     return false;
                   }}
                   class="block px-4 py-2 text-sm leading-5 text-gray-700
-                  hover:bg-gray-100 focus:outline-none focus:bg-gray-100
+                  hover:bg-gray-100 dark:bg-truegray-800 focus:outline-none focus:bg-gray-100 dark:bg-truegray-800
                   transition duration-150 ease-in-out">
                   Sign out
                 </a>

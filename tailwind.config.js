@@ -1,17 +1,44 @@
+const colors = require('tailwindcss/colors')
+
+let makeShadow = (name, rgb) => {
+  let obj = {};
+
+  obj[name + "-xs"] = `0 0 0 1px rgba(${rgb}, 0.90)`;
+  obj[name + "-xs"] = `0 0 0 1px rgba(${rgb}, 0.90)`;
+  obj[name + "-sm"] = `0 1px 2px 0 rgba(${rgb}, 0.90)`;
+  obj[name] = `0 2px 3px 0 rgba(${rgb}, 0.5), 0 1px 2px 0 rgba(${rgb}, 0.95)`;
+  obj[
+    name + "-md"
+  ] = `0 4px 6px -1px rgba(${rgb}, 0.5), 0 2px 4px -1px rgba(${rgb}, 0.95)`;
+  obj[
+    name + "-lg"
+  ] = `0 10px 15px -3px rgba(${rgb}, 0.5), 0 4px 6px -2px rgba(${rgb}, 0.90)`;
+  obj[
+    name + "-xl"
+  ] = `0 20px 25px -5px rgba(${rgb}, 0.5), 0 10px 10px -5px rgba(${rgb}, 0.85)`;
+  obj[name + "-2xl"] = `0 25px 50px -12px rgba(${rgb}, 0.95)`;
+  obj[name + "-inner"] = `inset 0 2px 4px 0 rgba(${rgb}, 0.95)`;
+  return obj;
+};
 module.exports = {
+  darkMode: 'class',
   purge: [],
   corePlugins: {
     container: false
   },
   theme: {
-
+    extend: {
+      boxShadow: {
+        ...makeShadow('blue', "19, 51, 81")
+      },
+    },
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
 
       black: '#000',
       white: '#fff',
-
+      truegray: colors.gray,
       gray: {
         100: '#f7fafc',
         200: '#edf2f7',
@@ -124,7 +151,12 @@ module.exports = {
       },
     }
   },
-  variants: {},
+  variants: {
+    extend: {
+      boxShadow: ['dark'],
+      fill: ['dark']
+    }
+  },
   plugins: [
     ({ addComponents, theme }) => {
       addComponents({

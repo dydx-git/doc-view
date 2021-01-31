@@ -205,7 +205,7 @@
         Completed: 'green',
         Overdue: 'red',
       }}">
-      <p slot="info">
+      <p slot="info" class="dark:text-truegray-50">
         We received
         <span
           class="text-green-500"

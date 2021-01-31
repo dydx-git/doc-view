@@ -152,25 +152,25 @@
 <div class="w-full flex flex-col">
   <div class="w-full border-t flex flex-col">
     <main class="w-full flex-grow p-6 container mx-auto px-4 sm:px-8">
-      <h2 class="text-2xl font-semibold leading-tight">Dashboard</h2>
+      <h2 class="text-2xl dark:text-white font-semibold leading-tight">Dashboard</h2>
       <div class="flex flex-wrap mt-6">
         <div class="w-1/2 pr-0 lg:pr-2">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Top Clients Last Week</h5>
           </div>
-          <div class="p-6 bg-white">
+          <div class="p-6 bg-white dark:bg-truegray-900">
             <canvas id="topClientsLastWeek"></canvas>
           </div>
         </div>
         <div class="w-1/2 pl-0 lg:pl-2 mt-12 lg:mt-0">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Design Count Each Week</h5>
           </div>
-          <div class="p-6 bg-white"><canvas id="designCount"></canvas></div>
+          <div class="p-6 bg-white dark:bg-truegray-900"><canvas id="designCount"></canvas></div>
         </div>
       </div>
 

@@ -426,7 +426,7 @@
     <div class="flex flex-wrap">
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
-        <div class="bg-white border rounded shadow p-2">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -438,7 +438,7 @@
               <h5 class="font-medium leading-tight text-gray-500 uppercase">
                 Avg. jobs in a week
               </h5>
-              <h3 class="font-semibold text-2xl">
+              <h3 class="font-semibold text-2xl dark:text-white">
                 {avgWeeklyJobs}
                 <span
                   class:text-green-500="{avgWeeklyJobs - olderAvgWeeklyJobs >=
@@ -454,7 +454,7 @@
       </div>
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
-        <div class="bg-white border rounded shadow p-2">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -466,7 +466,7 @@
               <h5 class="font-medium leading-tight text-gray-500 uppercase">
                 Avg. price of a job
               </h5>
-              <h3 class="font-semibold text-2xl">
+              <h3 class="font-semibold text-2xl dark:text-white">
                 ${avgJobPrice}
                 <span
                   class:text-green-500="{avgJobPrice - olderAvgJobPrice >= 0}"
@@ -481,7 +481,7 @@
       </div>
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
-        <div class="bg-white border rounded shadow p-2">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -494,7 +494,7 @@
                 Rep with most new clients
               </h5>
               {#if repWithMostNewClients}
-                <h3 class="font-semibold text-2xl">
+                <h3 class="font-semibold text-2xl dark:text-white">
                   {#each repWithMostNewClients as rep}
                     {rep.label}:
                     <span class="text-green-500">
@@ -512,14 +512,14 @@
     </div>
 
     <!--Divider-->
-    <hr class="border-b-2 border-gray-400 my-8 mx-4" />
+    <hr class="border-b-2 border-gray-400 dark:border-truegray-700 my-8 mx-4" />
 
     <div class="flex flex-row flex-wrap flex-grow mt-2">
       <div class="w-full md:w-1/3 p-2">
         <!--Graph Card-->
-        <div class="bg-white border rounded shadow">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">
               Current Month Sales Performance
@@ -536,9 +536,9 @@
         <!--/Graph Card-->
 
         <!--Graph Card-->
-        <div class="bg-white border rounded shadow mt-5">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue mt-5">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Revenue By Company</h5>
           </div>
@@ -554,9 +554,9 @@
 
       <div class="w-full md:w-2/3 p-2">
         <!--Graph Card-->
-        <div class="bg-white border rounded shadow">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">
               Sales Contribution throughout the year
@@ -575,9 +575,9 @@
 
       <div class="w-full p-2">
         <!--Graph Card-->
-        <div class="bg-white border rounded shadow">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">
               Monthly Revenue/Pending Chart
@@ -596,9 +596,9 @@
 
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
-        <div class="bg-white border rounded shadow">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Top Clients This Month</h5>
           </div>
@@ -615,9 +615,9 @@
 
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
-        <div class="bg-white border rounded shadow">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Vendors Averages</h5>
           </div>
@@ -634,9 +634,9 @@
 
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Template Card-->
-        <div class="bg-white border rounded shadow">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Design Count Summary</h5>
           </div>
@@ -681,7 +681,7 @@
 
     <div class="flex content-center flex-wrap">
       <div class="w-1/3 p-2 h-20">
-        <div class="bg-white border rounded shadow pt-2 px-2">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue pt-2 px-2">
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
@@ -715,7 +715,7 @@
         </div>
       </div>
       <div class="w-1/3 p-2">
-        <div class="bg-white border rounded shadow pt-2 px-2">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue pt-2 px-2">
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
@@ -749,7 +749,7 @@
         </div>
       </div>
       <div class="w-1/3 p-2">
-        <div class="bg-white border rounded shadow pt-2 px-2">
+        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue pt-2 px-2">
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
