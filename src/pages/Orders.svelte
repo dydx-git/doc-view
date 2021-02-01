@@ -260,7 +260,7 @@
 </div>
 <svelte:window
   on:keydown="{handleKeydown}"
-  class="text-orange-900 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
+  class="text-orange-900 text-darkOrange-300 text-darkRed-300 text-teal-300 text-rose-300 bg-darkOrange-700 bg-darkRed-700 bg-teal-700 bg-rose-700 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
 
 <style>
   .hide {
