@@ -426,7 +426,8 @@
     <div class="flex flex-wrap">
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue p-2">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -454,7 +455,8 @@
       </div>
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue p-2">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -481,7 +483,8 @@
       </div>
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue p-2">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -517,7 +520,8 @@
     <div class="flex flex-row flex-wrap flex-grow mt-2">
       <div class="w-full md:w-1/3 p-2">
         <!--Graph Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -536,7 +540,8 @@
         <!--/Graph Card-->
 
         <!--Graph Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue mt-5">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue mt-5">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -554,7 +559,8 @@
 
       <div class="w-full md:w-2/3 p-2">
         <!--Graph Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -575,7 +581,8 @@
 
       <div class="w-full p-2">
         <!--Graph Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -596,7 +603,8 @@
 
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -615,7 +623,8 @@
 
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -634,7 +643,8 @@
 
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Template Card-->
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -681,7 +691,8 @@
 
     <div class="flex content-center flex-wrap">
       <div class="w-1/3 p-2 h-20">
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue pt-2 px-2">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue pt-2 px-2">
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
@@ -715,7 +726,8 @@
         </div>
       </div>
       <div class="w-1/3 p-2">
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue pt-2 px-2">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue pt-2 px-2">
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto
@@ -749,7 +761,8 @@
         </div>
       </div>
       <div class="w-1/3 p-2">
-        <div class="bg-white dark:bg-truegray-900 border rounded shadow dark:shadow-blue pt-2 px-2">
+        <div
+          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue pt-2 px-2">
           <div class="flex flex-row items-center">
             <div
               class="flex-1 text-center md:text-center h-64 overflow-auto

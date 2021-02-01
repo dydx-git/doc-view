@@ -200,10 +200,10 @@
       on:row-click="{handleRowClick}"
       columnToCustomize="status"
       customizedTargetColor="{{
-        Pending: 'yellow',
-        Rush: 'orange',
-        Completed: 'green',
-        Overdue: 'red',
+        Pending: { light: 'yellow', dark: 'darkOrange' },
+        Rush: { light: 'orange', dark: 'darkRed' },
+        Completed: { light: 'green', dark: 'teal' },
+        Overdue: { light: 'red', dark: 'rose' },
       }}">
       <p slot="info" class="dark:text-truegray-50">
         We received

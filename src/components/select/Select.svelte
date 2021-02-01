@@ -179,8 +179,8 @@
       bind:this="{search_element}"
       type="search"
       style="padding-right: 2rem"
-      class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border border-black-900
-        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:bg-truegray-900
+      class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border border-black-900 dark:border-blue-600
+        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
         focus:border-blue-600"
       bind:value="{search}"
       on:focus="{onFocus}"
@@ -189,11 +189,14 @@
       on:focusout="{(event) => {
         if (!mainElement.contains(event.relatedTarget)) closeList();
       }}"
-      placeholder="{selectedItemObj && selectedItemObj[labelField] ? '' : placeholder}" />
+      placeholder="{selectedItemObj && selectedItemObj[labelField]
+        ? ''
+        : placeholder}" />
 
     <!-- selected item overlay -->
     {#if !search && !listIsOpen && selectedItemObj && selectedItemObj[labelField]}
-      <div class="text-gray-900 dark:text-truegray-50 mb-2 ml-4 padding-top-2125 truncate">
+      <div
+        class="text-gray-900 dark:text-truegray-50 mb-2 ml-4 padding-top-2125 truncate">
         {(selectedItemObj && selectedItemObj[labelField]) || placeholder}
       </div>
     {/if}
@@ -219,8 +222,8 @@
 
     {#if listIsOpen}
       <ul
-        class="absolute text-gray-700 py-1 w-1/2 border border-black-900 rounded
-          search-list"
+        class="absolute text-gray-700 dark:text-truegray-200 py-1 w-1/2 border
+        border-black-900 dark:border-blue-600 rounded search-list bg-white dark:bg-truegray-900 dark:shadow-blue"
         bind:this="{ulElement}"
         style="height:{height}"
         tabindex="-1">
@@ -233,8 +236,10 @@
               highlightedItemObj = item;
             }}"
             class="rounded hover:bg-gray-400 py-2 px-4 block whitespace-nowrap"
-            class:bg-gray-300="{selectedItemObj && selectedItemObj[valueField] == item[valueField]}"
-            class:bg-gray-400="{highlightedItemObj && highlightedItemObj[valueField] == item[valueField]}">
+            class:bg-gray-300="{selectedItemObj &&
+              selectedItemObj[valueField] == item[valueField]}"
+            class:bg-gray-400="{highlightedItemObj &&
+              highlightedItemObj[valueField] == item[valueField]}">
             <slot prop="{item}">{item[labelField]}</slot>
           </li>
         </VirtualList>
@@ -267,7 +272,6 @@
 		left:0;
 		right:0;*/
     overflow: auto;
-    background-color: white;
   }
   .list-group-item {
     cursor: pointer;

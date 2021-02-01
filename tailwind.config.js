@@ -39,6 +39,10 @@ module.exports = {
       black: '#000',
       white: '#fff',
       truegray: colors.gray,
+      teal: colors.teal,
+      rose: colors.rose,
+      darkRed: colors.red,
+      darkOrange: colors.orange,
       gray: {
         100: '#f7fafc',
         200: '#edf2f7',
@@ -154,7 +158,9 @@ module.exports = {
   variants: {
     extend: {
       boxShadow: ['dark'],
-      fill: ['dark']
+      fill: ['dark'],
+      opacity: ['dark'],
+      borderWidth: ['dark']
     }
   },
   plugins: [

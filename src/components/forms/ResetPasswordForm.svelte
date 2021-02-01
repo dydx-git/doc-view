@@ -41,15 +41,17 @@
 
 <form class="container mx-auto my-48 w-full max-w-lg">
   <div>
-    <h2 class="text-2xl dark:text-white my-6 font-semibold leading-tight">{title}</h2>
+    <h2 class="text-2xl dark:text-white my-6 font-semibold leading-tight">
+      {title}
+    </h2>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <input
         bind:value="{password2}"
         class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border
-        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
-        focus:bg-white dark:bg-truegray-900 focus:border-blue-600"
+        border-black-900 dark:border-blue-600 rounded py-3 px-4 leading-tight focus:outline-none
+        focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-blue-600"
         type="password"
         placeholder="Password"
         on:focus="{() => (ispassword2Dirty = true)}" />
@@ -58,8 +60,8 @@
       <input
         bind:value="{password1}"
         class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border
-        border-black-900 rounded py-3 px-4 leading-tight focus:outline-none
-        focus:bg-white dark:bg-truegray-900 focus:border-blue-600"
+        border-black-900 dark:border-blue-600 rounded py-3 px-4 leading-tight focus:outline-none
+        focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-blue-600"
         type="password"
         placeholder="Retype password"
         on:focus="{() => (ispassword1Dirty = true)}" />
@@ -71,7 +73,7 @@
     </div>
   </div>
   <div
-    class="px-5 py-5 bg-white dark:bg-truegray-900 border-t flex flex-col xs:flex-row items-center
+    class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
     xs:justify-between ">
     <div class="mt-2 px-2 xs:mt-0 items-center">
       <button

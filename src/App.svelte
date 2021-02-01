@@ -11,7 +11,6 @@
   import AllOrders from "./pages/AllOrders.svelte";
   import Leads from "./pages/Leads.svelte";
   import Stats from "./pages/Stats.svelte";
-  // import Inbox from "./pages/Inbox.svelte";
   import Form from "./components/forms/LoginForm.svelte";
   import ResetForm from "./components/forms/ResetPasswordForm.svelte";
   import { getData } from "./services/fetchData";
@@ -166,36 +165,36 @@
         </Page>
       </Route>
 
-      {#if username == 'admin'}
-      <Route path="/">
-        <Page>
-          <Orders />
-        </Page>
-      </Route>
+      {#if username == "admin"}
+        <Route path="/">
+          <Page>
+            <Orders />
+          </Page>
+        </Route>
 
-      <Route path="orders">
-        <Page>
-          <Orders />
-        </Page>
-      </Route>
+        <Route path="orders">
+          <Page>
+            <Orders />
+          </Page>
+        </Route>
 
-      <Route path="dashboard">
-        <Page>
-          <Home />
-        </Page>
-      </Route>
+        <Route path="dashboard">
+          <Page>
+            <Home />
+          </Page>
+        </Route>
       {:else}
-      <Route path="/">
-        <Page>
-          <Home />
-        </Page>
-      </Route>
+        <Route path="/">
+          <Page>
+            <Home />
+          </Page>
+        </Route>
 
-      <Route path="orders">
-        <Page>
-          <Orders />
-        </Page>
-      </Route>
+        <Route path="orders">
+          <Page>
+            <Orders />
+          </Page>
+        </Route>
       {/if}
 
       <Route path="all-orders">

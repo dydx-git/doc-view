@@ -310,15 +310,17 @@
 <div class="container mx-auto px-4 sm:px-8">
   <div class="py-8">
     <div>
-      <h2 class="text-2xl dark:text-white font-semibold leading-tight">{title}</h2>
+      <h2 class="text-2xl dark:text-white font-semibold leading-tight">
+        {title}
+      </h2>
     </div>
     <div class="my-2 flex sm:flex-row flex-col">
       <div class="flex flex-row mb-1 sm:mb-0">
         <div class="relative">
           <select
-            class="h-10 rounded-l border block w-full bg-white dark:bg-truegray-900 border-gray-400
-            dark:border-truegray-700 border-dotted text-gray-700 py-2 px-2 leading-tight
-            focus:outline-none focus:bg-white dark:bg-truegray-900 focus:border-gray-500"
+            class="h-10 rounded-l borderblock w-full bg-white dark:bg-truegray-900 border-gray-400
+            dark:border-truegray-700 border-dotted text-gray-700 dark:text-truegray-200 py-2 px-2 leading-tight
+            focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-gray-500"
             bind:value="{currentPerPage}">
             {#each perPageOptions as option, x}
               <option value="{option}">{option}</option>
@@ -343,8 +345,8 @@
           bind:value="{searchInput}"
           class="appearance-none rounded-r rounded-l sm:rounded-l-none border
           border-gray-400 dark:border-truegray-700 border-dashed block pl-8 pr-8 py-2 h-10 w-full
-          bg-white dark:bg-truegray-900 text-sm placeholder-gray-400 text-gray-700 focus:bg-white dark:bg-truegray-900
-          focus:placeholder-gray-600 focus:text-gray-700 focus:outline-none" />
+          bg-white dark:bg-truegray-900 text-sm placeholder-gray-400 text-gray-700 dark:text-truegray-200 focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
+          focus:placeholder-gray-600 focus:text-gray-700 dark:text-truegray-200 focus:outline-none" />
       </div>
       {#if printable}
         <div class="mx-2 h-10 w-10">
@@ -373,7 +375,8 @@
     </div>
 
     <div class="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
-      <div class="inline-block min-w-full shadow-md dark:shadow-blue-md rounded-lg overflow-hidden">
+      <div
+        class="inline-block min-w-full shadow-md dark:shadow-blue-md rounded-lg overflow-hidden">
         <table class="min-w-full leading-normal" id="datatable">
           <thead>
             <tr>
@@ -408,7 +411,9 @@
             {#each $paginated.paginatedRows as row, y}
               <tr
                 id="{collect(row, 'designid')}"
-                class="{clickable ? 'clickable' : ''} hover:bg-gray-200 dark:hover:bg-truegray-800 dark:border-truegray-700"
+                class="{clickable
+                  ? 'clickable'
+                  : ''} hover:bg-gray-200 dark:hover:bg-truegray-800 dark:border-truegray-700"
                 on:click="{(e) => click({ target: e.target, row })}">
                 {#each columns as column, x}
                   <td
@@ -424,17 +429,37 @@
                         <span
                           class="relative inline-block px-3 py-1 font-semibold
                           text-{collect(
-                            customizedTargetColor,
-                            extractContent(collect(row, column.field))
+                            collect(
+                              customizedTargetColor,
+                              extractContent(collect(row, column.field))
+                            ),
+                            'light'
                           )}-900
+                          dark:text-{collect(
+                            collect(
+                              customizedTargetColor,
+                              extractContent(collect(row, column.field))
+                            ),
+                            'dark'
+                          )}-300
                           leading-tight">
                           <span
                             aria-hidden
                             class="absolute inset-0 bg-{collect(
-                              customizedTargetColor,
-                              extractContent(collect(row, column.field))
+                              collect(
+                                customizedTargetColor,
+                                extractContent(collect(row, column.field))
+                              ),
+                              'light'
                             )}-200
-                            opacity-50 rounded-full"
+                          dark:bg-{collect(
+                              collect(
+                                customizedTargetColor,
+                                extractContent(collect(row, column.field))
+                              ),
+                              'dark'
+                            )}-700
+                            opacity-50 dark:opacity-70 rounded-full"
                           ></span>
                           <p class=" truncate relative">
                             {#if column.html}

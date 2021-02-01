@@ -24,7 +24,7 @@
     [fetchCurrentUser] = await Promise.all([fetchCurrentUser]);
     currentUser = await fetchCurrentUser.json();
     username = currentUser.username;
-  }
+  };
 
   onMount(() => {
     isMounted = true;
@@ -87,11 +87,11 @@
           <a href="/">
             <img
               class="block lg:hidden h-12 w-auto"
-              src="/img/doc-logo-dark.png"
+              src="/img/doc-logo-light.png"
               alt="DOC logo" />
             <img
               class="hidden lg:block h-12 w-auto"
-              src="/img/doc-logo-dark.png"
+              src="/img/doc-logo-light.png"
               alt="DOC logo" />
           </a>
         </div>
@@ -104,7 +104,7 @@
             <NavLink to="leads">Leads</NavLink>
 
             <!-- <NavLink to="inbox">Inbox</NavLink> -->
-            {#if username == 'admin'}
+            {#if username == "admin"}
               <NavLink to="stats">Revenue + Stats</NavLink>
             {/if}
             <div
@@ -154,7 +154,8 @@
                 id="user-menu"
                 aria-label="User menu"
                 aria-haspopup="true"
-                on:click="{() => (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
+                on:click="{() =>
+                  (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
                   src="/img/avatars/{currentUser.avatar}.png"
@@ -173,7 +174,9 @@
           -->
             <div
               class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
-              shadow-lg dark:shadow-blue-lg {toggleDisplay[isprofileDropdown]}">
+              shadow-lg dark:shadow-blue-lg {toggleDisplay[
+                isprofileDropdown
+              ]}">
               <div
                 class="py-1 rounded-md bg-white dark:bg-truegray-900 ring-1 ring-black ring-opacity-5"
                 role="menu"
@@ -181,26 +184,26 @@
                 aria-labelledby="user-menu">
                 <a
                   href="#"
-                  class="block px-4 py-2 text-sm leading-5 text-gray-700
+                  class="block px-4 py-2 text-sm leading-5 text-gray-700 dark:text-truegray-200
                   hover:bg-gray-100 dark:bg-truegray-800 focus:outline-none focus:bg-gray-100 dark:bg-truegray-800
                   transition duration-150 ease-in-out">
                   Your Profile
                 </a>
                 <a
                   href="#"
-                  class="block px-4 py-2 text-sm leading-5 text-gray-700
+                  class="block px-4 py-2 text-sm leading-5 text-gray-700 dark:text-truegray-200
                   hover:bg-gray-100 dark:bg-truegray-800 focus:outline-none focus:bg-gray-100 dark:bg-truegray-800
                   transition duration-150 ease-in-out">
                   Settings
                 </a>
                 <a
-                  href="#" 
-                  on:click={() => {
-                    getData("https://doc-api.test/user/logout");
+                  href="#"
+                  on:click="{() => {
+                    getData('https://doc-api.test/user/logout');
                     location.reload();
                     return false;
-                  }}
-                  class="block px-4 py-2 text-sm leading-5 text-gray-700
+                  }}"
+                  class="block px-4 py-2 text-sm leading-5 text-gray-700 dark:text-truegray-200
                   hover:bg-gray-100 dark:bg-truegray-800 focus:outline-none focus:bg-gray-100 dark:bg-truegray-800
                   transition duration-150 ease-in-out">
                   Sign out
