@@ -191,10 +191,16 @@
                 </a>
                 <a
                   href="#"
+                  on:click="{() => {
+                    localStorage.theme =
+                      localStorage.theme == 'dark' ? 'light' : 'dark';
+                    location.reload();
+                    return false;
+                  }}"
                   class="block px-4 py-2 text-sm leading-5 text-gray-700 dark:text-truegray-200
                   hover:bg-gray-100 dark:bg-truegray-800 focus:outline-none focus:bg-gray-100 dark:bg-truegray-800
                   transition duration-150 ease-in-out">
-                  Settings
+                  Toggle Theme
                 </a>
                 <a
                   href="#"

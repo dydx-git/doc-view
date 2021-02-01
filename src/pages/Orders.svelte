@@ -215,7 +215,10 @@
       </p>
       <div slot="action-button">
         <button class="border-none px-1 rounded-l" on:click="{fetchData}">
-          <img class="h-10 w-10" src="/img/icons/refresh.svg" alt="" />
+          <img
+            class="h-10 w-10"
+            src="/img/icons/{localStorage.theme}/refresh.svg"
+            alt="" />
         </button>
         <button
           class="border-none px-1 rounded-l"
@@ -224,11 +227,16 @@
           }}">
           <img
             class="h-10 w-10"
-            src="/img/icons/vertical{allowDrag ? '-red' : ''}.svg"
+            src="/img/icons/{localStorage.theme}/vertical{allowDrag
+              ? '-red'
+              : ''}.svg"
             alt="" />
         </button>
         <button class="border-none rounded-r" on:click="{handleNewOrder}">
-          <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
+          <img
+            class="h-10 w-10"
+            src="/img/icons/{localStorage.theme}/plus.svg"
+            alt="" />
         </button>
       </div>
     </Datatable>

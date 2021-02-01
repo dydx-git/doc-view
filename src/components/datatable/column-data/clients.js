@@ -35,8 +35,8 @@ export default [
     field: function (data) {
       return (
         "<div>" +
-        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="editClientBtn" src="/img/icons/edit.svg"/></Button>' +
-        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="deleteClientBtn" src="/img/icons/trash.svg"/></Button>' +
+        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="editClientBtn" src="/img/icons/' + localStorage.theme + '/edit.svg"/></Button>' +
+        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="deleteClientBtn" src="/img/icons/' + localStorage.theme + '/trash.svg"/></Button>' +
         "</div>"
       );
     },
@@ -48,7 +48,7 @@ export default [
     field: function (data) {
       return (
         '<div>' +
-        '<Button class="border-none"><img class="h-10 w-10" name="invoiceClientBtn" src="/img/icons/pdf.svg"/></Button>' +
+        '<Button class="border-none"><img class="h-10 w-10" name="invoiceClientBtn" src="/img/icons/{localStorage.theme}/pdf.svg"/></Button>' +
         "</div>"
       );
     },

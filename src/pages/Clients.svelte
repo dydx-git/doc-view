@@ -205,15 +205,24 @@
       </div>
       <div slot="action-button">
         <button class="border-none rounded-l" on:click="{generateRevenue}">
-          <img class="h-10 w-10" src="/img/icons/statistics.svg" alt="" />
+          <img
+            class="h-10 w-10"
+            src="/img/icons/{localStorage.theme}/statistics.svg"
+            alt="" />
         </button>
         <button
           class="border-none px-1 rounded-l"
           on:click="{emailAllInvoices}">
-          <img class="h-10 w-10" src="/img/icons/invoice-send.svg" alt="" />
+          <img
+            class="h-10 w-10"
+            src="/img/icons/{localStorage.theme}/invoice-send.svg"
+            alt="" />
         </button>
         <button class="border-none rounded-r" on:click="{handleNewClient}">
-          <img class="h-10 w-10" src="/img/icons/plus.svg" alt="" />
+          <img
+            class="h-10 w-10"
+            src="/img/icons/{localStorage.theme}/plus.svg"
+            alt="" />
         </button>
       </div>
     </Datatable>

@@ -38,7 +38,7 @@
           <img
             class="w-5 h-5 mx-2"
             alt="close chip"
-            src="/img/icons/crossed.svg" />
+            src="/img/icons/{localStorage.theme}/crossed.svg" />
         </div>
         <p class="text-sm font-base">
           <slot>The initiated action did not complete succesfully</slot>
@@ -57,7 +57,7 @@
         <img
           class="w-5 h-5 mx-2"
           alt="close chip"
-          src="/img/icons/crossed.svg" />
+          src="/img/icons/{localStorage.theme}/crossed.svg" />
       </div>
       <p class="text-sm font-base">
         <slot>The initiated action did not complete succesfully</slot>
@@ -73,7 +73,10 @@
       color="orange"
       size="xl"
       onDelete="{() => (infoMsg = false)}">
-      <img class="w-5 h-5 mx-2" alt="close chip" src="/img/icons/warning.svg" />
+      <img
+        class="w-5 h-5 mx-2"
+        alt="close chip"
+        src="/img/icons/{localStorage.theme}/warning.svg" />
       <slot
         ><div class="py-2">
           This is an info message
@@ -96,7 +99,7 @@
         <img
           class="w-5 h-5 mx-2"
           alt="close chip"
-          src="/img/icons/warning.svg" />
+          src="/img/icons/{localStorage.theme}/warning.svg" />
       </div>
       <p class="text-sm font-base"><slot>This is an info message</slot></p>
     </Chip>
@@ -110,7 +113,10 @@
       size="xl"
       onDelete="{() => (actionSuccess = false)}">
       <div slot="avatar">
-        <img class="w-5 h-5 mx-2" alt="close chip" src="/img/icons/check.svg" />
+        <img
+          class="w-5 h-5 mx-2"
+          alt="close chip"
+          src="/img/icons/{localStorage.theme}/check.svg" />
       </div>
       <p class="text-sm font-base"><slot>This is a success messsage</slot></p>
     </Chip>
@@ -123,7 +129,10 @@
       size="xl"
       onDelete="{() => (internalSuccess = false)}">
       <div slot="avatar">
-        <img class="w-5 h-5 mx-2" alt="close chip" src="/img/icons/check.svg" />
+        <img
+          class="w-5 h-5 mx-2"
+          alt="close chip"
+          src="/img/icons/{localStorage.theme}/check.svg" />
       </div>
       <p class="text-sm font-base"><slot>This is a success messsage</slot></p>
     </Chip>

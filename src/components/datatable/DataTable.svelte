@@ -352,7 +352,10 @@
         <div class="mx-2 h-10 w-10">
           <a href="#!" on:click="{() => print(columns, rows)}">
             <div class="mx-auto">
-              <img class="h-10 w-10" src="/img/icons/pdf.svg" alt="" />
+              <img
+                class="h-10 w-10"
+                src="/img/icons/{localStorage.theme}/pdf.svg"
+                alt="" />
             </div>
           </a>
         </div>
@@ -361,7 +364,10 @@
         <div class="h-10 w-10">
           <a href="#!" on:click="{() => exportExcel(columns, rows, title)}">
             <div class="mx-auto">
-              <img class="h-10 w-10" src="/img/icons/excel.svg" alt="" />
+              <img
+                class="h-10 w-10"
+                src="/img/icons/{localStorage.theme}/excel.svg"
+                alt="" />
             </div>
           </a>
         </div>

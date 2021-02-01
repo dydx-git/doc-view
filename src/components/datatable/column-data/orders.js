@@ -61,8 +61,8 @@ export default [
     field: function (data) {
       return (
         "<div>" +
-        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="editOrderBtn" src="/img/icons/edit.svg"/></Button>' +
-        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="deleteOrderBtn" src="/img/icons/trash.svg"/></Button>' +
+        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="editOrderBtn" src="/img/icons/' + localStorage.theme + '/edit.svg"/></Button>' +
+        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="deleteOrderBtn" src="/img/icons/' + localStorage.theme + '/trash.svg"/></Button>' +
         "</div>"
       );
     },
