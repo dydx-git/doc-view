@@ -129,6 +129,6 @@
       process="local"
       on:row-click="{handleRowClick}"
       columnToCustomize="statusInfo"
-      customizedTargetColor="{{ Late: 'yellow', Due: 'red', Paid: 'green' }}" />
+      customizedTargetColor="{{ Late: {light: 'yellow', dark: 'darkOrange'}, Due: {light: 'red', dark: 'rose'}, Paid: {light: 'green', dark: 'teal'} }}" />
   </div>
 </div>

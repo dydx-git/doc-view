@@ -178,9 +178,9 @@
           </Page>
         </Route>
 
-        <Route path="dashboard">
+        <Route path="stats">
           <Page>
-            <Home />
+            <Stats />
           </Page>
         </Route>
       {:else}
@@ -206,12 +206,6 @@
       <Route path="leads">
         <Page>
           <Leads />
-        </Page>
-      </Route>
-
-      <Route path="stats">
-        <Page>
-          <Stats />
         </Page>
       </Route>
     </div>

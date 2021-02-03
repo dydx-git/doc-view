@@ -48,7 +48,7 @@ export default [
     field: function (data) {
       return (
         '<div>' +
-        '<Button class="border-none"><img class="h-10 w-10" name="invoiceClientBtn" src="/img/icons/{localStorage.theme}/pdf.svg"/></Button>' +
+        '<Button class="border-none"><img class="h-10 w-10" name="invoiceClientBtn" src="/img/icons/' + localStorage.theme + '/pdf.svg"/></Button>' +
         "</div>"
       );
     },

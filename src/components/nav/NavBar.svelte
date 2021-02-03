@@ -87,11 +87,11 @@
           <a href="/">
             <img
               class="block lg:hidden h-12 w-auto"
-              src="/img/doc-logo-light.png"
+              src="/img/doc-logo-{localStorage.theme}.png"
               alt="DOC logo" />
             <img
               class="hidden lg:block h-12 w-auto"
-              src="/img/doc-logo-light.png"
+              src="/img/doc-logo-{localStorage.theme}.png"
               alt="DOC logo" />
           </a>
         </div>
@@ -111,10 +111,7 @@
               class="dropdown inline-block relative py-3"
               style="margin-top: -2px">
               <span
-                class="ml-4 px-3 py-3 rounded-md text-base font-medium leading-5
-                text-gray-900 dark:text-truegray-50 hover:bg-gray-200 focus:outline-none
-                focus:text-white focus:bg-gray-400 transition duration-150
-                ease-in-out">
+                class="ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-300 hover:bg-gray-200 dark:hover:bg-truegray-700 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out dark:shadow-blue-md">
                 Collection
               </span>
               <ul
