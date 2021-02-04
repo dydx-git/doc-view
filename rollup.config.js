@@ -7,6 +7,7 @@ import sveltePreprocess from "svelte-preprocess";
 import replace from "@rollup/plugin-replace";
 
 const production = !process.env.ROLLUP_WATCH;
+const apiServiceDomain = production ? 'doc-api.threadtapes.com' : 'doc-api.test';
 
 export default {
   input: "src/main.js",
@@ -19,6 +20,7 @@ export default {
   plugins: [
     replace({
       "process.env.NODE_ENV": process.env.NODE_ENV,
+      "test.dev": apiServiceDomain
     }),
     svelte({
       // enable run-time checks when not in production

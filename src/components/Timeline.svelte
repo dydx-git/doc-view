@@ -20,8 +20,8 @@
       if (description == revisionData[index].desc) return;
     }
     postUrl = revId
-      ? "https://doc-api.test/revision/update"
-      : "https://doc-api.test/revision/create";
+      ? "https://test.dev/revision/update"
+      : "https://test.dev/revision/create";
 
     description = description ? description : desc;
 

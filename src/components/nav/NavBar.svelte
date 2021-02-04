@@ -20,7 +20,7 @@
     if (!isMounted) {
       return false;
     }
-    fetchCurrentUser = getData("https://doc-api.test/user/read");
+    fetchCurrentUser = getData("https://test.dev/user/read");
     [fetchCurrentUser] = await Promise.all([fetchCurrentUser]);
     currentUser = await fetchCurrentUser.json();
     username = currentUser.username;
@@ -202,7 +202,7 @@
                 <a
                   href="#"
                   on:click="{() => {
-                    getData('https://doc-api.test/user/logout');
+                    getData('https://test.dev/user/logout');
                     location.reload();
                     return false;
                   }}"

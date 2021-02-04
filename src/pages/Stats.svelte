@@ -63,28 +63,28 @@
 
   const fetchData = async () => {
     fetchLastWeekCompare = getData(
-      "https://doc-api.test/statistics/compareLastWeekJobs"
+      "https://test.dev/statistics/compareLastWeekJobs"
     );
     fetchAvgWeeklyJobs = getData(
-      "https://doc-api.test/statistics/avgWeeklyJobs"
+      "https://test.dev/statistics/avgWeeklyJobs"
     );
     fetchRepWithMostNewClients = getData(
-      "https://doc-api.test/statistics/repWithMostNewClients"
+      "https://test.dev/statistics/repWithMostNewClients"
     );
-    fetchAvgJobPrice = getData("https://doc-api.test/statistics/avgJobPrice");
-    fetchClientsStatusInfo = getData("https://doc-api.test/statistics/read");
+    fetchAvgJobPrice = getData("https://test.dev/statistics/avgJobPrice");
+    fetchClientsStatusInfo = getData("https://test.dev/statistics/read");
     fetchEmployeesJobContribution = getData(
-      "https://doc-api.test/statistics/salesContributionByEmployee"
+      "https://test.dev/statistics/salesContributionByEmployee"
     );
     fetchRevenueByCompany = getData(
-      "https://doc-api.test/statistics/revenueByCompany"
+      "https://test.dev/statistics/revenueByCompany"
     );
     fetchMonthlyRevenueDetails = getData(
-      "https://doc-api.test/statistics/monthlyRevenueDetails"
+      "https://test.dev/statistics/monthlyRevenueDetails"
     );
-    fetchVendors = getData("https://doc-api.test/entity/read/vendor");
+    fetchVendors = getData("https://test.dev/entity/read/vendor");
     fetchVendorAverage = getData(
-      "https://doc-api.test/statistics/vendorAverage"
+      "https://test.dev/statistics/vendorAverage"
     );
 
     [
@@ -135,7 +135,7 @@
 
   const fetchVendorSummary = async () => {
     let fetchSummary = getData(
-      `https://doc-api.test/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
+      `https://test.dev/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
     [fetchSummary] = await Promise.all([fetchSummary]);
     vendorSummary = await fetchSummary.json();

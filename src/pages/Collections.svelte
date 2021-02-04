@@ -48,7 +48,7 @@
 
   const fetchData = async () => {
     if (isMounted) {
-      fetchInvoices = getData("https://doc-api.test/invoice/read/" + company);
+      fetchInvoices = getData("https://test.dev/invoice/read/" + company);
       [fetchInvoices] = await Promise.all([fetchInvoices]);
       invoicesData = await fetchInvoices.json();
     }
@@ -57,7 +57,7 @@
   const handleRowClick = async (e) => {
     switch (e.detail.target.name) {
       case "statusChangeBtn":
-        const postURL = "https://doc-api.test/invoice/updateStatus";
+        const postURL = "https://test.dev/invoice/updateStatus";
         const response = await submitData(postURL, {
           id: e.detail.row.id,
         });

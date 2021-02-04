@@ -36,7 +36,7 @@
 
   const saveLeads = async () => {
     let contents = JSON.stringify(quill.getContents());
-    const response = await submitData("https://doc-api.test/leads/write", {
+    const response = await submitData("https://test.dev/leads/write", {
       pageNum: openTab,
       content: contents,
     });
@@ -48,7 +48,7 @@
 
   const loadLeads = async () => {
     fetchContentsResponse = getData(
-      `https://doc-api.test/leads/read/${openTab}`
+      `https://test.dev/leads/read/${openTab}`
     );
     [fetchContentsResponse] = await Promise.all([fetchContentsResponse]);
     if (fetchContentsResponse.ok) {

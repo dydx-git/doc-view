@@ -23,13 +23,13 @@
 
   const fetchData = async () => {
     fetchTopClientsLastWeek = getData(
-      "https://doc-api.test/statistics/topClientsOfEmployee"
+      "https://test.dev/statistics/topClientsOfEmployee"
     );
     fetchDesignCountPerWeek = getData(
-      "https://doc-api.test/statistics/designCountOfEmployee"
+      "https://test.dev/statistics/designCountOfEmployee"
     );
-    fetchOrdersData = getData("https://doc-api.test/order/employeePendingRead");
-    fetchGoalsData = getData("https://doc-api.test/goal/read");
+    fetchOrdersData = getData("https://test.dev/order/employeePendingRead");
+    fetchGoalsData = getData("https://test.dev/goal/read");
 
     [
       fetchDesignCountPerWeek,

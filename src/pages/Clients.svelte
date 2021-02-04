@@ -69,7 +69,7 @@
 
   const fetchData = async () => {
     if (isMounted) {
-      fetchClients = getData("https://doc-api.test/client/read");
+      fetchClients = getData("https://test.dev/client/read");
       [fetchClients] = await Promise.all([fetchClients]);
       clientsData = await fetchClients.json();
     }
@@ -111,11 +111,11 @@
 
         formTitle = "Edit Client";
         showForm = true;
-        postURL = "https://doc-api.test/client/update";
+        postURL = "https://test.dev/client/update";
         break;
 
       case "deleteClientBtn":
-        postURL = "https://doc-api.test/client/delete";
+        postURL = "https://test.dev/client/delete";
         (async () => {
           const response = await submitData(postURL, {
             id: e.detail.row.clientid,
@@ -131,7 +131,7 @@
       case "invoiceClientBtn":
         chipMessage = "The invoice should download momentarily";
         actionSuccess = true;
-        downloadPDF("https://doc-api.test/invoice/sendInvoicePDF", {
+        downloadPDF("https://test.dev/invoice/sendInvoicePDF", {
           id: e.detail.row.clientid,
           mode: invoiceMode ? "S" : "D",
         });
@@ -143,12 +143,12 @@
   };
 
   const handleNewClient = () => {
-    postURL = "https://doc-api.test/client/create";
+    postURL = "https://test.dev/client/create";
     showForm = true;
   };
 
   const generateRevenue = async () => {
-    const response = await getData("https://doc-api.test/revenue/write");
+    const response = await getData("https://test.dev/revenue/write");
     if (response.ok) {
       chipMessage = "Revenue succesfully generated";
       internalSuccess = true;
@@ -157,7 +157,7 @@
 
   const emailAllInvoices = async () => {
     const response = await submitData(
-      "https://doc-api.test/invoice/sendAllInvoicesPDF"
+      "https://test.dev/invoice/sendAllInvoicesPDF"
     );
     if (response.ok) {
       chipMessage = "Emails should now be sent to all clients";

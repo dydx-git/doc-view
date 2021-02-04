@@ -13,7 +13,7 @@
 
   const fetchData = async () => {
     if (isMounted) {
-      fetchOrdersResponse = getData("https://doc-api.test/order/read/all");
+      fetchOrdersResponse = getData("https://test.dev/order/read/all");
       [fetchOrdersResponse] = await Promise.all([fetchOrdersResponse]);
       ordersData = await fetchOrdersResponse.json();
     }

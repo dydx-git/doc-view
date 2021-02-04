@@ -68,7 +68,7 @@
   const fetchRevision = async () => {
     if (isMounted && orderId) {
       const fetchRevision = await getData(
-        `https://doc-api.test/revision/read/${orderId}`
+        `https://test.dev/revision/read/${orderId}`
       );
 
       revisionData = await fetchRevision.json();
@@ -82,9 +82,9 @@
       $vendorsStore.length === 0 &&
       $pricesStore.length === 0
     ) {
-      fetchClients = getData("https://doc-api.test/entity/read/client");
-      fetchVendors = getData("https://doc-api.test/entity/read/vendor");
-      fetchPrices = getData("https://doc-api.test/client/price");
+      fetchClients = getData("https://test.dev/entity/read/client");
+      fetchVendors = getData("https://test.dev/entity/read/vendor");
+      fetchPrices = getData("https://test.dev/client/price");
 
       [fetchClients, fetchVendors, fetchPrices] = await Promise.all([
         fetchClients,

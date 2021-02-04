@@ -128,7 +128,7 @@
     );
 
     const response = await submitData(
-      "https://doc-api.test/order/reorder",
+      "https://test.dev/order/reorder",
       currentTableStateSnapshot
     );
     if (response.status != 201) {

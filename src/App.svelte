@@ -41,7 +41,7 @@
   const login = async () => {
     if (isFormInvalid) return false;
 
-    const response = await submitData("https://doc-api.test/user/login", {
+    const response = await submitData("https://test.dev/user/login", {
       username: username,
       password: password,
     });
@@ -120,7 +120,7 @@
   };
 
   const loginStatus = async () => {
-    const response = await getData("https://doc-api.test/user/status");
+    const response = await getData("https://test.dev/user/status");
     return response.json();
   };
 
@@ -134,7 +134,7 @@
   const forgotPassword = () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
-    submitData("https://doc-api.test/user/forgotPassword", {
+    submitData("https://test.dev/user/forgotPassword", {
       username: username,
       password: password,
     });

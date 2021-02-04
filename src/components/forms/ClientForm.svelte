@@ -81,9 +81,9 @@
       $companiesStore.length === 0 &&
       $payMethodsStore.length === 0
     ) {
-      fetchEmployees = getData("https://doc-api.test/entity/read/employee");
-      fetchCompanies = getData("https://doc-api.test/entity/read/company");
-      fetchPayMethods = getData("https://doc-api.test/entity/read/paym");
+      fetchEmployees = getData("https://test.dev/entity/read/employee");
+      fetchCompanies = getData("https://test.dev/entity/read/company");
+      fetchPayMethods = getData("https://test.dev/entity/read/paym");
 
       [fetchEmployees, fetchCompanies, fetchPayMethods] = await Promise.all([
         fetchEmployees,
