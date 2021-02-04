@@ -81,6 +81,9 @@
 
   async function openList(e) {
     //console.log('openList()', e)
+    if (e.type == "keydown" && e.ctrlKey) {
+      return;
+    }
     if (e.type != "keydown") search_element.select();
     if (!listIsOpen) {
       listIsOpen = true;
