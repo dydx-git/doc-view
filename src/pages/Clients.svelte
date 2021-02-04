@@ -129,7 +129,8 @@
         break;
 
       case "invoiceClientBtn":
-        pushSuccessNotification("The invoice should download momentarily");
+        chipMessage = "The invoice should download momentarily";
+        actionSuccess = true;
         downloadPDF("https://doc-api.test/invoice/sendInvoicePDF", {
           id: e.detail.row.clientid,
           mode: invoiceMode ? "S" : "D",
