@@ -116,7 +116,7 @@
       window.clipboardData ||
       event.originalEvent.clipboardData;
 
-    clipboardData.setData("Text", selectedText.slice(0, 50));
+    clipboardData.setData("Text", selectedText.slice(0, 100));
   };
 
   onMount(() => {
