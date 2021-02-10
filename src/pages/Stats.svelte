@@ -5,6 +5,7 @@
   import Select from "../components/select/Select.svelte";
   import Chart from "chart.js";
   import { avgWeeklyJobsStore, avgJobPriceStore } from "./stores/index";
+  import { appTheme } from "../stores/index";
   import {
     groupBy,
     formatSalesContributionLineChartData,
@@ -432,7 +433,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="/img/icons/{localStorage.theme}/job.svg"
+                src="/img/icons/{$appTheme}/job.svg"
                 alt="Job logo" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -461,7 +462,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="/img/icons/{localStorage.theme}/money-flow.svg"
+                src="/img/icons/{$appTheme}/money-flow.svg"
                 alt="Avg price of a job" />
             </div>
             <div class="flex-1 text-center md:text-center">
@@ -489,7 +490,7 @@
             <div class="flex-shrink pr-4">
               <img
                 class="block h-16 w-16"
-                src="/img/icons/{localStorage.theme}/winner.svg"
+                src="/img/icons/{$appTheme}/winner.svg"
                 alt="Jobs weekly" />
             </div>
             <div class="flex-1 text-center md:text-center">

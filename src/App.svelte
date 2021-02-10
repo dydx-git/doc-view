@@ -134,11 +134,14 @@
   const forgotPassword = () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
+    console.log(username + " was saved in localStorage");
     submitData("https://test.dev/user/forgotPassword", {
       username: username,
       password: password,
     });
   };
+
+  $: console.log('Currently signed in user ' + username);
 
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";

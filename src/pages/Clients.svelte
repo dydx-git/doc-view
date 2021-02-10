@@ -5,6 +5,7 @@
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
   import Chip from "../components/Chip.svelte";
+  import { appTheme } from "../stores/index";
   import { downloadPDF } from "../helpers/functions.js";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
@@ -208,7 +209,7 @@
         <button class="border-none rounded-l" on:click="{generateRevenue}">
           <img
             class="h-10 w-10"
-            src="/img/icons/{localStorage.theme}/statistics.svg"
+            src="/img/icons/{$appTheme}/statistics.svg"
             alt="" />
         </button>
         <button
@@ -216,13 +217,13 @@
           on:click="{emailAllInvoices}">
           <img
             class="h-10 w-10"
-            src="/img/icons/{localStorage.theme}/invoice-send.svg"
+            src="/img/icons/{$appTheme}/invoice-send.svg"
             alt="" />
         </button>
         <button class="border-none rounded-r" on:click="{handleNewClient}">
           <img
             class="h-10 w-10"
-            src="/img/icons/{localStorage.theme}/plus.svg"
+            src="/img/icons/{$appTheme}/plus.svg"
             alt="" />
         </button>
       </div>

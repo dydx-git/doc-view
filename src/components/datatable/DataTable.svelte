@@ -6,6 +6,7 @@
   import { getRelativeTime } from "./relative-time";
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
+  import { appTheme } from "../../stores/index";
   import { writable } from "../../helpers/localStorageStore.js";
   import { capitalizeFirstLetter, range } from "../../helpers/functions.js";
   import RowSorter from "./rowsorter.min.js";
@@ -224,7 +225,6 @@
     if (getList && (!pred || pred(paginate))) {
       const p = Object.assign({}, paginate, props);
       getList(p).then((data) => {
-        console.log("getPagedServer ", data);
         cb(data);
       });
     }
@@ -246,8 +246,6 @@
   }
 
   function getPaged(props, pred) {
-    console.log("props", props);
-
     if (isServerProcess) {
       getPagedServer(props, pred, { paginate, getList }, updatePaged);
     } else {
@@ -354,7 +352,7 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="/img/icons/{localStorage.theme}/pdf.svg"
+                src="/img/icons/{$appTheme}/pdf.svg"
                 alt="" />
             </div>
           </a>
@@ -366,7 +364,7 @@
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
-                src="/img/icons/{localStorage.theme}/excel.svg"
+                src="/img/icons/{$appTheme}/excel.svg"
                 alt="" />
             </div>
           </a>

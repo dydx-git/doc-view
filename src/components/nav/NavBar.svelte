@@ -4,6 +4,8 @@
   import { slide } from "svelte/transition";
   import { getData } from "../../services/fetchData";
   import ClickOutside from "svelte-click-outside";
+  import { usernameStore, avatarStore } from "../forms/stores/index";
+  import { appTheme } from "../../stores/index";
 
   // 0 means false
   let isprofileDropdown = 0;
@@ -14,8 +16,15 @@
   let isMounted = false;
   let currentUser = {};
   let username;
+  let avatar;
   let fetchCurrentUser;
 
+  if ($appTheme == 'light') {
+    document.documentElement.classList.remove('dark');
+  } else {
+    document.documentElement.classList.add('dark');
+  }
+  
   const fetchData = async () => {
     if (!isMounted) {
       return false;
@@ -24,11 +33,20 @@
     [fetchCurrentUser] = await Promise.all([fetchCurrentUser]);
     currentUser = await fetchCurrentUser.json();
     username = currentUser.username;
+    avatar = currentUser.avatar;
+    usernameStore.set(username);
+    console.log(username + " was saved in localStorage");
+    avatarStore.set(avatar);
   };
 
   onMount(() => {
     isMounted = true;
-    fetchData();
+    if (!$usernameStore || !$avatarStore) {
+      fetchData();
+    } else {
+      username = $usernameStore;
+      avatar = $avatarStore;
+    }
   });
 
   onDestroy(() => {
@@ -87,11 +105,11 @@
           <a href="/">
             <img
               class="block lg:hidden h-12 w-auto"
-              src="/img/doc-logo-{localStorage.theme}.png"
+              src="/img/doc-logo-{$appTheme}.png"
               alt="DOC logo" />
             <img
               class="hidden lg:block h-12 w-auto"
-              src="/img/doc-logo-{localStorage.theme}.png"
+              src="/img/doc-logo-{$appTheme}.png"
               alt="DOC logo" />
           </a>
         </div>
@@ -155,7 +173,7 @@
                   (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
                 <img
                   class="h-8 w-8 rounded-full"
-                  src="/img/avatars/{currentUser.avatar}.png"
+                  src="/img/avatars/{avatar}.png"
                   alt="" />
               </button>
             </div>
@@ -189,8 +207,7 @@
                 <a
                   href="#"
                   on:click="{() => {
-                    localStorage.theme =
-                      localStorage.theme == 'dark' ? 'light' : 'dark';
+                    appTheme.set($appTheme == 'light' ? 'dark' : 'light');
                     location.reload();
                     return false;
                   }}"

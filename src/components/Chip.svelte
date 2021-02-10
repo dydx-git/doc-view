@@ -1,5 +1,6 @@
 <script>
   import Chip from "@fouita/chip";
+  import { appTheme } from "../stores/index";
 
   export let mildError = false,
     severeError = false,
@@ -38,7 +39,7 @@
           <img
             class="w-5 h-5 mx-2"
             alt="close chip"
-            src="/img/icons/{localStorage.theme}/crossed.svg" />
+            src="/img/icons/{$appTheme}/crossed.svg" />
         </div>
         <p class="text-sm font-base">
           <slot>The initiated action did not complete succesfully</slot>
@@ -57,7 +58,7 @@
         <img
           class="w-5 h-5 mx-2"
           alt="close chip"
-          src="/img/icons/{localStorage.theme}/crossed.svg" />
+          src="/img/icons/{$appTheme}/crossed.svg" />
       </div>
       <p class="text-sm font-base">
         <slot>The initiated action did not complete succesfully</slot>
@@ -76,7 +77,7 @@
       <img
         class="w-5 h-5 mx-2"
         alt="close chip"
-        src="/img/icons/{localStorage.theme}/warning.svg" />
+        src="/img/icons/{$appTheme}/warning.svg" />
       <slot
         ><div class="py-2">
           This is an info message
@@ -99,7 +100,7 @@
         <img
           class="w-5 h-5 mx-2"
           alt="close chip"
-          src="/img/icons/{localStorage.theme}/warning.svg" />
+          src="/img/icons/{$appTheme}/warning.svg" />
       </div>
       <p class="text-sm font-base"><slot>This is an info message</slot></p>
     </Chip>
@@ -116,7 +117,7 @@
         <img
           class="w-5 h-5 mx-2"
           alt="close chip"
-          src="/img/icons/{localStorage.theme}/check.svg" />
+          src="/img/icons/{$appTheme}/check.svg" />
       </div>
       <p class="text-sm font-base"><slot>This is a success messsage</slot></p>
     </Chip>
@@ -132,7 +133,7 @@
         <img
           class="w-5 h-5 mx-2"
           alt="close chip"
-          src="/img/icons/{localStorage.theme}/check.svg" />
+          src="/img/icons/{$appTheme}/check.svg" />
       </div>
       <p class="text-sm font-base"><slot>This is a success messsage</slot></p>
     </Chip>

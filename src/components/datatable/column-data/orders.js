@@ -1,3 +1,6 @@
+import { appTheme } from "../../../stores/index";
+import { get } from "svelte/store";
+
 export default [
   // Array of objects
   {
@@ -61,8 +64,8 @@ export default [
     field: function (data) {
       return (
         "<div>" +
-        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="editOrderBtn" src="/img/icons/' + localStorage.theme + '/edit.svg"/></Button>' +
-        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="deleteOrderBtn" src="/img/icons/' + localStorage.theme + '/trash.svg"/></Button>' +
+        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="editOrderBtn" src="/img/icons/' + get(appTheme) + '/edit.svg"/></Button>' +
+        '<Button class="mr-2 border-none"><img class="h-10 w-10" name="deleteOrderBtn" src="/img/icons/' + get(appTheme) + '/trash.svg"/></Button>' +
         "</div>"
       );
     },

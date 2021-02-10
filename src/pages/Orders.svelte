@@ -6,6 +6,7 @@
   import Form from "../components/forms/OrderForm.svelte";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
+  import { appTheme } from "../stores/index";
   import columns from "../components/datatable/column-data/orders.js";
 
   let showForm = false;
@@ -217,7 +218,7 @@
         <button class="border-none px-1 rounded-l" on:click="{fetchData}">
           <img
             class="h-10 w-10"
-            src="/img/icons/{localStorage.theme}/refresh.svg"
+            src="/img/icons/{$appTheme}/refresh.svg"
             alt="" />
         </button>
         <button
@@ -227,7 +228,7 @@
           }}">
           <img
             class="h-10 w-10"
-            src="/img/icons/{localStorage.theme}/vertical{allowDrag
+            src="/img/icons/{$appTheme}/vertical{allowDrag
               ? '-red'
               : ''}.svg"
             alt="" />
@@ -235,7 +236,7 @@
         <button class="border-none rounded-r" on:click="{handleNewOrder}">
           <img
             class="h-10 w-10"
-            src="/img/icons/{localStorage.theme}/plus.svg"
+            src="/img/icons/{$appTheme}/plus.svg"
             alt="" />
         </button>
       </div>
