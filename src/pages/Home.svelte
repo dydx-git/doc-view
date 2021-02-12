@@ -19,6 +19,8 @@
   let clientCountDiff = 0;
   let designCountGoal = 0;
   let clientCountGoal = 0;
+  let designCountPercentage = 0;
+  let clientCountPercentage = 0;
   let invoiceThreshold = 0;
 
   const fetchData = async () => {
@@ -51,6 +53,8 @@
     clientCountDiff = goalsData.clientcountDiff;
     designCountGoal = goalsData.designcountGoal;
     clientCountGoal = goalsData.clientcountGoal;
+    designCountPercentage = goalsData.designcountPercentage;
+    clientCountPercentage = goalsData.clientcountPercentage;
     invoiceThreshold = goalsData.invoicethreshold;
   };
 
@@ -186,8 +190,9 @@
           <h3 class="text-xl font-semibold leading-tight">Designs Goal</h3>
           {#if designCountDiff < 100}
             <p class="text-base">
-              You need <span class="text-green-500">{designCountGoal}</span> more
-              designs to complete your goal
+              You need <span class="text-green-500"
+                >{designCountDiff}/{designCountGoal}</span> more designs to complete
+              your goal
             </p>
           {:else}
             <p class="text-base">
@@ -209,7 +214,8 @@
           <h3 class="text-xl font-semibold leading-tight">Clients Goal</h3>
           {#if clientCountDiff < 100}
             <p class="text-base">
-              You need <span class="text-green-500">{clientCountGoal}</span>
+              You need <span class="text-green-500"
+                >{clientCountDiff}/{clientCountGoal}</span>
               more clients each with
               <span class="text-green-500">${invoiceThreshold}</span> or more to
               complete your goal
