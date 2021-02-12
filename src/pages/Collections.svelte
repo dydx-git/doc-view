@@ -54,19 +54,40 @@
     }
   };
 
-  const handleRowClick = async (e) => {
+  const handleRowClick = e => {
     switch (e.detail.target.name) {
       case "statusChangeBtn":
-        const postURL = "https://test.dev/invoice/updateStatus";
-        const response = await submitData(postURL, {
-          id: e.detail.row.id,
-        });
+        (async () => {
+          const response = await submitData("https://test.dev/invoice/updateStatus", {
+            id: e.detail.row.id,
+          });
 
-        if (response.ok) {
-          chipMessage = "Status updated";
-          actionSuccess = true;
-          fetchData();
-        }
+          if (response.ok) {
+            chipMessage = "Status updated";
+            actionSuccess = true;
+            fetchData();
+          }
+        })();
+
+        break;
+
+      case "sendThankYouEmailBtn":
+        (async () => {
+          const response = await submitData("https://test.dev/invoice/sendThankYouForPaymentEmail", {
+            id: e.detail.row.id,
+          });
+
+          if (response.ok) {
+            const eventBtn = e.detail.target.closest('button');
+            if (eventBtn.classList.contains('slide-in')) {
+              eventBtn.classList.remove('slide-in');
+              eventBtn.classList.add('slide-out');
+            }
+            chipMessage = "Thank you email sent!";
+            actionSuccess = true;
+            fetchData();
+          }
+        })();
 
         break;
     }

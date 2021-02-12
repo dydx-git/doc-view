@@ -1,3 +1,6 @@
+import { appTheme } from "../../../stores/index";
+import { get } from "svelte/store";
+
 export default [
   // Array of objects
   {
@@ -15,7 +18,7 @@ export default [
   {
     label: "Total Due",
     field: function (data) {
-      return "<p class='py-2'> $" + data.awss + "</p>";
+      return "<p class='py-2 h-10'> $" + data.awss + "</p>";
     },
     numeric: false,
     html: true,
@@ -26,6 +29,19 @@ export default [
       return (
         '<button name="statusChangeBtn" class="outline-none">' +
         data.statusInfo +
+        "</button>"
+      );
+    },
+    numeric: false,
+    html: true,
+  },
+  {
+    label: "",
+    field: function (data) {
+      const slideClass = data.status == 1 ? 'slide-in' : 'hidden';
+      return (
+        '<button class="outline-none border-none ' + slideClass + '" id="slider" style="margin-left: -32px">' +
+        '<img class="h-10 w-10 border-none" name="sendThankYouEmailBtn" src="/img/icons/' + get(appTheme) + '/invoice-send.svg"/>' +
         "</button>"
       );
     },

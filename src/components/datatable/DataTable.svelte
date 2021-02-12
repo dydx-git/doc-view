@@ -474,7 +474,7 @@
                       {/if}
                     {:else}
                       <p
-                        class="truncate text-gray-900 dark:text-truegray-50 whitespace-nowrap"
+                        class="{column.label ? 'truncate' : ''} text-gray-900 dark:text-truegray-50 whitespace-nowrap"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
                         {#if column.field === "date"}
                           {capitalizeFirstLetter(
