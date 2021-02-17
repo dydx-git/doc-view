@@ -4,6 +4,7 @@
   import Datatable from "../components/datatable/DataTable.svelte";
   import columns from "../components/datatable/column-data/employee-pending.js";
   import Spinner from "../components/Spinner.svelte";
+  import { appTheme } from "../stores/index";
 
   let isMounted = false;
 
@@ -101,9 +102,28 @@
             {
               ticks: {
                 beginAtZero: true,
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
               },
             },
           ],
+          xAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
         },
       },
     });
@@ -143,9 +163,28 @@
             {
               ticks: {
                 beginAtZero: true,
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
               },
             },
           ],
+          xAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
         },
       },
     });
@@ -187,52 +226,60 @@
 
       <div class="flex space-x-4 ... mt-4">
         <div class="flex-1 ...">
-          <h3 class="text-xl font-semibold leading-tight">Designs Goal</h3>
+          <h3 class="text-xl dark:text-truegray-50 font-semibold leading-tight">
+            Designs Goal
+          </h3>
           {#if designCountDiff < 100}
-            <p class="text-base">
-              You need <span class="text-green-500"
-                >{designCountDiff}/{designCountGoal}</span> more designs to complete
-              your goal
+            <p class="text-base dark:text-truegray-50">
+              You received <span class="text-green-500"
+                >{designCountDiff}/{designCountGoal}</span> designs to complete your
+              goal
             </p>
           {:else}
-            <p class="text-base">
+            <p class="text-base dark:text-truegray-50">
               You <span class="text-green-500">completed</span> your goal. Congratulations!
               🎉
             </p>
           {/if}
           <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
-            <div class="w-full h-full bg-gray-200 absolute"></div>
+            <div
+              class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
+            </div>
             <div
               id="bar"
               class="h-full bg-green-500 relative rounded-full"
-              class:shim="{designCountDiff < 100}"
-              style="width: {designCountDiff}%; transition: width 1s;">
+              class:shim="{designCountPercentage < 100}"
+              style="width: {designCountPercentage}%; transition: width 1s;">
             </div>
           </div>
         </div>
         <div class="flex-1 ...">
-          <h3 class="text-xl font-semibold leading-tight">Clients Goal</h3>
+          <h3 class="text-xl dark:text-truegray-50 font-semibold leading-tight">
+            Clients Goal
+          </h3>
           {#if clientCountDiff < 100}
-            <p class="text-base">
-              You need <span class="text-green-500"
+            <p class="text-base dark:text-truegray-50">
+              You received <span class="text-green-500"
                 >{clientCountDiff}/{clientCountGoal}</span>
-              more clients each with
+              clients each with
               <span class="text-green-500">${invoiceThreshold}</span> or more to
               complete your goal
             </p>
           {:else}
-            <p class="text-base">
+            <p class="text-base dark:text-truegray-50">
               You <span class="text-green-500">completed</span> your goal. Congratulations!
               🎉
             </p>
           {/if}
           <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
-            <div class="w-full h-full bg-gray-200 absolute"></div>
+            <div
+              class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
+            </div>
             <div
               id="bar"
               class="h-full bg-green-500 relative rounded-full"
-              class:shim="{clientCountDiff < 100}"
-              style="width: {clientCountDiff}%; transition: width 1s;">
+              class:shim="{clientCountPercentage < 100}"
+              style="width: {clientCountPercentage}%; transition: width 1s;">
             </div>
           </div>
         </div>

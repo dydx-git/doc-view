@@ -47,9 +47,7 @@
   };
 
   const loadLeads = async () => {
-    fetchContentsResponse = getData(
-      `https://test.dev/leads/read/${openTab}`
-    );
+    fetchContentsResponse = getData(`https://test.dev/leads/read/${openTab}`);
     [fetchContentsResponse] = await Promise.all([fetchContentsResponse]);
     if (fetchContentsResponse.ok) {
       const contentsData = await fetchContentsResponse.json();
@@ -161,7 +159,9 @@
             1
               ? 'bg-gray-300 focus:outline-orange'
               : 'hover:bg-gray-200'}"
-            on:click="{() => toggleTabs(1)}"> Leads 1 </button>
+            on:click="{() => toggleTabs(1)}">
+            Leads 1
+          </button>
         </li>
         <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
           <button
@@ -169,7 +169,9 @@
             2
               ? 'bg-gray-300 focus:outline-orange'
               : 'hover:bg-gray-200'}"
-            on:click="{() => toggleTabs(2)}"> Leads 2 </button>
+            on:click="{() => toggleTabs(2)}">
+            Leads 2
+          </button>
         </li>
         <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
           <button
@@ -177,7 +179,9 @@
             3
               ? 'bg-gray-300 focus:outline-orange'
               : 'hover:bg-gray-200'}"
-            on:click="{() => toggleTabs(3)}"> Leads 3 </button>
+            on:click="{() => toggleTabs(3)}">
+            Leads 3
+          </button>
         </li>
       </ul>
       <div
@@ -187,7 +191,7 @@
             <div class="{openTab === 1 ? 'block' : 'hidden'}">
               <div
                 id="editor1"
-                class="editor"
+                class="editor text-black dark:text-truegray-50"
                 on:copy="{(e) => truncateText(e)}"
                 on:cut="{(e) => truncateText(e)}">
               </div>
@@ -195,7 +199,7 @@
             <div class="{openTab === 2 ? 'block' : 'hidden'}">
               <div
                 id="editor2"
-                class="editor"
+                class="editor text-black dark:text-truegray-50"
                 on:copy="{(e) => truncateText(e)}"
                 on:cut="{(e) => truncateText(e)}">
               </div>
@@ -203,7 +207,7 @@
             <div class="{openTab === 3 ? 'block' : 'hidden'}">
               <div
                 id="editor3"
-                class="editor"
+                class="editor text-black dark:text-truegray-50"
                 on:copy="{(e) => truncateText(e)}"
                 on:cut="{(e) => truncateText(e)}">
               </div>
