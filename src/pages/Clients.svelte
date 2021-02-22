@@ -128,6 +128,7 @@
     ) {
       clientDt.time = await getClientCurrentTime(e.detail.row.address);
       clientDt.name = e.detail.row.clientname.split(" ").shift();
+      setTimeout(() => (clientDt = { time: null, name: null }), 5000);
     }
     switch (e.detail.target.name) {
       case "editClientBtn":
