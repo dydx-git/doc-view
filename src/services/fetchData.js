@@ -1,7 +1,7 @@
-export const getData = async (postURL) => {
+export const getData = async (postURL, cors = true) => {
   const response = fetch(postURL, {
-    method: 'POST',
-    credentials: "include"
+    method: 'GET',
+    credentials: cors ? "include" : "omit"
   });
   return response;
 }

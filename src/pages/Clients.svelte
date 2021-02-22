@@ -18,6 +18,8 @@
 
   let invoiceMode = false;
 
+  let clientDt = { time: null, name: null };
+
   let clientId;
   let clientName;
   let email;
@@ -98,7 +100,35 @@
     }
   };
 
-  const handleRowClick = (e) => {
+  const getClientCurrentTime = async (address) => {
+    const timeZoneKey =
+      "AtjOUCMZmj3S0tmmRlCpbbKc5EVbPcJ4Uy1ETO_ILJZeWmH47RuzXjsmVQ4puzK2";
+    const response = await getData(
+      "https://dev.virtualearth.net/REST/v1/TimeZone/?query=" +
+        address +
+        "&key=" +
+        timeZoneKey,
+      false
+    );
+    const result = await response.json();
+    const clientLocationTime =
+      result.resourceSets[0].resources[0].timeZoneAtLocation[0].timeZone[0]
+        .convertedTime.localTime;
+    const dateTime = new Date(clientLocationTime);
+    return dateTime;
+  };
+
+  const handleRowClick = async (e) => {
+    const selectedText = window.getSelection().toString().trim();
+    if (
+      selectedText.length > 5 &&
+      !e.detail.target.name &&
+      !/[a-zA-Z]/g.test(selectedText) &&
+      e.detail.row.address.length > 20
+    ) {
+      clientDt.time = await getClientCurrentTime(e.detail.row.address);
+      clientDt.name = e.detail.row.clientname.split(" ").shift();
+    }
     switch (e.detail.target.name) {
       case "editClientBtn":
         clientId = e.detail.row.clientid;
@@ -200,6 +230,16 @@
       exportable="{exportable}"
       on:row-click="{handleRowClick}">
       <div slot="info">
+        {#if clientDt.time}
+          <p class="dark:text-truegray-50 mt-7 absolute">
+            {clientDt.name}'s current time is
+            <span class="text-green-500">
+              {clientDt.time.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}</span>
+          </p>
+        {/if}
         <Switch
           bind:checked="{invoiceMode}"
           id="emailInvoiceSwitch"
@@ -221,10 +261,7 @@
             alt="" />
         </button>
         <button class="border-none rounded-r" on:click="{handleNewClient}">
-          <img
-            class="h-10 w-10"
-            src="/img/icons/{$appTheme}/plus.svg"
-            alt="" />
+          <img class="h-10 w-10" src="/img/icons/{$appTheme}/plus.svg" alt="" />
         </button>
       </div>
     </Datatable>
