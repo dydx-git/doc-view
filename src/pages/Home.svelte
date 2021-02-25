@@ -229,7 +229,7 @@
           <h3 class="text-xl dark:text-truegray-50 font-semibold leading-tight">
             Designs Goal
           </h3>
-          {#if designCountDiff < 100}
+          {#if designCountPercentage < 100}
             <p class="text-base dark:text-truegray-50">
               You received <span class="text-green-500"
                 >{designCountDiff}/{designCountGoal}</span> designs to complete your
@@ -257,7 +257,7 @@
           <h3 class="text-xl dark:text-truegray-50 font-semibold leading-tight">
             Clients Goal
           </h3>
-          {#if clientCountDiff < 100}
+          {#if clientCountPercentage < 100}
             <p class="text-base dark:text-truegray-50">
               You received <span class="text-green-500"
                 >{clientCountDiff}/{clientCountGoal}</span>
