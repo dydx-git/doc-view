@@ -7,6 +7,7 @@
   import columns from "../components/datatable/column-data/design-verification.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
+  import { appTheme } from "../stores/index";
   import { getMonthName } from "../helpers/functions";
 
   let isMounted;
@@ -59,9 +60,23 @@
     }
   };
 
+  const labelUnmatchedEmails = async () => {
+    if (isMounted) {
+      const response = await getData(
+        "https://test.dev/email/labelUnmatchedEmails/" + company
+      );
+
+      if (response.ok) {
+        chipMessage = "Status updated";
+        actionSuccess = true;
+        fetchData();
+      }
+    }
+  };
+
   const handleRowClick = (e) => {
     switch (e.detail.target.name) {
-      case "deleteClientBtn":
+      case "unverifyDesignBtn":
         (async () => {
           const response = await submitData(
             "https://test.dev/email/markDesignVerificationIncorrect",
@@ -128,6 +143,15 @@
       rows="{reportData}"
       columns="{columns}"
       process="local"
-      on:row-click="{handleRowClick}" />
+      on:row-click="{handleRowClick}">
+      <div slot="action-button">
+        <button class="border-none rounded-r" on:click="{labelUnmatchedEmails}">
+          <img
+            class="h-10 w-10"
+            src="/img/icons/{$appTheme}/label.svg"
+            alt="" />
+        </button>
+      </div>
+    </Datatable>
   </div>
 </div>

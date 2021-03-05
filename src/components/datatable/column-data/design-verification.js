@@ -1,4 +1,5 @@
 import { appTheme } from "../../../stores/index";
+import { getOrdinalNum, getMonthName } from "../../../helpers/functions";
 import { get } from "svelte/store";
 
 export default [
@@ -37,22 +38,28 @@ export default [
     },
     {
         label: "Date In DOC", // Column name
-        field: "designdate", // Field name from row
+        field: function (data) {
+            const date = new Date(data.designdate);
+            return `${getOrdinalNum(date.getDate())} ${getMonthName(date.getMonth())} ${date.getFullYear()}`
+        },
         numeric: false, // Affects sorting
-        html: false, // Escapes output if false.
+        html: true, // Escapes output if false.
     },
     {
         label: "Date of Email", // Column name
-        field: "emaildate", // Field name from row
+        field: function (data) {
+            const date = new Date(data.designdate);
+            return `${getOrdinalNum(date.getDate())} ${getMonthName(date.getMonth())} ${date.getFullYear()}`
+        },
         numeric: false, // Affects sorting
-        html: false, // Escapes output if false.
+        html: true, // Escapes output if false.
     },
     {
         label: "Action",
         field: function (data) {
             return (
                 "<div>" +
-                '<Button class="mr-2 border-none"><img class="h-10 w-10" name="deleteClientBtn" src="/img/icons/' + get(appTheme) + '/trash.svg"/></Button>' +
+                '<Button class="mr-2 border-none"><img class="h-10 w-10" name="unverifyDesignBtn" src="/img/icons/' + get(appTheme) + '/crossed.svg"/></Button>' +
                 "</div>"
             );
         },
