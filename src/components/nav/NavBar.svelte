@@ -19,12 +19,12 @@
   let avatar;
   let fetchCurrentUser;
 
-  if ($appTheme == 'light') {
-    document.documentElement.classList.remove('dark');
+  if ($appTheme == "light") {
+    document.documentElement.classList.remove("dark");
   } else {
-    document.documentElement.classList.add('dark');
+    document.documentElement.classList.add("dark");
   }
-  
+
   const fetchData = async () => {
     if (!isMounted) {
       return false;
@@ -130,7 +130,7 @@
               style="margin-top: -2px">
               <span
                 class="ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-300 hover:bg-gray-200 dark:hover:bg-truegray-700 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out dark:shadow-blue-md">
-                Collection
+                Collections
               </span>
               <ul
                 class="dropdown-menu px-3 pt-4 absolute hidden text-gray-900 dark:text-truegray-50
@@ -149,6 +149,39 @@
                 </li>
                 <li class="py-2 bg-gray-100 dark:bg-truegray-800">
                   <NavLink to="collections/all">Total</NavLink>
+                </li>
+              </ul>
+            </div>
+            <div
+              class="dropdown inline-block relative py-3"
+              style="margin-top: -2px">
+              <span
+                class="ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-300 hover:bg-gray-200 dark:hover:bg-truegray-700 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out dark:shadow-blue-md">
+                Verifications
+              </span>
+              <ul
+                class="dropdown-menu px-3 pt-4 absolute hidden text-gray-900 dark:text-truegray-50
+              rounded">
+                <li class="py-2 pr-3 bg-gray-100 dark:bg-truegray-800">
+                  <NavLink to="vv">Vendor</NavLink>
+                </li>
+                <li class="dropdown py-3 bg-gray-100 dark:bg-truegray-800">
+                  <span
+                    class="ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-300 hover:bg-gray-200 dark:hover:bg-truegray-700 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out dark:shadow-blue-md">
+                    Designs
+                  </span>
+                  <ul
+                    class="dropdown-menu absolute hidden text-gray-700 pl-3 ml-24 -mt-6">
+                    <li class="py-2 pr-3 bg-gray-100 dark:bg-truegray-800">
+                      <NavLink to="dv/bww">Buffalo</NavLink>
+                    </li>
+                    <li class="py-2 pr-3 bg-gray-100 dark:bg-truegray-800">
+                      <NavLink to="dv/itec">iTec</NavLink>
+                    </li>
+                    <li class="py-2 pr-3 bg-gray-100 dark:bg-truegray-800">
+                      <NavLink to="dv/thread">Thread</NavLink>
+                    </li>
+                  </ul>
                 </li>
               </ul>
             </div>

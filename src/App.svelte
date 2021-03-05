@@ -11,6 +11,7 @@
   import AllOrders from "./pages/AllOrders.svelte";
   import Leads from "./pages/Leads.svelte";
   import Stats from "./pages/Stats.svelte";
+  import DesignVerification from "./pages/DesignVerification.svelte";
   import Form from "./components/forms/LoginForm.svelte";
   import ResetForm from "./components/forms/ResetPasswordForm.svelte";
   import { getData } from "./services/fetchData";
@@ -141,8 +142,6 @@
     });
   };
 
-  $: console.log('Currently signed in user ' + username);
-
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
 
@@ -184,6 +183,12 @@
         <Route path="stats">
           <Page>
             <Stats />
+          </Page>
+        </Route>
+
+        <Route path="dv/*">
+          <Page>
+            <DesignVerification />
           </Page>
         </Route>
       {:else}

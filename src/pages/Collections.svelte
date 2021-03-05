@@ -39,7 +39,9 @@
       if (company in companyToName)
         tableTitle =
           companyToName[company] +
-          `'s Collection of ${getMonthName(now.getMonth() - 1)} 2020`;
+          `'s Collection of ${getMonthName(
+            now.getMonth() - 1
+          )} ${now.getFullYear()}`;
       else if (company === "all")
         tableTitle = "Total Collection Across Companies";
       else tableTitle = "Pending Collections Across Companies";
@@ -54,13 +56,16 @@
     }
   };
 
-  const handleRowClick = e => {
+  const handleRowClick = (e) => {
     switch (e.detail.target.name) {
       case "statusChangeBtn":
         (async () => {
-          const response = await submitData("https://test.dev/invoice/updateStatus", {
-            id: e.detail.row.id,
-          });
+          const response = await submitData(
+            "https://test.dev/invoice/updateStatus",
+            {
+              id: e.detail.row.id,
+            }
+          );
 
           if (response.ok) {
             chipMessage = "Status updated";
@@ -73,15 +78,18 @@
 
       case "sendThankYouEmailBtn":
         (async () => {
-          const response = await submitData("https://test.dev/invoice/sendThankYouForPaymentEmail", {
-            id: e.detail.row.id,
-          });
+          const response = await submitData(
+            "https://test.dev/invoice/sendThankYouForPaymentEmail",
+            {
+              id: e.detail.row.id,
+            }
+          );
 
           if (response.ok) {
-            const eventBtn = e.detail.target.closest('button');
-            if (eventBtn.classList.contains('slide-in')) {
-              eventBtn.classList.remove('slide-in');
-              eventBtn.classList.add('slide-out');
+            const eventBtn = e.detail.target.closest("button");
+            if (eventBtn.classList.contains("slide-in")) {
+              eventBtn.classList.remove("slide-in");
+              eventBtn.classList.add("slide-out");
             }
             chipMessage = "Thank you email sent!";
             actionSuccess = true;
@@ -150,6 +158,10 @@
       process="local"
       on:row-click="{handleRowClick}"
       columnToCustomize="statusInfo"
-      customizedTargetColor="{{ Late: {light: 'yellow', dark: 'darkOrange'}, Due: {light: 'red', dark: 'rose'}, Paid: {light: 'green', dark: 'teal'} }}" />
+      customizedTargetColor="{{
+        Late: { light: 'yellow', dark: 'darkOrange' },
+        Due: { light: 'red', dark: 'rose' },
+        Paid: { light: 'green', dark: 'teal' },
+      }}" />
   </div>
 </div>
