@@ -16,6 +16,9 @@
     actionSuccess,
     internalSuccess = false;
 
+  let changes = false;
+  let timesChanged = 0;
+  let disableSave = false;
   let openTab = 1;
   let quill;
   let change;
@@ -35,6 +38,11 @@
   ];
 
   const saveLeads = async () => {
+    if (disableSave) {
+      chipMessage = "Leads not saved. Perform some changes first.";
+      mildError = true;
+      return false;
+    }
     let contents = JSON.stringify(quill.getContents());
     const response = await submitData("https://test.dev/leads/write", {
       pageNum: openTab,
@@ -93,6 +101,11 @@
 
     quill.on("text-change", function (delta) {
       change = change.compose(delta);
+      if (timesChanged > 1) {
+        changes = true;
+        disableSave = false;
+      }
+      timesChanged++;
     });
 
     quill.keyboard.addBinding({
@@ -120,6 +133,20 @@
       event.originalEvent.clipboardData;
 
     clipboardData.setData("Text", selectedText.slice(0, 100));
+  };
+
+  const evaluateUndo = (event) => {
+    // for some reason it isn't actually preventing undo
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      String.fromCharCode(event.which).toLowerCase() == "z" &&
+      !changes
+    ) {
+      event.preventDefault();
+      disableSave = true;
+      console.log("undo was prevented");
+      // return false;
+    }
   };
 
   onMount(() => {
@@ -198,7 +225,8 @@
                 id="editor1"
                 class="editor text-black dark:text-truegray-50"
                 on:copy="{(e) => truncateText(e)}"
-                on:cut="{(e) => truncateText(e)}">
+                on:cut="{(e) => truncateText(e)}"
+                on:keydown="{(e) => evaluateUndo(e)}">
               </div>
             </div>
             <div class="{openTab === 2 ? 'block' : 'hidden'}">
@@ -206,7 +234,8 @@
                 id="editor2"
                 class="editor text-black dark:text-truegray-50"
                 on:copy="{(e) => truncateText(e)}"
-                on:cut="{(e) => truncateText(e)}">
+                on:cut="{(e) => truncateText(e)}"
+                on:keydown="{(e) => evaluateUndo(e)}">
               </div>
             </div>
             <div class="{openTab === 3 ? 'block' : 'hidden'}">
@@ -214,7 +243,8 @@
                 id="editor3"
                 class="editor text-black dark:text-truegray-50"
                 on:copy="{(e) => truncateText(e)}"
-                on:cut="{(e) => truncateText(e)}">
+                on:cut="{(e) => truncateText(e)}"
+                on:keydown="{(e) => evaluateUndo(e)}">
               </div>
             </div>
           </div>
