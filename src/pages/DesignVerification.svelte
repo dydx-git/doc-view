@@ -42,7 +42,7 @@
         tableTitle =
           companyToName[company] +
           `'s Design Verification of ${getMonthName(
-            now.getMonth() - 1
+            now.getDate() <= 5 ? now.getMonth() - 1 : now.getMonth()
           )} ${now.getFullYear()}`;
       else if (company === "all")
         tableTitle = "Total Collection Across Companies";

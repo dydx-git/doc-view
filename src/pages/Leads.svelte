@@ -109,6 +109,11 @@
 
     let selectedText = window.getSelection().toString();
 
+    if (event.type == "cut") {
+      const selectedTextRange = quill.getSelection();
+      quill.deleteText(selectedTextRange.index, selectedTextRange.length);
+    }
+
     let clipboardData =
       event.clipboardData ||
       window.clipboardData ||

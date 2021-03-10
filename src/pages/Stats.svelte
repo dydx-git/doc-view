@@ -66,9 +66,7 @@
     fetchLastWeekCompare = getData(
       "https://test.dev/statistics/compareLastWeekJobs"
     );
-    fetchAvgWeeklyJobs = getData(
-      "https://test.dev/statistics/avgWeeklyJobs"
-    );
+    fetchAvgWeeklyJobs = getData("https://test.dev/statistics/avgWeeklyJobs");
     fetchRepWithMostNewClients = getData(
       "https://test.dev/statistics/repWithMostNewClients"
     );
@@ -84,9 +82,7 @@
       "https://test.dev/statistics/monthlyRevenueDetails"
     );
     fetchVendors = getData("https://test.dev/entity/read/vendor");
-    fetchVendorAverage = getData(
-      "https://test.dev/statistics/vendorAverage"
-    );
+    fetchVendorAverage = getData("https://test.dev/statistics/vendorAverage");
 
     [
       fetchLastWeekCompare,
@@ -198,6 +194,22 @@
         ],
       },
       options: {
+        scales: {
+          yAxes: [
+            {
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+          xAxes: [
+            {
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
         legend: {
           display: false,
         },
@@ -225,7 +237,36 @@
           },
         ],
       },
-      options: {},
+      options: {
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                beginAtZero: true,
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+          xAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
+        },
+      },
     });
   }
 
@@ -265,9 +306,28 @@
             {
               ticks: {
                 beginAtZero: true,
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
               },
             },
           ],
+          xAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
         },
       },
     });
@@ -309,9 +369,28 @@
             {
               ticks: {
                 beginAtZero: true,
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
               },
             },
           ],
+          xAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
         },
       },
     });
@@ -346,7 +425,35 @@
           },
         ],
       },
-      options: {},
+      options: {
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+          xAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
+        },
+      },
     });
   }
 
@@ -396,7 +503,35 @@
         labels: employeesJobsContributionData.label,
         datasets: datasets,
       },
-      options: {},
+      options: {
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+          xAxes: [
+            {
+              ticks: {
+                fontColor: $appTheme == "dark" ? "white" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.25)",
+              },
+            },
+          ],
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
+        },
+      },
     });
   }
 </script>
@@ -428,7 +563,7 @@
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue p-2">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -457,7 +592,7 @@
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue p-2">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -485,7 +620,7 @@
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue p-2">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue p-2">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
@@ -522,7 +657,7 @@
       <div class="w-full md:w-1/3 p-2">
         <!--Graph Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -542,7 +677,7 @@
 
         <!--Graph Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue mt-5">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue mt-5">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -561,7 +696,7 @@
       <div class="w-full md:w-2/3 p-2">
         <!--Graph Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -583,7 +718,7 @@
       <div class="w-full p-2">
         <!--Graph Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -605,7 +740,7 @@
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -625,7 +760,7 @@
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Graph Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -645,7 +780,7 @@
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Template Card-->
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -693,106 +828,108 @@
     <div class="flex content-center flex-wrap">
       <div class="w-1/3 p-2 h-20">
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue pt-2 px-2">
-          <div class="flex flex-row items-center">
-            <div
-              class="flex-1 text-center md:text-center h-64 overflow-auto
-                fixed-size-card">
-              <h5 class="font-medium leading-tight text-gray-500 uppercase">
-                New/Returning Clients 🎉
-              </h5>
-              {#if newClients}
-                {#each Object.keys(newClients) as employee}
-                  <li class="text-left list-none text-lg py-2 font-semibold">
-                    {employee}
-                    <ul>
-                      {#each newClients[employee] as client}
-                        <li
-                          class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-3/4">
-                            <span class="text-xs text-green-500">⬤</span>
-                            {client.name}
-                          </p>
-                          <p class="text-right w-1/4">{client.value}</p>
-                        </li>
-                      {/each}
-                    </ul>
-                  </li>
-                {/each}
-              {:else}
-                <p class="p-2">No new clients this month</p>
-              {/if}
-            </div>
+          class="bg-white h-64 overflow-auto
+          fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">New/Returning Clients 🎉</h5>
+          </div>
+          <div class="px-2">
+            {#if newClients}
+              {#each Object.keys(newClients) as employee}
+                <li
+                  class="text-left list-none text-lg dark:text-white py-2 font-semibold">
+                  {employee}
+                  <ul>
+                    {#each newClients[employee] as client}
+                      <li
+                        class="list-disc flex flex-wrap text-base font-normal">
+                        <p class="text-left w-3/4">
+                          <span class="text-xs text-green-500">⬤</span>
+                          {client.name}
+                        </p>
+                        <p class="text-right w-1/4">{client.value}</p>
+                      </li>
+                    {/each}
+                  </ul>
+                </li>
+              {/each}
+            {:else}
+              <p class="p-2">No new clients this month</p>
+            {/if}
           </div>
         </div>
       </div>
       <div class="w-1/3 p-2">
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue pt-2 px-2">
-          <div class="flex flex-row items-center">
-            <div
-              class="flex-1 text-center md:text-center h-64 overflow-auto
-                fixed-size-card">
-              <h5 class="font-medium leading-tight text-gray-500 uppercase">
-                Clients Taking Off ❌
-              </h5>
-              {#if departedClients}
-                {#each Object.keys(departedClients) as employee}
-                  <li class="text-left list-none text-lg py-2 font-semibold">
-                    {employee}
-                    <ul>
-                      {#each departedClients[employee] as client}
-                        <li
-                          class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-3/4">
-                            <span class="text-xs text-red-500">⬤</span>
-                            {client.name}
-                          </p>
-                          <p class="text-right w-1/4">{client.value}</p>
-                        </li>
-                      {/each}
-                    </ul>
-                  </li>
-                {/each}
-              {:else}
-                <p class="p-2">No clients leaving this month</p>
-              {/if}
-            </div>
+          class="bg-white h-64 overflow-auto
+          fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">Clients Taking Off ❌</h5>
+          </div>
+          <div class="px-2">
+            {#if departedClients}
+              {#each Object.keys(departedClients) as employee}
+                <li
+                  class="text-left list-none text-lg dark:text-white py-2 font-semibold">
+                  {employee}
+                  <ul>
+                    {#each departedClients[employee] as client}
+                      <li
+                        class="list-disc flex flex-wrap text-base font-normal">
+                        <p class="text-left w-3/4">
+                          <span class="text-xs text-red-500">⬤</span>
+                          {client.name}
+                        </p>
+                        <p class="text-right w-1/4">{client.value}</p>
+                      </li>
+                    {/each}
+                  </ul>
+                </li>
+              {/each}
+            {:else}
+              <p class="p-2">No clients leaving this month</p>
+            {/if}
           </div>
         </div>
       </div>
       <div class="w-1/3 p-2">
         <div
-          class="bg-white dark:bg-truegray-900 borderrounded shadow dark:shadow-blue pt-2 px-2">
-          <div class="flex flex-row items-center">
-            <div
-              class="flex-1 text-center md:text-center h-64 overflow-auto
-                fixed-size-card">
-              <h5 class="font-medium leading-tight text-gray-500 uppercase">
-                Clients w/ slower business ⚠
-              </h5>
-              {#if slowerClients}
-                {#each Object.keys(slowerClients) as employee}
-                  <li class="text-left list-none text-lg py-2 font-semibold">
-                    {employee}
-                    <ul>
-                      {#each slowerClients[employee] as client}
-                        <li
-                          class="list-disc flex flex-wrap text-base font-normal">
-                          <p class="text-left w-3/4">
-                            <span class="text-xs text-orange-500">⬤</span>
-                            {client.name}
-                          </p>
-                          <p class="text-right w-1/4">{client.value}</p>
-                        </li>
-                      {/each}
-                    </ul>
-                  </li>
-                {/each}
-              {:else}
-                <p class="p-2">No clients with slower business</p>
-              {/if}
-            </div>
+          class="bg-white h-64 overflow-auto
+          fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">
+              Clients w/ slower business ⚠
+            </h5>
+          </div>
+          <div class="px-2">
+            {#if slowerClients}
+              {#each Object.keys(slowerClients) as employee}
+                <li
+                  class="text-left list-none text-lg dark:text-white py-2 font-semibold">
+                  {employee}
+                  <ul>
+                    {#each slowerClients[employee] as client}
+                      <li
+                        class="list-disc flex flex-wrap text-base font-normal">
+                        <p class="text-left w-3/4">
+                          <span class="text-xs text-orange-500">⬤</span>
+                          {client.name}
+                        </p>
+                        <p class="text-right w-1/4">{client.value}</p>
+                      </li>
+                    {/each}
+                  </ul>
+                </li>
+              {/each}
+            {:else}
+              <p class="p-2">No clients with slower business</p>
+            {/if}
           </div>
         </div>
       </div>
