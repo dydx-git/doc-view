@@ -39,7 +39,7 @@ export default [
     label: "",
     field: function (data) {
       let btnName, icon;
-      const slideClass = (data.last_emailed_weeks_ago <= 1 && data.status == 0) || (data.thanked == 0 && data.status == 1) ? 'slide-in' : 'hidden';
+      const slideClass = (data.last_emailed_weeks_ago <= 1 && data.status == 0 && data.paym != "Credit Card") || (data.thanked == 0 && data.status == 1) ? 'slide-in' : 'hidden';
       if (data.status == 1) {
         icon = 'send';
         btnName = 'sendThankYouEmailBtn'
