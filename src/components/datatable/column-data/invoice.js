@@ -38,10 +38,18 @@ export default [
   {
     label: "",
     field: function (data) {
-      const slideClass = data.status == 1 && data.thanked == 0 ? 'slide-in' : 'hidden';
+      let btnName, icon;
+      const slideClass = (data.last_emailed_weeks_ago <= 1 && data.status == 0) || (data.thanked == 0 && data.status == 1) ? 'slide-in' : 'hidden';
+      if (data.status == 1) {
+        icon = 'send';
+        btnName = 'sendThankYouEmailBtn'
+      } else {
+        icon = 'remind';
+        btnName = 'sendInvoiceReminderEmailBtn';
+      }
       return (
         '<button class="outline-none border-none ' + slideClass + '" id="slider" style="margin-left: -32px">' +
-        '<img class="h-10 w-10 border-none" name="sendThankYouEmailBtn" src="/img/icons/' + get(appTheme) + '/invoice-send.svg"/>' +
+        `<img class="h-10 w-10 border-none" name=${btnName} src="/img/icons/` + get(appTheme) + `/invoice-${icon}.svg"/>` +
         "</button>"
       );
     },
@@ -51,6 +59,12 @@ export default [
   {
     label: "Status",
     field: "status",
+    numeric: true,
+    html: false,
+  },
+  {
+    label: "Employee",
+    field: "employee",
     numeric: true,
     html: false,
   },

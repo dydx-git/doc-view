@@ -98,6 +98,30 @@
         })();
 
         break;
+
+      case "sendInvoiceReminderEmailBtn":
+        (async () => {
+          const response = await submitData(
+            "https://test.dev/invoice/sendPaymentReminder",
+            {
+              id: e.detail.row.clientid,
+              date: e.detail.row.date,
+            }
+          );
+
+          if (response.ok) {
+            const eventBtn = e.detail.target.closest("button");
+            if (eventBtn.classList.contains("slide-in")) {
+              eventBtn.classList.remove("slide-in");
+              eventBtn.classList.add("slide-out");
+            }
+            chipMessage = "Reminder email sent!";
+            actionSuccess = true;
+            fetchData();
+          }
+        })();
+
+        break;
     }
   };
 
