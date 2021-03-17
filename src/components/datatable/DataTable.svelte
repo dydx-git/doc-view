@@ -341,6 +341,7 @@
           id="search-input"
           bind:this="{searchInputRef}"
           bind:value="{searchInput}"
+          autofocus
           class="appearance-none rounded-r rounded-l sm:rounded-l-none border
           border-gray-400 dark:border-truegray-700 border-dashed block pl-8 pr-8 py-2 h-10 w-full
           bg-white dark:bg-truegray-900 text-sm placeholder-gray-400 text-gray-700 dark:text-truegray-200 focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
@@ -474,7 +475,9 @@
                       {/if}
                     {:else}
                       <p
-                        class="{column.label ? 'truncate' : ''} text-gray-900 dark:text-truegray-50 whitespace-nowrap"
+                        class="{column.label
+                          ? 'truncate'
+                          : ''} text-gray-900 dark:text-truegray-50 whitespace-nowrap"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
                         {#if column.field === "date"}
                           {capitalizeFirstLetter(
