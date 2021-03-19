@@ -38,12 +38,18 @@
   ];
 
   const saveLeads = async () => {
-    if (disableSave) {
+    if (disableSave || timesChanged < 1) {
       chipMessage = "Leads not saved. Perform some changes first.";
-      mildError = true;
+      warnMsg = true;
       return false;
     }
     let contents = JSON.stringify(quill.getContents());
+    if (!contents.trim()) {
+      chipMessage = "Leads not saved. Perform some changes first.";
+      warnMsg = true;
+      disableSave = true;
+      return false;
+    }
     const response = await submitData("https://test.dev/leads/write", {
       pageNum: openTab,
       content: contents,
@@ -60,9 +66,10 @@
     if (fetchContentsResponse.ok) {
       const contentsData = await fetchContentsResponse.json();
       quill.setContents(JSON.parse(contentsData));
+      timesChanged = 0;
     } else {
       chipMessage = "Something went wrong and we couldn't load your contents.";
-      actionSuccess = true;
+      mildError = true;
     }
   };
 
@@ -163,6 +170,8 @@
       }
     }, 5 * 1000);
   });
+
+  $: console.log(timesChanged);
 </script>
 
 <svelte:head>
