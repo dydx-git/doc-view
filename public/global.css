@@ -110,6 +110,7 @@
 .slide-out {
   animation: slide-out 0.5s forwards;
   -webkit-animation: slide-out 0.5s forwards;
+  display: none;
 }
   
 @keyframes slide-in {
@@ -122,10 +123,10 @@
   
 @keyframes slide-out {
   0% { transform: translateX(0%)}
-  100% { transform: translateY(-100%); opacity: 0 }
+  100% { transform: translateY(-100%); opacity: 0; display: none; }
 }
 
 @-webkit-keyframes slide-out {
   0% { -webkit-transform: translateX(0%)}
-  100% { -webkit-transform: translateY(-100%); opacity: 0 }
+  100% { -webkit-transform: translateY(-100%); opacity: 0; display: none; }
 }
