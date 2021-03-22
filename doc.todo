@@ -19,3 +19,4 @@
 ✔ Fix OrderForm rush binding @done(20-12-16 01:49)
 ✔ Fix suggested pricing logic to be more robust @done(20-12-16 01:49)
 ✔ ctrl+enter to immediately send form @done(20-12-16 23:54)
+☐ move invoice gen functionality to Collections page
