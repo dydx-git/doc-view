@@ -229,6 +229,7 @@
       process="local"
       printable="{printable}"
       exportable="{exportable}"
+      hidden="{showForm}"
       on:row-click="{handleRowClick}">
       <div slot="info">
         {#if clientDt.time}

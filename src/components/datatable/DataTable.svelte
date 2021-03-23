@@ -25,6 +25,8 @@
   export let searchInputRef = null;
   export let searchInput = "";
 
+  export let hidden = false;
+
   export let columnToCustomize;
   export let customizedTargetColor;
 
@@ -69,10 +71,8 @@
   });
 
   export const handleKeydown = (e) => {
-    if (e.key === "/" && e.altKey) {
-      searchInputRef.focus();
-      searchInput = "";
-    } else if (e.key === "Enter" && e.altKey) {
+    if (!hidden) searchInputRef.focus();
+    if (e.key === "Enter" && e.altKey) {
       allowDrag = !allowDrag;
     }
   };

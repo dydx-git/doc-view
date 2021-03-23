@@ -198,6 +198,7 @@
       rows="{ordersData}"
       columns="{columns}"
       process="local"
+      hidden="{showForm}"
       on:row-click="{handleRowClick}"
       columnToCustomize="status"
       customizedTargetColor="{{
@@ -228,16 +229,11 @@
           }}">
           <img
             class="h-10 w-10"
-            src="/img/icons/{$appTheme}/vertical{allowDrag
-              ? '-red'
-              : ''}.svg"
+            src="/img/icons/{$appTheme}/vertical{allowDrag ? '-red' : ''}.svg"
             alt="" />
         </button>
         <button class="border-none rounded-r" on:click="{handleNewOrder}">
-          <img
-            class="h-10 w-10"
-            src="/img/icons/{$appTheme}/plus.svg"
-            alt="" />
+          <img class="h-10 w-10" src="/img/icons/{$appTheme}/plus.svg" alt="" />
         </button>
       </div>
     </Datatable>
