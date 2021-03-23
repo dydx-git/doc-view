@@ -555,7 +555,7 @@
         designs than the previous week.
       </p>
     {:else}
-      <p class="text-center mb-10">
+      <p class="text-center dark:text-truegray-50 mb-10">
         The current week is being recorded. Check back on Mondays and Fridays.
       </p>
     {/if}
@@ -803,18 +803,20 @@
             </div>
             {#if vendorSummary}
               <p class="px-2">
-                <span class="font-semibold">Vendor:</span>
-                {vendorSummary.name}
-                <br /><span class="font-semibold">Simple/Avg:</span>
+                <span class="font-semibold dark:text-truegray-50">Vendor:</span>
+                <span class="dark:text-truegray-50">{vendorSummary.name}</span>
+                <br /><span class="font-semibold dark:text-truegray-50"
+                  >Simple/Avg:</span>
                 <span class="text-green-500"
                   >{vendorSummary.leftchests}
-                  <span class="text-gray-500"
+                  <span class="text-gray-500 dark:text-truegray-50"
                     >{monthAgoForSummary > 1 ? "(averaged)" : " "}</span
                   ></span>
-                <br /><span class="font-semibold">Complicated/Fullback:</span>
+                <br /><span class="font-semibold dark:text-truegray-50"
+                  >Complicated/Fullback:</span>
                 <span class="text-green-500"
                   >{vendorSummary.fullbacks}
-                  <span class="text-gray-500">
+                  <span class="text-gray-500 dark:text-truegray-50">
                     (doubled) {monthAgoForSummary > 1 ? "(averaged)" : ""}</span
                   ></span>
               </p>

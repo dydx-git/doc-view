@@ -316,7 +316,7 @@
       <div class="flex flex-row mb-1 sm:mb-0">
         <div class="relative">
           <select
-            class="h-10 rounded-l borderblock w-full bg-white dark:bg-truegray-900 border-gray-400
+            class="h-10 rounded-l border block w-full bg-white dark:bg-truegray-900 border-gray-400
             dark:border-truegray-700 border-dotted text-gray-700 dark:text-truegray-200 py-2 px-2 leading-tight
             focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-gray-500"
             bind:value="{currentPerPage}">
