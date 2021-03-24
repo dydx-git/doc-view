@@ -57,6 +57,18 @@
   export let paged = { paginate: paginate };
   export let getList = null;
 
+  const isKeyPrintable = (keycode) => {
+    return (
+      (keycode > 47 && keycode < 58) || // number keys
+      keycode == 32 ||
+      keycode == 13 || // spacebar & return key(s) (if you want to allow carriage returns)
+      (keycode > 64 && keycode < 91) || // letter keys
+      (keycode > 95 && keycode < 112) || // numpad keys
+      (keycode > 185 && keycode < 193) || // ;=,-./` (in order)
+      (keycode > 218 && keycode < 223)
+    ); // [\]' (in order)
+  };
+
   const dispatch = createEventDispatcher();
   const isServerProcess = process === "server";
 
@@ -71,7 +83,8 @@
   });
 
   export const handleKeydown = (e) => {
-    if (!hidden) searchInputRef.focus();
+    if (!hidden && !e.ctrlKey && isKeyPrintable(e.keyCode))
+      searchInputRef.focus();
     if (e.key === "Enter" && e.altKey) {
       allowDrag = !allowDrag;
     }
