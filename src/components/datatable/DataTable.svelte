@@ -83,7 +83,7 @@
   });
 
   export const handleKeydown = (e) => {
-    if (!hidden && !e.ctrlKey && isKeyPrintable(e.keyCode))
+    if (!hidden && !e.ctrlKey && (isKeyPrintable(e.keyCode) || e.keyCode == 8))
       searchInputRef.focus();
     if (e.key === "Enter" && e.altKey) {
       allowDrag = !allowDrag;
