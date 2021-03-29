@@ -243,9 +243,9 @@
               selectedItemObj[valueField] == item[valueField]}"
             class:bg-gray-400="{highlightedItemObj &&
               highlightedItemObj[valueField] == item[valueField]}"
-            class:dark:bg-truegray-700="{selectedItemObj &&
+            class:dark:bg-truegray-600="{selectedItemObj &&
               selectedItemObj[valueField] == item[valueField]}"
-            class:dark:bg-truegray-800="{highlightedItemObj &&
+            class:dark:bg-truegray-700="{highlightedItemObj &&
               highlightedItemObj[valueField] == item[valueField]}">
             <slot prop="{item}">{item[labelField]}</slot>
           </li>

@@ -29,7 +29,10 @@ module.exports = {
   theme: {
     extend: {
       boxShadow: {
-        ...makeShadow('blue', "19, 51, 81")
+        // this isn't blue.. it's actually black
+        // but everywhere it's called as blue
+        // so I didn't change the name
+        ...makeShadow('blue', "0, 0, 0")
       },
     },
     colors: {

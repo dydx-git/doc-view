@@ -620,7 +620,8 @@
       <div class="w-full md:w-1/2 xl:w-1/3 p-3">
         <!--Metric Card-->
         <div
-          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue p-2">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue p-2 h-20 overflow-auto
+          fixed-size-card">
           <div class="flex flex-row items-center">
             <div class="flex-shrink pr-4">
               <img
