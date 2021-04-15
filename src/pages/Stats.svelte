@@ -544,7 +544,7 @@
 <div class="container w-full mx-auto pt-10">
   <div class="w-full px-4 md:px-0 mb-16 text-gray-800 leading-normal">
     {#if !isNaN(lastWeekCompare)}
-      <p class="text-center mb-10">
+      <p class="text-center mb-10 dark:text-truegray-50">
         We received
         <span
           class:text-green-500="{lastWeekCompare >= 0}"
