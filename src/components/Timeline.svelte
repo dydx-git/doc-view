@@ -51,10 +51,10 @@
               class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">
               {i + 1}
             </div>
-            <div class="flex-1 ml-4 font-medium">{revision.date}</div>
+            <div class="flex-1 ml-4 font-medium dark:text-truegray-50">{revision.date}</div>
           </div>
           <div
-            class="ml-12"
+            class="ml-12 dark:text-truegray-50"
             id="revField{i}"
             contenteditable="{editable}"
             on:dblclick="{() => (editable = true)}"
@@ -70,10 +70,10 @@
           class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">
           N
         </div>
-        <div class="flex-1 ml-4 font-medium">Add new revision</div>
+        <div class="flex-1 ml-4 font-medium dark:text-truegray-50">Add new revision</div>
       </div>
       <div
-        class="ml-12"
+        class="ml-12 dark:text-truegray-50"
         contenteditable="true"
         on:blur="{handleNewRevision}"
         bind:textContent="{desc}">
