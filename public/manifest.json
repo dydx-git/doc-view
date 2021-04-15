@@ -1,0 +1,9 @@
+{
+    "name": "DISIGN-DOC",
+    "short_name": "DOC",
+    "display": "standalone",
+    "Scope": "/",
+    "start_url": "/index.html",
+    "splash_pages": null
+  }
+  
