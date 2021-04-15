@@ -4,12 +4,11 @@ const cacheName = 'stale-with-revalidate'
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js')
 const { routing, strategies } = workbox
 
-// implements staleWhileRevalidate to all routes
+// implements staleWhileRevalidate to js and css routes
 routing.registerRoute(
-  () => true,
+  /\.(?:js|css)$/,
   new strategies.StaleWhileRevalidate({ cacheName }),
 )
-
 
 // removes all caches not named <cacheName>
 const invalidateOldCache = async () => {
