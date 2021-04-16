@@ -2,22 +2,39 @@ const cacheName = 'stale-with-revalidate'
 
 // import workbox 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js')
-const { routing, strategies } = workbox
+const { routing, strategies, expiration, cacheableResponse } = workbox
 
 // implements staleWhileRevalidate to js and css routes
 routing.registerRoute(
-  /\.(?:js|css)$/,
+  ({request}) => request.destination === 'script' ||
+                 request.destination === 'style',
   new strategies.StaleWhileRevalidate({ cacheName }),
-)
+);
 
-// removes all caches not named <cacheName>
-const invalidateOldCache = async () => {
-  const keys = await caches.keys()
-  const isOldCache = (key) => key !== cacheName
-  const oldKeys = keys.filter(isOldCache)
+routing.registerRoute(
+  ({request}) => request.destination === 'image',
+  new strategies.CacheFirst({
+    cacheName: 'images',
+    plugins: [
+      new cacheableResponse.CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+      new expiration.ExpirationPlugin({
+        maxEntries: 60,
+        maxAgeSeconds: 30 * 24 * 60 * 60, // 30 Days
+      }),
+    ],
+  })
+);
 
-  return Promise.all(oldKeys.map((key) => caches.delete(key)))
-}
+// // removes all caches not named <cacheName>
+// const invalidateOldCache = async () => {
+//   const keys = await caches.keys()
+//   const isOldCache = (key) => key !== cacheName
+//   const oldKeys = keys.filter(isOldCache)
 
-// runs invalidateOldCache on activation
-self.addEventListener('activate', (e) => e.waitUntil(invalidateOldCache()))
+//   return Promise.all(oldKeys.map((key) => caches.delete(key)))
+// }
+
+// // runs invalidateOldCache on activation
+// self.addEventListener('activate', (e) => e.waitUntil(invalidateOldCache()))
