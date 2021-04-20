@@ -293,11 +293,13 @@
   .hide {
     position: absolute;
     opacity: 0;
+    display: none;
   }
 
   .show {
     position: static;
     opacity: 1;
+    display: block;
   }
 
   .form {
