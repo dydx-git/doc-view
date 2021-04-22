@@ -48,6 +48,7 @@
   let vendorIdForSummary = 5;
   let monthAgoForSummary = 1;
   let vendorSummary;
+  let workingDays;
 
   let olderAvgWeeklyJobs = $avgWeeklyJobsStore;
   let olderAvgJobPrice = $avgJobPriceStore;
@@ -134,8 +135,12 @@
     let fetchSummary = getData(
       `https://test.dev/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
-    [fetchSummary] = await Promise.all([fetchSummary]);
+    let fetchWorkingDays = getData(
+      `https://test.dev/statistics/workingDays/${monthAgoForSummary}`
+    );
+    [fetchSummary, fetchWorkingDays] = await Promise.all([fetchSummary, fetchWorkingDays]);
     vendorSummary = await fetchSummary.json();
+    workingDays = await fetchWorkingDays.json();
   };
 
   const storeNumericalStats = async () => {
@@ -781,7 +786,7 @@
       <div class="w-full md:w-1/3 xl:w-1/3 p-3">
         <!--Template Card-->
         <div
-          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+          class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue h-60 overflow-auto fixed-size-card">
           <div
             class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
               leading-tight text-gray-500 uppercase">
@@ -809,19 +814,17 @@
                 <br /><span class="font-semibold dark:text-truegray-50"
                   >Simple/Avg:</span>
                 <span class="text-green-500"
-                  >{vendorSummary.leftchests}
-                  <span class="text-gray-500 dark:text-truegray-50"
-                    >{monthAgoForSummary > 1 ? "(averaged)" : " "}</span
-                  ></span>
+                  >{vendorSummary.leftchests}</span>
                 <br /><span class="font-semibold dark:text-truegray-50"
                   >Complicated/Fullback:</span>
                 <span class="text-green-500"
                   >{vendorSummary.fullbacks}
-                  <span class="text-gray-500 dark:text-truegray-50">
-                    (doubled) {monthAgoForSummary > 1 ? "(averaged)" : ""}</span
-                  ></span>
+                  </span>
               </p>
             {/if}
+            <p class="px-2">
+              <span class="font-semibold dark:text-truegray-50">Working days during this period:</span> <span class="text-green-500">{workingDays}</span>
+            </p>
           </div>
         </div>
         <!--/Template Card-->
