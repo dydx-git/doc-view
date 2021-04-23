@@ -22,6 +22,8 @@
   let selectedDate;
   let rush;
 
+  let updateInterval;
+
   let numberOfOrders = "calculating";
 
   let fetchOrdersResponse, fetchNumberOfOrdersTodayResponse;
@@ -187,6 +189,15 @@
 
   onDestroy(() => {
     isMounted = false;
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) {
+      fetchData();
+      updateInterval = setInterval(fetchData, 5000);
+    } else {
+      clearInterval(updateInterval);
+    }
   });
 </script>
 
