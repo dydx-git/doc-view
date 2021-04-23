@@ -78,7 +78,7 @@
   };
 
   const fetchData = async () => {
-    if (isMounted) {
+    if (isMounted && !allowDrag) {
       fetchOrdersResponse = await submitData("https://test.dev/order/read", {
         date: lastFetchedOrdersDate,
       });
