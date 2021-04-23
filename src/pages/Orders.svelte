@@ -34,6 +34,8 @@
 
   let body;
 
+  let lastFetchedOrdersDate = 0;
+
   let chipMessage;
   let mildError,
     severeError,
@@ -66,23 +68,34 @@
     };
   };
 
+  const updateLastFetchedOrdersDate = () => {
+    const now = new Date();
+    lastFetchedOrdersDate = `${now.getFullYear()}-${
+      now.getMonth() + 1
+    }-${now.getDate()} ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+  };
+
   const fetchData = async () => {
     if (isMounted) {
-      fetchOrdersResponse = getData("https://test.dev/order/read");
-      fetchNumberOfOrdersTodayResponse = getData(
-        "https://test.dev/statistics/getTotalDesignsReceivedToday"
-      );
+      fetchOrdersResponse = await submitData("https://test.dev/order/read", {
+        date: lastFetchedOrdersDate,
+      });
 
-      [
-        fetchOrdersResponse,
-        fetchNumberOfOrdersTodayResponse,
-      ] = await Promise.all([
-        fetchOrdersResponse,
-        fetchNumberOfOrdersTodayResponse,
-      ]);
-
-      ordersData = await fetchOrdersResponse.json();
-      numberOfOrders = await fetchNumberOfOrdersTodayResponse.json();
+      if (fetchOrdersResponse.status != 204) {
+        fetchNumberOfOrdersTodayResponse = getData(
+          "https://test.dev/statistics/getTotalDesignsReceivedToday"
+        );
+        updateLastFetchedOrdersDate();
+        [
+          fetchNumberOfOrdersTodayResponse,
+          fetchOrdersResponse,
+        ] = await Promise.all([
+          fetchNumberOfOrdersTodayResponse,
+          fetchOrdersResponse,
+        ]);
+        numberOfOrders = await fetchNumberOfOrdersTodayResponse.json();
+        ordersData = await fetchOrdersResponse.json();
+      }
     }
   };
 
