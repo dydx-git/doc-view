@@ -119,11 +119,11 @@
 
             <NavLink to="clients">Clients</NavLink>
 
-            <NavLink to="leads">Leads</NavLink>
-
             <!-- <NavLink to="inbox">Inbox</NavLink> -->
             {#if username == "admin"}
               <NavLink to="stats">Revenue + Stats</NavLink>
+            {:else}
+              <NavLink to="leads">Leads</NavLink>
             {/if}
             <div
               class="dropdown inline-block relative py-3"
