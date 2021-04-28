@@ -445,7 +445,7 @@
                     {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
                       {#if customizedTargetColor}
                         <span
-                          class="relative inline-block px-3 py-1 font-semibold
+                          class="relative inline-block px-3 py-1
                           text-{collect(
                             collect(
                               customizedTargetColor,
@@ -479,7 +479,7 @@
                             )}-700
                             opacity-50 dark:opacity-70 rounded-full"
                           ></span>
-                          <p class=" truncate relative">
+                          <p class="truncateText">
                             {#if column.html}
                               {@html collect(row, column.field)}
                             {:else}{collect(row, column.field)}{/if}
@@ -489,7 +489,7 @@
                     {:else}
                       <p
                         class="{column.label
-                          ? 'truncate'
+                          ? 'truncateText'
                           : ''} text-gray-900 dark:text-truegray-50 whitespace-nowrap"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
                         {#if column.field === "date"}

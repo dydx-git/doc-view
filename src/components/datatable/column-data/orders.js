@@ -11,9 +11,16 @@ export default [
   },
   {
     label: "Name", // Column name
-    field: "name", // Field name from row
+    field: function (data) {
+      if (data.revisionCount > 2 && data.statusDesc == "pending") {
+        return (
+          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<p class="absolute top-1 right-0 z-2 text-orange-300">${data.revisionCount}</p></p>`
+        );
+      }
+      return `<p class="text-gray-900 dark:text-truegray-50">${data.name}</p>`;
+    }, // Field name from row
     numeric: false, // Affects sorting
-    html: false, // Escapes output if false.
+    html: true, // Escapes output if false.
   },
   {
     label: "Price",
@@ -45,7 +52,7 @@ export default [
     label: "Status",
     field: function (data) {
       return (
-        '<button name="statusChangeBtn" class="border-none">' +
+        '<button name="statusChangeBtn" class="relative border-none">' +
         data.statusInfo +
         "</button>"
       );

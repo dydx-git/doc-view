@@ -42,7 +42,7 @@
   }
 }
 
-.truncate {
+.truncateText {
   max-width: 200px;
   white-space: nowrap;
   overflow: hidden;
