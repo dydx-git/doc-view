@@ -3,6 +3,7 @@
   import Select from "../select/Select.svelte";
   import Spinner from "../Spinner.svelte";
   import Timeline from "../Timeline.svelte";
+  import { fly } from "svelte/transition";
   import { getData } from "../../services/fetchData.js";
   import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
   import Switch from "../Switch.svelte";
@@ -225,7 +226,7 @@
   </div>
 
   {#if revisionData && title == "Edit Order"}
-    <div class="flex mb-6">
+    <div class="flex mb-6" in:fly>
       <div class="w-full">
         <Timeline revisionData="{revisionData}" orderId="{orderId}" />
       </div>
