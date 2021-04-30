@@ -1,5 +1,6 @@
 <script>
   import { submitData } from "../services/postData.js";
+  import { getRelativeTime } from "../helpers/relativeTime";
 
   export let revisionData = [];
   export let orderId;
@@ -8,9 +9,15 @@
 
   let desc = "Enter revision notes";
 
+  let statusEmoji = "";
+
   let postUrl;
 
-  const handleNewRevision = (index) => {
+  $: if (desc && desc !== "Enter revision notes") {
+    statusEmoji = "✏";
+  }
+
+  const handleNewRevision = async (index) => {
     const node = document.getElementById(`revField${index}`);
     let revId = null;
     let description = null;
@@ -29,52 +36,33 @@
       return;
     }
 
-    submitData(postUrl, {
+    const response = await submitData(postUrl, {
       desc: description,
       designid: orderId,
       id: revId,
     });
+
+    if (response.ok) {
+      statusEmoji = "✔";
+    }
   };
 </script>
 
 <!-- component -->
-<div class="relative w-full m-8">
+<div class="relative m-8">
   <div
     class="border-r-2 border-gray-500 absolute h-full top-0"
     style="left: 15px">
   </div>
   <ul class="list-none m-0 p-0">
-    {#if Array.isArray(revisionData)}
-      {#each revisionData as revision, i}
-        <li class="mb-2">
-          <div class="flex items-center mb-1">
-            <div
-              class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">
-              {i + 1}
-            </div>
-            <div class="flex-1 ml-4 font-medium dark:text-truegray-50">
-              {revision.date}
-            </div>
-          </div>
-          <div
-            class="ml-12 dark:text-truegray-50"
-            id="revField{i}"
-            contenteditable="{editable}"
-            on:dblclick="{() => (editable = true)}"
-            on:blur="{() => handleNewRevision(i)}">
-            {revision.desc}
-          </div>
-        </li>
-      {/each}
-    {/if}
     <li class="mb-2">
       <div class="flex items-center mb-1">
         <div
-          class="bg-green-500 rounded-full h-8 w-8 items-center justify-center flex z-50">
-          N
+          class="bg-red-200 rounded-full h-8 w-8 items-center justify-center flex z-50">
+          ➕
         </div>
-        <div class="flex-1 ml-4 font-medium dark:text-truegray-50">
-          Add new revision
+        <div class="flex-1 ml-4 text-xl dark:text-truegray-50">
+          Add new revision <span class="ml-20">{statusEmoji}</span>
         </div>
       </div>
       <div
@@ -85,5 +73,30 @@
         {desc}
       </div>
     </li>
+    {#if Array.isArray(revisionData)}
+      {#each revisionData as revision, i}
+        <li class="mb-2">
+          <div class="flex items-center mb-1">
+            <div
+              class="bg-red-{i +
+                2}00 rounded-full h-8 w-8 items-center justify-center flex z-50">
+              {i + 1}
+            </div>
+            <div class="flex-1 ml-4 text-lg dark:text-truegray-50">
+              {getRelativeTime(new Date(revision.date))}
+            </div>
+          </div>
+          <div
+            class="px-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row
+            xs:justify-between ml-12 dark:text-truegray-50"
+            id="revField{i}"
+            contenteditable="{editable}"
+            on:dblclick="{() => (editable = true)}"
+            on:blur="{() => handleNewRevision(i)}">
+            {revision.desc}
+          </div>
+        </li>
+      {/each}
+    {/if}
   </ul>
 </div>
