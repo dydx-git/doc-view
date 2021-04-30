@@ -141,7 +141,9 @@
         break;
 
       case "statusChangeBtn":
-        postURL = "https://test.dev/order/toggleStatus";
+        const statusType =
+          e.detail.row.revisionCount > 0 ? "revision" : "design";
+        postURL = `https://test.dev/order/toggleStatus/${statusType}`;
         (async () => {
           const response = await submitData(postURL, {
             id: e.detail.row.designid,
@@ -230,6 +232,7 @@
         Rush: { light: 'orange', dark: 'darkRed' },
         Completed: { light: 'green', dark: 'teal' },
         Overdue: { light: 'red', dark: 'rose' },
+        Revision: { light: 'teal', dark: 'indigo' },
       }}">
       <p slot="info" class="dark:text-truegray-50">
         We received
@@ -281,7 +284,7 @@
 </div>
 <svelte:window
   on:keydown="{handleKeydown}"
-  class="text-orange-900 dark:text-darkOrange-300 dark:text-darkRed-300 dark:text-teal-300 dark:text-rose-300 dark:bg-darkOrange-700 dark:bg-truegray-700 dark:bg-darkRed-700 dark:bg-teal-700 dark:bg-rose-700 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
+  class="text-orange-900 dark:text-darkOrange-300 text-teal-900 dark:text-indigo-300 dark:text-darkRed-300 dark:text-teal-300 text-amber-900 dark:text-indigo-300 dark:text-rose-300 dark:bg-darkOrange-700 dark:bg-truegray-700 dark:bg-darkRed-700 dark:bg-teal-700 dark:bg-rose-700 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
 
 <style>
   .hide {
