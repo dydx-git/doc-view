@@ -3,7 +3,7 @@
   import Paginate from "./Paginate.svelte";
   import { debounce } from "./debounce";
   import * as local from "./local";
-  import { getRelativeTime } from "./relative-time";
+  import { getRelativeTime } from "../../helpers/relativeTime";
   import { collect, exportExcel, print, extractContent } from "./data-grid";
   import { immerStore } from "./stores";
   import { appTheme } from "../../stores/index";
