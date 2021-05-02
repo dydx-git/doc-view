@@ -57,7 +57,7 @@ export default [
     html: true,
   },
   {
-    label: "Status",
+    label: "Status Variable",
     field: "status",
     numeric: true,
     html: false,

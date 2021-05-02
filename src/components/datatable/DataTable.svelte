@@ -442,7 +442,7 @@
                       ? 'sorter unselectable'
                       : ''}
                     border-gray-200 dark:border-truegray-700 text-sm">
-                    {#if columnToCustomize && String(column.field).includes(columnToCustomize)}
+                    {#if columnToCustomize && column.label.toLowerCase() == columnToCustomize.toLowerCase()}
                       {#if customizedTargetColor}
                         <span
                           class="relative inline-block px-3 py-1
