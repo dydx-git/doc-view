@@ -36,7 +36,7 @@
 
   let body;
 
-  let lastFetchedOrdersDate = 0;
+  let lastFetchedOrdersDate;
 
   let chipMessage;
   let mildError,
@@ -185,6 +185,7 @@
 
   onMount(() => {
     isMounted = true;
+    updateLastFetchedOrdersDate();
     fetchData();
     clearFormInputs();
   });
