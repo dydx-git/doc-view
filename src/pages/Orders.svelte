@@ -36,6 +36,7 @@
 
   let body;
 
+  let doUpdate;
   let lastFetchedOrdersDate;
 
   let chipMessage;
@@ -81,12 +82,14 @@
     if (isMounted && !allowDrag) {
       fetchOrdersResponse = await submitData("https://test.dev/order/read", {
         date: lastFetchedOrdersDate,
+        doUpdate: doUpdate,
       });
 
       if (fetchOrdersResponse.status != 204) {
         fetchNumberOfOrdersTodayResponse = getData(
           "https://test.dev/statistics/getTotalDesignsReceivedToday"
         );
+        doUpdate = false;
         updateLastFetchedOrdersDate();
         [
           fetchNumberOfOrdersTodayResponse,
@@ -138,12 +141,14 @@
         formTitle = "Edit Order";
         showForm = true;
         postURL = "https://test.dev/order/update";
+        doUpdate = true;
         break;
 
       case "statusChangeBtn":
         const statusType =
           e.detail.row.revisionCount > 0 ? "revision" : "design";
         postURL = `https://test.dev/order/toggleStatus/${statusType}`;
+        doUpdate = true;
         (async () => {
           const response = await submitData(postURL, {
             id: e.detail.row.designid,
@@ -159,6 +164,7 @@
 
       case "deleteOrderBtn":
         postURL = "https://test.dev/order/delete";
+        doUpdate = true;
         (async () => {
           const response = await submitData(postURL, {
             id: e.detail.row.designid,
@@ -185,6 +191,7 @@
 
   onMount(() => {
     isMounted = true;
+    doUpdate = true;
     updateLastFetchedOrdersDate();
     fetchData();
     clearFormInputs();
@@ -202,6 +209,8 @@
       clearInterval(updateInterval);
     }
   });
+
+  $: console.log(updateInterval);
 </script>
 
 <div>
