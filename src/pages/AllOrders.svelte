@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
-  import { getData } from "../services/fetchData.js";
+  import { submitData } from "../services/postData";
   import Spinner from "../components/Spinner.svelte";
   import columns from "../components/datatable/column-data/all-orders.js";
 
@@ -11,9 +11,23 @@
 
   const perPage = [50, 1000, 3000, 5000, 7000];
 
+  const updateLastFetchedOrdersDate = () => {
+    const now = new Date();
+    const lastFetchedOrdersDate = `${now.getFullYear()}-${
+      now.getMonth() + 1
+    }-${now.getDate()} ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+    return lastFetchedOrdersDate;
+  };
+
   const fetchData = async () => {
     if (isMounted) {
-      fetchOrdersResponse = getData("https://test.dev/order/read/all");
+      fetchOrdersResponse = await submitData(
+        "https://test.dev/order/read/all",
+        {
+          date: updateLastFetchedOrdersDate(),
+          doUpdate: true,
+        }
+      );
       [fetchOrdersResponse] = await Promise.all([fetchOrdersResponse]);
       ordersData = await fetchOrdersResponse.json();
     }

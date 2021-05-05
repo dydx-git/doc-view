@@ -209,8 +209,6 @@
       clearInterval(updateInterval);
     }
   });
-
-  $: console.log(updateInterval);
 </script>
 
 <div>
@@ -253,6 +251,14 @@
         orders today.
       </p>
       <div slot="action-button">
+        <a href="/all-orders">
+          <button class="border-none px-1 rounded-l">
+            <img
+              class="h-10 w-10"
+              src="/img/icons/{$appTheme}/all-orders.svg"
+              alt="" />
+          </button>
+        </a>
         <button class="border-none px-1 rounded-l" on:click="{fetchData}">
           <img
             class="h-10 w-10"
