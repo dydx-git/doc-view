@@ -181,7 +181,7 @@
       columns="{columns}"
       process="local"
       on:row-click="{handleRowClick}"
-      columnToCustomize="statusInfo"
+      columnToCustomize="Status"
       customizedTargetColor="{{
         Late: { light: 'yellow', dark: 'darkOrange' },
         Due: { light: 'red', dark: 'rose' },

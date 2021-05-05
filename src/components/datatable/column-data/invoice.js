@@ -27,7 +27,7 @@ export default [
     label: "Status",
     field: function (data) {
       return (
-        '<button name="statusChangeBtn" class="outline-none">' +
+        '<button name="statusChangeBtn" class="relative border-none">' +
         data.statusInfo +
         "</button>"
       );
