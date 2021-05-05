@@ -17,6 +17,7 @@
   export let height = "12rem";
   export let width = "100%";
   export let itemHeight = undefined;
+  export let discouragedItemHint = "A really long string to not match";
 
   const allItemsUniqueStrings = new Set();
 
@@ -88,7 +89,6 @@
     if (!listIsOpen) {
       listIsOpen = true;
       await tick();
-      console.log("createPopper");
       window.process = { env: { NODE_ENV: "production" } }; // Kretenizam, use https://github.com/rollup/plugins/tree/master/packages/replace
       ulElement.style.width = search_element.offsetWidth + "px" || "20em";
       popper = createPopper(search_element, ulElement, {
@@ -245,6 +245,9 @@
               highlightedItemObj[valueField] == item[valueField]}"
             class:dark:bg-truegray-600="{selectedItemObj &&
               selectedItemObj[valueField] == item[valueField]}"
+            class:text-red-600="{item[labelField].includes(
+              discouragedItemHint
+            )}"
             class:dark:bg-truegray-700="{highlightedItemObj &&
               highlightedItemObj[valueField] == item[valueField]}">
             <slot prop="{item}">{item[labelField]}</slot>

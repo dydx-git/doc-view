@@ -166,6 +166,7 @@
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
         items="{clientsData}"
+        discouragedItemHint="Deprec"
         bind:selectedItemId="{selectedClient}"
         on:focus="{() => (isClientSelectDirty = true)}"
         placeholder="Select Client" />
