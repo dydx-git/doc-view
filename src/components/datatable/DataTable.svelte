@@ -151,6 +151,7 @@
       mildError = true;
     } else {
       table = undefined;
+      rows = [];
       chipMessage = "Successfully reordered";
       actionSuccess = true;
     }
