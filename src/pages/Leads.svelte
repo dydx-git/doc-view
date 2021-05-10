@@ -19,6 +19,7 @@
   let changes = false;
   let timesChanged = 0;
   let disableSave = false;
+  let caretPositions = [0, 0, 0, 0];
   let openTab = 1;
   let quill;
   let change;
@@ -36,6 +37,22 @@
 
     ["clean"], // remove formatting button
   ];
+
+  const saveCaretPosition = (tabNumber) => {
+    if (!quill) {
+      return;
+    }
+    tabNumber = tabNumber || 0;
+    caretPositions[tabNumber] = quill.getSelection(true);
+  };
+  const loadCaretPosition = (tabNumber) => {
+    if (!quill) {
+      return;
+    }
+    tabNumber = tabNumber || 0;
+    quill.setSelection(caretPositions[tabNumber]);
+    console.log(`loaded at index: ${caretPositions[tabNumber]}`);
+  };
 
   const saveLeads = async () => {
     if (disableSave || timesChanged < 1) {
@@ -66,10 +83,14 @@
     if (fetchContentsResponse.ok) {
       const contentsData = await fetchContentsResponse.json();
       quill.setContents(JSON.parse(contentsData));
+      quill.history.clear(); // this line prevents undo to clear editor
       timesChanged = 0;
+      quill.focus();
+      return true;
     } else {
       chipMessage = "Something went wrong and we couldn't load your contents.";
       mildError = true;
+      return false;
     }
   };
 
@@ -84,10 +105,11 @@
     toolbar.parentNode.getElementsByClassName("ql-editor")[0].remove();
   };
 
-  const toggleTabs = (tabNumber) => {
+  const toggleTabs = async (tabNumber) => {
     if (quill) {
       if (tabNumber == openTab) return false;
 
+      saveCaretPosition(openTab);
       destroyCurrentEditorToolbar(openTab);
     }
 
@@ -121,7 +143,11 @@
       handler: saveLeads,
     });
 
-    loadLeads();
+    const isLoaded = await loadLeads();
+    if (isLoaded) {
+      console.log("leads loaded");
+      loadCaretPosition(tabNumber);
+    }
   };
 
   const truncateText = (event) => {
@@ -156,6 +182,14 @@
     }
   };
 
+  // document.addEventListener("visibilitychange", function () {
+  //   if (!document.hidden) {
+  //     loadCaretPosition();
+  //   } else {
+  //     saveCaretPosition();
+  //   }
+  // });
+
   onMount(() => {
     const Delta = Quill.import("delta");
     change = new Delta();
@@ -170,8 +204,6 @@
       }
     }, 5 * 1000);
   });
-
-  $: console.log(timesChanged);
 </script>
 
 <svelte:head>

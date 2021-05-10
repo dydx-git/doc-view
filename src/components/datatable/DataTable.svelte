@@ -130,23 +130,26 @@
     calculateRowReorder();
   }
 
-  const calculateRowReorder = async () => {
-    const upperBound = Math.min(rowCount, currentPerPage);
-    const rowIndicesInConsideration = range(1, upperBound);
-    const currentTableStateSnapshot = [];
-    rowIndicesInConsideration.map((x) =>
-      currentTableStateSnapshot.push({
-        id: parseInt(table.rows[x].id),
-        serial: upperBound - x + 1,
-      })
-    );
+  const calculateRowReorder = async (currentTableStateSnapshot) => {
+    currentTableStateSnapshot = currentTableStateSnapshot || [];
+
+    if (currentTableStateSnapshot.length == 0) {
+      const upperBound = Math.min(rowCount, currentPerPage);
+      const rowIndicesInConsideration = range(1, upperBound);
+      rowIndicesInConsideration.map((x) =>
+        currentTableStateSnapshot.push({
+          id: parseInt(table.rows[x].id),
+          serial: upperBound - x + 1,
+        })
+      );
+    }
 
     const response = await submitData(
       "https://test.dev/order/reorder",
       currentTableStateSnapshot
     );
     if (response.status != 201) {
-      calculateRowReorder();
+      calculateRowReorder(currentTableStateSnapshot);
       chipMessage = "Something went wrong. Please refresh this page.";
       mildError = true;
     } else {
