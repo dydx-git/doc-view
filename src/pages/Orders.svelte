@@ -91,13 +91,11 @@
         );
         doUpdate = false;
         updateLastFetchedOrdersDate();
-        [
-          fetchNumberOfOrdersTodayResponse,
-          fetchOrdersResponse,
-        ] = await Promise.all([
-          fetchNumberOfOrdersTodayResponse,
-          fetchOrdersResponse,
-        ]);
+        [fetchNumberOfOrdersTodayResponse, fetchOrdersResponse] =
+          await Promise.all([
+            fetchNumberOfOrdersTodayResponse,
+            fetchOrdersResponse,
+          ]);
         numberOfOrders = await fetchNumberOfOrdersTodayResponse.json();
         ordersData = await fetchOrdersResponse.json();
       }
@@ -209,6 +207,10 @@
       clearInterval(updateInterval);
     }
   });
+
+  $: if (!allowDrag) {
+    fetchData();
+  }
 </script>
 
 <div>
