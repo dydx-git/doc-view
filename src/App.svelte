@@ -12,6 +12,7 @@
   import Leads from "./pages/Leads.svelte";
   import Stats from "./pages/Stats.svelte";
   import DesignVerification from "./pages/DesignVerification.svelte";
+  import VendorVerification from "./pages/VendorVerification.svelte";
   import Form from "./components/forms/LoginForm.svelte";
   import ResetForm from "./components/forms/ResetPasswordForm.svelte";
   import { getData } from "./services/fetchData";
@@ -189,6 +190,12 @@
         <Route path="dv/*">
           <Page>
             <DesignVerification />
+          </Page>
+        </Route>
+
+        <Route path="vv">
+          <Page>
+            <VendorVerification />
           </Page>
         </Route>
       {:else}

@@ -45,7 +45,7 @@
   let vendorAverage;
 
   let vendorsData;
-  let vendorIdForSummary = 5;
+  let vendorIdForSummary = 11;
   let monthAgoForSummary = 1;
   let vendorSummary;
   let workingDays;
@@ -138,7 +138,10 @@
     let fetchWorkingDays = getData(
       `https://test.dev/statistics/workingDays/${monthAgoForSummary}`
     );
-    [fetchSummary, fetchWorkingDays] = await Promise.all([fetchSummary, fetchWorkingDays]);
+    [fetchSummary, fetchWorkingDays] = await Promise.all([
+      fetchSummary,
+      fetchWorkingDays,
+    ]);
     vendorSummary = await fetchSummary.json();
     workingDays = await fetchWorkingDays.json();
   };
@@ -813,17 +816,16 @@
                 <span class="dark:text-truegray-50">{vendorSummary.name}</span>
                 <br /><span class="font-semibold dark:text-truegray-50"
                   >Simple/Avg:</span>
-                <span class="text-green-500"
-                  >{vendorSummary.leftchests}</span>
+                <span class="text-green-500">{vendorSummary.leftchests}</span>
                 <br /><span class="font-semibold dark:text-truegray-50"
                   >Complicated/Fullback:</span>
-                <span class="text-green-500"
-                  >{vendorSummary.fullbacks}
-                  </span>
+                <span class="text-green-500">{vendorSummary.fullbacks} </span>
               </p>
             {/if}
             <p class="px-2">
-              <span class="font-semibold dark:text-truegray-50">Working days during this period:</span> <span class="text-green-500">{workingDays}</span>
+              <span class="font-semibold dark:text-truegray-50"
+                >Working days during this period:</span>
+              <span class="text-green-500">{workingDays}</span>
             </p>
           </div>
         </div>
