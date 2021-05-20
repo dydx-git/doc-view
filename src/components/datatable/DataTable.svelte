@@ -348,8 +348,7 @@
           <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current text-gray-500">
             <path
               d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387
-              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"
-            ></path>
+              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"></path>
           </svg>
         </span>
         <input
@@ -366,7 +365,9 @@
       </div>
       {#if printable}
         <div class="mx-2 h-10 w-10">
-          <a href="#!" on:click="{() => print(columns, rows)}">
+          <a
+            href="#!"
+            on:click="{() => print(columns, $paginated.paginatedRows)}">
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
@@ -378,7 +379,10 @@
       {/if}
       {#if exportable}
         <div class="h-10 w-10">
-          <a href="#!" on:click="{() => exportExcel(columns, rows, title)}">
+          <a
+            href="#!"
+            on:click="{() =>
+              exportExcel(columns, $paginated.paginatedRows, title)}">
             <div class="mx-auto">
               <img
                 class="h-10 w-10"
@@ -405,20 +409,15 @@
               {#each columns as column, x}
                 <th
                   on:click="{() => sort(x)}"
-                  class="{sortable
-                    ? 'sorting '
-                    : ''}
+                  class="{sortable ? 'sorting ' : ''}
                   {sortColumn === x
                     ? sortType === 'desc'
                       ? 'sorting-desc'
                       : 'sorting-asc'
                     : ''}
-                  {column.numeric
-                    ? 'hidden numeric'
-                    : ''} px-5 py-3 border-b-2
+                  {column.numeric ? 'hidden numeric' : ''} px-5 py-3 border-b-2
                   border-gray-200 dark:border-truegray-700 text-left text-xs font-semibold
-                  text-gray-600 uppercase tracking-wider {draggable &&
-                  allowDrag
+                  text-gray-600 uppercase tracking-wider {draggable && allowDrag
                     ? 'bg-gray-900'
                     : 'bg-gray-100 dark:bg-truegray-800'}"
                   style="width: {column.width ? column.width : 'auto'}">
@@ -442,9 +441,7 @@
                     class="pl-5 border-b {column.numeric
                       ? 'hidden numeric'
                       : ''}
-                    {draggable && allowDrag
-                      ? 'sorter unselectable'
-                      : ''}
+                    {draggable && allowDrag ? 'sorter unselectable' : ''}
                     border-gray-200 dark:border-truegray-700 text-sm">
                     {#if columnToCustomize && column.label.toLowerCase() == columnToCustomize.toLowerCase()}
                       {#if customizedTargetColor}
@@ -481,8 +478,7 @@
                               ),
                               'dark'
                             )}-700
-                            opacity-50 dark:opacity-70 rounded-full"
-                          ></span>
+                            opacity-50 dark:opacity-70 rounded-full"></span>
                           <p class="truncateText">
                             {#if column.html}
                               {@html collect(row, column.field)}
