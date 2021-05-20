@@ -161,6 +161,12 @@
         break;
 
       case "deleteOrderBtn":
+        const shouldDelete = confirm(
+          `Are you sure you want to delete: ${e.detail.row.name}`
+        );
+        if (!shouldDelete) {
+          return false;
+        }
         postURL = "https://test.dev/order/delete";
         doUpdate = true;
         (async () => {
