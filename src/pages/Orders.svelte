@@ -199,6 +199,7 @@
     updateLastFetchedOrdersDate();
     fetchData();
     clearFormInputs();
+    updateInterval = setInterval(fetchData, 5000);
   });
 
   onDestroy(() => {
