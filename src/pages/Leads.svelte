@@ -74,6 +74,9 @@
     if (response.ok) {
       chipMessage = "Leads saved succesfully";
       actionSuccess = true;
+    } else {
+      chipMessage = "Something went wrong. Please save again!";
+      severeError = true;
     }
   };
 
