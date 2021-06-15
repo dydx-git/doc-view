@@ -17,6 +17,7 @@
   let orderId;
   let orderName;
   let price;
+  let pctAmountPaid;
   let selectedClient;
   let selectedVendor;
   let selectedDate;
@@ -66,6 +67,7 @@
         typeof selectedDate !== "undefined"
           ? selectedDate.toLocaleString("en-US", { timeZone: "Asia/Karachi" })
           : null,
+      pctAmountPaid: pctAmountPaid ? pctAmountPaid : null,
       rush: rush,
       id: orderId,
     };
@@ -135,6 +137,7 @@
         selectedClient = e.detail.row.clientid;
         selectedVendor = e.detail.row.vendorid;
         selectedDate = e.detail.row.date;
+        pctAmountPaid = e.detail.row.pctpaid;
         rush = e.detail.row.statusInfo == "Rush" ? true : false;
         formTitle = "Edit Order";
         showForm = true;
@@ -300,6 +303,7 @@
         bind:rush
         bind:isFormInvalid
         bind:selectedDate
+        bind:pctAmountPaid
         orderId="{orderId}"
         submit="{submit}"
         bind:showForm
@@ -309,7 +313,7 @@
 </div>
 <svelte:window
   on:keydown="{handleKeydown}"
-  class="text-orange-900 bg-teal-200 dark:bg-indigo-700 text-red-600 dark:text-darkOrange-300 text-teal-900 dark:text-indigo-300 dark:text-darkRed-300 dark:text-teal-300 text-amber-900 dark:text-indigo-300 dark:text-rose-300 dark:bg-darkOrange-700 dark:bg-truegray-700 dark:bg-darkRed-700 dark:bg-teal-700 dark:bg-rose-700 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
+  class="text-orange-900 bg-teal-200 dark:bg-indigo-700 bg-red-200 bg-red-300 bg-red-400 bg-red-500 bg-red-600 bg-red-700 bg-red-800 text-red-600 dark:text-darkOrange-300 text-teal-900 dark:text-indigo-300 dark:text-darkRed-300 dark:text-teal-300 text-amber-900 dark:text-indigo-300 dark:text-rose-300 dark:bg-darkOrange-700 dark:bg-truegray-700 dark:bg-darkRed-700 dark:bg-teal-700 dark:bg-rose-700 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
 
 <style>
   .hide {

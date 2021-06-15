@@ -18,6 +18,7 @@
   export let orderName;
   export let suggestedPrice;
   export let selectedDate;
+  export let pctAmountPaid;
 
   let price;
 
@@ -51,8 +52,10 @@
 
   let isOrderNameDirty = false;
   let isPriceDirty = false;
+  let isPctAmountPaidDirty = false;
   $: isOrderNameEmpty = orderName.length < 1 ? true : false;
   $: isPriceEmpty = (!price || price.length < 1) && price != 0 ? true : false;
+  $: isPctValid = pctAmountPaid < 0 || pctAmountPaid >= 100 ? false : true;
 
   let isClientSelectDirty = false;
   let isVendorSelectDirty = false;
@@ -63,6 +66,8 @@
 
   $: isFormInvalid =
     isOrderNameEmpty || isNaN(suggestedPrice) || isClientEmpty || isVendorEmpty;
+
+  $: isPatch = title === "Edit Order" && /patch|piece|pcs/i.test(orderName);
 
   // validation portion complete
 
@@ -188,7 +193,7 @@
       {/if}
     </div>
   </div>
-  <div class="flex flex-wrap -mx-3 mb-2">
+  <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <Select
         items="{vendorsData}"
@@ -205,6 +210,25 @@
       </div>
     </div>
   </div>
+  {#if title === "Edit Order" && isPatch}
+    <div class="flex flex-wrap -mx-3 mb-2">
+      <div class="w-full px-3 mb-6 md:mb-0">
+        <input
+          bind:value="{pctAmountPaid}"
+          class="appearance-none block w-32 text-gray-900 dark:text-truegray-50 border border-black-900 dark:border-blue-600
+          rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
+          focus:border-gray-500"
+          type="number"
+          placeholder="0% paid"
+          on:focus="{() => (isPctAmountPaidDirty = true)}" />
+        {#if isPctAmountPaidDirty && !isPctValid}
+          <p class="text-red-500 text-xs italic">
+            Please enter a percentage greater than 0 and less than 100
+          </p>
+        {/if}
+      </div>
+    </div>
+  {/if}
   <div
     class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
       xs:justify-between">

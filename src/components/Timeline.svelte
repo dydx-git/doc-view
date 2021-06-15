@@ -20,7 +20,7 @@
   const handleNewRevision = async (index) => {
     const node = document.getElementById(`revField${index}`);
     let revId = null;
-    let description = null;
+    let description = desc;
     if (node) {
       description = node.textContent || node.innerText;
       revId = revisionData[index].id;
@@ -30,9 +30,7 @@
       ? "https://test.dev/revision/update"
       : "https://test.dev/revision/create";
 
-    description = description ? description : desc;
-
-    if (!revId && (!description || description == "Enter revision notes")) {
+    if (!revId && description == "Enter revision notes") {
       return;
     }
 
@@ -45,6 +43,8 @@
     if (response.ok) {
       statusEmoji = "✔";
     }
+
+    console.log(description);
   };
 </script>
 
