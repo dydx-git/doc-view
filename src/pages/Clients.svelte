@@ -1,6 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
+  import Select from "../components/select/Select.svelte";
   import Switch from "../components/Switch.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
@@ -19,6 +20,17 @@
   let invoiceMode = false;
 
   let clientDt = { time: null, name: null };
+
+  let monthAgoForInvoice = 2;
+
+  const monthsData = [
+    { value: 1, label: "This Month" },
+    { value: 2, label: "Last Month" },
+    { value: 3, label: "2 months ago" },
+    { value: 4, label: "3 months ago" },
+    { value: 5, label: "4 months ago" },
+    { value: 6, label: "5 months ago" },
+  ];
 
   let clientId;
   let clientName;
@@ -163,10 +175,13 @@
       case "invoiceClientBtn":
         chipMessage = "The invoice should download momentarily";
         actionSuccess = true;
-        downloadPDF("https://test.dev/invoice/sendInvoicePDF", {
-          id: e.detail.row.clientid,
-          mode: invoiceMode ? "S" : "D",
-        });
+        downloadPDF(
+          `https://test.dev/invoice/sendInvoicePDF/${monthAgoForInvoice}`,
+          {
+            id: e.detail.row.clientid,
+            mode: invoiceMode ? "S" : "D",
+          }
+        );
         break;
 
       default:
@@ -242,10 +257,14 @@
               })}</span>
           </p>
         {/if}
-        <Switch
+        <!-- <Switch
           bind:checked="{invoiceMode}"
           id="emailInvoiceSwitch"
-          text="Email Invoices?" />
+          text="Email Invoices?" /> -->
+        <Select
+          items="{monthsData}"
+          bind:selectedItemId="{monthAgoForInvoice}"
+          placeholder="Select month(s) ago" />
       </div>
       <div slot="action-button">
         <button class="border-none rounded-l" on:click="{generateRevenue}">
