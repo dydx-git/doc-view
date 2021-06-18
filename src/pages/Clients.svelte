@@ -257,14 +257,14 @@
               })}</span>
           </p>
         {/if}
-        <!-- <Switch
+        <Switch
           bind:checked="{invoiceMode}"
           id="emailInvoiceSwitch"
-          text="Email Invoices?" /> -->
-        <Select
+          text="Email Invoices?" />
+        <!-- <Select
           items="{monthsData}"
           bind:selectedItemId="{monthAgoForInvoice}"
-          placeholder="Select month(s) ago" />
+          placeholder="Select month(s) ago" /> -->
       </div>
       <div slot="action-button">
         <button class="border-none rounded-l" on:click="{generateRevenue}">
