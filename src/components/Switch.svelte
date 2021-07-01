@@ -1,6 +1,7 @@
 <script>
   export let id = "";
   export let text = "";
+  export let offText = "";
   export let checked = false;
   export let disabled = false;
 </script>
@@ -17,7 +18,8 @@
     <div class="track"></div>
     <div class="thumb"></div>
   </div>
-  <span class="ml-2 cursor-pointer dark:text-truegray-200">{text}</span>
+  <span class="ml-2 cursor-pointer dark:text-truegray-200"
+    >{!checked && offText ? offText : text}</span>
 </label>
 
 <style>

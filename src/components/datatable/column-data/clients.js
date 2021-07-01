@@ -46,16 +46,16 @@ export default [
     numeric: false,
     html: true,
   },
-  {
-    label: "Invoice",
-    field: function (data) {
-      return (
-        '<div>' +
-        '<Button class="border-none"><img class="h-10 w-10" name="invoiceClientBtn" src="/img/icons/' + get(appTheme) + '/pdf.svg"/></Button>' +
-        "</div>"
-      );
-    },
-    numeric: false,
-    html: true,
-  },
+  // {
+  //   label: "Invoice",
+  //   field: function (data) {
+  //     return (
+  //       '<div>' +
+  //       '<Button class="border-none"><img class="h-10 w-10" name="invoiceClientBtn" src="/img/icons/' + get(appTheme) + '/pdf.svg"/></Button>' +
+  //       "</div>"
+  //     );
+  //   },
+  //   numeric: false,
+  //   html: true,
+  // },
 ];

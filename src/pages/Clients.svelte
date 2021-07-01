@@ -257,17 +257,17 @@
               })}</span>
           </p>
         {/if}
-        <Switch
+        <!-- <Switch
           bind:checked="{invoiceMode}"
           id="emailInvoiceSwitch"
-          text="Email Invoices?" />
+          text="Email Invoices?" /> -->
         <!-- <Select
           items="{monthsData}"
           bind:selectedItemId="{monthAgoForInvoice}"
           placeholder="Select month(s) ago" /> -->
       </div>
       <div slot="action-button">
-        <button class="border-none rounded-l" on:click="{generateRevenue}">
+        <!-- <button class="border-none rounded-l" on:click="{generateRevenue}">
           <img
             class="h-10 w-10"
             src="/img/icons/{$appTheme}/statistics.svg"
@@ -280,7 +280,7 @@
             class="h-10 w-10"
             src="/img/icons/{$appTheme}/invoice-send.svg"
             alt="" />
-        </button>
+        </button> -->
         <button class="border-none rounded-r" on:click="{handleNewClient}">
           <img class="h-10 w-10" src="/img/icons/{$appTheme}/plus.svg" alt="" />
         </button>

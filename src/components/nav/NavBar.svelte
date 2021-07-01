@@ -128,10 +128,10 @@
             <div
               class="dropdown inline-block relative py-3"
               style="margin-top: -2px">
-              <span
-                class="ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-300 hover:bg-gray-200 dark:hover:bg-truegray-700 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out dark:shadow-blue-md">
-                Collections
-              </span>
+              <NavLink
+                to="collections/gen"
+                externalClasses="ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-300 hover:bg-gray-200 dark:hover:bg-truegray-700 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out dark:shadow-blue-md">
+                Collections</NavLink>
               <ul
                 class="dropdown-menu px-3 pt-4 absolute hidden text-gray-900 dark:text-truegray-50
                 rounded">
@@ -222,9 +222,7 @@
           -->
             <div
               class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
-              shadow-lg dark:shadow-blue-lg {toggleDisplay[
-                isprofileDropdown
-              ]}">
+              shadow-lg dark:shadow-blue-lg {toggleDisplay[isprofileDropdown]}">
               <div
                 class="py-1 rounded-md bg-white dark:bg-truegray-900 ring-1 ring-black ring-opacity-5"
                 role="menu"
