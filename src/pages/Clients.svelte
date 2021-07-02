@@ -5,7 +5,6 @@
   import Form from "../components/forms/ClientForm.svelte";
   import Chip from "../components/Chip.svelte";
   import { appTheme } from "../stores/index";
-  import { convertToTwelveHour } from "../helpers/functions.js";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/clients.js";
