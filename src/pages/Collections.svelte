@@ -7,11 +7,12 @@
   import columns from "../components/datatable/column-data/invoice.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
+  import { appTheme } from "../stores/index";
   import { linear } from "svelte/easing";
   import { fly, fade } from "svelte/transition";
   import Select from "../components/select/Select.svelte";
   import Switch from "../components/Switch.svelte";
-  import { getMonthName } from "../helpers/functions";
+  import { downloadPDF, getMonthName } from "../helpers/functions";
 
   let isMounted;
 
@@ -28,7 +29,7 @@
 
   const now = new Date();
 
-  let selectedMonth = now.getMonth() + 1;
+  let selectedMonth = now.getMonth();
   let selectedYear = now.getFullYear();
   const months = [
     { value: 1, label: "January" },
@@ -53,6 +54,12 @@
   yearsArray.forEach((year) => {
     years.push({ label: String(year), value: year });
   });
+
+  $: showGenRevenueBtn =
+    (now.getDate() <= 5 || now.getDate() > 25) &&
+    selectedClient == null &&
+    invoiceMnemonic[invoiceMode] != "S";
+  $: selectedMonth = selectedMonth == 0 ? 12 : selectedMonth;
 
   let selectedClient;
   let clientsData;
@@ -187,10 +194,11 @@
     }
   };
 
-  const showInvoiceControls = () => {};
+  $: showInvoiceControls = company == "gen" ? true : false;
+
   const clearFields = () => {
     selectedClient = null;
-    selectedMonth = now.getMonth() + 1;
+    selectedMonth = now.getMonth();
     selectedYear = now.getFullYear();
     invoiceMode = false;
     invoiceToAll = false;
@@ -199,19 +207,35 @@
   const submitInvoiceRequest = async () => {
     const now = new Date();
     const monthYear = `${selectedYear}-${selectedMonth}-02 ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+    let response;
 
-    const addendum = invoiceToAll ? "sendAllInvoicesPDF" : "sendInvoicePDF";
-    const postURL = `https://test.dev/invoice/${addendum}`;
-    const response = await submitData(postURL, {
-      client: selectedClient,
-      date: monthYear,
-      mode: invoiceMnemonic[invoiceMode],
-    });
-
-    if (response.ok) {
-      chipMessage = "Request should complete momentarily";
+    if (invoiceToAll) {
+      response = await submitData(
+        "https://test.dev/invoice/sendAllInvoicesPDF"
+      );
+      if (response.ok) {
+        chipMessage = "Invoices are now being sent to clients";
+        actionSuccess = true;
+      } else {
+        chipMessage = "Something went wrong";
+        severeError = true;
+      }
+    } else {
+      downloadPDF("https://test.dev/invoice/sendInvoicePDF", {
+        client: selectedClient,
+        date: monthYear,
+        mode: invoiceMnemonic[invoiceMode],
+      });
+      chipMessage = "The Invoice PDF should download momentarily";
       actionSuccess = true;
-      fetchInvoicesData();
+    }
+  };
+
+  const generateRevenue = async () => {
+    const response = await getData("https://test.dev/revenue/write");
+    if (response.ok) {
+      chipMessage = "Revenue succesfully generated";
+      internalSuccess = true;
     }
   };
 
@@ -221,7 +245,6 @@
     if (company !== "gen") {
       fetchInvoicesData();
     } else {
-      showInvoiceControls();
       fetchClientsData();
     }
   });
@@ -240,7 +263,7 @@
   <Link to="all" />
 
   <Route path="gen">
-    <p class="hidden">{setcompany()} {showInvoiceControls()}</p>
+    <p class="hidden">{setcompany()}</p>
   </Route>
   <Route path="bww">
     <p class="hidden">{setcompany()} {fetchInvoicesData()}</p>
@@ -259,120 +282,132 @@
   </Route>
 </Router>
 
-<!-- <div>
-  {#await fetchInvoices}
-    <Spinner />
-  {/await}
-
-  <Chip
-    bind:mildError
-    bind:severeError
-    bind:internalSuccess
-    bind:actionSuccess
-    bind:warnMsg
-    bind:infoMsg>{chipMessage}</Chip>
-
+{#if !showInvoiceControls}
   <div>
-    <Datatable
-      sortable="{sortable}"
-      title="{tableTitle}"
-      rows="{invoicesData}"
-      columns="{columns}"
-      process="local"
-      on:row-click="{handleRowClick}"
-      columnToCustomize="Status"
-      customizedTargetColor="{{
-        Late: { light: 'yellow', dark: 'darkOrange' },
-        Due: { light: 'red', dark: 'rose' },
-        Paid: { light: 'green', dark: 'teal' },
-      }}" />
-  </div>
-</div> -->
+    {#await fetchInvoices}
+      <Spinner />
+    {/await}
 
-<div class="container mx-auto px-4 sm:px-8 py-8 w-1/2">
-  <div>
-    <h2 class="text-2xl dark:text-white font-semibold leading-tight my-2">
-      {title}
-    </h2>
-  </div>
-  <div class="flex flex-wrap mb-6">
-    <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-      <div class="my-1 mb-2">
-        <Switch
-          id="invoiceModeSwitch"
-          text="{invoiceModeSwitchText}"
-          bind:checked="{invoiceMode}" />
-      </div>
+    <Chip
+      bind:mildError
+      bind:severeError
+      bind:internalSuccess
+      bind:actionSuccess
+      bind:warnMsg
+      bind:infoMsg>{chipMessage}</Chip>
+
+    <div>
+      <Datatable
+        sortable="{sortable}"
+        title="{tableTitle}"
+        rows="{invoicesData}"
+        columns="{columns}"
+        process="local"
+        on:row-click="{handleRowClick}"
+        columnToCustomize="Status"
+        customizedTargetColor="{{
+          Late: { light: 'yellow', dark: 'darkOrange' },
+          Due: { light: 'red', dark: 'rose' },
+          Paid: { light: 'green', dark: 'teal' },
+        }}" />
     </div>
-    {#if invoiceMnemonic[invoiceMode] === "S"}
-      <div
-        class="w-full md:w-1/2 px-3 mb-6 md:mb-0"
-        in:fly="{{ x: -300, easing: linear, duration: 50 }}"
-        out:fly="{{ x: -300, duration: 50 }}">
+  </div>
+{:else}
+  <div class="container mx-auto px-4 sm:px-8 py-8 w-1/2">
+    <div>
+      <h2 class="text-2xl dark:text-white font-semibold leading-tight my-2">
+        {title}
+        {#if showGenRevenueBtn}
+          or
+          <button
+            class="text-xl bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
+          py-2 px-4 ml-2 rounded-l shadow dark:shadow-blue"
+            on:click="{generateRevenue}"
+            type="button">
+            Generate Revenue
+          </button>
+        {/if}
+      </h2>
+    </div>
+    <div class="flex flex-wrap mb-6">
+      <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
         <div class="my-1 mb-2">
           <Switch
-            id="invoiceAllSwitch"
-            text="{invoiceToAllSwitchText}"
-            offText="{`${invoiceToAllSwitchText} ${selectedClientName}`}"
-            bind:checked="{invoiceToAll}" />
+            id="invoiceModeSwitch"
+            text="{invoiceModeSwitchText}"
+            bind:checked="{invoiceMode}" />
+        </div>
+      </div>
+      {#if invoiceMnemonic[invoiceMode] === "S"}
+        <div
+          class="w-full md:w-1/2 px-3 mb-6 md:mb-0"
+          in:fly="{{ x: -300, easing: linear, duration: 50 }}"
+          out:fly="{{ x: -300, duration: 50 }}">
+          <div class="my-1 mb-2">
+            <Switch
+              id="invoiceAllSwitch"
+              text="{invoiceToAllSwitchText}"
+              offText="{`${invoiceToAllSwitchText} ${selectedClientName}`}"
+              bind:checked="{invoiceToAll}" />
+          </div>
+        </div>
+      {/if}
+    </div>
+    {#if !sendInvoiceToAll}
+      <div
+        in:fade="{{ y: -300, easing: linear, duration: 100 }}"
+        out:fade="{{ y: -300, duration: 100 }}">
+        <div class="flex flex-wrap mb-6">
+          <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+            <Select
+              items="{clientsData}"
+              discouragedItemHint="Deprec"
+              bind:selectedItemId="{selectedClient}"
+              on:focus="{() => (isClientSelectDirty = true)}"
+              placeholder="Select Client" />
+            {#if isClientSelectDirty && isClientEmpty}
+              <p class="text-red-500 text-xs italic">
+                Please fill out this field.
+              </p>
+            {/if}
+          </div>
+        </div>
+        <div class="flex flex-wrap mb-6">
+          <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
+            <Select
+              placeholder="Select Month"
+              bind:selectedItemId="{selectedMonth}"
+              items="{months}" />
+          </div>
+          <div class="w-full md:w-2/3 mb-6 md:mb-0">
+            <Select
+              placeholder="Year"
+              width="23%"
+              bind:selectedItemId="{selectedYear}"
+              items="{years}" />
+          </div>
         </div>
       </div>
     {/if}
-  </div>
-  {#if !sendInvoiceToAll}
     <div
-      in:fade="{{ y: -300, easing: linear, duration: 100 }}"
-      out:fade="{{ y: -300, duration: 100 }}">
-      <div class="flex flex-wrap mb-6">
-        <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-          <Select
-            items="{clientsData}"
-            discouragedItemHint="Deprec"
-            bind:selectedItemId="{selectedClient}"
-            on:focus="{() => (isClientSelectDirty = true)}"
-            placeholder="Select Client" />
-          {#if isClientSelectDirty && isClientEmpty}
-            <p class="text-red-500 text-xs italic">
-              Please fill out this field.
-            </p>
-          {/if}
-        </div>
-      </div>
-      <div class="flex flex-wrap mb-6">
-        <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
-          <Select
-            placeholder="Select Month"
-            bind:selectedItemId="{selectedMonth}"
-            items="{months}" />
-        </div>
-        <div class="w-full md:w-2/3 mb-6 md:mb-0">
-          <Select
-            placeholder="Year"
-            width="23%"
-            bind:selectedItemId="{selectedYear}"
-            items="{years}" />
-        </div>
-      </div>
-    </div>
-  {/if}
-  <div
-    class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
+      class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
       xs:justify-between">
-    <div class="mt-2 px-2 xs:mt-0 items-center">
-      <button
-        class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
+      <div class="mt-2 px-2 xs:mt-0 items-center">
+        <button
+          class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 rounded-l shadow dark:shadow-blue"
-        on:click="{submitInvoiceRequest}"
-        type="button">
-        {title.split(" ")[0]}
-      </button>
-      <button
-        class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
+          on:click="{submitInvoiceRequest}"
+          type="button">
+          {title.split(" ")[0]}
+        </button>
+        <button
+          class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 rounded-r shadow dark:shadow-blue"
-        on:click="{clearFields}"
-        type="button">
-        Clear
-      </button>
+          on:click="{clearFields}"
+          type="button">
+          Clear
+        </button>
+      </div>
     </div>
   </div>
-</div>
+{/if}
