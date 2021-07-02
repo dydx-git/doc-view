@@ -1,13 +1,11 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import Datatable from "../components/datatable/DataTable.svelte";
-  import Select from "../components/select/Select.svelte";
-  import Switch from "../components/Switch.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Form from "../components/forms/ClientForm.svelte";
   import Chip from "../components/Chip.svelte";
   import { appTheme } from "../stores/index";
-  import { downloadPDF } from "../helpers/functions.js";
+  import { convertToTwelveHour } from "../helpers/functions.js";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import columns from "../components/datatable/column-data/clients.js";
@@ -202,12 +200,13 @@
       on:row-click="{handleRowClick}">
       <div slot="info">
         {#if clientDt.time}
-          <p class="dark:text-truegray-50 mt-7 absolute">
+          <p class="dark:text-truegray-50 -mt-4 absolute">
             {clientDt.name}'s current time is
             <span class="text-green-500">
-              {clientDt.time.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
+              {clientDt.time.toLocaleString("en-US", {
+                hour: "numeric",
+                minute: "numeric",
+                hour12: true,
               })}</span>
           </p>
         {/if}
