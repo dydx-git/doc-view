@@ -58,7 +58,7 @@
     <li class="mb-2">
       <div class="flex items-center mb-1">
         <div
-          class="bg-red-200 rounded-full h-8 w-8 items-center justify-center flex z-4">
+          class="bg-red-200 rounded-full h-8 w-8 items-center justify-center flex z-10">
           ➕
         </div>
         <div class="flex-1 ml-4 text-xl dark:text-truegray-50">
@@ -79,10 +79,10 @@
           <div class="flex items-center mb-1">
             <div
               class="bg-red-{i +
-                2}00 rounded-full h-8 w-8 items-center justify-center flex z-4">
+                2}00 rounded-full h-8 w-8 items-center justify-center flex z-10">
               {i + 1}
             </div>
-            <div class="flex-1 ml-4 text-lg dark:text-truegray-50">
+            <div class="flex-1 ml-4 text-lg text-gray-500">
               {getRelativeTime(new Date(revision.date))}
             </div>
           </div>
