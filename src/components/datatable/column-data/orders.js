@@ -12,9 +12,9 @@ export default [
   {
     label: "Name", // Column name
     field: function (data) {
-      if (data.revisionCount > 1 && data.statusDesc == "pending") {
+      if (data.revisionCount > 2 && data.statusDesc == "pending") {
         return (
-          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<p class="absolute top-1 right-0 z-2 text-orange-300">${data.revisionCount}</p></p>`
+          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xl font-thin top-1 right-0 z-2 text-orange-500 dark:text-orange-300">⦷</span></p>`
         );
       }
       return `<p class="text-gray-900 dark:text-truegray-50">${data.name}</p>`;
