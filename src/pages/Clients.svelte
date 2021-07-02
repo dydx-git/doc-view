@@ -17,20 +17,7 @@
 
   let showForm = false;
 
-  let invoiceMode = false;
-
   let clientDt = { time: null, name: null };
-
-  let monthAgoForInvoice = 2;
-
-  const monthsData = [
-    { value: 1, label: "This Month" },
-    { value: 2, label: "Last Month" },
-    { value: 3, label: "2 months ago" },
-    { value: 4, label: "3 months ago" },
-    { value: 5, label: "4 months ago" },
-    { value: 6, label: "5 months ago" },
-  ];
 
   let clientId;
   let clientName;
@@ -171,45 +158,12 @@
           }
         })();
         break;
-
-      case "invoiceClientBtn":
-        chipMessage = "The invoice should download momentarily";
-        actionSuccess = true;
-        downloadPDF(
-          `https://test.dev/invoice/sendInvoicePDF/${monthAgoForInvoice}`,
-          {
-            id: e.detail.row.clientid,
-            mode: invoiceMode ? "S" : "D",
-          }
-        );
-        break;
-
-      default:
-        break;
     }
   };
 
   const handleNewClient = () => {
     postURL = "https://test.dev/client/create";
     showForm = true;
-  };
-
-  const generateRevenue = async () => {
-    const response = await getData("https://test.dev/revenue/write");
-    if (response.ok) {
-      chipMessage = "Revenue succesfully generated";
-      internalSuccess = true;
-    }
-  };
-
-  const emailAllInvoices = async () => {
-    const response = await submitData(
-      "https://test.dev/invoice/sendAllInvoicesPDF"
-    );
-    if (response.ok) {
-      chipMessage = "Emails should now be sent to all clients";
-      internalSuccess = true;
-    }
   };
 
   onMount(() => {
@@ -257,30 +211,8 @@
               })}</span>
           </p>
         {/if}
-        <!-- <Switch
-          bind:checked="{invoiceMode}"
-          id="emailInvoiceSwitch"
-          text="Email Invoices?" /> -->
-        <!-- <Select
-          items="{monthsData}"
-          bind:selectedItemId="{monthAgoForInvoice}"
-          placeholder="Select month(s) ago" /> -->
       </div>
       <div slot="action-button">
-        <!-- <button class="border-none rounded-l" on:click="{generateRevenue}">
-          <img
-            class="h-10 w-10"
-            src="/img/icons/{$appTheme}/statistics.svg"
-            alt="" />
-        </button>
-        <button
-          class="border-none px-1 rounded-l"
-          on:click="{emailAllInvoices}">
-          <img
-            class="h-10 w-10"
-            src="/img/icons/{$appTheme}/invoice-send.svg"
-            alt="" />
-        </button> -->
         <button class="border-none rounded-r" on:click="{handleNewClient}">
           <img class="h-10 w-10" src="/img/icons/{$appTheme}/plus.svg" alt="" />
         </button>
