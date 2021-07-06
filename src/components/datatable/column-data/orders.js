@@ -17,6 +17,11 @@ export default [
           `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xl font-thin top-1 right-0 z-2 text-orange-500 dark:text-orange-300">⦷</span></p>`
         );
       }
+      if (data.ssc == 1 && data.statusDesc == "pending") {
+        return (
+          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xl font-thin top-1 right-0 z-2">💡</span></p>`
+        );
+      }
       return `<p class="text-gray-900 dark:text-truegray-50">${data.name}</p>`;
     }, // Field name from row
     numeric: false, // Affects sorting
