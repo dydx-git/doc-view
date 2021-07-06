@@ -1,9 +1,33 @@
 {
-    "name": "DISIGN-DOC",
-    "short_name": "DOC",
-    "display": "standalone",
-    "Scope": "/",
-    "start_url": "/",
-    "splash_pages": null
-  }
-  
+  "short_name": "DOC",
+  "name": "DISIGN-DOC",
+  "orientation": "portrait",
+  "description": "Internal OMS",
+  "background_color": "#18181B",
+  "theme_color": "#27272A",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/public/img/icons-144.png",
+      "type": "image/png",
+      "sizes": "144x144",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/public/img/icons-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/public/img/icons-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable any"
+    }
+  ],
+  "prefer_related_applications": false,
+  "dir": "ltr"
+}
