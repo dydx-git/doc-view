@@ -10,22 +10,22 @@
   "display": "standalone",
   "icons": [
     {
-      "src": "/public/img/maskable_icon_x144.png",
+      "src": "/img/icons-144.png",
       "type": "image/png",
       "sizes": "144x144",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/maskable_icon_x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
       "purpose": "maskable any"
     },
     {
-      "src": "/public/img/icons-192.png",
-      "type": "image/png",
-      "sizes": "192x192",
-      "purpose": "any"
-    },
-    {
-      "src": "/public/img/icons-512.png",
+      "src": "/img/maskable_icon_x512.png",
       "type": "image/png",
       "sizes": "512x512",
-      "purpose": "any"
+      "purpose": "maskable any"
     }
   ],
   "prefer_related_applications": false,
