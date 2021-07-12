@@ -17,7 +17,7 @@ export default [
           `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xl font-thin top-1 right-0 z-2 text-orange-500 dark:text-orange-300">⦷</span></p>`
         );
       }
-      if (data.ssc == 1 && data.statusDesc != "completed") {
+      if (data.statusDesc.includes("suggest")) {
         return (
           `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-sm font-thin top-1 right-0 z-2">💡</span></p>`
         );
