@@ -154,7 +154,6 @@
       mildError = true;
     } else {
       table = undefined;
-      rows = [];
       chipMessage = "Successfully reordered";
       actionSuccess = true;
     }
@@ -282,6 +281,19 @@
     previous = $paginated;
   }
 
+  $: if (rows) {
+    getPaged({ rows });
+    const a = $paginated.paginatedRows;
+    const b = rows.slice(0, 15);
+    for (let i = 0; i < b.length; i++) {
+      if (a[i].designid !== b[i].designid) {
+        console.log(a);
+        console.log(b);
+        break;
+      }
+    }
+  }
+
   $: {
     if (previous) {
       if (!isServerProcess && rows !== previous.rows) {
@@ -303,6 +315,10 @@
   $: if (paged.rows && paged !== prevPaged) {
     updatePaged(paged);
     prevPaged = paged;
+  }
+
+  $: if (paged.rows) {
+    updatePaged(paged);
   }
 
   let prevSearchInput = "";
