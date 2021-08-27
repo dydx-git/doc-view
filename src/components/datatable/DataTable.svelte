@@ -156,6 +156,7 @@
       mildError = true;
     } else {
       table = undefined;
+      rows = [];
       chipMessage = "Successfully reordered";
       actionSuccess = true;
     }
@@ -448,27 +449,27 @@
                     class="pl-5 border-b {column.numeric
                       ? 'hidden numeric'
                       : ''}
-                    {draggable && allowDrag ? 'sorter unselectable' : ''}
-                    border-gray-200 dark:border-truegray-700 text-sm">
+                  {draggable && allowDrag ? 'sorter unselectable' : ''}
+                  border-gray-200 dark:border-truegray-700 text-sm">
                     {#if columnToCustomize && column.label.toLowerCase() == columnToCustomize.toLowerCase()}
                       {#if customizedTargetColor}
                         <span
                           class="relative inline-block px-3 py-1
-                          text-{collect(
+                        text-{collect(
                             collect(
                               customizedTargetColor,
                               extractContent(collect(row, column.field))
                             ),
                             'light'
                           )}-900
-                          dark:text-{collect(
+                        dark:text-{collect(
                             collect(
                               customizedTargetColor,
                               extractContent(collect(row, column.field))
                             ),
                             'dark'
                           )}-300
-                          leading-tight">
+                        leading-tight">
                           <span
                             aria-hidden
                             class="absolute inset-0 bg-{collect(
@@ -478,14 +479,14 @@
                               ),
                               'light'
                             )}-200
-                          dark:bg-{collect(
+                        dark:bg-{collect(
                               collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
                               ),
                               'dark'
                             )}-700
-                            opacity-50 dark:opacity-70 rounded-full"></span>
+                          opacity-50 dark:opacity-70 rounded-full"></span>
                           <p class="truncateText">
                             {#if column.html}
                               {@html collect(row, column.field)}
