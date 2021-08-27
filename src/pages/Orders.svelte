@@ -33,7 +33,9 @@
 
   let formTitle = "Add Order";
   let postURL;
+
   let isFormInvalid;
+  let disableActionButton = false;
 
   let body;
 
@@ -114,14 +116,16 @@
   };
 
   let submit = async () => {
-    if (isFormInvalid) return;
+    if (isFormInvalid || disableActionButton) return;
+    disableActionButton = true;
     prepareBody();
     if (isMounted) {
       const response = await submitData(postURL, body);
       if (response.ok) {
+        fetchData();
+        disableActionButton = false;
         chipMessage = "Successfully added/edited";
         actionSuccess = true;
-        fetchData();
         showForm = false;
         clearFormInputs();
       }
