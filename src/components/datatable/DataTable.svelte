@@ -60,8 +60,8 @@
   const isKeyPrintable = (keycode) => {
     return (
       (keycode > 47 && keycode < 58) || // number keys
-      keycode == 32 ||
-      keycode == 13 || // spacebar & return key(s) (if you want to allow carriage returns)
+      keycode == 32 || // space
+      keycode == 13 || // return key(s) (if you want to allow carriage returns)
       (keycode > 64 && keycode < 91) || // letter keys
       (keycode > 95 && keycode < 112) || // numpad keys
       (keycode > 185 && keycode < 193) || // ;=,-./` (in order)
@@ -83,8 +83,10 @@
   });
 
   export const handleKeydown = (e) => {
-    if (!hidden && !e.ctrlKey && (isKeyPrintable(e.keyCode) || e.keyCode == 8))
-      searchInputRef.focus();
+    if (!hidden) {
+      if ((!e.ctrlKey && isKeyPrintable(e.keyCode)) || e.keyCode == 8)
+        searchInputRef.focus();
+    }
     if (e.key === "Enter" && e.altKey) {
       allowDrag = !allowDrag;
     }
@@ -279,19 +281,6 @@
       $paginated.page = page;
     });
     previous = $paginated;
-  }
-
-  $: if (rows) {
-    getPaged({ rows });
-    const a = $paginated.paginatedRows;
-    const b = rows.slice(0, 15);
-    for (let i = 0; i < b.length; i++) {
-      if (a[i].designid !== b[i].designid) {
-        console.log(a);
-        console.log(b);
-        break;
-      }
-    }
   }
 
   $: {
