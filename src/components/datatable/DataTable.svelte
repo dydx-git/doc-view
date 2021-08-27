@@ -294,7 +294,9 @@
       }
       if (selectedPage !== previous.page) {
         getPaged({ page: selectedPage }, (x) => x.page != selectedPage);
-        paginate.page = selectedPage;
+        paginated.update(($paginated) => {
+          $paginated.page = selectedPage;
+        });
       }
     }
     previous = $paginated;
