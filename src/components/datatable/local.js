@@ -53,7 +53,7 @@ function combineAllKeyValues(obj, separator) {
 }
 
 function processRows(rows, searchText, paginated) {
-  let computedRows = rows;
+  let computedRows = rows.slice(0);
   const {
     currentPerPage,
     columns,
