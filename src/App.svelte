@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   import Tailwindcss from "./components/Tailwindcss.svelte";
   import NavBar from "./components/nav/NavBar.svelte";
+  import OfflineOverlay from "./components/OfflineOverlay.svelte";
   import Page from "./Page.svelte";
   import Home from "./pages/Home.svelte";
   import Clients from "./pages/Clients.svelte";
@@ -22,6 +23,7 @@
   import { AES } from "./helpers/aes";
 
   let isLoggedIn = false;
+  let showLoggedOutScreen = false;
 
   const signInTypeEnum = { master: 1, client: 0 };
   Object.freeze(signInTypeEnum);
@@ -143,6 +145,11 @@
     });
   };
 
+  let numberOfOrders = "calculating";
+  $: if (numberOfOrders == -1) {
+    showLoggedOutScreen = true;
+  }
+
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
 
@@ -152,6 +159,13 @@
 <Tailwindcss />
 
 {#if isLoggedIn}
+  <OfflineOverlay showOverlay="{showLoggedOutScreen}">
+    <h2
+      class="text-6xl dark:text-white font-semibold text-center mt-96 leading-tight">
+      You are currently logged out. <br />
+      <a href="." class="border-dotted border-b-2">Please Refresh 🔃</a>
+    </h2>
+  </OfflineOverlay>
   <Router url="{url}">
     <NavBar />
 
@@ -171,7 +185,7 @@
       {#if username == "admin"}
         <Route path="/">
           <Page>
-            <Orders />
+            <Orders bind:numberOfOrders />
           </Page>
         </Route>
 
