@@ -25,7 +25,7 @@
 
   let updateInterval;
 
-  let numberOfOrders = "calculating";
+  export let numberOfOrders;
 
   let fetchOrdersResponse, fetchNumberOfOrdersTodayResponse;
   let ordersData;
