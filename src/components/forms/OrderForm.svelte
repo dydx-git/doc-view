@@ -20,6 +20,8 @@
   export let selectedDate;
   export let pctAmountPaid;
 
+  export let disableActionButton = false;
+
   let price;
 
   let fetchClients, fetchVendors, fetchPrices;
@@ -237,6 +239,7 @@
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 rounded-l shadow dark:shadow-blue"
         on:click="{submit}"
+        disabled="{disableActionButton}"
         type="button">
         {title.split(" ")[0]}
       </button>
@@ -258,3 +261,11 @@
     </div>
   {/if}
 </form>
+
+<style>
+  button:disabled,
+  button[disabled] {
+    background-color: #cccccc;
+    color: #666666;
+  }
+</style>

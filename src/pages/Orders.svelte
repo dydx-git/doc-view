@@ -54,8 +54,6 @@
     orderId = null;
     orderName = "";
     price = "";
-    selectedClient = null;
-    selectedVendor = null;
     rush = false;
   };
 
@@ -107,15 +105,16 @@
   };
 
   const handleKeydown = (e) => {
-    if ((e.key === "a" || e.key === "A" || e.key === ".") && e.altKey) {
+    if (e.key === "Escape") {
+      cancel();
+    } else if ((e.key === "a" || e.key === "A" || e.key === ".") && e.altKey) {
       handleNewOrder();
-    }
-    if (e.key === "r" && e.altKey) {
+    } else if (e.key === "r" && e.altKey) {
       fetchData();
     }
   };
 
-  let submit = async () => {
+  const submit = async () => {
     if (isFormInvalid || disableActionButton) return;
     disableActionButton = true;
     prepareBody();
@@ -132,9 +131,17 @@
     }
   };
 
+  const cancel = () => {
+    showForm = false;
+    if (formTitle === "Edit Order") {
+      clearFormInputs();
+    }
+  };
+
   const handleRowClick = (e) => {
     switch (e.detail.target.name) {
       case "editOrderBtn":
+        disableActionButton = false;
         orderName = e.detail.row.name;
         orderId = e.detail.row.designid;
         price = e.detail.row.price;
@@ -198,6 +205,7 @@
     formTitle = "Add Order";
     showForm = true;
     postURL = "https://test.dev/order/create";
+    disableActionButton = false;
   };
 
   onMount(() => {
@@ -308,8 +316,10 @@
         bind:isFormInvalid
         bind:selectedDate
         bind:pctAmountPaid
+        bind:disableActionButton
         orderId="{orderId}"
         submit="{submit}"
+        cancel="{cancel}"
         bind:showForm
         title="{formTitle}" />
     </div>
