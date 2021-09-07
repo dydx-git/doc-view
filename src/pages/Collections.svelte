@@ -56,7 +56,7 @@
   });
 
   $: showGenRevenueBtn =
-    (now.getDate() <= 5 || now.getDate() > 25) &&
+    (now.getDate() <= 8 || now.getDate() > 25) &&
     selectedClient == null &&
     invoiceMnemonic[invoiceMode] != "S";
   $: selectedMonth = selectedMonth == 0 ? 12 : selectedMonth;
