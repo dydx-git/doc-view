@@ -48,7 +48,7 @@ function combineAllKeyValues(obj, separator) {
   }
 
   separator = separator || " ";
-  obj.all = Object.keys(obj).map(getTextToAdd).filter(String).join(separator);
+  obj = { ...obj, all: Object.keys(obj).map(getTextToAdd).filter(String).join(separator) };
   return obj;
 }
 
