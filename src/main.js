@@ -1,4 +1,6 @@
 import App from "./App.svelte";
+import { appTheme } from "./stores/index";
+import { get } from "svelte/store";
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./service-worker.js')
@@ -14,5 +16,9 @@ if ('serviceWorker' in navigator) {
 const app = new App({
   target: document.body,
 });
+
+// set CSS variable
+document.documentElement.style.setProperty(`--appTheme`, `'${get(appTheme) == 'light' ? '0c0c0c' : '#c1c1c1'}'`);
+console.log(`'${get(appTheme) == 'light' ? '0c0c0c' : '#c1c1c1'}'`);
 
 export default app;

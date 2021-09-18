@@ -30,7 +30,7 @@ export default {
       css: (css) => {
         css.write("bundle.css");
       },
-      preprocess: sveltePreprocess({ postcss: true }),
+      preprocess: sveltePreprocess({ postcss: true, markupTagName: "vtemplate" }),
     }),
 
     // If you have external dependencies installed from

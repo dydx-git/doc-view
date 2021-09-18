@@ -1,3 +1,7 @@
+:root {
+  --appTheme: '----';
+}
+
 .ql-save:after {
 	content: "💾";
 }
@@ -8,15 +12,18 @@
 
 .ql-toolbar.ql-snow {
   border-radius: 5px; 
-  border-color: #edf2f7;
+  border-color: var(--appTheme);
 }
-
+.ql-snow .ql-picker.ql-header {
+  width: 98px;
+  color: var(--appTheme);
+}
 .ql-container.ql-snow {
   border: none;
   height: auto;
 }
 .ql-editor {
-  height: 150px;
+  min-height: 380px;
   overflow-y: scroll;
 }
 

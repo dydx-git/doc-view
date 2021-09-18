@@ -182,9 +182,9 @@
       bind:this="{search_element}"
       type="search"
       style="padding-right: 2rem"
-      class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border border-black-900 dark:border-blue-600
-        rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
-        focus:border-blue-600"
+      class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
+      border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
+      focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
       bind:value="{search}"
       on:focus="{onFocus}"
       on:click="{openList}"
@@ -226,7 +226,7 @@
     {#if listIsOpen}
       <ul
         class="absolute text-gray-700 dark:text-truegray-200 py-1 w-1/2 border
-        border-black-900 dark:border-blue-600 rounded search-list bg-white dark:bg-truegray-900 dark:shadow-blue"
+        border-black-900 shadow-lg dark:shadow-blue rounded search-list bg-white dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
         bind:this="{ulElement}"
         style="height:{height}"
         tabindex="-1">
