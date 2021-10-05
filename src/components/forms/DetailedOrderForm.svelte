@@ -19,12 +19,14 @@
   export let orderName;
   export let suggestedPrice;
   export let pctAmountPaid;
-
-  let quill;
+  export let emailSubjectAddendum;
+  export let emailBody;
 
   export let disableActionButton = false;
 
   let price;
+
+  let quill;
 
   let fetchClients, fetchVendors, fetchPrices;
   let revisionData;
@@ -267,6 +269,7 @@
   onDestroy(() => {
     isMounted = false;
   });
+  
 </script>
 
 <svelte:head>
@@ -350,13 +353,12 @@
     <div class="flex flex-wrap -mx-3 mb-6">
       <div class="w-1/3 px-3 mb-6 md:mb-0">
         <input
-          bind:value="{orderName}"
+          bind:value="{emailSubjectAddendum}"
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
             focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="text"
-          placeholder="Append to email subject"
-          on:focus="{() => (isOrderNameDirty = true)}" />
+          placeholder="Append to email subject"/>
         <div class="mt-5">
           <div id="editor" class="editor text-black dark:text-truegray-50 my-5">
           </div>
@@ -366,7 +368,7 @@
         <!-- file upload modal -->
         <article
           aria-label="File Upload Modal"
-          class="relative h-full flex flex-col bg-white shadow-xl rounded-md"
+          class="relative h-full flex flex-col bg-white dark:bg-truegray-900 shadow-xl dark:shadow-blue rounded-md"
           on:drop="{dropHandler}"
           on:dragover="{dragOverHandler}"
           on:dragleave="{dragLeaveHandler}"
@@ -395,19 +397,20 @@
             <header
               class="border-dashed border-2 border-gray-400 py-12 flex flex-col justify-center items-center">
               <p
-                class="mb-3 font-semibold text-gray-900 flex flex-wrap justify-center">
+                class="mb-3 font-semibold dark:text-truegray-50 text-gray-900 flex flex-wrap justify-center">
                 <span>Drag and drop your</span>&nbsp;<span
                   >files anywhere or</span>
               </p>
               <input id="hidden-input" type="file" multiple class="hidden" />
               <button
                 id="uploadButton"
+                type="button"
                 class="mt-2 rounded-sm px-3 py-1 bg-gray-200 hover:bg-gray-300 focus:shadow-outline focus:outline-none">
                 Upload a file
               </button>
             </header>
 
-            <h1 class="pt-8 pb-3 font-semibold sm:text-lg text-gray-900">
+            <h1 class="pt-8 pb-3 font-semibold sm:text-lg text-gray-900 dark:text-truegray-50">
               To Upload
             </h1>
 
@@ -581,6 +584,6 @@
   }
 
   .editor {
-    @apply h-auto shadow dark:shadow-blue rounded;
+    @apply h-auto shadow dark:shadow-blue rounded border-dashed;
   }
 </style>
