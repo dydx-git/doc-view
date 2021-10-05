@@ -137,3 +137,14 @@
   0% { -webkit-transform: translateX(0%)}
   100% { -webkit-transform: translateY(-100%); opacity: 0; display: none; }
 }
+
+.ql-editor.ql-blank::before {
+  color: rgb(202 212 223 / 90%) !important;
+  font-size: larger;
+  content: attr(data-placeholder);
+  font-style: italic;
+  left: 15px;
+  pointer-events: none;
+  position: absolute;
+  right: 15px;
+}
