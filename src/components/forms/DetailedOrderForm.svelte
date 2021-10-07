@@ -3,8 +3,6 @@
   import Select from "../select/Select.svelte";
   import Quill from "quill";
   import Spinner from "../Spinner.svelte";
-  import Timeline from "../Timeline.svelte";
-  import { fly } from "svelte/transition";
   import { getData } from "../../services/fetchData.js";
   import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
   import Switch from "../Switch.svelte";
@@ -29,7 +27,6 @@
   let quill;
 
   let fetchClients, fetchVendors, fetchPrices;
-  let revisionData;
   let isMounted;
 
   $: clientsData = $clientsStore;
@@ -58,10 +55,8 @@
 
   let isOrderNameDirty = false;
   let isPriceDirty = false;
-  let isPctAmountPaidDirty = false;
   $: isOrderNameEmpty = orderName.length < 1 ? true : false;
   $: isPriceEmpty = (!price || price.length < 1) && price != 0 ? true : false;
-  $: isPctValid = pctAmountPaid < 0 || pctAmountPaid >= 100 ? false : true;
 
   let isClientSelectDirty = false;
   let isVendorSelectDirty = false;
@@ -72,8 +67,6 @@
 
   $: isFormInvalid =
     isOrderNameEmpty || isNaN(suggestedPrice) || isClientEmpty || isVendorEmpty;
-
-  $: isPatch = title === "Edit Order" && /patch|piece|pcs/i.test(orderName);
 
   // validation portion complete
 
@@ -131,7 +124,7 @@
   let fileTempl, imageTempl, empty, gallery, overlay, hidden;
 
   // use to store pre selected files
-  let FILES = {};
+  export let attachments = {};
 
   // check if file is of type image and prepend the initialied
   // template to the target element
@@ -161,8 +154,17 @@
 
     empty.classList.add("hidden");
     target.prepend(clone);
-
-    FILES[objectURL] = file;
+    let fileObject = {name: file.name, size: file.size, type: file.type, content: null};
+    var reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = function () {
+      fileObject["content"] = reader.result;
+    };
+    reader.onerror = function (error) {
+      console.log("Error: ", error);
+      return false;
+    };
+    attachments[objectURL] = fileObject;
   }
 
   // use to check if a file is being dragged
@@ -220,6 +222,10 @@
       placeholder: "Email body",
     });
 
+    quill.on("text-change", function (delta) {
+      emailBody = quill.root.innerHTML;
+    });
+
     fetchData();
 
     fileTempl = document.getElementById("file-template");
@@ -245,14 +251,8 @@
         const ou = target.dataset.target;
         document.getElementById(ou).remove(ou);
         gallery.children.length === 1 && empty.classList.remove("hidden");
-        delete FILES[ou];
+        delete attachments[ou];
       }
-    };
-
-    // print all selected files
-    document.getElementById("submit").onclick = () => {
-      alert(`Submitted Files:\n${JSON.stringify(FILES)}`);
-      console.log(FILES);
     };
 
     // clear entire selection
@@ -260,7 +260,7 @@
       while (gallery.children.length > 0) {
         gallery.lastChild.remove();
       }
-      FILES = {};
+      attachments = {};
       empty.classList.remove("hidden");
       gallery.append(empty);
     };
@@ -269,7 +269,6 @@
   onDestroy(() => {
     isMounted = false;
   });
-  
 </script>
 
 <svelte:head>
@@ -358,7 +357,7 @@
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
             focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="text"
-          placeholder="Append to email subject"/>
+          placeholder="Append to email subject" />
         <div class="mt-5">
           <div id="editor" class="editor text-black dark:text-truegray-50 my-5">
           </div>
@@ -410,7 +409,8 @@
               </button>
             </header>
 
-            <h1 class="pt-8 pb-3 font-semibold sm:text-lg text-gray-900 dark:text-truegray-50">
+            <h1
+              class="pt-8 pb-3 font-semibold sm:text-lg text-gray-900 dark:text-truegray-50">
               To Upload
             </h1>
 

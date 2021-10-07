@@ -3,13 +3,15 @@
   import Datatable from "../components/datatable/DataTable.svelte";
   import Spinner from "../components/Spinner.svelte";
   import Chip from "../components/Chip.svelte";
-  import Form from "../components/forms/OrderForm.svelte";
+  import SimpleOrderForm from "../components/forms/OrderForm.svelte";
+  import DetailedOrderForm from "../components/forms/DetailedOrderForm.svelte";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import { appTheme } from "../stores/index";
   import columns from "../components/datatable/column-data/orders.js";
 
   let showForm = false;
+  let Form;
 
   let allowDrag = false;
   let draggable = true;
@@ -22,6 +24,12 @@
   let selectedVendor;
   let selectedDate;
   let rush;
+  let emailBody;
+  let emailSubjectAddendum = "";
+  let attachments;
+  let processedAttachments;
+
+  $: if (attachments) processedAttachments = Object.values(attachments);
 
   let updateInterval;
 
@@ -55,6 +63,8 @@
     orderName = "";
     price = "";
     rush = false;
+    attachments = {};
+    emailSubjectAddendum = "";
   };
 
   const prepareBody = () => {
@@ -69,6 +79,9 @@
           : null,
       pctAmountPaid: pctAmountPaid ? pctAmountPaid : null,
       rush: rush,
+      emailBody: emailBody,
+      emailSubjectAddendum: rush ? `${emailSubjectAddendum} - RUSH ` : emailSubjectAddendum,
+      attachments: Object.values(attachments),
       id: orderId,
     };
   };
@@ -108,7 +121,7 @@
     if (e.key === "Escape") {
       cancel();
     } else if ((e.key === "a" || e.key === "A" || e.key === ".") && e.altKey) {
-      handleNewOrder();
+      handleNewOrder(DetailedOrderForm);
     } else if (e.key === "r" && e.altKey) {
       fetchData();
     }
@@ -152,6 +165,7 @@
         rush = e.detail.row.statusInfo == "Rush" ? true : false;
         formTitle = "Edit Order";
         showForm = true;
+        Form = SimpleOrderForm;
         postURL = "https://test.dev/order/update";
         doUpdate = true;
         break;
@@ -201,10 +215,11 @@
     }
   };
 
-  const handleNewOrder = () => {
+  const handleNewOrder = (selectedForm) => {
     formTitle = "Add Order";
+    Form = selectedForm;
     showForm = true;
-    postURL = "https://test.dev/order/create";
+    postURL = Form === SimpleOrderForm ? "https://test.dev/order/create" : "https://test.dev/order/createAndEmail";
     disableActionButton = false;
   };
 
@@ -276,21 +291,21 @@
       </p>
       <div slot="action-button">
         <a href="/all-orders">
-          <button class="border-none px-1 rounded-l">
+          <button class="border-none rounded-l">
             <img
               class="h-10 w-10"
               src="/img/icons/{$appTheme}/all-orders.svg"
               alt="" />
           </button>
         </a>
-        <button class="border-none px-1 rounded-l" on:click="{fetchData}">
+        <button class="border-none rounded-l" on:click="{fetchData}">
           <img
             class="h-10 w-10"
             src="/img/icons/{$appTheme}/refresh.svg"
             alt="" />
         </button>
         <button
-          class="border-none px-1 rounded-l"
+          class="border-none rounded-l"
           on:click="{() => {
             allowDrag = !allowDrag;
           }}">
@@ -299,8 +314,11 @@
             src="/img/icons/{$appTheme}/vertical{allowDrag ? '-red' : ''}.svg"
             alt="" />
         </button>
-        <button class="border-none rounded-r" on:click="{handleNewOrder}">
+        <button class="border-none rounded-l" on:click="{() => handleNewOrder(SimpleOrderForm)}">
           <img class="h-10 w-10" src="/img/icons/{$appTheme}/plus.svg" alt="" />
+        </button>
+        <button class="border-none rounded-r" on:click="{() => handleNewOrder(DetailedOrderForm)}">
+          <img class="h-10 w-10" src="/img/icons/{$appTheme}/attach.png" alt="" />
         </button>
       </div>
     </Datatable>
@@ -317,6 +335,9 @@
         bind:selectedDate
         bind:pctAmountPaid
         bind:disableActionButton
+        bind:emailBody
+        bind:emailSubjectAddendum
+        bind:attachments
         orderId="{orderId}"
         submit="{submit}"
         cancel="{cancel}"
