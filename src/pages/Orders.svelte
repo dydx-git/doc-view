@@ -9,6 +9,7 @@
   import { submitData } from "../services/postData.js";
   import { appTheme } from "../stores/index";
   import columns from "../components/datatable/column-data/orders.js";
+  import { generateUuid } from "../helpers/functions";
 
   let showForm = false;
   let Form;
@@ -26,10 +27,9 @@
   let rush;
   let emailBody;
   let emailSubjectAddendum = "";
-  let attachments;
-  let processedAttachments;
 
-  $: if (attachments) processedAttachments = Object.values(attachments);
+  let uuid;
+  let attachedFileNames;
 
   let updateInterval;
 
@@ -63,8 +63,8 @@
     orderName = "";
     price = "";
     rush = false;
-    attachments = {};
     emailSubjectAddendum = "";
+    uuid = "";
   };
 
   const prepareBody = () => {
@@ -81,8 +81,9 @@
       rush: rush,
       emailBody: emailBody,
       emailSubjectAddendum: rush ? `${emailSubjectAddendum} - RUSH ` : emailSubjectAddendum,
-      attachments: Object.values(attachments),
       id: orderId,
+      uuid: uuid,
+      attachmentNames: attachedFileNames
     };
   };
 
@@ -221,6 +222,7 @@
     showForm = true;
     postURL = Form === SimpleOrderForm ? "https://test.dev/order/create" : "https://test.dev/order/createAndEmail";
     disableActionButton = false;
+    uuid = generateUuid();
   };
 
   onMount(() => {
@@ -337,7 +339,8 @@
         bind:disableActionButton
         bind:emailBody
         bind:emailSubjectAddendum
-        bind:attachments
+        bind:uuid
+        bind:attachedFileNames
         orderId="{orderId}"
         submit="{submit}"
         cancel="{cancel}"
