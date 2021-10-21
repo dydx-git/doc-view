@@ -6,9 +6,8 @@
   const chunkSize = 1000000; // ~1MB
   const fileUploadUrl = "https://test.dev/order/upload";
   
-  export let attachedFileNames;
+  export let attachedFileNames, uploadedFileNames = [];
   $: attachedFileNames = Object.values(attachments).map(file => file.name);
-
   const maxUpload = 10;
 
   const progressBarColors = ["blue", "coffee", "ectoplasm", "light", "midnight", "ocean", "sunrise"];
@@ -57,7 +56,8 @@
         createChunk(file, start, chunkCounter);
       } else {
         if (resp.uploadName) {
-          console.log(`${resp.uploadName} has finished uploading`);
+          uploadedFileNames.push(file.name);
+          uploadedFileNames = uploadedFileNames;
         }
       }
     };
@@ -72,7 +72,10 @@
         ((chunkCounter - 1) / numberofChunks) * 100 +
           percentComplete / numberofChunks
       );
-      document.getElementById(`${file.name}-progress`).value += totalPercentComplete;
+      const progressBar = document.getElementById(`${file.name}-progress`);
+      if (progressBar) {
+        progressBar.value += totalPercentComplete;
+      }
     } else {
       console.log("not computable");
     }
@@ -123,7 +126,6 @@
       });
 
     empty.classList.add("hidden");
-    console.log(clone);
     target.prepend(clone);
 
     attachments[objectURL] = file;

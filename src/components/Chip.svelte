@@ -7,7 +7,8 @@
     infoMsg = false,
     warnMsg = false,
     actionSuccess = false,
-    internalSuccess = false;
+    internalSuccess = false,
+    duration = 200;
 
   $: if (
     mildError ||
@@ -32,6 +33,7 @@
       <Chip
         outline
         rounded="md"
+        tr_duration="{duration}"
         color="red"
         size="l"
         onDelete="{() => (mildError = false)}">
@@ -51,6 +53,7 @@
   {#if severeError}
     <Chip
       rounded="md"
+      tr_duration="{duration}"
       color="red"
       size="xl"
       onDelete="{() => (severeError = false)}">
@@ -71,28 +74,24 @@
     <Chip
       outline
       rounded="md"
-      color="orange"
+      tr_duration="{duration}"
+      color="blue"
       size="xl"
       onDelete="{() => (infoMsg = false)}">
-      <img
-        class="w-5 h-5 mx-2"
-        alt="close chip"
-        src="/img/icons/{$appTheme}/warning.svg" />
-      <slot
-        ><div class="py-2">
-          This is an info message
-          <div class="text-sm font-base">
-            More information about the message can be found
-            <a href="/#">here</a>
-          </div>
-        </div>
-      </slot>
+      <div slot="avatar">
+        <img
+          class="w-5 h-5 mx-2"
+          alt="close chip"
+          src="/img/icons/{$appTheme}/warning.svg" />
+      </div>
+      <p class="text-sm font-base"><slot>This is an info messsage</slot></p>
     </Chip>
   {/if}
 
   {#if warnMsg}
     <Chip
       rounded="md"
+      tr_duration="{duration}"
       color="orange"
       size="xl"
       onDelete="{() => (warnMsg = false)}">
@@ -110,6 +109,7 @@
     <Chip
       outline
       rounded="md"
+      tr_duration="{duration}"
       color="green"
       size="xl"
       onDelete="{() => (actionSuccess = false)}">
@@ -126,6 +126,7 @@
   {#if internalSuccess}
     <Chip
       rounded="md"
+      tr_duration="{duration}"
       color="green"
       size="xl"
       onDelete="{() => (internalSuccess = false)}">

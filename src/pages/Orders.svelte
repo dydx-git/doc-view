@@ -29,7 +29,8 @@
   let emailSubjectAddendum = "";
 
   let uuid;
-  let attachedFileNames;
+  let attachedFileNames,
+    uploadedFileNames = [];
 
   let updateInterval;
 
@@ -51,12 +52,32 @@
   let lastFetchedOrdersDate;
 
   let chipMessage;
+  let chipDuration = 200;
   let mildError,
     severeError,
     infoMsg,
     warnMsg,
     actionSuccess,
     internalSuccess = false;
+
+  let formDataOnHold = [];
+
+  $: if (
+    uploadedFileNames.length > 0 &&
+    formDataOnHold.length > 0
+  ) {
+    if (uploadedFileNames.length === attachedFileNames.length) {
+      for (let i = 0; i < formDataOnHold.length; i++) {
+        const data = formDataOnHold[i];
+        console.log("data is now being sent");
+        (async function () {
+          const response = await submitData(data.postURL, data.body);
+          if (response.ok) formDataOnHold.splice(i, 1);
+          handleResponse(response, "Upload finished");
+        })();
+      }
+    }
+  }
 
   const clearFormInputs = () => {
     orderId = null;
@@ -80,10 +101,12 @@
       pctAmountPaid: pctAmountPaid ? pctAmountPaid : null,
       rush: rush,
       emailBody: emailBody,
-      emailSubjectAddendum: rush ? `${emailSubjectAddendum} - RUSH ` : emailSubjectAddendum,
+      emailSubjectAddendum: rush
+        ? `${emailSubjectAddendum} - RUSH `
+        : emailSubjectAddendum,
       id: orderId,
       uuid: uuid,
-      attachmentNames: attachedFileNames
+      attachmentNames: attachedFileNames,
     };
   };
 
@@ -128,20 +151,36 @@
     }
   };
 
+  function handleResponse(response, msg = "Successfully added/edited") {
+    if (response.ok) {
+      fetchData();
+      disableActionButton = false;
+      chipMessage = msg;
+      actionSuccess = true;
+      showForm = false;
+      clearFormInputs();
+    } else {
+      showForm = true;
+      disableActionButton = false;
+      chipMessage = "Something went wrong. Please submit order again";
+      mildError = true;
+    }
+  }
+
   const submit = async () => {
     if (isFormInvalid || disableActionButton) return;
     disableActionButton = true;
     prepareBody();
     if (isMounted) {
-      const response = await submitData(postURL, body);
-      if (response.ok) {
-        fetchData();
-        disableActionButton = false;
-        chipMessage = "Successfully added/edited";
-        actionSuccess = true;
+      if (uploadedFileNames.length !== attachedFileNames.length) {
+        formDataOnHold.push({ postURL: postURL, body: body });
+        infoMsg = true;
+        chipMessage = "Uploading attachments...";
         showForm = false;
-        clearFormInputs();
+        return;
       }
+      const response = await submitData(postURL, body);
+      handleResponse(response);
     }
   };
 
@@ -220,7 +259,10 @@
     formTitle = "Add Order";
     Form = selectedForm;
     showForm = true;
-    postURL = Form === SimpleOrderForm ? "https://test.dev/order/create" : "https://test.dev/order/createAndEmail";
+    postURL =
+      Form === SimpleOrderForm
+        ? "https://test.dev/order/create"
+        : "https://test.dev/order/createAndEmail";
     disableActionButton = false;
     uuid = generateUuid();
   };
@@ -263,7 +305,8 @@
     bind:internalSuccess
     bind:actionSuccess
     bind:warnMsg
-    bind:infoMsg>{chipMessage}</Chip>
+    bind:infoMsg
+    bind:duration="{chipDuration}">{chipMessage}</Chip>
 
   <div class:show="{!showForm}" class:hide="{showForm}">
     <Datatable
@@ -316,11 +359,18 @@
             src="/img/icons/{$appTheme}/vertical{allowDrag ? '-red' : ''}.svg"
             alt="" />
         </button>
-        <button class="border-none rounded-l" on:click="{() => handleNewOrder(SimpleOrderForm)}">
+        <button
+          class="border-none rounded-l"
+          on:click="{() => handleNewOrder(SimpleOrderForm)}">
           <img class="h-10 w-10" src="/img/icons/{$appTheme}/plus.svg" alt="" />
         </button>
-        <button class="border-none rounded-r" on:click="{() => handleNewOrder(DetailedOrderForm)}">
-          <img class="h-10 w-10" src="/img/icons/{$appTheme}/attach.png" alt="" />
+        <button
+          class="border-none rounded-r"
+          on:click="{() => handleNewOrder(DetailedOrderForm)}">
+          <img
+            class="h-10 w-10"
+            src="/img/icons/{$appTheme}/attach.png"
+            alt="" />
         </button>
       </div>
     </Datatable>
@@ -341,6 +391,7 @@
         bind:emailSubjectAddendum
         bind:uuid
         bind:attachedFileNames
+        bind:uploadedFileNames
         orderId="{orderId}"
         submit="{submit}"
         cancel="{cancel}"

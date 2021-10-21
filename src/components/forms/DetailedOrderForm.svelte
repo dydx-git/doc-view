@@ -24,7 +24,7 @@
   export let disableActionButton = false;
 
   export let uuid;
-  export let attachedFileNames;
+  export let attachedFileNames, uploadedFileNames;
 
   let price;
 
@@ -247,7 +247,7 @@
         </div>
       </div>
       <div class="w-2/3 px-3 mb-6 md:mb-0">
-        <Uploader bind:uuid bind:attachedFileNames/>
+        <Uploader bind:uuid bind:uploadedFileNames bind:attachedFileNames />
       </div>
     </div>
     <div
