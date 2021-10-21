@@ -4,7 +4,7 @@
   export let uuid;
 
   const chunkSize = 1000000; // ~1MB
-  const fileUploadUrl = "https://doc-api.test/order/upload";
+  const fileUploadUrl = "https://test.dev/order/upload";
   
   export let attachedFileNames;
   $: attachedFileNames = Object.values(attachments).map(file => file.name);
