@@ -25,3 +25,7 @@
 ☐ prevent attaching month info on every string with a pound symbol in front of it
 ☐ grab the correct month and not just the previous month in datatables
 ☐ add per k stitches in add/edit order form
+☐ move the upload form a lil bit earlier in the form
+☐ show current pending design count beside every vendor
+☐ stop select from opening on alt+tab
+☐ fix where doc shows completed suggestions on revisions
