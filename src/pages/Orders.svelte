@@ -86,6 +86,7 @@
     rush = false;
     emailSubjectAddendum = "";
     uuid = "";
+    uploadedFileNames = [];
   };
 
   const prepareBody = () => {
