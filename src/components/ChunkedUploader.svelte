@@ -75,6 +75,9 @@
       const progressBar = document.getElementById(`${file.name}-progress`);
       if (progressBar) {
         progressBar.value += totalPercentComplete;
+        if (progressBar.value === 100) {
+          progressBar.classList.add("hidden");
+        }
       }
     } else {
       console.log("not computable");
@@ -424,7 +427,6 @@
     border-radius: 20px;
     box-shadow: 0 1px 0px 0 rgba(255, 255, 255, 0.2);
     padding: 2px;
-    display: block;
     margin-top: 2px;
   }
 
