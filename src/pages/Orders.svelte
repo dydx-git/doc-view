@@ -73,7 +73,7 @@
         (async function () {
           const response = await submitData(data.postURL, data.body);
           if (response.ok) formDataOnHold.splice(i, 1);
-          handleResponse(response, "Upload finished");
+          handleResponse(response, "Upload finished and design sent");
         })();
       }
     }
@@ -148,21 +148,21 @@
     } else if ((e.key === "a" || e.key === "A" || e.key === ".") && e.altKey) {
       handleNewOrder(DetailedOrderForm);
     } else if (e.key === "r" && e.altKey) {
+      doUpdate = true;
       fetchData();
     }
   };
 
   function handleResponse(response, msg = "Successfully added/edited") {
+    disableActionButton = false;
     if (response.ok) {
       fetchData();
-      disableActionButton = false;
       chipMessage = msg;
       actionSuccess = true;
       showForm = false;
       clearFormInputs();
     } else {
       showForm = true;
-      disableActionButton = false;
       chipMessage = "Something went wrong. Please submit order again";
       mildError = true;
     }
@@ -344,7 +344,10 @@
               alt="" />
           </button>
         </a>
-        <button class="border-none rounded-l" on:click="{fetchData}">
+        <button class="border-none rounded-l" on:click="{() => {
+          doUpdate = true;
+          fetchData();
+        }}">
           <img
             class="h-10 w-10"
             src="/img/icons/{$appTheme}/refresh.svg"
