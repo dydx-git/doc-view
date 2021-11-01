@@ -29,7 +29,7 @@
   let emailSubjectAddendum = "";
 
   let uuid;
-  let attachedFileNames,
+  let attachedFileNames = [],
     uploadedFileNames = [];
 
   let updateInterval;
