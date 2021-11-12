@@ -58,6 +58,10 @@
         if (resp.uploadName) {
           uploadedFileNames.push(file.name);
           uploadedFileNames = uploadedFileNames;
+          const progressBar = document.getElementById(`${file.name}-progress`);
+          if (progressBar) {
+            progressBar.classList.add("hidden");
+          }
         }
       }
     };
@@ -75,9 +79,6 @@
       const progressBar = document.getElementById(`${file.name}-progress`);
       if (progressBar) {
         progressBar.value += totalPercentComplete;
-        if (progressBar.value === 100) {
-          progressBar.classList.add("hidden");
-        }
       }
     } else {
       console.log("not computable");
