@@ -5,6 +5,7 @@
   import Chip from "../components/Chip.svelte";
   import SimpleOrderForm from "../components/forms/OrderForm.svelte";
   import DetailedOrderForm from "../components/forms/DetailedOrderForm.svelte";
+  import SendForm from "../components/forms/BackwardSendOrderForm.svelte";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
   import { appTheme } from "../stores/index";
@@ -62,10 +63,10 @@
 
   let formDataOnHold = [];
 
-  $: if (
-    uploadedFileNames.length > 0 &&
-    formDataOnHold.length > 0
-  ) {
+  let bwdEmailData;
+  let bwdEmailBody, bwdEmailSubject, clientName, bwdOrderAttachmentNames = [];
+
+  $: if (uploadedFileNames.length > 0 && formDataOnHold.length > 0) {
     if (uploadedFileNames.length === attachedFileNames.length) {
       for (let i = 0; i < formDataOnHold.length; i++) {
         const data = formDataOnHold[i];
@@ -80,13 +81,16 @@
   }
 
   const clearFormInputs = () => {
-    orderId = null;
-    orderName = "";
-    price = "";
-    rush = false;
+    if (!showForm) {
+      orderName = "";
+      price = "";
+      orderId = null;
+      rush = false;
+    }
     emailSubjectAddendum = "";
     uuid = "";
     uploadedFileNames = [];
+    attachedFileNames = [];
   };
 
   const prepareBody = () => {
@@ -169,15 +173,17 @@
   }
 
   const submit = async () => {
+    console.log("reached submit");
     if (isFormInvalid || disableActionButton) return;
     disableActionButton = true;
     prepareBody();
     if (isMounted) {
-      if (uploadedFileNames.length !== attachedFileNames.length) {
+      if (uploadedFileNames.length !== attachedFileNames.length && postURL.includes("createAndEmail")) {
         formDataOnHold.push({ postURL: postURL, body: body });
         infoMsg = true;
         chipMessage = "Uploading attachments...";
         showForm = false;
+        disableActionButton = false;
         return;
       }
       const response = await submitData(postURL, body);
@@ -193,7 +199,11 @@
   };
 
   const handleRowClick = (e) => {
-    switch (e.detail.target.name) {
+    let elementName = e.detail.target.name;
+    if (!elementName) {
+      elementName = e.detail.target.getAttribute("name");
+    }
+    switch (elementName) {
       case "editOrderBtn":
         disableActionButton = false;
         orderName = e.detail.row.name;
@@ -212,6 +222,24 @@
         break;
 
       case "statusChangeBtn":
+        if (e.detail.row.statusInfo === "Send") {
+          Form = SendForm;
+          showForm = true;
+          postURL = "https://test.dev/order/getDesignBackwardEmailContent";
+          (async () => {
+            const response = await getData(`${postURL}/${e.detail.row.designid}`);
+            if (response.ok) {
+              chipMessage = "Status updated";
+              actionSuccess = true;
+              bwdEmailData = await response.json();
+              bwdEmailBody = bwdEmailData.emailBody;
+              bwdEmailSubject = bwdEmailData.emailSubject;
+              clientName = bwdEmailData.clientName;
+              bwdOrderAttachmentNames = bwdEmailData.attachments;
+            }
+          })();
+          break;
+        }
         const statusType =
           e.detail.row.revisionCount > 0 ? "revision" : "design";
         postURL = `https://test.dev/order/toggleStatus/${statusType}`;
@@ -295,6 +323,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>Orders</title>
+</svelte:head>
+
 <div>
   {#await fetchOrdersResponse && fetchNumberOfOrdersTodayResponse}
     <Spinner />
@@ -321,11 +353,75 @@
       on:row-click="{handleRowClick}"
       columnToCustomize="status"
       customizedTargetColor="{{
-        Pending: { light: 'yellow', dark: 'darkOrange' },
-        Rush: { light: 'orange', dark: 'darkRed' },
-        Completed: { light: 'green', dark: 'teal' },
-        Overdue: { light: 'red', dark: 'rose' },
-        Revision: { light: 'teal', dark: 'indigo' },
+        Pending: {
+          light: 'yellow',
+          dark: 'darkOrange',
+          icon: `<path fill="none" d="M4.68,13.716v-0.169H4.554C4.592,13.605,4.639,13.658,4.68,13.716z M11.931,6.465
+            c-0.307-0.087-0.623,0.106-0.706,0.432l-1.389,5.484c-0.901,0.084-1.609,0.833-1.609,1.757c0,0.979,0.793,1.773,1.773,1.773
+            c0.979,0,1.773-0.794,1.773-1.773c0-0.624-0.324-1.171-0.812-1.486l1.377-5.439C12.422,6.887,12.239,6.552,11.931,6.465z
+            M10.591,14.729H9.408v-1.182h1.183V14.729z M15.32,13.716c0.04-0.058,0.087-0.11,0.126-0.169H15.32V13.716z M10,3.497
+            c-3.592,0-6.503,2.911-6.503,6.503H4.68c0-2.938,2.382-5.32,5.32-5.32s5.32,2.382,5.32,5.32h1.182
+            C16.502,6.408,13.591,3.497,10,3.497z M10,0.542c-5.224,0-9.458,4.234-9.458,9.458c0,5.224,4.234,9.458,9.458,9.458
+            c5.224,0,9.458-4.234,9.458-9.458C19.458,4.776,15.224,0.542,10,0.542z M15.32,16.335v0.167h-0.212
+            c-1.407,1.107-3.179,1.773-5.108,1.773c-1.93,0-3.701-0.666-5.108-1.773H4.68v-0.167C2.874,14.816,1.724,12.543,1.724,10
+            c0-4.571,3.706-8.276,8.276-8.276c4.57,0,8.275,3.706,8.275,8.276C18.275,12.543,17.126,14.816,15.32,16.335z"></path>`,
+          name: 'statusChangeBtn',
+        },
+        Rush: {
+          light: 'orange',
+          dark: 'darkRed',
+          icon: `<path fill="none" d="M4.68,13.716v-0.169H4.554C4.592,13.605,4.639,13.658,4.68,13.716z M11.931,6.465
+            c-0.307-0.087-0.623,0.106-0.706,0.432l-1.389,5.484c-0.901,0.084-1.609,0.833-1.609,1.757c0,0.979,0.793,1.773,1.773,1.773
+            c0.979,0,1.773-0.794,1.773-1.773c0-0.624-0.324-1.171-0.812-1.486l1.377-5.439C12.422,6.887,12.239,6.552,11.931,6.465z
+            M10.591,14.729H9.408v-1.182h1.183V14.729z M15.32,13.716c0.04-0.058,0.087-0.11,0.126-0.169H15.32V13.716z M10,3.497
+            c-3.592,0-6.503,2.911-6.503,6.503H4.68c0-2.938,2.382-5.32,5.32-5.32s5.32,2.382,5.32,5.32h1.182
+            C16.502,6.408,13.591,3.497,10,3.497z M10,0.542c-5.224,0-9.458,4.234-9.458,9.458c0,5.224,4.234,9.458,9.458,9.458
+            c5.224,0,9.458-4.234,9.458-9.458C19.458,4.776,15.224,0.542,10,0.542z M15.32,16.335v0.167h-0.212
+            c-1.407,1.107-3.179,1.773-5.108,1.773c-1.93,0-3.701-0.666-5.108-1.773H4.68v-0.167C2.874,14.816,1.724,12.543,1.724,10
+            c0-4.571,3.706-8.276,8.276-8.276c4.57,0,8.275,3.706,8.275,8.276C18.275,12.543,17.126,14.816,15.32,16.335z"></path>`,
+          name: 'statusChangeBtn',
+        },
+        Completed: {
+          light: 'green',
+          dark: 'teal',
+          icon: `<path fill="none" d="M7.197,16.963H7.195c-0.204,0-0.399-0.083-0.544-0.227l-6.039-6.082c-0.3-0.302-0.297-0.788,0.003-1.087
+							C0.919,9.266,1.404,9.269,1.702,9.57l5.495,5.536L18.221,4.083c0.301-0.301,0.787-0.301,1.087,0c0.301,0.3,0.301,0.787,0,1.087
+							L7.741,16.738C7.596,16.882,7.401,16.963,7.197,16.963z"></path>`,
+          name: 'statusChangeBtn',
+        },
+        Overdue: {
+          light: 'red',
+          dark: 'rose',
+          icon: `<path d="M15.684,16.959L10.879,8.52c0.886-0.343,1.517-1.193,1.517-2.186c0-1.296-1.076-2.323-2.396-2.323S7.604,5.037,7.604,6.333c0,0.993,0.63,1.843,1.517,
+          2.186l-4.818,8.439c-0.189,0.311,0.038,0.708,0.412,0.708h10.558C15.645,17.667,15.871,17.27,15.684,16.959 M8.562,6.333c0-0.778,0.645-1.382,1.438-1.382s1.438,0.604,
+          1.438,1.382c0,0.779-0.645,1.412-1.438,1.412S8.562,7.113,8.562,6.333 M5.55,16.726L10,8.91l4.435,7.815H5.55z M15.285,9.62c1.26-2.046,1.26-4.525,0-6.572c-0.138-0.223-0.064-0.512,
+          0.162-0.646c0.227-0.134,0.521-0.063,0.658,0.16c1.443,2.346,1.443,5.2,0,7.546c-0.236,0.382-0.641,0.17-0.658,0.159C15.221,10.131,15.147,9.842,15.285,9.62 M13.395,8.008c0.475-1.063,
+          0.475-2.286,0-3.349c-0.106-0.238,0.004-0.515,0.246-0.62c0.242-0.104,0.525,0.004,0.632,0.242c0.583,1.305,0.583,2.801,0,4.106c-0.214,0.479-0.747,0.192-0.632,0.242C13.398,8.523,13.288,
+          8.247,13.395,8.008 M3.895,10.107c-1.444-2.346-1.444-5.2,0-7.546c0.137-0.223,0.431-0.294,0.658-0.16c0.226,0.135,0.299,0.424,0.162,0.646c-1.26,2.047-1.26,4.525,0,6.572c0.137,0.223,0.064,
+          0.512-0.162,0.646C4.535,10.277,4.131,10.489,3.895,10.107 M5.728,8.387c-0.583-1.305-0.583-2.801,0-4.106c0.106-0.238,0.39-0.346,0.631-0.242c0.242,0.105,0.353,0.382,0.247,0.62c-0.475,1.063-0.475,
+          2.286,0,3.349c0.106,0.238-0.004,0.515-0.247,0.62c-0.062,0.027-0.128,0.04-0.192,0.04C5.982,8.668,5.807,8.563,5.728,8.387"></path>`,
+          name: 'statusChangeBtn',
+        },
+        Revision: {
+          light: 'teal',
+          dark: 'indigo',
+          icon: `<path fill="none" d="M19.305,9.61c-0.235-0.235-0.615-0.235-0.85,0l-1.339,1.339c0.045-0.311,0.073-0.626,0.073-0.949
+								c0-3.812-3.09-6.901-6.901-6.901c-2.213,0-4.177,1.045-5.44,2.664l0.897,0.719c1.053-1.356,2.693-2.232,4.543-2.232
+								c3.176,0,5.751,2.574,5.751,5.751c0,0.342-0.037,0.675-0.095,1l-1.746-1.39c-0.234-0.235-0.614-0.235-0.849,0
+								c-0.235,0.235-0.235,0.615,0,0.85l2.823,2.25c0.122,0.121,0.282,0.177,0.441,0.172c0.159,0.005,0.32-0.051,0.44-0.172l2.25-2.25
+								C19.539,10.225,19.539,9.845,19.305,9.61z M10.288,15.752c-3.177,0-5.751-2.575-5.751-5.752c0-0.276,0.025-0.547,0.062-0.813
+								l1.203,1.203c0.235,0.234,0.615,0.234,0.85,0c0.234-0.235,0.234-0.615,0-0.85l-2.25-2.25C4.281,7.169,4.121,7.114,3.961,7.118
+								C3.802,7.114,3.642,7.169,3.52,7.291l-2.824,2.25c-0.234,0.235-0.234,0.615,0,0.85c0.235,0.234,0.615,0.234,0.85,0l1.957-1.559
+								C3.435,9.212,3.386,9.6,3.386,10c0,3.812,3.09,6.901,6.902,6.901c2.083,0,3.946-0.927,5.212-2.387l-0.898-0.719
+								C13.547,14.992,12.008,15.752,10.288,15.752z"></path>`,
+          name: 'statusChangeBtn',
+        },
+        Send: {
+          customColorCombo:
+            'bg-gradient-to-r from-green-500 to-green-700 hover:bg-gradient-to-r hover:from-truegray-700 hover:via-truegray-900 hover:to-black text-truegray-50',
+          icon: `<path d="M17.218,2.268L2.477,8.388C2.13,8.535,2.164,9.05,2.542,9.134L9.33,10.67l1.535,6.787c0.083,0.377,0.602,0.415,0.745,0.065l6.123-14.74C17.866,2.46,17.539,2.134,17.218,2.268 M3.92,8.641l11.772-4.89L9.535,9.909L3.92,8.641z M11.358,16.078l-1.268-5.613l6.157-6.157L11.358,16.078z"></path>`,
+          name: 'statusChangeBtn',
+        },
       }}">
       <p slot="info" class="dark:text-truegray-50">
         We received
@@ -344,10 +440,12 @@
               alt="" />
           </button>
         </a>
-        <button class="border-none rounded-l" on:click="{() => {
-          doUpdate = true;
-          fetchData();
-        }}">
+        <button
+          class="border-none rounded-l"
+          on:click="{() => {
+            doUpdate = true;
+            fetchData();
+          }}">
           <img
             class="h-10 w-10"
             src="/img/icons/{$appTheme}/refresh.svg"
@@ -394,8 +492,12 @@
         bind:emailBody
         bind:emailSubjectAddendum
         bind:uuid
+        bind:clientName
+        bind:orderAttachmentNames={bwdOrderAttachmentNames}
         bind:attachedFileNames
         bind:uploadedFileNames
+        bind:bwdEmailBody={bwdEmailBody}
+        bind:bwdEmailSubject={bwdEmailSubject}
         orderId="{orderId}"
         submit="{submit}"
         cancel="{cancel}"

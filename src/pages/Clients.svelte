@@ -126,7 +126,11 @@
       clientDt.name = e.detail.row.clientname.split(" ").shift();
       setTimeout(() => (clientDt = { time: null, name: null }), 5000);
     }
-    switch (e.detail.target.name) {
+    let elementName = e.detail.target.name;
+    if (!elementName) {
+      elementName = e.detail.target.getAttribute("name");
+    }
+    switch (elementName) {
       case "editClientBtn":
         clientId = e.detail.row.clientid;
         clientName = e.detail.row.clientname;
@@ -173,6 +177,10 @@
     isMounted = false;
   });
 </script>
+
+<svelte:head>
+  <title>Clients</title>
+</svelte:head>
 
 <div>
   {#await fetchClients}

@@ -38,6 +38,8 @@
     ["clean"], // remove formatting button
   ];
 
+  $: pageTitle = `Leads: Page ${openTab}`;
+
   const saveCaretPosition = (tabNumber) => {
     if (!quill) {
       return;
@@ -211,6 +213,7 @@
 
 <svelte:head>
   <link href="//cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+  <title>{pageTitle}</title>
 </svelte:head>
 
 {#await fetchContentsResponse}

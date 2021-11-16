@@ -544,6 +544,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>Revenue + Stats</title>
+</svelte:head>
+
 {#await fetchLastWeekCompare && fetchAvgWeeklyJobs && fetchAvgJobPrice && fetchClientsStatusInfo && fetchEmployeesJobContribution && fetchRevenueByCompany && fetchMonthlyRevenueDetails && fetchVendors && fetchVendorAverage}
   <Spinner />
 {/await}

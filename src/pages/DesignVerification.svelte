@@ -33,6 +33,8 @@
     thread: "Thread",
   };
 
+  $: pageTitle = `Design Verifications: ${companyToName[company]}`;
+
   const setcompany = () => {
     if (typeof window !== "undefined") {
       let url = window.location.href.toString();
@@ -75,7 +77,11 @@
   };
 
   const handleRowClick = (e) => {
-    switch (e.detail.target.name) {
+    let elementName = e.detail.target.name;
+    if (!elementName) {
+      elementName = e.detail.target.getAttribute("name");
+    }
+    switch (elementName) {
       case "unverifyDesignBtn":
         (async () => {
           const response = await submitData(
@@ -106,6 +112,10 @@
     isMounted = false;
   });
 </script>
+
+<svelte:head>
+  <title>{pageTitle}</title>
+</svelte:head>
 
 <div>
   <Router>

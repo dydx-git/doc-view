@@ -50,6 +50,10 @@
   });
 </script>
 
+<svelte:head>
+  <title>Vendor Verification</title>
+</svelte:head>
+
 {#await fetchOrders || fetchVendors}
   <Spinner />
 {/await}

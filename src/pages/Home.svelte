@@ -191,6 +191,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>Dashboard</title>
+</svelte:head>
+
 {#await fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek && goalsData}
   <Spinner />
 {/await}

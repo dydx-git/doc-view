@@ -43,6 +43,10 @@
   });
 </script>
 
+<svelte:head>
+  <title>All Orders</title>
+</svelte:head>
+
 {#await fetchOrdersResponse}
   <Spinner />
 {/await}
