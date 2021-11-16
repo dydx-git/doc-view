@@ -48,7 +48,7 @@ export default [
         btnName = 'sendInvoiceReminderEmailBtn';
       }
       return (
-        '<button class="outline-none border-none ' + slideClass + '" id="slider" style="margin-left: -32px">' +
+        '<button class="outline-none border-none ' + slideClass + '" id="slider" style="margin-left: -20px">' +
         `<img class="h-10 w-10 border-none" name=${btnName} src="/img/icons/` + get(appTheme) + `/invoice-${icon}.svg"/>` +
         "</button>"
       );
