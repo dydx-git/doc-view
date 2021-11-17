@@ -11,6 +11,7 @@
   import { appTheme } from "../stores/index";
   import columns from "../components/datatable/column-data/orders.js";
   import { generateUuid } from "../helpers/functions";
+  import BackwardSendOrderForm from "../components/forms/BackwardSendOrderForm.svelte";
 
   let showForm = false;
   let Form;
@@ -64,7 +65,11 @@
   let formDataOnHold = [];
 
   let bwdEmailData;
-  let bwdEmailBody, bwdEmailSubject, clientName, bwdOrderAttachmentNames = [];
+  let bwdEmailSubject,
+    clientName,
+    clientEmail = [],
+    note,
+    bwdOrderAttachmentNames = {};
 
   $: if (uploadedFileNames.length > 0 && formDataOnHold.length > 0) {
     if (uploadedFileNames.length === attachedFileNames.length) {
@@ -87,6 +92,7 @@
       orderId = null;
       rush = false;
     }
+    orderId = null;
     emailSubjectAddendum = "";
     uuid = "";
     uploadedFileNames = [];
@@ -112,6 +118,10 @@
       id: orderId,
       uuid: uuid,
       attachmentNames: attachedFileNames,
+      note: note,
+      bwdAttachmentNames: bwdOrderAttachmentNames,
+      clientEmails: clientEmail,
+      clientid: bwdEmailData.clientid
     };
   };
 
@@ -123,7 +133,7 @@
   };
 
   const fetchData = async () => {
-    if (isMounted && !allowDrag) {
+    if (isMounted && !allowDrag && !showForm) {
       fetchOrdersResponse = await submitData("https://test.dev/order/read", {
         date: lastFetchedOrdersDate,
         doUpdate: doUpdate,
@@ -178,7 +188,10 @@
     disableActionButton = true;
     prepareBody();
     if (isMounted) {
-      if (uploadedFileNames.length !== attachedFileNames.length && postURL.includes("createAndEmail")) {
+      if (
+        uploadedFileNames.length !== attachedFileNames.length &&
+        postURL.includes("createAndEmail")
+      ) {
         formDataOnHold.push({ postURL: postURL, body: body });
         infoMsg = true;
         chipMessage = "Uploading attachments...";
@@ -195,6 +208,21 @@
     showForm = false;
     if (formTitle === "Edit Order") {
       clearFormInputs();
+    }
+    if (Form === BackwardSendOrderForm) {
+      postURL = `https://test.dev/order/toggleStatus/design`;
+      doUpdate = true;
+      (async () => {
+        const response = await submitData(postURL, {
+          id: orderId,
+        });
+        if (response.ok) {
+          clearFormInputs();
+          chipMessage = "Status updated";
+          actionSuccess = true;
+          fetchData();
+        }
+      })();
     }
   };
 
@@ -226,16 +254,22 @@
           Form = SendForm;
           showForm = true;
           postURL = "https://test.dev/order/getDesignBackwardEmailContent";
+          orderId = e.detail.row.designid;
           (async () => {
-            const response = await getData(`${postURL}/${e.detail.row.designid}`);
+            const response = await getData(
+              `${postURL}/${orderId}`
+            );
             if (response.ok) {
-              chipMessage = "Status updated";
-              actionSuccess = true;
               bwdEmailData = await response.json();
-              bwdEmailBody = bwdEmailData.emailBody;
+
+              emailBody = bwdEmailData.emailBody;
               bwdEmailSubject = bwdEmailData.emailSubject;
-              clientName = bwdEmailData.clientName;
-              bwdOrderAttachmentNames = bwdEmailData.attachments;
+              clientName = bwdEmailData.clientname;
+              clientEmail = bwdEmailData.email;
+              bwdOrderAttachmentNames = bwdEmailData.attachmentNames;
+              uuid = bwdEmailData.fwd_threadid;
+              orderName = bwdEmailData.name;
+              postURL = "https://test.dev/order/markCompleteAndEmail";
             }
           })();
           break;
@@ -493,11 +527,12 @@
         bind:emailSubjectAddendum
         bind:uuid
         bind:clientName
-        bind:orderAttachmentNames={bwdOrderAttachmentNames}
+        bind:clientEmail
+        bind:orderAttachmentNames="{bwdOrderAttachmentNames}"
         bind:attachedFileNames
         bind:uploadedFileNames
-        bind:bwdEmailBody={bwdEmailBody}
-        bind:bwdEmailSubject={bwdEmailSubject}
+        bind:note
+        bind:bwdEmailSubject
         orderId="{orderId}"
         submit="{submit}"
         cancel="{cancel}"
