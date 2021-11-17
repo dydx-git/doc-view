@@ -200,6 +200,10 @@
         return;
       }
       const response = await submitData(postURL, body);
+      if (Form === BackwardSendOrderForm) {
+        handleResponse(response, "Design sent successfully");
+        return;
+      }
       handleResponse(response);
     }
   };
