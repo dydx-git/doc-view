@@ -158,7 +158,7 @@
 
   const handleKeydown = (e) => {
     if (e.key === "Escape") {
-      cancel();
+      cancel(true);
     } else if ((e.key === "a" || e.key === "A" || e.key === ".") && e.altKey) {
       handleNewOrder(DetailedOrderForm);
     } else if (e.key === "r" && e.altKey) {
@@ -208,12 +208,12 @@
     }
   };
 
-  const cancel = () => {
+  function cancel (triggeredFromEscape) {
     showForm = false;
     if (formTitle === "Edit Order") {
       clearFormInputs();
     }
-    if (Form === BackwardSendOrderForm) {
+    if (Form === BackwardSendOrderForm && !triggeredFromEscape) {
       postURL = `https://test.dev/order/toggleStatus/design`;
       doUpdate = true;
       (async () => {
