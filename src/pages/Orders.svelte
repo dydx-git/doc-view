@@ -208,7 +208,7 @@
     }
   };
 
-  function cancel (triggeredFromEscape) {
+  function cancel (triggeredFromEscape = false) {
     showForm = false;
     if (formTitle === "Edit Order") {
       clearFormInputs();
