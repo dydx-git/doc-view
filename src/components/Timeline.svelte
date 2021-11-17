@@ -43,8 +43,6 @@
     if (response.ok) {
       statusEmoji = "✔";
     }
-
-    console.log(description);
   };
 </script>
 
