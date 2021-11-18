@@ -110,7 +110,7 @@
       price: price,
       clientid:
         Form === BackwardSendOrderForm
-          ? bwdEmailData?.clientid
+          ? bwdEmailData.clientid
           : selectedClient,
       vendorid: selectedVendor,
       date:
