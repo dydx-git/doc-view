@@ -134,7 +134,7 @@ const fnGetFileNameFromContentDispostionHeader = function (header) {
 export function getTailwindColors() {
   return [
     "teal", "rose", "darkRed", "darkOrange", "red",
-    "orange", "yellow", "green", "teal",
+    "orange", "yellow", "green",
     "blue", "indigo", "purple", "pink"
   ]
 }

@@ -16,7 +16,7 @@
   export let emailBody = "Loading";
   export let bwdEmailSubject = "Loading";
   export let note;
-  export let cancel;
+  export let markDesignCompleted;
   export let submit;
 
   let showAttachments = false;
@@ -164,11 +164,12 @@
           </svg>
         </button>
       {/if}
-    <div class="flex items-center justify-end p-2 -mt-10">
+    <div class="flex items-center justify-end p-2"
+    class:-mt-10="{clientName !== "Loading"}">
       <button
         class="text-sm bg-gray-300 border-none mx-1 hover:bg-gray-400
       text-gray-800 font-semibold p-2 shadow dark:shadow-blue rounded"
-      on:click="{cancel}"
+      on:click="{markDesignCompleted}"
         >✔️ Mark Complete</button>
       <button
         class="text-sm bg-gray-300 border-none hover:bg-gray-400

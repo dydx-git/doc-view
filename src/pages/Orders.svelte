@@ -91,6 +91,11 @@
       price = "";
       orderId = null;
       rush = false;
+      emailBody = "Loading";
+      bwdEmailSubject = "Loading";
+      clientName = "Loading";
+      clientEmail = [];
+      bwdOrderAttachmentNames = {};
     }
     orderId = null;
     emailSubjectAddendum = "";
@@ -121,7 +126,7 @@
       note: note,
       bwdAttachmentNames: bwdOrderAttachmentNames,
       clientEmails: clientEmail,
-      clientid: bwdEmailData.clientid
+      clientid: bwdEmailData.clientid,
     };
   };
 
@@ -208,27 +213,29 @@
     }
   };
 
-  function cancel (triggeredFromEscape = false) {
+  const markDesignCompleted = () => {
+    postURL = `https://test.dev/order/toggleStatus/design`;
+    doUpdate = true;
+    (async () => {
+      const response = await submitData(postURL, {
+        id: orderId,
+      });
+      if (response.ok) {
+        showForm = false;
+        clearFormInputs();
+        chipMessage = "Status updated";
+        actionSuccess = true;
+        fetchData();
+      }
+    })();
+  };
+
+  function cancel() {
     showForm = false;
     if (formTitle === "Edit Order") {
       clearFormInputs();
     }
-    if (Form === BackwardSendOrderForm && !triggeredFromEscape) {
-      postURL = `https://test.dev/order/toggleStatus/design`;
-      doUpdate = true;
-      (async () => {
-        const response = await submitData(postURL, {
-          id: orderId,
-        });
-        if (response.ok) {
-          clearFormInputs();
-          chipMessage = "Status updated";
-          actionSuccess = true;
-          fetchData();
-        }
-      })();
-    }
-  };
+  }
 
   const handleRowClick = (e) => {
     let elementName = e.detail.target.name;
@@ -256,13 +263,12 @@
       case "statusChangeBtn":
         if (e.detail.row.statusInfo === "Send") {
           Form = SendForm;
+          clearFormInputs();
           showForm = true;
           postURL = "https://test.dev/order/getDesignBackwardEmailContent";
           orderId = e.detail.row.designid;
           (async () => {
-            const response = await getData(
-              `${postURL}/${orderId}`
-            );
+            const response = await getData(`${postURL}/${orderId}`);
             if (response.ok) {
               bwdEmailData = await response.json();
 
@@ -274,6 +280,11 @@
               uuid = bwdEmailData.fwd_threadid;
               orderName = bwdEmailData.name;
               postURL = "https://test.dev/order/markCompleteAndEmail";
+            } else {
+              chipMessage =
+                "Something went wrong. Try again after cache downloads the attachments";
+              mildError = true;
+              return;
             }
           })();
           break;
@@ -537,6 +548,7 @@
         bind:uploadedFileNames
         bind:note
         bind:bwdEmailSubject
+        markDesignCompleted="{markDesignCompleted}"
         orderId="{orderId}"
         submit="{submit}"
         cancel="{cancel}"
@@ -547,7 +559,7 @@
 </div>
 <svelte:window
   on:keydown="{handleKeydown}"
-  class="text-orange-900 bg-teal-200 dark:bg-indigo-700 text-gray-400 text-orange-500 dark:text-orange-300 bg-red-200 bg-red-300 bg-red-400 bg-red-500 bg-red-600 bg-red-700 bg-red-800 text-red-600 dark:text-darkOrange-300 text-teal-900 dark:text-indigo-300 dark:text-darkRed-300 dark:text-teal-300 text-amber-900 dark:text-indigo-300 dark:text-rose-300 dark:bg-darkOrange-700 dark:bg-truegray-700 dark:bg-darkRed-700 dark:bg-teal-700 dark:bg-rose-700 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
+  class="text-orange-900 bg-teal-200 dark:bg-indigo-700 text-gray-400 text-orange-500 text-teal-100 bg-teal-700 border-teal-700 text-rose-100 bg-rose-700 border-rose-700 text-darkRed-100 bg-darkRed-700 border-darkRed-700 text-darkOrange-100 bg-darkOrange-700 border-darkOrange-700 text-blue-100 bg-blue-700 border-blue-700 text-indigo-100 bg-indigo-700 border-indigo-700 text-pink-100 bg-pink-700 border-pink-700 dark:text-orange-300 bg-red-200 bg-red-300 bg-red-400 bg-red-500 bg-red-600 bg-red-700 bg-red-800 text-red-600 dark:text-darkOrange-300 text-teal-900 dark:text-indigo-300 dark:text-darkRed-300 dark:text-teal-300 text-amber-900 dark:text-indigo-300 dark:text-rose-300 dark:bg-darkOrange-700 dark:bg-truegray-700 dark:bg-darkRed-700 dark:bg-teal-700 dark:bg-rose-700 bg-orange-200 text-yellow-900 bg-yellow-200 text-green-900 text-red-400 bg-red-100 bg-green-100 text-green-400 text-yellow-400 bg-yellow-100 bg-green-200 text-red-900 bg-red-200 bg-gray-400 bg-gray-300" />
 
 <style>
   .hide {
