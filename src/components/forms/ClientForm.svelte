@@ -42,7 +42,7 @@
   let isEmployeeDirty = false;
 
   $: isClientNameEmpty = clientName.length < 1 ? true : false;
-  $: isEmailInvalid = !validateEmail(email.split(" ")[0]);
+  $: isEmailInvalid = !validateEmail(email);
   $: isPhoneEmpty = phone.length < 1 ? true : false;
   $: isAddressEmpty = address.length < 1 ? true : false;
 
@@ -64,13 +64,14 @@
     isEmployeeEmpty;
 
   function validateEmail(value) {
-    return (
-      (value &&
-        !!value.match(
-          /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-        )) ||
-      false
-    );
+    return Boolean(email);
+    // return (
+    //   (value &&
+    //     !!value.match(
+    //       /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    //     )) ||
+    //   false
+    // );
   }
   // end form validation
 
