@@ -108,7 +108,10 @@
     body = {
       name: orderName,
       price: price,
-      clientid: selectedClient,
+      clientid:
+        Form === BackwardSendOrderForm
+          ? bwdEmailData?.clientid
+          : selectedClient,
       vendorid: selectedVendor,
       date:
         typeof selectedDate !== "undefined"
@@ -126,7 +129,6 @@
       note: note,
       bwdAttachmentNames: bwdOrderAttachmentNames,
       clientEmails: clientEmail,
-      clientid: bwdEmailData.clientid,
     };
   };
 
