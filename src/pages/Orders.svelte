@@ -119,7 +119,7 @@
           : null,
       pctAmountPaid: pctAmountPaid ? pctAmountPaid : null,
       rush: rush,
-      emailBody: emailBody,
+      emailBody: emailBody === 'Loading' ? '' : emailBody,
       emailSubjectAddendum: rush
         ? `${emailSubjectAddendum} - RUSH `
         : emailSubjectAddendum,
