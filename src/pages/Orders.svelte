@@ -128,6 +128,7 @@
       attachmentNames: attachedFileNames,
       note: note,
       bwdAttachmentNames: bwdOrderAttachmentNames,
+      emailSubject: bwdEmailSubject,
       clientEmails: clientEmail,
     };
   };
