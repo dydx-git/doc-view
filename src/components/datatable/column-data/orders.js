@@ -19,7 +19,12 @@ export default [
       }
       if (data.statusDesc.includes("suggest")) {
         return (
-          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-sm font-thin top-1 right-0 z-2">💡</span></p>`
+          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xs font-thin top-1 right-0 z-2"> 💡</span></p>`
+        );
+      }
+      if (data.fwdsent == -1 && data.statusDesc == "pending") {
+        return (
+          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xs font-thin top-1 right-0 z-2"> ❗</span></p>`
         );
       }
       return `<p class="text-gray-900 dark:text-truegray-50">${data.name}</p>`;
