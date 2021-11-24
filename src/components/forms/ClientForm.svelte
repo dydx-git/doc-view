@@ -19,6 +19,7 @@
   export let email = "";
   export let phone = "";
   export let address = "";
+  export let orderNotes = "";
   export let selectedPaymentMethod;
   export let selectedCompany;
   export let selectedEmployee;
@@ -219,6 +220,18 @@
       {#if isCompanyDirty && isCompanyEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
+    </div>
+  </div>
+
+  <div class="flex flex-wrap -mx-3 mb-6">
+    <div class="w-full px-3 mb-6 md:mb-0">
+      <input
+        bind:value="{orderNotes}"
+        class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border
+        border-black-900 dark:border-blue-600 rounded py-3 px-4 leading-tight focus:outline-none
+        focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-blue-600"
+        type="text"
+        placeholder="Add notes that you want to attach to every order.." />
     </div>
   </div>
 

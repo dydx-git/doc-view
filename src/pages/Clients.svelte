@@ -24,6 +24,7 @@
   let selectedPaymentMethod;
   let selectedCompany;
   let selectedEmployee;
+  let orderNotes;
 
   let fetchClients;
   let clientsData;
@@ -48,6 +49,7 @@
     email = "";
     phone = "";
     address = "";
+    orderNotes = "";
     selectedPaymentMethod = null;
     selectedCompany = null;
     selectedEmployee = null;
@@ -60,6 +62,7 @@
       email: email,
       phone: phone,
       address: address,
+      orderNotes: orderNotes,
       paym: selectedPaymentMethod,
       companyid: selectedCompany,
       employeeid: selectedEmployee,
@@ -140,7 +143,7 @@
         selectedPaymentMethod = e.detail.row.paym;
         selectedCompany = e.detail.row.companyid;
         selectedEmployee = e.detail.row.employeeid;
-
+        orderNotes = e.detail.row.ordernotes;
         formTitle = "Edit Client";
         showForm = true;
         postURL = "https://test.dev/client/update";
@@ -237,6 +240,7 @@
         bind:selectedCompany
         bind:selectedEmployee
         bind:isFormInvalid
+        bind:orderNotes
         submit="{submit}"
         bind:showForm
         title="{formTitle}" />
