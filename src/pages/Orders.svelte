@@ -68,7 +68,6 @@
   let bwdEmailSubject,
     clientName,
     clientEmail = [],
-    note,
     bwdOrderAttachmentNames = {};
 
   $: if (uploadedFileNames.length > 0 && formDataOnHold.length > 0) {
@@ -126,7 +125,6 @@
       id: orderId,
       uuid: uuid,
       attachmentNames: attachedFileNames,
-      note: note,
       bwdAttachmentNames: bwdOrderAttachmentNames,
       emailSubject: bwdEmailSubject,
       clientEmails: clientEmail,
@@ -549,7 +547,6 @@
         bind:orderAttachmentNames="{bwdOrderAttachmentNames}"
         bind:attachedFileNames
         bind:uploadedFileNames
-        bind:note
         bind:bwdEmailSubject
         markDesignCompleted="{markDesignCompleted}"
         orderId="{orderId}"
