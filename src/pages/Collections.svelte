@@ -258,6 +258,12 @@
   onDestroy(() => {
     isMounted = false;
   });
+
+  $: if (invoiceMnemonic[invoiceMode] === "S") {
+    title = "Send Invoice";
+  } else {
+    title = "Download Invoice";
+  }
 </script>
 
 <svelte:head>
