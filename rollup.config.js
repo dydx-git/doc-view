@@ -5,6 +5,7 @@ import livereload from "rollup-plugin-livereload";
 import { terser } from "rollup-plugin-terser";
 import sveltePreprocess from "svelte-preprocess";
 import replace from "@rollup/plugin-replace";
+import css from 'rollup-plugin-css-only';
 
 const production = !process.env.ROLLUP_WATCH;
 const apiServiceDomain = production ? 'doc-api.threadtapes.com' : 'doc-api.test';
@@ -18,20 +19,18 @@ export default {
     file: "public/build/bundle.js",
   },
   plugins: [
+    svelte({
+      compilerOptions: {
+        // enable run-time checks when not in production
+        dev: !production
+      },
+      preprocess: sveltePreprocess({ postcss: true, markupTagName: "vtemplate" }),
+    }),
     replace({
       "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV),
       "test.dev": apiServiceDomain
     }),
-    svelte({
-      // enable run-time checks when not in production
-      dev: !production,
-      // we'll extract any component CSS out into
-      // a separate file - better for performance
-      css: (css) => {
-        css.write("bundle.css");
-      },
-      preprocess: sveltePreprocess({ postcss: true, markupTagName: "vtemplate" }),
-    }),
+    css({ output: 'bundle.css' }),
 
     // If you have external dependencies installed from
     // npm, you'll most likely need these plugins. In
