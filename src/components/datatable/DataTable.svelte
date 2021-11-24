@@ -453,16 +453,16 @@
                   border-gray-200 dark:border-truegray-700 text-sm">
                     {#if columnToCustomize && column.label.toLowerCase() == columnToCustomize.toLowerCase()}
                       {#if customizedTargetColor}
-                        {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customColorCombo}
+                        {#if collect(customizedTargetColor, extractContent(collect(row, column.field)))?.customColorCombo}
                           <div
                             name="{collect(
                               customizedTargetColor,
                               extractContent(collect(row, column.field))
                             ).name}"
                             class="relative text-sm inline-flex items-center font-bold leading-sm uppercase px-3 py-1 cursor-pointer {collect(
-                                customizedTargetColor,
-                                extractContent(collect(row, column.field))
-                              ).customColorCombo} rounded-full">
+                              customizedTargetColor,
+                              extractContent(collect(row, column.field))
+                            ).customColorCombo} rounded-full">
                             <svg
                               width="16"
                               height="16"
