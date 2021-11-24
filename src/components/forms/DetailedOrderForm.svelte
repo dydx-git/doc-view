@@ -26,6 +26,8 @@
   export let uuid;
   export let attachedFileNames, uploadedFileNames;
 
+  let forceAllDirty = false;
+
   let price;
 
   let quill;
@@ -36,6 +38,10 @@
   $: clientsData = $clientsStore;
   $: vendorsData = $vendorsStore;
   $: pricesData = $pricesStore;
+
+  $: if (orderName.toLowerCase().includes("fullback") && isNaN(price)) {
+    suggestedPrice = " Price";
+  }
 
   $: if (!isPriceEmpty) {
     suggestedPrice = price;
@@ -71,6 +77,11 @@
 
   $: isFormInvalid =
     isOrderNameEmpty || isNaN(suggestedPrice) || isClientEmpty || isVendorEmpty;
+
+  $: if (isFormInvalid && forceAllDirty) {
+    isOrderNameDirty = true;
+    isPriceDirty = true;
+  }
 
   // validation portion complete
 
@@ -257,7 +268,11 @@
         <button
           class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
             py-2 px-4 rounded-l shadow dark:shadow-blue focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-          on:click="{submit}"
+          class:cursor-not-allowed="{disableActionButton}"
+          on:click="{() => {
+            submit();
+            forceAllDirty = true;
+          }}"
           id="submit"
           disabled="{disableActionButton}"
           type="button">
