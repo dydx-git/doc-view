@@ -35,6 +35,9 @@ function combineAllKeyValues(obj, separator) {
   }
 
   function getTextToAdd(element) {
+    if (!obj[element]) {
+      return "";
+    }
     const textToAdd = obj[element].toString();
     const listOfText = textToAdd.trim().split(/\s+/);
 
