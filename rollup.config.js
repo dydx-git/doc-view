@@ -19,16 +19,17 @@ export default {
     file: "public/build/bundle.js",
   },
   plugins: [
+    replace({
+      "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV),
+      "test.dev": apiServiceDomain,
+      'process.env': production ? 'production' : 'dev'
+    }),
     svelte({
       compilerOptions: {
         // enable run-time checks when not in production
         dev: !production
       },
       preprocess: sveltePreprocess({ postcss: true, markupTagName: "vtemplate" }),
-    }),
-    replace({
-      "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV),
-      "test.dev": apiServiceDomain
     }),
     css({ output: 'bundle.css' }),
 

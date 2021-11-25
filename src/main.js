@@ -2,7 +2,7 @@ import App from "./App.svelte";
 import { appTheme } from "./stores/index";
 import { get } from "svelte/store";
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && 'process.env' != 'dev') {
   navigator.serviceWorker.register('./service-worker.js')
     .then((reg) => {
       // registration worked
