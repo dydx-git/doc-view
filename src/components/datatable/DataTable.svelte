@@ -313,6 +313,17 @@
     updatePaged(paged);
   }
 
+  $: if (rows) {
+    const currentShowing =
+      (currentPage - 1) * currentPerPage
+        ? (currentPage - 1) * currentPerPage
+        : 1;
+    if (currentShowing > Math.min(rowCount, currentPerPage * currentPage)) {
+      selected = 0;
+      console.log("page was set to first");
+    }
+  }
+
   let prevSearchInput = "";
   beforeUpdate(() => {
     if (searchInput != prevSearchInput) {
