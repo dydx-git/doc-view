@@ -88,10 +88,10 @@
       for (let i = 0; i < formDataOnHold.length; i++) {
         const data = formDataOnHold[i];
         console.log("data is now being sent");
+        hasPreviousAttachmentBeenUploaded = true;
         (async function () {
           const response = await submitData(data.postURL, data.body);
           if (response.ok) formDataOnHold.splice(i, 1);
-          hasPreviousAttachmentBeenUploaded = true;
           handleResponse(response, "Upload finished and design sent");
         })();
       }
