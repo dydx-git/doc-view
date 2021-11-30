@@ -70,7 +70,11 @@
     clientEmail = [],
     bwdOrderAttachmentNames = {};
 
-  $: if (uploadedFileNames.length > 0 && formDataOnHold.length > 0) {
+  $: if (
+    uploadedFileNames.length > 0 &&
+    attachedFileNames.length > 0 &&
+    formDataOnHold.length > 0
+  ) {
     if (uploadedFileNames.length === attachedFileNames.length) {
       for (let i = 0; i < formDataOnHold.length; i++) {
         const data = formDataOnHold[i];
@@ -108,9 +112,7 @@
       name: orderName,
       price: price,
       clientid:
-        Form === BackwardSendOrderForm
-          ? bwdEmailData.clientid
-          : selectedClient,
+        Form === BackwardSendOrderForm ? bwdEmailData.clientid : selectedClient,
       vendorid: selectedVendor,
       date:
         typeof selectedDate !== "undefined"
@@ -118,7 +120,7 @@
           : null,
       pctAmountPaid: pctAmountPaid ? pctAmountPaid : null,
       rush: rush,
-      emailBody: emailBody === 'Loading' ? '' : emailBody,
+      emailBody: emailBody === "Loading" ? "" : emailBody,
       emailSubjectAddendum: rush
         ? `${emailSubjectAddendum} - RUSH `
         : emailSubjectAddendum,
@@ -203,6 +205,7 @@
         chipMessage = "Uploading attachments...";
         showForm = false;
         disableActionButton = false;
+        clearFormInputs();
         return;
       }
       const response = await submitData(postURL, body);
