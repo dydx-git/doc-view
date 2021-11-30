@@ -19,6 +19,5 @@ const app = new App({
 
 // set CSS variable
 document.documentElement.style.setProperty(`--appTheme`, `'${get(appTheme) == 'light' ? '0c0c0c' : '#c1c1c1'}'`);
-console.log(`'${get(appTheme) == 'light' ? '0c0c0c' : '#c1c1c1'}'`);
 
 export default app;

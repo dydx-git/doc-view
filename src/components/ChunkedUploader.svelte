@@ -1,21 +1,29 @@
 <script>
   import { onMount, onDestroy } from "svelte";
-  
+
   export let uuid;
 
   const chunkSize = 1000000; // ~1MB
   const fileUploadUrl = "https://test.dev/order/upload";
-  
-  export let attachedFileNames, uploadedFileNames = [];
-  $: attachedFileNames = Object.values(attachments).map(file => file.name);
+
+  export let attachedFileNames,
+    uploadedFileNames = [];
+  $: attachedFileNames = Object.values(attachments).map((file) => file.name);
   const maxUpload = 10;
 
-  const progressBarColors = ["blue", "coffee", "ectoplasm", "light", "midnight", "ocean", "sunrise"];
+  const progressBarColors = [
+    "blue",
+    "coffee",
+    "ectoplasm",
+    "light",
+    "midnight",
+    "ocean",
+    "sunrise",
+  ];
 
   const handleFileUpload = (file) => {
-      console.log(file);
-      let [start, chunkCounter] = [0, 0];
-      createChunk(file, start, chunkCounter);
+    let [start, chunkCounter] = [0, 0];
+    createChunk(file, start, chunkCounter);
   };
 
   function createChunk(file, start, chunkCounter) {
@@ -23,7 +31,6 @@
     const numberofChunks = Math.ceil(file.size / chunkSize);
     const chunkEnd = Math.min(start + chunkSize, file.size);
     const chunk = file.slice(start, chunkEnd);
-    console.log(`chunk in progress: ${start}-${chunkEnd}`);
 
     const chunkForm = new FormData();
     chunkForm.append("guid", uuid);
@@ -35,11 +42,18 @@
     uploadChunk(chunkForm, start, chunkEnd, file, chunkCounter, numberofChunks);
   }
 
-  function uploadChunk(chunkForm, start, chunkEnd, file, chunkCounter, numberofChunks) {
+  function uploadChunk(
+    chunkForm,
+    start,
+    chunkEnd,
+    file,
+    chunkCounter,
+    numberofChunks
+  ) {
     const xhr = new XMLHttpRequest();
     xhr.withCredentials = true;
     xhr.upload.addEventListener("progress", function (e) {
-        updateProgress(e, file, chunkCounter, numberofChunks);
+      updateProgress(e, file, chunkCounter, numberofChunks);
     });
     xhr.open("POST", fileUploadUrl, true);
 
@@ -48,7 +62,6 @@
     xhr.setRequestHeader("Content-Range", contentRange);
 
     xhr.onload = (e) => {
-      console.log("uploaded chunk");
       const resp = JSON.parse(xhr.response);
 
       start += chunkSize;
@@ -98,8 +111,8 @@
     const numberOfFiles = Object.keys(attachments).length;
 
     if (numberOfFiles > maxUpload) {
-        console.log("can't upload any more files against this order");
-        return;
+      console.log("can't upload any more files against this order");
+      return;
     }
 
     handleFileUpload(file);
@@ -114,8 +127,14 @@
     clone.querySelector("h1").textContent = file.name;
     clone.querySelector("li").id = objectURL;
     clone.querySelector(".delete").dataset.target = objectURL;
-    clone.querySelector("progress").classList.add(progressBarColors[Object.keys(attachments).length % (progressBarColors.length + 1)]);
-    clone.querySelector("progress").setAttribute('id', `${file.name}-progress`);
+    clone
+      .querySelector("progress")
+      .classList.add(
+        progressBarColors[
+          Object.keys(attachments).length % (progressBarColors.length + 1)
+        ]
+      );
+    clone.querySelector("progress").setAttribute("id", `${file.name}-progress`);
     clone.querySelector(".size").textContent =
       file.size > 1024
         ? file.size > 1048576
@@ -344,7 +363,8 @@
       <section
         class="flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3">
         <h1 class="flex-1"></h1>
-        <div class="flex"><span class="p-1">
+        <div class="flex">
+          <span class="p-1">
             <i>
               <svg
                 class="fill-current w-4 h-4 ml-auto pt-"
@@ -380,7 +400,11 @@
   </li>
 </template>
 
-<progress class="{progressBarColors.join(' ')}" style="display: none" value="0" max="100"></progress>
+<progress
+  class="{progressBarColors.join(' ')}"
+  style="display: none"
+  value="0"
+  max="100"></progress>
 
 <style>
   button:disabled,
@@ -467,7 +491,7 @@
     box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4);
   }
 
-    .coffee::-webkit-progress-value {
+  .coffee::-webkit-progress-value {
     background: -webkit-linear-gradient(
         45deg,
         transparent,

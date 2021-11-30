@@ -320,7 +320,6 @@
         : 1;
     if (currentShowing > Math.min(rowCount, currentPerPage * currentPage)) {
       selected = 0;
-      console.log("page was set to first");
     }
   }
 

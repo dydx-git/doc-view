@@ -53,6 +53,15 @@
   let doUpdate;
   let lastFetchedOrdersDate;
 
+  let hasPreviousAttachmentBeenUploaded = true;
+
+  $: isFormReady =
+    Form !== DetailedOrderForm ||
+    (Form === DetailedOrderForm && hasPreviousAttachmentBeenUploaded);
+
+  $: console.log({ isFormReady });
+  $: console.log({ hasPreviousAttachmentBeenUploaded });
+
   let chipMessage;
   let chipDuration = 200;
   let mildError,
@@ -82,10 +91,17 @@
         (async function () {
           const response = await submitData(data.postURL, data.body);
           if (response.ok) formDataOnHold.splice(i, 1);
+          hasPreviousAttachmentBeenUploaded = true;
           handleResponse(response, "Upload finished and design sent");
         })();
       }
     }
+  }
+
+  $: if (showForm && !isFormReady) {
+    chipMessage =
+      "Previous order is currently uploading. Please wait a few seconds.";
+    warnMsg = true;
   }
 
   const clearFormInputs = () => {
@@ -104,7 +120,6 @@
     emailSubjectAddendum = "";
     uuid = "";
     uploadedFileNames = [];
-    attachedFileNames = [];
   };
 
   const prepareBody = () => {
@@ -191,7 +206,6 @@
   }
 
   const submit = async () => {
-    console.log("reached submit");
     if (isFormInvalid || disableActionButton) return;
     disableActionButton = true;
     prepareBody();
@@ -203,9 +217,9 @@
         formDataOnHold.push({ postURL: postURL, body: body });
         infoMsg = true;
         chipMessage = "Uploading attachments...";
+        hasPreviousAttachmentBeenUploaded = false;
         showForm = false;
         disableActionButton = false;
-        clearFormInputs();
         return;
       }
       const response = await submitData(postURL, body);
@@ -394,7 +408,9 @@
     bind:infoMsg
     bind:duration="{chipDuration}">{chipMessage}</Chip>
 
-  <div class:show="{!showForm}" class:hide="{showForm}">
+  <div
+    class:show="{!(showForm && isFormReady)}"
+    class:hide="{showForm && isFormReady}">
     <Datatable
       bind:allowDrag
       draggable="{draggable}"
@@ -530,7 +546,7 @@
       </div>
     </Datatable>
   </div>
-  {#if showForm}
+  {#if showForm && isFormReady}
     <div class="form">
       <Form
         bind:orderName

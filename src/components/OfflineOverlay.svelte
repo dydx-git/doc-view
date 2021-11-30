@@ -1,7 +1,6 @@
 <script>
   export let showOverlay = false;
   $: displayMode = showOverlay ? "block" : "none";
-  $: console.log(displayMode);
 </script>
 
 <div id="overlay" class="hidden" style="--display-mode: {displayMode}">
