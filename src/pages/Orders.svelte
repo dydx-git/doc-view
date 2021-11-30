@@ -206,6 +206,7 @@
   }
 
   const submit = async () => {
+    console.log("submit was reached");
     if (isFormInvalid || disableActionButton) return;
     disableActionButton = true;
     prepareBody();
