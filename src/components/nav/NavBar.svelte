@@ -137,7 +137,9 @@
               out:scale="{{ duration: 150, start: 0.6 }}"
               class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20">
               <div
-                class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700">
+                class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700"
+                on:click="{() =>
+                  Object.keys(dropdown).forEach((i) => (dropdown[i] = 0))}">
                 <NavLink
                   to="collections/gen"
                   externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
@@ -193,7 +195,9 @@
               <div
                 in:scale="{{ duration: 150, start: 0.6 }}"
                 out:scale="{{ duration: 150, start: 0.6 }}"
-                class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20">
+                class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20"
+                on:click="{() =>
+                  Object.keys(dropdown).forEach((i) => (dropdown[i] = 0))}">
                 <div
                   class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700">
                   <NavLink
