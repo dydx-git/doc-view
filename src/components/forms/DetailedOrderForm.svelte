@@ -129,14 +129,16 @@
           const delta = quill.clipboard.convert(clientEmailData.body);
           quill.setContents(delta, "user");
         }
-        if (
-          ["rush", "asap", "soon", "today", "fast", "quick", "urgent"].some(
-            (x) =>
-              clientEmailData.body.toLowerCase().includes(x) ||
-              clientEmailData.designName.join(" ").toLowerCase().includes(x)
-          )
-        ) {
-          rush = true;
+        if (clientEmailData["body"] && clientEmailData["designName"]) {
+          if (
+            ["rush", "asap", "soon", "today", "fast", "quick", "urgent"].some(
+              (x) =>
+                clientEmailData.body.toLowerCase().includes(x) ||
+                clientEmailData.designName.join(" ").toLowerCase().includes(x)
+            )
+          ) {
+            rush = true;
+          }
         }
         if (clientEmailData["clientid"]) {
           selectedClient = clientEmailData.clientid;
