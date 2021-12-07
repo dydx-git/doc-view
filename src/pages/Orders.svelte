@@ -80,22 +80,16 @@
 
   let selectedCompany;
 
-  $: if (
-    uploadedFileNames.length > 0 &&
-    attachedFileNames.length > 0 &&
-    formDataOnHold.length > 0
-  ) {
-    if (uploadedFileNames.length === attachedFileNames.length) {
-      for (let i = 0; i < formDataOnHold.length; i++) {
-        const data = formDataOnHold[i];
-        console.log("data is now being sent");
-        hasPreviousAttachmentBeenUploaded = true;
-        (async function () {
-          const response = await submitData(data.postURL, data.body);
-          if (response.ok) formDataOnHold.splice(i, 1);
-          handleResponse(response, "Upload finished and design sent");
-        })();
-      }
+  $: if (formDataOnHold.length > 0) {
+    for (let i = 0; i < formDataOnHold.length; i++) {
+      const data = formDataOnHold[i];
+      console.log("data is now being sent");
+      hasPreviousAttachmentBeenUploaded = true;
+      (async function () {
+        const response = await submitData(data.postURL, data.body);
+        if (response.ok) formDataOnHold.splice(i, 1);
+        handleResponse(response, "Upload finished and design sent");
+      })();
     }
   }
 
@@ -104,8 +98,12 @@
       "Previous order is currently uploading. Please wait a few seconds.";
     warnMsg = true;
   }
-  $: if (uuid && uuid.split("-").length - 1 == 4)
+  $: if (uuid && uuid.split("-").length - 1 == 4) {
+    isOrderFetchedFromServer = false;
+  } else {
+    console.log(uuid);
     isOrderFetchedFromServer = true;
+  }
 
   const clearFormInputs = () => {
     if (!showForm) {
@@ -123,6 +121,7 @@
     emailSubjectAddendum = "";
     uuid = "";
     uploadedFileNames = [];
+    isOrderFetchedFromServer = false;
   };
 
   const prepareBody = () => {
@@ -218,18 +217,18 @@
     disableActionButton = true;
     prepareBody();
     if (isMounted) {
-      if (
-        uploadedFileNames.length !== attachedFileNames.length &&
-        postURL.includes("createAndEmail")
-      ) {
-        formDataOnHold.push({ postURL: postURL, body: body });
-        infoMsg = true;
-        chipMessage = "Uploading attachments...";
-        hasPreviousAttachmentBeenUploaded = false;
-        showForm = false;
-        disableActionButton = false;
-        return;
-      }
+      // if (
+      //   uploadedFileNames.length !== attachedFileNames.length &&
+      //   postURL.includes("createAndEmail")
+      // ) {
+      //   formDataOnHold.push({ postURL: postURL, body: body });
+      //   infoMsg = true;
+      //   chipMessage = "Uploading attachments...";
+      //   hasPreviousAttachmentBeenUploaded = false;
+      //   showForm = false;
+      //   disableActionButton = false;
+      //   return;
+      // }
       const response = await submitData(postURL, body);
       if (Form === BackwardSendOrderForm) {
         handleResponse(response, "Design sent successfully");
@@ -577,6 +576,7 @@
         bind:attachedFileNames
         bind:uploadedFileNames
         bind:bwdEmailSubject
+        bind:isOrderFetchedFromServer
         markDesignCompleted="{markDesignCompleted}"
         orderId="{orderId}"
         submit="{submit}"
