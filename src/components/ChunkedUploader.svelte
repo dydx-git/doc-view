@@ -259,6 +259,7 @@
         document.getElementById(ou).remove(ou);
         gallery.children.length === 1 && empty.classList.remove("hidden");
         delete attachments[ou];
+        attachments = attachments;
       }
     };
 

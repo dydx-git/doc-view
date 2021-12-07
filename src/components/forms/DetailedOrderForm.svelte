@@ -28,6 +28,9 @@
   export let emailSubjectAddendum;
   export let emailBody;
   export let selectedCompany;
+  export let isOrderFetchedFromServer = false;
+
+  $: console.log(isOrderFetchedFromServer);
 
   export let disableActionButton = false;
 
@@ -99,7 +102,7 @@
     isNaN(suggestedPrice) ||
     isClientEmpty ||
     isVendorEmpty ||
-    !emailBodyContentWasAttentedTo;
+    (!emailBodyContentWasAttentedTo && isOrderFetchedFromServer);
 
   $: if (isFormInvalid && forceAllDirty) {
     isOrderNameDirty = true;
@@ -348,7 +351,7 @@
         <div class="mt-5">
           <div id="editor" class="editor text-black dark:text-truegray-50 my-5">
           </div>
-          {#if !emailBodyContentWasAttentedTo && showEmailBodyError}
+          {#if !emailBodyContentWasAttentedTo && showEmailBodyError && isOrderFetchedFromServer}
             <p class="text-red-500 text-xs italic">
               Please change this field a bit.
             </p>
