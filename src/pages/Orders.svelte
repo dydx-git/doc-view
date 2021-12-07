@@ -213,7 +213,7 @@
     console.log("submit was reached");
     console.log(uploadedFileNames);
     console.log(attachedFileNames);
-    if (isFormInvalid || disableActionButton) return;
+    if ((isFormInvalid || disableActionButton) && Form != SendForm) return;
     disableActionButton = true;
     prepareBody();
     if (isMounted) {
