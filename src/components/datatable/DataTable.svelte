@@ -328,7 +328,6 @@
     if (searchInput != prevSearchInput) {
       debounce(() => {
         if (searchInput != prevSearchInput) {
-          console.log("searchInput changed", searchInput);
           getPaged({ searchText: searchInput });
           prevSearchInput = searchInput;
         }

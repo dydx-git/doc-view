@@ -53,7 +53,6 @@
     }
     tabNumber = tabNumber || 0;
     quill.setSelection(caretPositions[tabNumber]);
-    console.log(`loaded at index: ${caretPositions[tabNumber]}`);
   };
 
   const saveLeads = async () => {
@@ -150,7 +149,6 @@
 
     const isLoaded = await loadLeads();
     if (isLoaded) {
-      console.log("leads loaded");
       loadCaretPosition(tabNumber);
     }
   };

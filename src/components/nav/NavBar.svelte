@@ -38,7 +38,6 @@
     username = currentUser.username;
     avatar = currentUser.avatar;
     usernameStore.set(username);
-    console.log(username + " was saved in localStorage");
     avatarStore.set(avatar);
   };
 
