@@ -57,7 +57,6 @@
       isDataSubmitted === true
     ) {
       usernameStore.set(username);
-      console.log(username + " was saved in localStorage");
     }
 
     if (
@@ -138,7 +137,6 @@
   const forgotPassword = () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
-    console.log(username + " was saved in localStorage");
     submitData("https://test.dev/user/forgotPassword", {
       username: username,
       password: password,
