@@ -44,6 +44,7 @@
     !isClientEmpty &&
     pricesData &&
     selectedClient in pricesData &&
+    !orderName.toLowerCase().includes("fullback") &&
     title !== "Edit Order"
   ) {
     suggestedPrice = pricesData[selectedClient];
