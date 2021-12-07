@@ -2,13 +2,33 @@
   import { onMount, onDestroy } from "svelte";
 
   export let uuid;
+  export let attachedFileNames = [];
+  export let uploadedFileNames = [];
+  export let attachedFileNamesFromServer = [];
+  // use to store pre selected files
+  let attachments = {};
+
+  let isMounted = false;
+
+  $: console.log(attachedFileNames);
+  $: console.log(attachments);
 
   const chunkSize = 1000000; // ~1MB
   const fileUploadUrl = "https://test.dev/order/upload";
 
-  export let attachedFileNames,
-    uploadedFileNames = [];
   $: attachedFileNames = Object.values(attachments).map((file) => file.name);
+
+  $: if (attachedFileNamesFromServer.length > 0) {
+    if (isMounted && gallery) {
+      const count = attachedFileNamesFromServer.length;
+      for (let index = 0; index < count; index++) {
+        const fileFromServer = attachedFileNamesFromServer.pop();
+        addFileName(gallery, fileFromServer);
+        uploadedFileNames.push(fileFromServer);
+      }
+    }
+  }
+
   const maxUpload = 10;
 
   const progressBarColors = [
@@ -98,12 +118,7 @@
     }
   }
 
-  let isMounted;
-
   let fileTempl, imageTempl, empty, gallery, overlay, hidden;
-
-  // use to store pre selected files
-  export let attachments = {};
 
   // check if file is of type image and prepend the initialied
   // template to the target element
@@ -152,6 +167,31 @@
     target.prepend(clone);
 
     attachments[objectURL] = file;
+  }
+
+  function addFileName(target, fileName) {
+    const numberOfFiles = Object.keys(attachments).length;
+
+    if (numberOfFiles > maxUpload) {
+      console.log("can't upload any more files against this order");
+      return;
+    }
+
+    const clone = fileTempl.content.cloneNode(true);
+
+    clone.querySelector("h1").textContent = fileName.slice(0, 25) + "...";
+    clone.querySelector("li").id = fileName;
+    clone.querySelector(".delete").dataset.target = fileName;
+    clone.querySelector(".size").textContent = "";
+    clone.querySelector("progress").classList.add("hidden");
+
+    empty.classList.add("hidden");
+    target.prepend(clone);
+
+    attachments[fileName.replaceAll(/ /g, "_")] = { name: fileName };
+    attachments = attachments;
+    attachedFileNames.push(fileName);
+    attachedFileNames = [...attachedFileNames];
   }
 
   // use to check if a file is being dragged
@@ -306,14 +346,15 @@
   <li class="block p-1 w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/6 xl:w-1/8 h-24">
     <article
       tabindex="0"
-      class="group w-full h-full rounded-md focus:outline-none focus:shadow-outline elative bg-gray-100 cursor-pointer relative shadow-sm">
+      class="group w-full h-full rounded-md focus:outline-none focus:shadow-outline elative bg-gray-100 relative shadow-sm">
       <img
         alt="upload preview"
         class="img-preview invisible w-full h-full sticky object-cover rounded-md bg-fixed" />
 
       <section
         class="flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3">
-        <h1 class="flex-1 group-hover:text-blue-800"></h1>
+        <h1 class="flex-1 group-hover:text-blue-800" contenteditable="false">
+        </h1>
         <div class="flex">
           <span class="p-1 text-blue-800">
             <i>

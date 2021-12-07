@@ -34,6 +34,8 @@
   let attachedFileNames = [],
     uploadedFileNames = [];
 
+  let isOrderFetchedFromServer = false;
+
   let updateInterval;
 
   export let numberOfOrders;
@@ -59,9 +61,6 @@
     Form !== DetailedOrderForm ||
     (Form === DetailedOrderForm && hasPreviousAttachmentBeenUploaded);
 
-  $: console.log({ isFormReady });
-  $: console.log({ hasPreviousAttachmentBeenUploaded });
-
   let chipMessage;
   let chipDuration = 200;
   let mildError,
@@ -78,6 +77,8 @@
     clientName,
     clientEmail = [],
     bwdOrderAttachmentNames = {};
+
+  let selectedCompany;
 
   $: if (
     uploadedFileNames.length > 0 &&
@@ -103,6 +104,8 @@
       "Previous order is currently uploading. Please wait a few seconds.";
     warnMsg = true;
   }
+  $: if (uuid && uuid.split("-").length - 1 == 4)
+    isOrderFetchedFromServer = true;
 
   const clearFormInputs = () => {
     if (!showForm) {
@@ -145,6 +148,8 @@
       bwdAttachmentNames: bwdOrderAttachmentNames,
       emailSubject: bwdEmailSubject,
       clientEmails: clientEmail,
+      isOrderFetchedFromServer: isOrderFetchedFromServer,
+      companyid: selectedCompany,
     };
   };
 
@@ -181,7 +186,7 @@
 
   const handleKeydown = (e) => {
     if (e.key === "Escape") {
-      cancel(true);
+      cancel();
     } else if ((e.key === "a" || e.key === "A" || e.key === ".") && e.altKey) {
       handleNewOrder(DetailedOrderForm);
     } else if (e.key === "r" && e.altKey) {
@@ -207,6 +212,8 @@
 
   const submit = async () => {
     console.log("submit was reached");
+    console.log(uploadedFileNames);
+    console.log(attachedFileNames);
     if (isFormInvalid || disableActionButton) return;
     disableActionButton = true;
     prepareBody();
@@ -254,6 +261,7 @@
     if (formTitle === "Edit Order") {
       clearFormInputs();
     }
+    uploadedFileNames = [];
   }
 
   const handleRowClick = (e) => {
@@ -552,6 +560,7 @@
       <Form
         bind:orderName
         bind:suggestedPrice="{price}"
+        bind:selectedCompany
         bind:selectedClient
         bind:selectedVendor
         bind:rush

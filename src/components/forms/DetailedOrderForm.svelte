@@ -5,7 +5,13 @@
   import Quill from "quill";
   import Spinner from "../Spinner.svelte";
   import { getData } from "../../services/fetchData.js";
-  import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
+  import { submitData } from "../../services/postData";
+  import {
+    clientsStore,
+    vendorsStore,
+    pricesStore,
+    companiesStore,
+  } from "./stores/index2";
   import Switch from "../Switch.svelte";
 
   export let submit;
@@ -16,10 +22,12 @@
   export let title = "Form";
   export let orderId;
   export let orderName;
+  export let rfcMsgId;
   export let suggestedPrice;
   export let pctAmountPaid;
   export let emailSubjectAddendum;
   export let emailBody;
+  export let selectedCompany;
 
   export let disableActionButton = false;
 
@@ -28,16 +36,22 @@
 
   let forceAllDirty = false;
 
+  let orderInputRef;
+
   let price;
+  let attachedFileNamesFromServer;
 
   let quill;
 
-  let fetchClients, fetchVendors, fetchPrices;
+  let fetchClients, fetchVendors, fetchPrices, fetchCompanies;
+  let clientEmailData,
+    dataFilledFromRFC = false;
   let isMounted;
 
   $: clientsData = $clientsStore;
   $: vendorsData = $vendorsStore;
   $: pricesData = $pricesStore;
+  $: companiesData = $companiesStore;
 
   $: if (orderName.toLowerCase().includes("fullback") && isNaN(price)) {
     suggestedPrice = " Price";
@@ -49,6 +63,7 @@
     !isClientEmpty &&
     pricesData &&
     selectedClient in pricesData &&
+    !orderName.toLowerCase().includes("fullback") &&
     title !== "Edit Order"
   ) {
     suggestedPrice = pricesData[selectedClient];
@@ -81,9 +96,51 @@
   $: if (isFormInvalid && forceAllDirty) {
     isOrderNameDirty = true;
     isPriceDirty = true;
+    isVendorSelectDirty = true;
+    isClientSelectDirty = true;
   }
 
   // validation portion complete
+
+  $: if (selectedCompany && rfcMsgId) {
+    (async () => {
+      if (dataFilledFromRFC) return false;
+      let response = await submitData("https://test.dev/email/rfc", {
+        id: selectedCompany,
+        rfcId: encodeURIComponent(rfcMsgId),
+      });
+
+      if (response.ok) {
+        clientEmailData = await response.json();
+        dataFilledFromRFC = true;
+        if (quill) {
+          const delta = quill.clipboard.convert(clientEmailData.body);
+          quill.setContents(delta, "user");
+        }
+        if (
+          ["rush", "asap", "soon", "today", "fast", "quick", "urgent"].some(
+            (x) =>
+              clientEmailData.body.toLowerCase().includes(x) ||
+              clientEmailData.designName.join(" ").toLowerCase().includes(x)
+          )
+        ) {
+          rush = true;
+        }
+        if (clientEmailData["clientid"]) {
+          selectedClient = clientEmailData.clientid;
+        }
+        if (clientEmailData["attachments"].length > 0) {
+          attachedFileNamesFromServer = [...clientEmailData["attachments"]];
+        }
+        if (clientEmailData["bwd_threadId"]) {
+          uuid = clientEmailData["bwd_threadId"];
+        }
+        orderInputRef.focus();
+      }
+    })();
+  }
+
+  $: if (rfcMsgId) dataFilledFromRFC = false;
 
   const fetchRevision = async () => {
     if (isMounted && orderId) {
@@ -98,23 +155,28 @@
   const fetchData = async () => {
     if (
       isMounted &&
-      $clientsStore.length === 0 &&
-      $vendorsStore.length === 0 &&
-      $pricesStore.length === 0
+      ($clientsStore.length === 0 ||
+        $vendorsStore.length === 0 ||
+        $companiesStore.length === 0 ||
+        $pricesStore.length === 0)
     ) {
       fetchClients = getData("https://test.dev/entity/read/client");
       fetchVendors = getData("https://test.dev/entity/read/vendor");
+      fetchCompanies = getData("https://test.dev/entity/read/company");
       fetchPrices = getData("https://test.dev/client/price");
 
-      [fetchClients, fetchVendors, fetchPrices] = await Promise.all([
-        fetchClients,
-        fetchVendors,
-        fetchPrices,
-      ]);
+      [fetchClients, fetchVendors, fetchPrices, fetchCompanies] =
+        await Promise.all([
+          fetchClients,
+          fetchVendors,
+          fetchPrices,
+          fetchCompanies,
+        ]);
 
       $clientsStore = await fetchClients.json();
       $vendorsStore = await fetchVendors.json();
       $pricesStore = await fetchPrices.json();
+      $companiesStore = await fetchCompanies.json();
     }
     fetchRevision();
   };
@@ -183,9 +245,27 @@
       </h2>
     </div>
     <div class="flex flex-wrap -mx-3 mb-6">
+      <div class="w-3/5 px-3 mb-6 md:mb-0">
+        <input
+          bind:value="{rfcMsgId}"
+          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
+            border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
+            focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+          type="text"
+          placeholder="RFC Message-Id" />
+      </div>
+      <div class="w-2/5 px-3 mb-6 md:mb-0">
+        <Select
+          items="{companiesData}"
+          bind:selectedItemId="{selectedCompany}"
+          placeholder="Select Company" />
+      </div>
+    </div>
+    <div class="flex flex-wrap -mx-3 mb-6">
       <div class="w-1/3 px-3 mb-6 md:mb-0">
         <input
           bind:value="{orderName}"
+          bind:this="{orderInputRef}"
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
             focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
@@ -258,7 +338,11 @@
         </div>
       </div>
       <div class="w-2/3 px-3 mb-6 md:mb-0">
-        <Uploader bind:uuid bind:uploadedFileNames bind:attachedFileNames />
+        <Uploader
+          bind:uuid
+          bind:uploadedFileNames
+          bind:attachedFileNames
+          bind:attachedFileNamesFromServer />
       </div>
     </div>
     <div
@@ -270,8 +354,8 @@
             py-2 px-4 rounded-l shadow dark:shadow-blue focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           class:cursor-not-allowed="{disableActionButton}"
           on:click="{() => {
-            submit();
             forceAllDirty = true;
+            submit();
           }}"
           id="submit"
           disabled="{disableActionButton}"
