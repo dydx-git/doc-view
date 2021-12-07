@@ -34,6 +34,9 @@
   export let uuid;
   export let attachedFileNames, uploadedFileNames;
 
+  let isEmailBodyFirstLoad = true;
+  let emailBodyContentWasAttentedTo = false;
+
   let forceAllDirty = false;
 
   let orderInputRef;
@@ -85,19 +88,25 @@
 
   let isClientSelectDirty = false;
   let isVendorSelectDirty = false;
+  let showEmailBodyError = false;
 
   $: isClientEmpty = selectedClient == null ? true : false;
 
   $: isVendorEmpty = selectedVendor == null ? true : false;
 
   $: isFormInvalid =
-    isOrderNameEmpty || isNaN(suggestedPrice) || isClientEmpty || isVendorEmpty;
+    isOrderNameEmpty ||
+    isNaN(suggestedPrice) ||
+    isClientEmpty ||
+    isVendorEmpty ||
+    !emailBodyContentWasAttentedTo;
 
   $: if (isFormInvalid && forceAllDirty) {
     isOrderNameDirty = true;
     isPriceDirty = true;
     isVendorSelectDirty = true;
     isClientSelectDirty = true;
+    showEmailBodyError = true;
   }
 
   // validation portion complete
@@ -216,6 +225,10 @@
     });
 
     quill.on("text-change", function (delta) {
+      if (!isEmailBodyFirstLoad) {
+        emailBodyContentWasAttentedTo = true;
+      }
+      isEmailBodyFirstLoad = false;
       emailBody = quill.root.innerHTML;
     });
 
@@ -335,6 +348,11 @@
         <div class="mt-5">
           <div id="editor" class="editor text-black dark:text-truegray-50 my-5">
           </div>
+          {#if !emailBodyContentWasAttentedTo && showEmailBodyError}
+            <p class="text-red-500 text-xs italic">
+              Please change this field a bit.
+            </p>
+          {/if}
         </div>
       </div>
       <div class="w-2/3 px-3 mb-6 md:mb-0">
