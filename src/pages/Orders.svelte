@@ -262,6 +262,7 @@
       clearFormInputs();
     }
     uploadedFileNames = [];
+    selectedCompany = null;
   }
 
   const handleRowClick = (e) => {
