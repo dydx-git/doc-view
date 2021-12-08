@@ -217,7 +217,9 @@
       cancel();
     }
     if (e.key === "Enter" && e.ctrlKey) {
-      dataFilledFromRFC = false;
+      if (!disableActionButton && !isFormInvalid) {
+        dataFilledFromRFC = false;
+      }
       forceAllDirty = true;
       submit();
     }
