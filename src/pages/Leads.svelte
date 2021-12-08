@@ -130,6 +130,7 @@
       },
       placeholder: "Type something...",
       theme: "snow", // or 'bubble'
+      scrollingContainer: "html, body",
     });
 
     quill.on("text-change", function (delta) {
