@@ -120,6 +120,7 @@
     orderId = null;
     emailSubjectAddendum = "";
     uuid = "";
+    selectedCompany = null;
     uploadedFileNames = [];
     isOrderFetchedFromServer = false;
   };

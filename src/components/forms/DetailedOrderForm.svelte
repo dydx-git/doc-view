@@ -22,7 +22,6 @@
   export let title = "Form";
   export let orderId;
   export let orderName;
-  export let rfcMsgId;
   export let suggestedPrice;
   export let pctAmountPaid;
   export let emailSubjectAddendum;
@@ -30,13 +29,12 @@
   export let selectedCompany;
   export let isOrderFetchedFromServer = false;
 
-  $: console.log(isOrderFetchedFromServer);
-
   export let disableActionButton = false;
 
   export let uuid;
   export let attachedFileNames, uploadedFileNames;
 
+  let rfcMsgId;
   let isEmailBodyFirstLoad = true;
   let emailBodyContentWasAttentedTo = false;
 
@@ -121,7 +119,6 @@
         id: selectedCompany,
         rfcId: encodeURIComponent(rfcMsgId),
       });
-
       if (response.ok) {
         clientEmailData = await response.json();
         dataFilledFromRFC = true;
@@ -131,7 +128,17 @@
         }
         if (clientEmailData["body"] && clientEmailData["designName"]) {
           if (
-            ["rush", "asap", "soon", "today", "fast", "quick", "urgent"].some(
+            [
+              "rush",
+              "asap",
+              "soon",
+              "today",
+              "fast",
+              "quick",
+              "urgent",
+              "today",
+              "tonight",
+            ].some(
               (x) =>
                 clientEmailData.body.toLowerCase().includes(x) ||
                 clientEmailData.designName.join(" ").toLowerCase().includes(x)
@@ -142,6 +149,8 @@
         }
         if (clientEmailData["clientid"]) {
           selectedClient = clientEmailData.clientid;
+        } else {
+          selectedClient = null;
         }
         if (clientEmailData["attachments"].length > 0) {
           attachedFileNamesFromServer = [...clientEmailData["attachments"]];
@@ -150,6 +159,10 @@
           uuid = clientEmailData["bwd_threadId"];
         }
         orderInputRef.focus();
+
+        getData(
+          `https://test.dev/email/downloadEmailAttachments/${selectedCompany}/${clientEmailData.bwd_threadId}`
+        );
       }
     })();
   }
@@ -204,10 +217,8 @@
       cancel();
     }
     if (e.key === "Enter" && e.ctrlKey) {
-      isClientSelectDirty = true;
-      isPriceDirty = true;
-      isOrderNameDirty = true;
-      isVendorSelectDirty = true;
+      dataFilledFromRFC = false;
+      forceAllDirty = true;
       submit();
     }
   };
@@ -377,6 +388,7 @@
             py-2 px-4 rounded-l shadow dark:shadow-blue focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           class:cursor-not-allowed="{disableActionButton}"
           on:click="{() => {
+            dataFilledFromRFC = false;
             forceAllDirty = true;
             submit();
           }}"
