@@ -164,7 +164,7 @@
         bind:value="{orderName}"
         class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border
           border-black-900 dark:border-blue-600 rounded py-3 px-4 leading-tight focus:outline-none
-          focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-blue-600"
+          focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900"
         type="text"
         placeholder="Order Name"
         on:focus="{() => (isOrderNameDirty = true)}"

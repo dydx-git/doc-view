@@ -281,7 +281,7 @@
           bind:value="{rfcMsgId}"
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
-            focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="text"
           placeholder="RFC Message-Id" />
       </div>
@@ -299,7 +299,7 @@
           bind:this="{orderInputRef}"
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
-            focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="text"
           placeholder="Order Name"
           on:focus="{() => (isOrderNameDirty = true)}"
@@ -335,7 +335,7 @@
         <input
           bind:value="{price}"
           class="appearance-none block w-32 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue
-            rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
+            rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900
             focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="number"
           placeholder="${suggestedPrice}"
@@ -360,7 +360,7 @@
           bind:value="{emailSubjectAddendum}"
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
-            focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="text"
           placeholder="Append to email subject" />
         <div class="mt-5">
@@ -390,7 +390,9 @@
             py-2 px-4 rounded-l shadow dark:shadow-blue focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           class:cursor-not-allowed="{disableActionButton}"
           on:click="{() => {
-            dataFilledFromRFC = false;
+            if (!disableActionButton && !isFormInvalid) {
+              dataFilledFromRFC = false;
+            }
             forceAllDirty = true;
             submit();
           }}"
