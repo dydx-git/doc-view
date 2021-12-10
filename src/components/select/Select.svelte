@@ -12,6 +12,7 @@
   export let listIsOpen = false;
   export let labelField = "label";
   export let valueField = "value";
+  export let badgeField = "badge";
   export let placeholder = "Select item";
   export let openOnFocus = true;
   export let height = "12rem";
@@ -184,7 +185,7 @@
       style="padding-right: 2rem"
       class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
       border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
-      focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+      focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
       bind:value="{search}"
       on:focus="{onFocus}"
       on:click="{openList}"
@@ -251,6 +252,12 @@
             class:dark:bg-truegray-700="{highlightedItemObj &&
               highlightedItemObj[valueField] == item[valueField]}">
             <slot prop="{item}">{item[labelField]}</slot>
+            {#if item[badgeField]}
+              <span
+                style="padding-top: 0.1em; padding-bottom: 0.1rem"
+                class="text-xs font-medium px-3 bg-gray-200 text-truegray-900 rounded-full float-right mt-1"
+                >{item[badgeField]}</span>
+            {/if}
           </li>
         </VirtualList>
       </ul>
