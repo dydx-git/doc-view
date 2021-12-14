@@ -188,7 +188,7 @@
     empty.classList.add("hidden");
     target.prepend(clone);
 
-    attachments[fileName.replaceAll(/ /g, "_")] = { name: fileName };
+    attachments[fileName] = { name: fileName };
     attachments = attachments;
     attachedFileNames.push(fileName);
     attachedFileNames = [...attachedFileNames];
@@ -259,7 +259,7 @@
         document.getElementById(ou).remove(ou);
         gallery.children.length === 1 && empty.classList.remove("hidden");
         delete attachments[ou];
-        attachments = attachments;
+        attachments = { ...attachments };
       }
     };
 

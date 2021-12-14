@@ -212,16 +212,20 @@
 
   export let selectedVendor;
 
-  const handleKeydown = async (e) => {
+  const handleSend = async () => {
+    forceAllDirty = true;
+    await submit();
+    if (!disableActionButton && !isFormInvalid && showForm) {
+      dataFilledFromRFC = false;
+    }
+  };
+
+  const handleKeydown = (e) => {
     if (e.key === "Escape") {
       cancel();
     }
     if (e.key === "Enter" && e.ctrlKey) {
-      forceAllDirty = true;
-      await submit();
-      if (!disableActionButton && !isFormInvalid && showForm) {
-        dataFilledFromRFC = false;
-      }
+      handleSend();
     }
   };
 
@@ -389,13 +393,7 @@
           class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
             py-2 px-4 rounded-l shadow dark:shadow-blue focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           class:cursor-not-allowed="{disableActionButton}"
-          on:click="{() => {
-            if (!disableActionButton && !isFormInvalid) {
-              dataFilledFromRFC = false;
-            }
-            forceAllDirty = true;
-            submit();
-          }}"
+          on:click="{handleSend}"
           id="submit"
           disabled="{disableActionButton}"
           type="button">
