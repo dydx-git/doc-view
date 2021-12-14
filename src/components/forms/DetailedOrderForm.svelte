@@ -212,16 +212,16 @@
 
   export let selectedVendor;
 
-  const handleKeydown = (e) => {
+  const handleKeydown = async (e) => {
     if (e.key === "Escape") {
       cancel();
     }
     if (e.key === "Enter" && e.ctrlKey) {
-      if (!disableActionButton && !isFormInvalid) {
+      forceAllDirty = true;
+      await submit();
+      if (!disableActionButton && !isFormInvalid && showForm) {
         dataFilledFromRFC = false;
       }
-      forceAllDirty = true;
-      submit();
     }
   };
 
