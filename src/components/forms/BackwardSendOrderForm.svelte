@@ -55,7 +55,7 @@
           <div class="flex items-end">
             {#each clientEmail.slice(2, clientEmail.length + 1) as email, i}
               <Chip
-                color="{emailColors[String(i == 0)]}"
+                color="white"
                 onDelete="{() => removeChip(i)}"
                 rounded="full">{email}</Chip>
             {/each}
