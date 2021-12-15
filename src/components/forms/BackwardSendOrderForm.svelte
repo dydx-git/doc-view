@@ -1,6 +1,6 @@
 <script>
   import Chip from "@fouita/chip";
-  import { generateAvatar, getTailwindColors } from "../../helpers/functions";
+  import { generateAvatar } from "../../helpers/functions";
 
   const removeChip = (position) => {
     if (clientEmail.length == 1) {
@@ -19,7 +19,7 @@
   export let submit;
 
   let showAttachments = false;
-  const colors = getTailwindColors();
+  const colors = { true: "green", false: "white" };
 
   const handleAttachments = (key) => {
     orderAttachmentNames[key] = orderAttachmentNames[key];
@@ -45,7 +45,7 @@
         <div class="flex flex-wrap items-end">
           {#each clientEmail.slice(0, clientEmail.length <= 2 ? clientEmail.length : 2) as email, i}
             <Chip
-              color="{colors[(Math.random() * colors.length) | 0]}"
+              color="{colors[String(i == 0)]}"
               onDelete="{() => removeChip(i)}"
               rounded="full">{email}</Chip>
           {/each}
@@ -54,7 +54,7 @@
           <div class="flex items-end">
             {#each clientEmail.slice(2, clientEmail.length + 1) as email, i}
               <Chip
-                color="{colors[(Math.random() * colors.length) | 0]}"
+                color="{colors[String(i == 0)]}"
                 onDelete="{() => removeChip(i)}"
                 rounded="full">{email}</Chip>
             {/each}
@@ -150,8 +150,7 @@
     </ul> -->
   </section>
   <section class="mt-6 rounded mb-3">
-    <div
-      class="flex items-center justify-end p-2">
+    <div class="flex items-center justify-end p-2">
       <button
         class="text-sm bg-gray-300 border-none mx-1 hover:bg-gray-400
       font-semibold p-2 shadow dark:shadow-blue rounded"
