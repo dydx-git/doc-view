@@ -57,8 +57,17 @@
   $: pricesData = $pricesStore;
   $: companiesData = $companiesStore;
 
-  $: if (orderName.toLowerCase().includes("fullback") && isNaN(price)) {
-    suggestedPrice = " Price";
+  $: if (orderName) {
+    if (orderName.toLowerCase().includes("fullback") && isNaN(price))
+      suggestedPrice = " Price";
+    if (
+      orderName.toLowerCase().includes(" mockup") ||
+      orderName.toLowerCase().includes(" artwork")
+    ) {
+      selectedVendor = vendorsData.find((x) => x.dept == "Vector").value;
+    } else if (orderName.toLowerCase().includes(" logo")) {
+      selectedVendor = vendorsData.find((x) => x.dept == "Digitizing").value;
+    }
   }
 
   $: if (!isPriceEmpty) {
