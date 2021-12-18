@@ -11,9 +11,18 @@ export default [
   },
   {
     label: "Name", // Column name
-    field: "clientname", // Field name from row
+    field: function(data) {
+      return (
+        data.invoiceDueCount != 0 ? 
+        `<span class="relative inline-block">
+          ${data.clientname}
+          <span class="inline-flex items-center justify-center px-2 py-1 mr-2 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full">${data.invoiceDueCount}</span>
+        </span>`
+        : data.clientname
+      );
+    }, // Field name from row
     numeric: false, // Affects sorting
-    html: false, // Escapes output if false.
+    html: true, // Escapes output if false.
   },
   {
     label: "Phone", // Column name

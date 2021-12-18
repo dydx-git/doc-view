@@ -561,9 +561,9 @@
                       {/if}
                     {:else}
                       <p
-                        class="{column.label
+                        class="{column.label && !collect(row, column.field).toString().startsWith('<')
                           ? 'truncateText'
-                          : ''} text-gray-900 dark:text-truegray-50 whitespace-nowrap"
+                          : ''} text-gray-900 dark:text-truegray-50"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
                         {#if column.field === "date"}
                           {capitalizeFirstLetter(
