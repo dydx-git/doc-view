@@ -1,5 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
+  import Switch from "./Switch.svelte";
+  import { getData } from "../services/fetchData";
 
   export let uuid;
   export let attachedFileNames = [];
@@ -9,16 +11,17 @@
   let attachments = {};
 
   let isMounted = false;
-
-  $: console.log(attachedFileNames);
-  $: console.log(attachments);
+  let showAttachments = true;
 
   const chunkSize = 1000000; // ~1MB
   const fileUploadUrl = "https://test.dev/order/upload";
 
+  let isAttachmentDataServerFetched = false;
+
   $: attachedFileNames = Object.values(attachments).map((file) => file.name);
 
   $: if (attachedFileNamesFromServer.length > 0) {
+    isAttachmentDataServerFetched = true;
     if (isMounted && gallery) {
       const count = attachedFileNamesFromServer.length;
       for (let index = 0; index < count; index++) {
@@ -27,6 +30,67 @@
         uploadedFileNames.push(fileFromServer);
       }
     }
+  }
+
+  $: if (showAttachments) {
+    (async () => {
+      const response = await getData(
+        `https://test.dev/order/getAttachmentPreview/${uuid}`
+      );
+      if (response.ok) {
+        const previews = await response.json();
+        for (const preview of previews) {
+          const attachmentName = preview.name.replace("_thumb_", "");
+          document.getElementById(attachmentName).innerHTML = "";
+          document.getElementById(attachmentName).innerHTML = `
+          <article
+            tabindex="0"
+            class="group hasImage w-full h-full rounded-md focus:outline-none focus:shadow-outline bg-gray-100 cursor-pointer relative text-transparent hover:text-white shadow-sm">
+            <img
+              alt="upload preview"
+              class="img-preview w-full h-full sticky object-cover rounded-md bg-fixed" src="data:${preview.type};base64,${preview.content}" />
+
+              <section
+                class="flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3">
+                <h1 class="flex-1">${attachmentName}</h1>
+                <div class="flex">
+                  <span class="p-1">
+                    <i>
+                      <svg
+                        class="fill-current w-4 h-4 ml-auto pt-"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24">
+                        <path
+                          d="M5 8.5c0-.828.672-1.5 1.5-1.5s1.5.672 1.5 1.5c0 .829-.672 1.5-1.5 1.5s-1.5-.671-1.5-1.5zm9 .5l-2.519 4-2.481-1.96-4 5.96h14l-5-8zm8-4v14h-20v-14h20zm2-2h-24v18h24v-18z"
+                        ></path>
+                      </svg>
+                    </i>
+                  </span>
+
+                  <p class="p-1 size text-xs"></p>
+                  <button
+                    class="delete ml-auto focus:outline-none hover:bg-gray-300 p-1 rounded-md" data-target = "${attachmentName}">
+                    <svg
+                      class="pointer-events-none fill-current w-4 h-4 ml-auto"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24">
+                      <path
+                        class="pointer-events-none"
+                        d="M3 6l3 18h12l3-18h-18zm19-4v2h-20v-2h5.711c.9 0 1.631-1.099 1.631-2h5.316c0 .901.73 2 1.631 2h5.711z"
+                      ></path>
+                    </svg>
+                  </button>
+                </div>
+              </section>
+          </article>
+          `;
+        }
+      }
+    })();
   }
 
   const maxUpload = 10;
@@ -170,13 +234,6 @@
   }
 
   function addFileName(target, fileName) {
-    const numberOfFiles = Object.keys(attachments).length;
-
-    if (numberOfFiles > maxUpload) {
-      console.log("can't upload any more files against this order");
-      return;
-    }
-
     const clone = fileTempl.content.cloneNode(true);
 
     clone.querySelector("h1").textContent = fileName.slice(0, 25) + "...";
@@ -184,6 +241,7 @@
     clone.querySelector(".delete").dataset.target = fileName;
     clone.querySelector(".size").textContent = "";
     clone.querySelector("progress").classList.add("hidden");
+    clone.querySelector("img").id = "img_" + fileName;
 
     empty.classList.add("hidden");
     target.prepend(clone);
@@ -331,7 +389,7 @@
     <ul id="gallery" class="flex flex-1 flex-wrap -m-1">
       <li
         id="empty"
-        class="h-full w-full text-center flex flex-col items-center justify-center items-center">
+        class="h-full w-full text-center flex flex-col justify-center items-center">
         <img
           class="mx-auto w-32"
           src="https://user-images.githubusercontent.com/507615/54591670-ac0a0180-4a65-11e9-846c-e55ffce0fe7b.png"
@@ -339,6 +397,12 @@
         <span class="text-small text-gray-500">No files selected</span>
       </li>
     </ul>
+    {#if isAttachmentDataServerFetched}
+      <Switch
+        id="attachmentPreviewSwitch"
+        text="Show preview"
+        bind:checked="{showAttachments}" />
+    {/if}
   </section>
 </article>
 
