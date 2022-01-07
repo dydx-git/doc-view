@@ -561,7 +561,10 @@
                       {/if}
                     {:else}
                       <p
-                        class="{column.label && !collect(row, column.field).toString().startsWith('<')
+                        class="{column.label &&
+                        !column.html &&
+                        collect(row, column.field) &&
+                        !collect(row, column.field).toString().startsWith('<')
                           ? 'truncateText'
                           : ''} text-gray-900 dark:text-truegray-50"
                         on:copy="{(e) => copyInvoiceNumber(e)}">
