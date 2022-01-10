@@ -41,7 +41,6 @@
   let updateInterval;
 
   const now = new Date().getHours();
-  console.log({ now });
 
   export let numberOfOrders;
 
@@ -387,7 +386,7 @@
     updateLastFetchedOrdersDate();
     fetchData();
     clearFormInputs();
-    // updateInterval = setInterval(fetchData, 5000);
+    updateInterval = setInterval(fetchData, 5000);
   });
 
   onDestroy(() => {
@@ -397,7 +396,7 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
       fetchData();
-      // updateInterval = setInterval(fetchData, 5000);
+      updateInterval = setInterval(fetchData, 5000);
     } else {
       clearInterval(updateInterval);
     }
