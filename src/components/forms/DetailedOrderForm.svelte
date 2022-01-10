@@ -241,7 +241,7 @@
       $pricesStore = await fetchPrices.json();
       $companiesStore = await fetchCompanies.json();
     } else {
-      fetchVendors = await getData("https://test.dev/entity/read/vendor");
+      fetchVendors = await getData("https://test.dev/entity/read/vendor/true");
       if (fetchVendors.ok) {
         $vendorsStore = await fetchVendors.json();
       }

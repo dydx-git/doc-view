@@ -32,7 +32,7 @@
     }
   }
 
-  $: if (showAttachments) {
+  $: if (showAttachments && isAttachmentDataServerFetched) {
     (async () => {
       const response = await getData(
         `https://test.dev/order/getAttachmentPreview/${uuid}`
