@@ -34,6 +34,14 @@
   export let uuid;
   export let attachedFileNames, uploadedFileNames;
 
+  export let chipMessage;
+  export let mildError,
+    severeError,
+    infoMsg,
+    warnMsg,
+    actionSuccess,
+    internalSuccess = false;
+
   let rfcMsgId;
   let isEmailBodyFirstLoad = true;
   let emailBodyContentWasAttentedTo = false;
@@ -51,6 +59,7 @@
   let clientEmailData,
     dataFilledFromRFC = false;
   let isMounted;
+  let isServerAttachmentDownloadComplete = false;
 
   $: clientsData = $clientsStore;
   $: vendorsData = $vendorsStore;
@@ -60,13 +69,16 @@
   $: if (orderName) {
     if (orderName.toLowerCase().includes("fullback") && isNaN(price))
       suggestedPrice = " Price";
-    if (
-      orderName.toLowerCase().includes(" mockup") ||
-      orderName.toLowerCase().includes(" artwork")
-    ) {
-      selectedVendor = vendorsData.find((x) => x.dept == "Vector").value;
-    } else if (orderName.toLowerCase().includes(" logo")) {
-      selectedVendor = vendorsData.find((x) => x.dept == "Digitizing").value;
+    if (!selectedVendor) {
+      if (
+        ![" mockup", " artwork", " vector"].every(
+          (x) => orderName.toLowerCase().indexOf(x) === -1
+        )
+      ) {
+        selectedVendor = vendorsData.find((x) => x.dept == "Vector")?.value;
+      } else if (orderName.toLowerCase().includes(" logo")) {
+        selectedVendor = vendorsData.find((x) => x.dept == "Digitizing")?.value;
+      }
     }
   }
 
@@ -130,7 +142,14 @@
       });
       if (response.ok) {
         clientEmailData = await response.json();
+        if (Array.isArray(clientEmailData) && !clientEmailData.length) {
+          chipMessage = "RFC returned empty response";
+          mildError = true;
+          return false;
+        }
         dataFilledFromRFC = true;
+        chipMessage = "RFC loaded";
+        internalSuccess = true;
         if (quill) {
           const delta = quill.clipboard.convert(clientEmailData.body);
           quill.setContents(delta, "user");
@@ -169,13 +188,20 @@
         }
         orderInputRef.focus();
 
-        getData(
+        const downloadAttachments = await getData(
           `https://test.dev/email/downloadEmailAttachments/${selectedCompany}/${clientEmailData.bwd_threadId}`
         );
+        isServerAttachmentDownloadComplete = await downloadAttachments.json();
       }
     })();
   }
 
+  $: if (isServerAttachmentDownloadComplete) {
+    chipMessage = "Preview ready";
+    internalSuccess = true;
+    isServerAttachmentDownloadComplete = false;
+    console.log("server attachments loaded");
+  }
   $: if (rfcMsgId) dataFilledFromRFC = false;
 
   const fetchRevision = async () => {
@@ -183,7 +209,8 @@
       const fetchRevision = await getData(
         `https://test.dev/revision/read/${orderId}`
       );
-
+      chipMessage = "Revisions loaded";
+      internalSuccess = true;
       revisionData = await fetchRevision.json();
     }
   };
@@ -196,8 +223,8 @@
         $companiesStore.length === 0 ||
         $pricesStore.length === 0)
     ) {
-      fetchClients = getData("https://test.dev/entity/read/client");
-      fetchVendors = getData("https://test.dev/entity/read/vendor");
+      fetchClients = getData("https://test.dev/entity/read/client/true");
+      fetchVendors = getData("https://test.dev/entity/read/vendor/true");
       fetchCompanies = getData("https://test.dev/entity/read/company");
       fetchPrices = getData("https://test.dev/client/price");
 
@@ -213,6 +240,11 @@
       $vendorsStore = await fetchVendors.json();
       $pricesStore = await fetchPrices.json();
       $companiesStore = await fetchCompanies.json();
+    } else {
+      fetchVendors = await getData("https://test.dev/entity/read/vendor");
+      if (fetchVendors.ok) {
+        $vendorsStore = await fetchVendors.json();
+      }
     }
     fetchRevision();
   };
@@ -325,6 +357,7 @@
         <Select
           items="{clientsData}"
           discouragedItemHint="Deprec"
+          warnItemBadgeHint="🚫"
           bind:selectedItemId="{selectedClient}"
           on:focus="{() => (isClientSelectDirty = true)}"
           placeholder="Select Client" />
@@ -339,7 +372,8 @@
           items="{vendorsData}"
           bind:selectedItemId="{selectedVendor}"
           on:focus="{() => (isVendorSelectDirty = true)}"
-          placeholder="Select Vendor" />
+          placeholder="Select Vendor"
+          discouragedItemBadgeHint="🚫" />
         {#if isVendorSelectDirty && isVendorEmpty}
           <p class="text-red-500 text-xs italic">Please fill out this field.</p>
         {/if}

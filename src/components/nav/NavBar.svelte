@@ -203,52 +203,18 @@
                     to="vv"
                     externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
                     >Vendor</NavLink>
-                  <div class="relative">
-                    <ClickOutside
-                      on:clickoutside="{() => {
-                        dropdown.button3 = 0;
-                      }}">
-                      <button
-                        class="flex flex-row items-center w-full px-4 py-2 mt-2 text-left text-base font-medium leading-5 bg-truegray-100 dark:bg-truegray-600 rounded-lg dark:focus:text-white dark:hover:text-white dark:focus:bg-truegray-600 dark:hover:bg-truegray-600 md:w-auto md:inline md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline dark:text-truegray-300 shadow-md dark:shadow-blue-md"
-                        on:click="{() =>
-                          (dropdown.button3 = +!dropdown.button3)}">
-                        <span>Designs</span>
-                        <svg
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                          class="inline w-4 h-4 mt-1 ml-1 transition-transform duration-200 transform md:-mt-1 {dropdown.button3
-                            ? 'rotate-90'
-                            : 'rotate-0'}"
-                          ><path
-                            fill-rule="evenodd"
-                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                            clip-rule="evenodd"></path
-                          ></svg>
-                      </button>
-                      {#if dropdown.button2 && dropdown.button3}
-                        <div
-                          in:scale="{{ duration: 150, start: 0.6 }}"
-                          out:scale="{{ duration: 150, start: 0.6 }}"
-                          class="absolute right-10 w-full mt-4 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20">
-                          <div
-                            class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700">
-                            <NavLink
-                              to="dv/bww"
-                              externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
-                              >Buffalo</NavLink>
-                            <NavLink
-                              to="dv/itec"
-                              externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
-                              >iTec</NavLink>
-                            <NavLink
-                              to="dv/thread"
-                              externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
-                              >Thread</NavLink>
-                          </div>
-                        </div>
-                      {/if}
-                    </ClickOutside>
-                  </div>
+                  <NavLink
+                    to="dv/bww"
+                    externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
+                    >Buffalo</NavLink>
+                  <NavLink
+                    to="dv/itec"
+                    externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
+                    >iTec</NavLink>
+                  <NavLink
+                    to="dv/thread"
+                    externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
+                    >Thread</NavLink>
                 </div>
               </div>
             {/if}

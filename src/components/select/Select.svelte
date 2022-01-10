@@ -19,6 +19,9 @@
   export let width = "100%";
   export let itemHeight = undefined;
   export let discouragedItemHint = "A really long string to not match";
+  export let discouragedItemBadgeHint = "Another long string to not match";
+  export let warnItemBadgeHint = "Another long string to not match";
+  export let warnItemHint = "Another long string to not match";
 
   const allItemsUniqueStrings = new Set();
 
@@ -239,6 +242,9 @@
             on:mouseover="{() => {
               highlightedItemObj = item;
             }}"
+            on:focus="{() => {
+              highlightedItemObj = item;
+            }}"
             class="rounded hover:bg-gray-400 py-2 px-4 block whitespace-nowrap"
             class:bg-gray-300="{selectedItemObj &&
               selectedItemObj[valueField] == item[valueField]}"
@@ -246,9 +252,22 @@
               highlightedItemObj[valueField] == item[valueField]}"
             class:dark:bg-truegray-600="{selectedItemObj &&
               selectedItemObj[valueField] == item[valueField]}"
-            class:text-red-600="{item[labelField].includes(
-              discouragedItemHint
-            )}"
+            class:text-truegray-600="{item[labelField]
+              .toLowerCase()
+              .includes(discouragedItemHint.toLowerCase()) ||
+              (item[badgeField] &&
+                item[badgeField]
+                  .toLowerCase()
+                  .includes(discouragedItemBadgeHint.toLowerCase()))}"
+            class:text-orange-600="{Boolean(
+              item[labelField].toLowerCase().match(warnItemHint.toLowerCase())
+            ) ||
+              (item[badgeField] &&
+                Boolean(
+                  item[badgeField]
+                    .toLowerCase()
+                    .match(warnItemBadgeHint.toLowerCase())
+                ))}"
             class:dark:bg-truegray-700="{highlightedItemObj &&
               highlightedItemObj[valueField] == item[valueField]}">
             <slot prop="{item}">{item[labelField]}</slot>

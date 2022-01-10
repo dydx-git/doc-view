@@ -27,6 +27,8 @@
   let selectedVendor;
   let selectedDate;
   let rush;
+  let isDesignFromServer;
+  let orderStatus;
   let emailBody;
   let emailSubjectAddendum = "";
 
@@ -37,6 +39,9 @@
   let isOrderFetchedFromServer = false;
 
   let updateInterval;
+
+  const now = new Date().getHours();
+  console.log({ now });
 
   export let numberOfOrders;
 
@@ -116,6 +121,7 @@
       clientName = "Loading";
       clientEmail = [];
       bwdOrderAttachmentNames = {};
+      selectedVendor = null;
     }
     orderId = null;
     emailSubjectAddendum = "";
@@ -284,6 +290,8 @@
         formTitle = "Edit Order";
         showForm = true;
         Form = SimpleOrderForm;
+        isDesignFromServer = e.detail.row.fwdsent !== -1;
+        orderStatus = e.detail.row.statusDesc;
         postURL = "https://test.dev/order/update";
         doUpdate = true;
         break;
@@ -379,7 +387,7 @@
     updateLastFetchedOrdersDate();
     fetchData();
     clearFormInputs();
-    updateInterval = setInterval(fetchData, 5000);
+    // updateInterval = setInterval(fetchData, 5000);
   });
 
   onDestroy(() => {
@@ -389,7 +397,7 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
       fetchData();
-      updateInterval = setInterval(fetchData, 5000);
+      // updateInterval = setInterval(fetchData, 5000);
     } else {
       clearInterval(updateInterval);
     }
@@ -540,6 +548,17 @@
             src="/img/icons/{$appTheme}/vertical{allowDrag ? '-red' : ''}.svg"
             alt="" />
         </button>
+        {#if now > 7 && now < 18}
+          <button
+            class="border-none rounded-l"
+            on:click="{() =>
+              getData('https://test.dev/email/checkCompletedForwardDesigns')}">
+            <img
+              class="h-10 w-10"
+              src="/img/icons/{$appTheme}/email-download.png"
+              alt="" />
+          </button>
+        {/if}
         <button
           class="border-none rounded-l"
           on:click="{() => handleNewOrder(SimpleOrderForm)}">
@@ -579,6 +598,15 @@
         bind:uploadedFileNames
         bind:bwdEmailSubject
         bind:isOrderFetchedFromServer
+        bind:mildError
+        bind:severeError
+        bind:infoMsg
+        bind:warnMsg
+        bind:actionSuccess
+        bind:internalSuccess
+        bind:chipMessage
+        isDesignFromServer="{isDesignFromServer}"
+        orderStatus="{orderStatus}"
         markDesignCompleted="{markDesignCompleted}"
         orderId="{orderId}"
         submit="{submit}"

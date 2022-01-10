@@ -19,6 +19,16 @@
   export let suggestedPrice;
   export let selectedDate;
   export let pctAmountPaid;
+  export let isDesignFromServer;
+  export let orderStatus;
+
+  export let chipMessage;
+  export let mildError,
+    severeError,
+    infoMsg,
+    warnMsg,
+    actionSuccess,
+    internalSuccess = false;
 
   let forceAllDirty = false;
 
@@ -93,6 +103,12 @@
 
       revisionData = await fetchRevision.json();
     }
+  };
+
+  const forceSuggest = async () => {
+    getData(`https://test.dev/order/forceSuggest/${orderId}`);
+    chipMessage = "Design will be available for Send in a bit.";
+    actionSuccess = true;
   };
 
   const fetchData = async () => {
@@ -261,11 +277,20 @@
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
-          py-2 px-4 rounded-r shadow dark:shadow-blue"
+          py-2 px-4 shadow dark:shadow-blue"
         on:click="{cancel}"
         type="button">
         Cancel
       </button>
+      {#if title == "Edit Order" && isDesignFromServer && orderStatus.includes("pending")}
+        <button
+          class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
+          py-2 px-4 rounded-r shadow dark:shadow-blue"
+          on:click="{forceSuggest}"
+          type="button">
+          Force Suggest
+        </button>
+      {/if}
     </div>
   </div>
 
