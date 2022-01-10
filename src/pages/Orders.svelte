@@ -289,7 +289,7 @@
         formTitle = "Edit Order";
         showForm = true;
         Form = SimpleOrderForm;
-        isDesignFromServer = e.detail.row.fwdsent !== -1;
+        isDesignFromServer = e.detail.row.fwdsent != -1;
         orderStatus = e.detail.row.statusDesc;
         postURL = "https://test.dev/order/update";
         doUpdate = true;
