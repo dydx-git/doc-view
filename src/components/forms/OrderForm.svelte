@@ -109,6 +109,7 @@
     getData(`https://test.dev/order/forceSuggest/${orderId}`);
     chipMessage = "Design will be available for Send in a bit.";
     actionSuccess = true;
+    cancel();
   };
 
   const fetchData = async () => {
