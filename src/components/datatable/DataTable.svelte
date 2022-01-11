@@ -165,7 +165,7 @@
   function copyInvoiceNumber(event) {
     let selectedText = window.getSelection().toString();
 
-    if (selectedText.includes("#")) {
+    if (selectedText.includes("#") && !isNaN(selectedText.replace("#", ""))) {
       event.preventDefault();
 
       let clipboardData =
