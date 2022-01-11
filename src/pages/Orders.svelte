@@ -245,7 +245,7 @@
   };
 
   const markDesignCompleted = () => {
-    postURL = `https://test.dev/order/toggleStatus/design`;
+    postURL = `https://test.dev/order/markDesignComplete`;
     doUpdate = true;
     (async () => {
       const response = await submitData(postURL, {
