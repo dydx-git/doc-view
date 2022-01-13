@@ -2,7 +2,6 @@
   import { onMount, onDestroy } from "svelte";
   import Select from "../select/Select.svelte";
   import Uploader from "../ChunkedUploader.svelte";
-  import Quill from "quill";
   import Spinner from "../Spinner.svelte";
   import { getData } from "../../services/fetchData.js";
   import { submitData } from "../../services/postData";
@@ -50,10 +49,10 @@
 
   let orderInputRef;
 
+  let emailBodyInputRef;
+
   let price;
   let attachedFileNamesFromServer;
-
-  let quill;
 
   let fetchClients, fetchVendors, fetchPrices, fetchCompanies;
   let clientEmailData,
@@ -150,10 +149,7 @@
         dataFilledFromRFC = true;
         chipMessage = "RFC loaded";
         internalSuccess = true;
-        if (quill) {
-          const delta = quill.clipboard.convert(clientEmailData.body);
-          quill.setContents(delta, "user");
-        }
+        emailBody = clientEmailData.body;
         if (clientEmailData["body"] && clientEmailData["designName"]) {
           if (
             [
@@ -272,27 +268,12 @@
 
   onMount(() => {
     isMounted = true;
-
-    const BackgroundClass = Quill.import("attributors/class/background");
-    const ColorClass = Quill.import("attributors/class/color");
-    const SizeStyle = Quill.import("attributors/style/size");
-    Quill.register(BackgroundClass, true);
-    Quill.register(ColorClass, true);
-    Quill.register(SizeStyle, true);
-    quill = new Quill("#editor", {
-      modules: {
-        toolbar: false,
-      },
-      theme: "snow",
-      placeholder: "Email body",
-    });
-
-    quill.on("text-change", function (delta) {
+    emailBody = null;
+    emailBodyInputRef.addEventListener("input", function () {
       if (!isEmailBodyFirstLoad) {
         emailBodyContentWasAttentedTo = true;
       }
       isEmailBodyFirstLoad = false;
-      emailBody = quill.root.innerHTML;
     });
 
     fetchData();
@@ -302,10 +283,6 @@
     isMounted = false;
   });
 </script>
-
-<svelte:head>
-  <link href="//cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
-</svelte:head>
 
 <svelte:window on:keydown="{handleKeydown}" />
 
@@ -411,7 +388,12 @@
           type="text"
           placeholder="Append to email subject" />
         <div class="mt-5">
-          <div id="editor" class="editor text-black dark:text-truegray-50 my-5">
+          <div
+            bind:this="{emailBodyInputRef}"
+            bind:innerHTML="{emailBody}"
+            class="overflow-auto appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black h-96"
+            contenteditable="true"
+            placeholder="Email body">
           </div>
           {#if !emailBodyContentWasAttentedTo && showEmailBodyError && isOrderFetchedFromServer}
             <p class="text-red-500 text-xs italic">
@@ -456,6 +438,14 @@
 </div>
 
 <style>
+  [contenteditable="true"]:empty:before {
+    content: attr(placeholder);
+    pointer-events: none;
+    color: lightgray;
+    display: block;
+    position: absolute;
+  }
+
   button:disabled,
   button[disabled] {
     background-color: #cccccc;
@@ -477,9 +467,5 @@
 
   .group:hover .group-hover\:text-blue-800 {
     color: #2b6cb0;
-  }
-
-  .editor {
-    @apply h-auto shadow dark:shadow-blue rounded border-dashed;
   }
 </style>
