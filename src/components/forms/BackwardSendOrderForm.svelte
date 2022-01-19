@@ -1,5 +1,6 @@
 <script>
   import Chip from "@fouita/chip";
+  import { fly } from "svelte/transition";
   import { generateAvatar, getTailwindColors } from "../../helpers/functions";
 
   const removeChip = (position) => {
@@ -15,8 +16,14 @@
   export let clientEmail = [];
   export let emailBody = "Loading";
   export let bwdEmailSubject = "Loading";
+  export let isClientDefaulter = false;
   export let markDesignCompleted;
   export let submit;
+
+  let allowBulkRename = false,
+    showRenameBox = false,
+    renameText = "";
+  let selectedAttachments = [];
 
   let showAttachments = false;
   const emailColors = { true: "green", false: "white" };
@@ -26,7 +33,36 @@
     orderAttachmentNames[key] = orderAttachmentNames[key];
     orderAttachmentNames = { ...orderAttachmentNames };
   };
+
+  const handleAttachmentSelect = (e, key) => {
+    if (e.ctrlKey) {
+      selectedAttachments.push(key);
+      e.target.classList.add("dark:bg-truegray-200");
+      e.target.classList.add("bg-truegray-900");
+    }
+  };
+
+  const handleKeydown = (e) => {
+    if (e.key == "F2") {
+      showRenameBox = true;
+      renameText = orderAttachmentNames[selectedAttachments[0]]
+        .split(".")
+        .shift();
+    } else if (e.key == "Enter") {
+      console.log(orderAttachmentNames);
+      for (const key of selectedAttachments) {
+        if (orderAttachmentNames[key]) {
+          const ext = orderAttachmentNames[key].split(".").pop();
+          orderAttachmentNames[key] = renameText + "." + ext;
+        }
+      }
+      selectedAttachments = [];
+      showRenameBox = false;
+    }
+  };
 </script>
+
+<svelte:window on:keydown="{handleKeydown}" />
 
 <section class="mx-auto my-8 w-full max-w-lg">
   <div class="flex justify-between items-center pb-2">
@@ -46,7 +82,7 @@
         <div class="flex flex-wrap items-end">
           {#each clientEmail.slice(0, clientEmail.length <= 2 ? clientEmail.length : 2) as email, i}
             <Chip
-              color="{emailColors[String(i == 0)]}"
+              color="{isClientDefaulter ? 'red' : emailColors[String(i == 0)]}"
               onDelete="{() => removeChip(i)}"
               rounded="full">{email}</Chip>
           {/each}
@@ -78,28 +114,45 @@
       bind:innerHTML="{emailBody}">
     </article>
     {#if showAttachments}
-      <ul>
-        {#each Object.entries(orderAttachmentNames) as [key, value]}
-          {#if orderAttachmentNames[key]}
-            <li class="mb-2">
-              <div class="flex items-center mb-1">
-                <div
-                  class="bg-{colors[
-                    (Math.random() * colors.length) | 0
-                  ]}-300 rounded-full text-sm font-semibold h-8 w-8 items-center justify-center flex z-10">
-                  {value.split(".").pop().toUpperCase()}
+      {#if !showRenameBox}
+        <ul in:fly="{{ y: 100, duration: 500 }}">
+          {#each Object.entries(orderAttachmentNames) as [key, value]}
+            {#if orderAttachmentNames[key]}
+              <li class="mb-2">
+                <div class="flex items-center mb-1">
+                  <!-- svelte-ignore a11y-mouse-events-have-key-events -->
+                  <div
+                    class="bg-{colors[
+                      (Math.random() * colors.length) | 0
+                    ]}-300 rounded-full text-sm font-semibold h-8 w-8 items-center justify-center flex z-10"
+                    class:cursor-pointer="{allowBulkRename}"
+                    on:click="{(e) => handleAttachmentSelect(e, key)}"
+                    on:mouseover="{(e) =>
+                      (allowBulkRename = e.ctrlKey ? true : false)}"
+                    on:mouseleave="{(e) => (allowBulkRename = false)}">
+                    {value.split(".").pop().toUpperCase()}
+                  </div>
+                  <div
+                    class="flex-1 ml-4 text-lg text-gray-900 dark:text-truegray-50 flex flex-col xs:flex-row xs:justify-between"
+                    contenteditable="true"
+                    on:blur="{() => handleAttachments(key)}"
+                    bind:textContent="{orderAttachmentNames[key]}">
+                  </div>
                 </div>
-                <div
-                  class="flex-1 ml-4 text-lg text-gray-900 dark:text-truegray-50 flex flex-col xs:flex-row xs:justify-between"
-                  contenteditable="true"
-                  on:blur="{() => handleAttachments(key)}"
-                  bind:textContent="{orderAttachmentNames[key]}">
-                </div>
-              </div>
-            </li>
-          {/if}
-        {/each}
-      </ul>
+              </li>
+            {/if}
+          {/each}
+        </ul>
+      {:else}
+        <input
+          bind:value="{renameText}"
+          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
+            border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
+            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+          type="text"
+          placeholder="Rename design here"
+          autofocus />
+      {/if}
     {:else if Object.keys(orderAttachmentNames).length != 0}
       <ul>
         {#each [...new Set(Object.values(orderAttachmentNames).map((x) => x

@@ -80,6 +80,7 @@
   let bwdEmailSubject,
     clientName,
     clientEmail = [],
+    isClientDefaulter = false,
     bwdOrderAttachmentNames = {};
 
   let selectedCompany;
@@ -121,6 +122,7 @@
       clientEmail = [];
       bwdOrderAttachmentNames = {};
       selectedVendor = null;
+      isClientDefaulter = false;
     }
     orderId = null;
     emailSubjectAddendum = "";
@@ -216,10 +218,16 @@
   }
 
   const submit = async () => {
-    console.log("submit was reached");
-    console.log(uploadedFileNames);
-    console.log(attachedFileNames);
     if ((isFormInvalid || disableActionButton) && Form != SendForm) return;
+    if (Form == BackwardSendOrderForm && isClientDefaulter) {
+      const shouldSend = confirm(
+        `This client has previously pending invoices. Are you sure you'd like to send them their design?`
+      );
+      if (!shouldSend) {
+        cancel();
+        return false;
+      }
+    }
     disableActionButton = true;
     prepareBody();
     if (isMounted) {
@@ -311,6 +319,7 @@
               bwdEmailSubject = bwdEmailData.emailSubject;
               clientName = bwdEmailData.clientname;
               clientEmail = bwdEmailData.email;
+              isClientDefaulter = bwdEmailData.isClientDefaulter;
               bwdOrderAttachmentNames = bwdEmailData.attachmentNames;
               uuid = bwdEmailData.fwd_threadid;
               orderName = bwdEmailData.name;

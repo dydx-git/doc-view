@@ -6,6 +6,7 @@
   import { fly } from "svelte/transition";
   import { getData } from "../../services/fetchData.js";
   import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
+  import { getTimeDifferenceFromNow } from "../../helpers/functions";
   import Switch from "../Switch.svelte";
 
   export let submit;
@@ -283,7 +284,7 @@
         type="button">
         Cancel
       </button>
-      {#if title == "Edit Order" && isDesignFromServer && orderStatus.includes("pending")}
+      {#if title == "Edit Order" && isDesignFromServer && orderStatus.includes("pending") && getTimeDifferenceFromNow(new Date(Date.parse(selectedDate)))["ms"] > 1800000}
         <button
           class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 rounded-r shadow dark:shadow-blue"
