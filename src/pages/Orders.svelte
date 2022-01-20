@@ -605,6 +605,7 @@
         bind:attachedFileNames
         bind:uploadedFileNames
         bind:bwdEmailSubject
+        bind:isClientDefaulter
         bind:isOrderFetchedFromServer
         bind:mildError
         bind:severeError
