@@ -3,6 +3,7 @@
   import { getData } from "../services/fetchData.js";
   import Spinner from "../components/Spinner.svelte";
   import Select from "../components/select/Select.svelte";
+  import Switch from "../components/Switch.svelte";
   import Chart from "chart.js";
   import { avgWeeklyJobsStore, avgJobPriceStore } from "./stores/index";
   import { appTheme } from "../stores/index";
@@ -24,6 +25,18 @@
     fetchVendors,
     fetchRepWithMostNewClients,
     fetchVendorAverage;
+
+  let revenueByCompanyChart,
+    monthlyRevenueDetailsChart,
+    employeeContributionChart,
+    employeesJobsContributionThisMonthChart,
+    topClientsChart;
+
+  const charts = new Map();
+
+  const salesContributionModeEnum = { false: "count", true: "revenue" };
+  Object.freeze(salesContributionModeEnum);
+  let salesContributionMode = false;
 
   let lastWeekCompare;
   let avgWeeklyJobs;
@@ -63,6 +76,45 @@
     { value: 5, label: "5 months ago" },
   ];
 
+  const fetchContributionStats = async () => {
+    if (
+      !employeeContributionChart ||
+      !employeesJobsContributionThisMonth ||
+      !topClientsChart
+    ) {
+      return;
+    }
+    const dataMode = salesContributionModeEnum[salesContributionMode];
+
+    fetchClientsStatusInfo = getData(
+      `https://test.dev/statistics/read/${dataMode}`
+    );
+    fetchEmployeesJobContribution = getData(
+      `https://test.dev/statistics/salesContributionByEmployee/${dataMode}`
+    );
+
+    [fetchClientsStatusInfo, fetchEmployeesJobContribution] = await Promise.all(
+      [fetchClientsStatusInfo, fetchEmployeesJobContribution]
+    );
+
+    (async function () {
+      employeesJobsContribution = await fetchEmployeesJobContribution.json();
+
+      let clientsInfo = await fetchClientsStatusInfo.json();
+      topClients = clientsInfo.top;
+      departedClients = groupBy(clientsInfo.departing, "salesrep");
+      newClients = groupBy(clientsInfo.new, "salesrep");
+      slowerClients = groupBy(clientsInfo.slow, "salesrep");
+    })();
+    employeeContributionChart.destroy();
+    employeesJobsContributionThisMonthChart.destroy();
+    topClientsChart.destroy();
+  };
+
+  $: if (isMounted && salesContributionModeEnum[salesContributionMode]) {
+    fetchContributionStats();
+  }
+
   const fetchData = async () => {
     fetchLastWeekCompare = getData(
       "https://test.dev/statistics/compareLastWeekJobs"
@@ -72,7 +124,7 @@
       "https://test.dev/statistics/repWithMostNewClients"
     );
     fetchAvgJobPrice = getData("https://test.dev/statistics/avgJobPrice");
-    fetchClientsStatusInfo = getData("https://test.dev/statistics/read");
+    fetchClientsStatusInfo = getData(`https://test.dev/statistics/read/`);
     fetchEmployeesJobContribution = getData(
       "https://test.dev/statistics/salesContributionByEmployee"
     );
@@ -122,7 +174,6 @@
       vendorAverage = await fetchVendorAverage.json();
       vendorsData = await fetchVendors.json();
       repWithMostNewClients = await fetchRepWithMostNewClients.json();
-      console.log(repWithMostNewClients);
       let clientsInfo = await fetchClientsStatusInfo.json();
       topClients = clientsInfo.top;
       departedClients = groupBy(clientsInfo.departing, "salesrep");
@@ -189,105 +240,111 @@
     for (const companyName in revenueByCompany) {
       data.push(Object.values(revenueByCompany[companyName]));
     }
-    new Chart(document.getElementById("revenueByCompanyChart"), {
-      type: "doughnut",
-      data: {
-        labels: Object.keys(revenueByCompany),
-        datasets: [
-          {
-            label: "Issues",
-            data: data,
-            backgroundColor: ["#270044", "#0361a7", "#fd6001"],
+    revenueByCompanyChart = new Chart(
+      document.getElementById("revenueByCompanyChart"),
+      {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(revenueByCompany),
+          datasets: [
+            {
+              label: "Issues",
+              data: data,
+              backgroundColor: ["#270044", "#0361a7", "#fd6001"],
+            },
+          ],
+        },
+        options: {
+          scales: {
+            yAxes: [
+              {
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
+            xAxes: [
+              {
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
           },
-        ],
-      },
-      options: {
-        scales: {
-          yAxes: [
-            {
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
-            },
-          ],
-          xAxes: [
-            {
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
-            },
-          ],
+          legend: {
+            display: false,
+          },
         },
-        legend: {
-          display: false,
-        },
-      },
-    });
+      }
+    );
   }
 
   $: if (isMounted && monthlyRevenueDetails) {
-    new Chart(document.getElementById("monthlyRevenueChart"), {
-      type: "line",
-      data: {
-        labels: monthlyRevenueDetails.label,
-        datasets: [
-          {
-            label: "Revenue Posted",
-            data: monthlyRevenueDetails.data.revenue,
-            borderColor: "#039be6",
-            backgroundColor: "rgba(20, 174, 250, 0.2)",
-          },
-          {
-            label: "Actual Collection",
-            data: monthlyRevenueDetails.data.pending,
-            borderColor: "#f05e23",
-            backgroundColor: "rgba(247, 90, 64, 0.4)",
-          },
-        ],
-      },
-      options: {
-        scales: {
-          yAxes: [
+    monthlyRevenueDetailsChart = new Chart(
+      document.getElementById("monthlyRevenueChart"),
+      {
+        type: "line",
+        data: {
+          labels: monthlyRevenueDetails.label,
+          datasets: [
             {
-              ticks: {
-                beginAtZero: true,
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+              label: "Revenue Posted",
+              data: monthlyRevenueDetails.data.revenue,
+              borderColor: "#039be6",
+              backgroundColor: "rgba(20, 174, 250, 0.2)",
             },
-          ],
-          xAxes: [
             {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+              label: "Actual Collection",
+              data: monthlyRevenueDetails.data.pending,
+              borderColor: "#f05e23",
+              backgroundColor: "rgba(247, 90, 64, 0.4)",
             },
           ],
         },
-        legend: {
-          labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+        options: {
+          scales: {
+            yAxes: [
+              {
+                ticks: {
+                  beginAtZero: true,
+                  fontColor: $appTheme == "dark" ? "white" : "grey",
+                },
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
+            xAxes: [
+              {
+                ticks: {
+                  fontColor: $appTheme == "dark" ? "white" : "grey",
+                },
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
+          },
+          legend: {
+            labels: {
+              fontColor: $appTheme == "dark" ? "white" : "grey",
+            },
           },
         },
-      },
-    });
+      }
+    );
   }
 
   $: if (isMounted && topClients) {
     const getFirstName = (str) => str.split(" ").shift();
 
-    new Chart(document.getElementById("topClientsChart"), {
+    topClientsChart = new Chart(document.getElementById("topClientsChart"), {
       type: "bar",
       data: {
         labels: topClients.label.map(getFirstName),
         datasets: [
           {
-            label: "Design Count",
+            label: "Stats",
             data: topClients.data,
             backgroundColor: [
               "rgba(139, 0, 255, 0.6)",
@@ -405,64 +462,67 @@
   }
 
   $: if (isMounted && employeesJobsContributionThisMonth) {
-    new Chart(document.getElementById("employeeContributionThisMonthChart"), {
-      type: "horizontalBar",
-      data: {
-        labels: employeesJobsContributionThisMonth.label,
-        datasets: [
-          {
-            label: "Design Count",
-            data: employeesJobsContributionThisMonth.data,
-            backgroundColor: [
-              "rgba(247, 92, 82, 0.5)",
-              "rgba(26, 181, 24, 0.5)",
-              "rgba(255, 105, 180, 0.5)",
-              "rgba(65, 105, 225, 0.5)",
-              "rgba(62, 202, 232, 0.5)",
-              "rgba(255, 159, 64, 0.5)",
-            ],
-            borderColor: [
-              "red",
-              "green",
-              "hotpink",
-              "royalblue",
-              "azure",
-              "rgba(255, 159, 64, 1)",
-            ],
-            borderWidth: 1,
-          },
-        ],
-      },
-      options: {
-        scales: {
-          yAxes: [
+    employeesJobsContributionThisMonthChart = new Chart(
+      document.getElementById("employeeContributionThisMonthChart"),
+      {
+        type: "horizontalBar",
+        data: {
+          labels: employeesJobsContributionThisMonth.label,
+          datasets: [
             {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
-            },
-          ],
-          xAxes: [
-            {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+              label: "Stats",
+              data: employeesJobsContributionThisMonth.data,
+              backgroundColor: [
+                "rgba(247, 92, 82, 0.5)",
+                "rgba(26, 181, 24, 0.5)",
+                "rgba(255, 105, 180, 0.5)",
+                "rgba(65, 105, 225, 0.5)",
+                "rgba(62, 202, 232, 0.5)",
+                "rgba(255, 159, 64, 0.5)",
+              ],
+              borderColor: [
+                "red",
+                "green",
+                "hotpink",
+                "royalblue",
+                "azure",
+                "rgba(255, 159, 64, 1)",
+              ],
+              borderWidth: 1,
             },
           ],
         },
-        legend: {
-          labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+        options: {
+          scales: {
+            yAxes: [
+              {
+                ticks: {
+                  fontColor: $appTheme == "dark" ? "white" : "grey",
+                },
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
+            xAxes: [
+              {
+                ticks: {
+                  fontColor: $appTheme == "dark" ? "white" : "grey",
+                },
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
+          },
+          legend: {
+            labels: {
+              fontColor: $appTheme == "dark" ? "white" : "grey",
+            },
           },
         },
-      },
-    });
+      }
+    );
   }
 
   $: if (isMounted && employeesJobsContributionData) {
@@ -505,42 +565,45 @@
       i++;
     }
 
-    new Chart(document.getElementById("employeeContributionChart"), {
-      type: "line",
-      data: {
-        labels: employeesJobsContributionData.label,
-        datasets: datasets,
-      },
-      options: {
-        scales: {
-          yAxes: [
-            {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
-            },
-          ],
-          xAxes: [
-            {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
-            },
-          ],
+    employeeContributionChart = new Chart(
+      document.getElementById("employeeContributionChart"),
+      {
+        type: "line",
+        data: {
+          labels: employeesJobsContributionData.label,
+          datasets: datasets,
         },
-        legend: {
-          labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+        options: {
+          scales: {
+            yAxes: [
+              {
+                ticks: {
+                  fontColor: $appTheme == "dark" ? "white" : "grey",
+                },
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
+            xAxes: [
+              {
+                ticks: {
+                  fontColor: $appTheme == "dark" ? "white" : "grey",
+                },
+                gridLines: {
+                  color: "rgba(136, 136, 136, 0.25)",
+                },
+              },
+            ],
+          },
+          legend: {
+            labels: {
+              fontColor: $appTheme == "dark" ? "white" : "grey",
+            },
           },
         },
-      },
-    });
+      }
+    );
   }
 </script>
 
@@ -666,17 +729,29 @@
     <!--Divider-->
     <hr class="border-b-2 border-gray-400 dark:border-truegray-700 my-8 mx-4" />
 
+    <div class="grid place-items-center">
+      <Switch
+        id="salesContributionSwitch"
+        text="Currently showing revenue amount"
+        offText="Currently showing design count"
+        useAlternateColors="{true}"
+        bind:checked="{salesContributionMode}" />
+    </div>
+
     <div class="flex flex-row flex-wrap flex-grow mt-2">
       <div class="w-full md:w-1/3 p-2">
         <!--Graph Card-->
         <div
           class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
-              leading-tight text-gray-500 uppercase">
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
+              leading-tight text-gray-500 uppercase flex justify-between">
             <h5 class="uppercase text-gray-600">
               Current Month Sales Performance
             </h5>
+            {salesContributionModeEnum[salesContributionMode] == "count"
+              ? "🔢"
+              : "💲"}
           </div>
           <div class="p-1">
             <canvas
@@ -692,7 +767,7 @@
         <div
           class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue mt-5">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Revenue By Company</h5>
           </div>
@@ -711,11 +786,14 @@
         <div
           class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
-              leading-tight text-gray-500 uppercase">
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
+              leading-tight text-gray-500 uppercase flex justify-between">
             <h5 class="uppercase text-gray-600">
               Sales Contribution throughout the year
             </h5>
+            {salesContributionModeEnum[salesContributionMode] == "count"
+              ? "🔢"
+              : "💲"}
           </div>
           <div class="p-5">
             <canvas
@@ -733,11 +811,22 @@
         <div
           class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
-              leading-tight text-gray-500 uppercase">
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
+              leading-tight text-gray-500 uppercase flex justify-between">
             <h5 class="uppercase text-gray-600">
               Monthly Revenue/Pending Chart
             </h5>
+
+            {#if monthlyRevenueDetails}
+              <p>
+                <span class="dark:text-green-400 text-green-800">
+                  {(
+                    ([...monthlyRevenueDetails.data.pending].pop() * 100) /
+                    [...monthlyRevenueDetails.data.revenue].pop()
+                  ).toFixed(2)}%
+                </span> collection done
+              </p>
+            {/if}
           </div>
           <div class="p-5">
             <canvas
@@ -755,9 +844,12 @@
         <div
           class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
-              leading-tight text-gray-500 uppercase">
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
+              leading-tight text-gray-500 uppercase flex justify-between">
             <h5 class="uppercase text-gray-600">Top Clients This Month</h5>
+            {salesContributionModeEnum[salesContributionMode] == "count"
+              ? "🔢"
+              : "💲"}
           </div>
           <div class="p-1">
             <canvas
@@ -775,7 +867,7 @@
         <div
           class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Vendors Averages</h5>
           </div>
@@ -795,7 +887,7 @@
         <div
           class="bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue h-60 overflow-auto fixed-size-card">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Design Count Summary</h5>
           </div>
@@ -843,7 +935,7 @@
           class="bg-white h-64 overflow-auto
           fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">New/Returning Clients 🎉</h5>
           </div>
@@ -878,7 +970,7 @@
           class="bg-white h-64 overflow-auto
           fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">Clients Taking Off ❌</h5>
           </div>
@@ -913,7 +1005,7 @@
           class="bg-white h-64 overflow-auto
           fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
               leading-tight text-gray-500 uppercase">
             <h5 class="uppercase text-gray-600">
               Clients w/ slower business ⚠

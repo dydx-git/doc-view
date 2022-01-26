@@ -33,7 +33,7 @@ export function formatSalesContributionBarChartData(rawData) {
   let result = { label: [], data: [] };
 
   const employeeData = rawData["data"];
-  const employees = Object.keys(employeeData);
+  const employees = Object.keys(employeeData).sort((a, b) => a.localeCompare(b));
 
   for (let employee of employees) {
     const designs = employeeData[employee];
