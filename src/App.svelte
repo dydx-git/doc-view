@@ -6,6 +6,7 @@
   import OfflineOverlay from "./components/OfflineOverlay.svelte";
   import Page from "./Page.svelte";
   import Home from "./pages/Home.svelte";
+  import Script from "./pages/Scripts.svelte";
   import Clients from "./pages/Clients.svelte";
   import Collections from "./pages/Collections.svelte";
   import Orders from "./pages/Orders.svelte";
@@ -223,7 +224,11 @@
           </Page>
         </Route>
       {/if}
-
+      <Route path="scripts/*">
+        <Page>
+          <Script />
+        </Page>
+      </Route>
       <Route path="all-orders">
         <Page>
           <AllOrders />
