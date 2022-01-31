@@ -49,11 +49,16 @@
         .split(".")
         .shift();
     } else if (e.key == "Enter") {
-      console.log(orderAttachmentNames);
-      for (const key of selectedAttachments) {
-        if (orderAttachmentNames[key]) {
-          const ext = orderAttachmentNames[key].split(".").pop();
-          orderAttachmentNames[key] = renameText + "." + ext;
+      if (renameText) {
+        for (const key of selectedAttachments) {
+          if (orderAttachmentNames[key]) {
+            const ext = orderAttachmentNames[key].split(".").pop();
+            if (renameText.toUpperCase() == "*DEL") {
+              orderAttachmentNames[key] = "";
+            } else {
+              orderAttachmentNames[key] = renameText + "." + ext;
+            }
+          }
         }
       }
       selectedAttachments = [];
