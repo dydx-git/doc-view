@@ -9,6 +9,7 @@
   import Script from "./pages/Scripts.svelte";
   import Clients from "./pages/Clients.svelte";
   import Collections from "./pages/Collections.svelte";
+  import Scripts from "./pages/Scripts.svelte";
   import Orders from "./pages/Orders.svelte";
   import AllOrders from "./pages/AllOrders.svelte";
   import Leads from "./pages/Leads.svelte";
@@ -223,6 +224,12 @@
             <Orders />
           </Page>
         </Route>
+
+        <Route path="leads">
+          <Page>
+            <Leads />
+          </Page>
+        </Route>
       {/if}
       <Route path="scripts/*">
         <Page>
@@ -235,9 +242,9 @@
         </Page>
       </Route>
 
-      <Route path="leads">
+      <Route path="scripts/*">
         <Page>
-          <Leads />
+          <Scripts />
         </Page>
       </Route>
     </div>
