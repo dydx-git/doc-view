@@ -46,6 +46,7 @@
   let departedClients;
   let slowerClients;
   let topClients;
+  let oneTimeClients;
 
   let repWithMostNewClients;
   let employeesJobsContribution;
@@ -102,9 +103,6 @@
 
       let clientsInfo = await fetchClientsStatusInfo.json();
       topClients = clientsInfo.top;
-      departedClients = groupBy(clientsInfo.departing, "salesrep");
-      newClients = groupBy(clientsInfo.new, "salesrep");
-      slowerClients = groupBy(clientsInfo.slow, "salesrep");
     })();
     employeeContributionChart.destroy();
     employeesJobsContributionThisMonthChart.destroy();
@@ -116,6 +114,8 @@
   }
 
   const fetchData = async () => {
+    const dataMode = salesContributionModeEnum[salesContributionMode];
+
     fetchLastWeekCompare = getData(
       "https://test.dev/statistics/compareLastWeekJobs"
     );
@@ -124,9 +124,11 @@
       "https://test.dev/statistics/repWithMostNewClients"
     );
     fetchAvgJobPrice = getData("https://test.dev/statistics/avgJobPrice");
-    fetchClientsStatusInfo = getData(`https://test.dev/statistics/read/`);
+    fetchClientsStatusInfo = getData(
+      `https://test.dev/statistics/read/${dataMode}`
+    );
     fetchEmployeesJobContribution = getData(
-      "https://test.dev/statistics/salesContributionByEmployee"
+      `https://test.dev/statistics/salesContributionByEmployee/${dataMode}`
     );
     fetchRevenueByCompany = getData(
       "https://test.dev/statistics/revenueByCompany"
@@ -179,6 +181,7 @@
       departedClients = groupBy(clientsInfo.departing, "salesrep");
       newClients = groupBy(clientsInfo.new, "salesrep");
       slowerClients = groupBy(clientsInfo.slow, "salesrep");
+      oneTimeClients = groupBy(clientsInfo.oneTime, "salesrep");
     })();
   };
 
@@ -1033,6 +1036,40 @@
               {/each}
             {:else}
               <p class="p-2">No clients with slower business</p>
+            {/if}
+          </div>
+        </div>
+      </div>
+      <div class="w-1/3 p-2">
+        <div
+          class="bg-white h-64 overflow-auto
+          fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md
+              leading-tight text-gray-500 uppercase">
+            <h5 class="uppercase text-gray-600">One-time Clients 👎</h5>
+          </div>
+          <div class="px-2">
+            {#if oneTimeClients}
+              {#each Object.keys(oneTimeClients) as employee}
+                <li
+                  class="text-left list-none text-lg dark:text-white py-2 font-semibold">
+                  {employee}
+                  <ul>
+                    {#each oneTimeClients[employee] as client}
+                      <li
+                        class="list-disc flex flex-wrap text-base font-normal">
+                        <p class="text-left w-3/4">
+                          <span class="text-xs text-purple-500">⬤</span>
+                          {client.name}
+                        </p>
+                      </li>
+                    {/each}
+                  </ul>
+                </li>
+              {/each}
+            {:else}
+              <p class="p-2">No one-time clients within one year! Woohoo 🎉</p>
             {/if}
           </div>
         </div>
