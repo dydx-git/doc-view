@@ -231,18 +231,6 @@
     disableActionButton = true;
     prepareBody();
     if (isMounted) {
-      // if (
-      //   uploadedFileNames.length !== attachedFileNames.length &&
-      //   postURL.includes("createAndEmail")
-      // ) {
-      //   formDataOnHold.push({ postURL: postURL, body: body });
-      //   infoMsg = true;
-      //   chipMessage = "Uploading attachments...";
-      //   hasPreviousAttachmentBeenUploaded = false;
-      //   showForm = false;
-      //   disableActionButton = false;
-      //   return;
-      // }
       const response = await submitData(postURL, body);
       if (Form === BackwardSendOrderForm) {
         handleResponse(response, "Design sent successfully");
@@ -527,7 +515,7 @@
         orders today.
       </p>
       <div slot="action-button">
-        <a href="/all-orders">
+        <a href="/all-orders" title="All Orders">
           <button class="border-none rounded-l">
             <img
               class="h-10 w-10"
@@ -537,6 +525,7 @@
         </a>
         <button
           class="border-none rounded-l"
+          title="Refresh"
           on:click="{() => {
             doUpdate = true;
             fetchData();
@@ -548,6 +537,7 @@
         </button>
         <button
           class="border-none rounded-l"
+          title="Reorder"
           on:click="{() => {
             allowDrag = !allowDrag;
           }}">
@@ -559,6 +549,7 @@
         {#if now > 7 && now < 18}
           <button
             class="border-none rounded-l"
+            title="Sync with Gmail"
             on:click="{() =>
               getData('https://test.dev/email/checkCompletedForwardDesigns')}">
             <img
@@ -569,11 +560,13 @@
         {/if}
         <button
           class="border-none rounded-l"
+          title="Add new order"
           on:click="{() => handleNewOrder(SimpleOrderForm)}">
           <img class="h-10 w-10" src="/img/icons/{$appTheme}/plus.svg" alt="" />
         </button>
         <button
           class="border-none rounded-r"
+          title="Add & send order"
           on:click="{() => handleNewOrder(DetailedOrderForm)}">
           <img
             class="h-10 w-10"
