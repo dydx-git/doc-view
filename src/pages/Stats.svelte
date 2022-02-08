@@ -501,6 +501,7 @@
               {
                 ticks: {
                   fontColor: $appTheme == "dark" ? "white" : "grey",
+                  beginAtZero: true,
                 },
                 gridLines: {
                   color: "rgba(136, 136, 136, 0.25)",
