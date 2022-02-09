@@ -1,7 +1,11 @@
 <script>
+  import { onMount } from "svelte";
+  import { getData } from "../../services/fetchData.js";
   import Chip from "@fouita/chip";
   import { fly } from "svelte/transition";
+  import { emergencyPasswordHashStore } from "./stores/index2";
   import { generateAvatar, getTailwindColors } from "../../helpers/functions";
+  import { AES } from "../../helpers/aes";
 
   const removeChip = (position) => {
     if (clientEmail.length == 1) {
@@ -17,8 +21,30 @@
   export let emailBody = "Loading";
   export let bwdEmailSubject = "Loading";
   export let isClientDefaulter = false;
+  export let emergencyMode = false;
   export let markDesignCompleted;
   export let submit;
+
+  const decryptionSequence = [23, 45, 58, 96, 89];
+
+  let isMounted = false;
+
+  let emergencyModePassInput, emergencyModePassword;
+  let fetchEmergencyPasswordHash;
+
+  $: emergencyPasswordHash = $emergencyPasswordHashStore;
+
+  const fetchData = async () => {
+    if (isMounted && $emergencyPasswordHashStore.length === 0) {
+      fetchEmergencyPasswordHash = getData("https://test.dev/user/read/0");
+
+      [fetchEmergencyPasswordHash] = await Promise.all([
+        fetchEmergencyPasswordHash,
+      ]);
+      const passwordHash = await fetchEmergencyPasswordHash.json();
+      $emergencyPasswordHashStore = passwordHash.password;
+    }
+  };
 
   let allowBulkRename = false,
     showRenameBox = false,
@@ -49,7 +75,7 @@
         .split(".")
         .shift();
     } else if (e.key == "Enter") {
-      if (renameText) {
+      if (renameText && e.srcElement.id == "attachmentList") {
         for (const key of selectedAttachments) {
           if (orderAttachmentNames[key]) {
             const ext = orderAttachmentNames[key].split(".").pop();
@@ -60,11 +86,36 @@
             }
           }
         }
+        selectedAttachments = [];
+      } else if (e.srcElement.id == "emergencyModePassInput" && emergencyMode) {
+        toggleEmergencyMode();
       }
-      selectedAttachments = [];
       showRenameBox = false;
     }
   };
+
+  const toggleEmergencyMode = async () => {
+    let decrypted;
+    if (emergencyModePassword) {
+      decrypted = emergencyModePassword;
+    } else {
+      decrypted = await AES().decrypt(
+        emergencyPasswordHash,
+        null,
+        decryptionSequence
+      );
+    }
+    if (decrypted == emergencyModePassInput) {
+      emergencyModePassword = decrypted;
+      emergencyMode = false;
+    }
+    emergencyModePassInput = "";
+  };
+
+  onMount(() => {
+    isMounted = true;
+    fetchData();
+  });
 </script>
 
 <svelte:window on:keydown="{handleKeydown}" />
@@ -155,6 +206,7 @@
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
             focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="text"
+          id="attachmentList"
           placeholder="Rename design here"
           autofocus />
       {/if}
@@ -209,15 +261,47 @@
     </ul> -->
   </section>
   <section class="mt-6 rounded mb-3">
-    <div class="flex items-center justify-end p-2">
-      <button
-        class="text-sm bg-gray-300 border-none mx-1 hover:bg-gray-400
+    {#if !emergencyMode}
+      <div
+        class="flex items-center justify-end p-2"
+        in:fly="{{ x: 50, duration: 450 }}">
+        <button
+          class="text-sm bg-gray-300 border-none mx-1 hover:bg-gray-400
       font-semibold p-2 shadow dark:shadow-blue rounded"
-        on:click="{markDesignCompleted}">✔️ Mark Complete</button>
-      <button
-        class="text-sm bg-gray-300 border-none hover:bg-gray-400
+          on:click="{markDesignCompleted}">✔️ Mark Complete</button>
+        <button
+          class="text-sm bg-gray-300 border-none hover:bg-gray-400
       font-semibold p-2 shadow dark:shadow-blue rounded"
-        on:click="{submit}">📤 Send</button>
-    </div>
+          on:click="{submit}">📤 Send</button>
+      </div>
+    {:else}
+      <div class="flex items-center mb-1">
+        <span class="h-6 w-6 dark:text-truegray-50 text-truegray-900">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1"
+              d="M17.308,7.564h-1.993c0-2.929-2.385-5.314-5.314-5.314S4.686,4.635,4.686,7.564H2.693c-0.244,0-0.443,0.2-0.443,0.443v9.3c0,0.243,0.199,0.442,0.443,0.442h14.615c0.243,0,0.442-0.199,0.442-0.442v-9.3C17.75,7.764,17.551,7.564,17.308,7.564 M10,3.136c2.442,0,4.43,1.986,4.43,4.428H5.571C5.571,5.122,7.558,3.136,10,3.136 M16.865,16.864H3.136V8.45h13.729V16.864z M10,10.664c-0.854,0-1.55,0.696-1.55,1.551c0,0.699,0.467,1.292,1.107,1.485v0.95c0,0.243,0.2,0.442,0.443,0.442s0.443-0.199,0.443-0.442V13.7c0.64-0.193,1.106-0.786,1.106-1.485C11.55,11.36,10.854,10.664,10,10.664 M10,12.878c-0.366,0-0.664-0.298-0.664-0.663c0-0.366,0.298-0.665,0.664-0.665c0.365,0,0.664,0.299,0.664,0.665C10.664,12.58,10.365,12.878,10,12.878"
+            ></path>
+          </svg>
+        </span>
+        <input
+          in:fly="{{ y: 50, duration: 50 }}"
+          bind:value="{emergencyModePassInput}"
+          id="emergencyModePassInput"
+          class="appearance-none block w-1/2 ml-4 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+          type="password"
+          placeholder="Emergency Mode Password"
+          autofocus />
+      </div>
+      <p class="text-red-500 text-xs mt-1 pl-10 italic">
+        Emergency mode is on for this client. Please verify to send design.
+      </p>
+    {/if}
   </section>
 </section>

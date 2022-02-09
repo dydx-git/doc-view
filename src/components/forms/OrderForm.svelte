@@ -5,7 +5,12 @@
   import Timeline from "../Timeline.svelte";
   import { fly } from "svelte/transition";
   import { getData } from "../../services/fetchData.js";
-  import { clientsStore, vendorsStore, pricesStore } from "./stores/index2";
+  import {
+    clientsStore,
+    vendorsStore,
+    pricesStore,
+    perStitchClientsStore,
+  } from "./stores/index2";
   import { getTimeDifferenceFromNow } from "../../helpers/functions";
   import Switch from "../Switch.svelte";
 
@@ -22,14 +27,10 @@
   export let pctAmountPaid;
   export let isDesignFromServer;
   export let orderStatus;
+  export let isPPTPrice;
 
   export let chipMessage;
-  export let mildError,
-    severeError,
-    infoMsg,
-    warnMsg,
-    actionSuccess,
-    internalSuccess = false;
+  export let actionSuccess = false;
 
   let forceAllDirty = false;
 
@@ -37,13 +38,36 @@
 
   let price;
 
-  let fetchClients, fetchVendors, fetchPrices;
+  let fetchClients, fetchVendors, fetchPrices, fetchPerStitchClients;
   let revisionData;
   let isMounted;
+
+  const priceTypeEnum = { flatrate: "💲", ppts: "🧵" };
+  Object.freeze(priceTypeEnum);
+  let priceType;
+
+  $: isPPTPrice = priceType == priceTypeEnum.ppts;
 
   $: clientsData = $clientsStore;
   $: vendorsData = $vendorsStore;
   $: pricesData = $pricesStore;
+  $: perStitchClientsData = $perStitchClientsStore;
+
+  $: isPPTClient = Object.keys(perStitchClientsData).includes(selectedClient);
+
+  $: if (isPPTClient) {
+    if (suggestedPrice > 1000 || price > 1000) priceType = priceTypeEnum.ppts;
+    else priceType = priceTypeEnum.flatrate;
+
+    if (
+      (suggestedPrice && suggestedPrice.toString().includes(".")) ||
+      (price && price.toString().includes("."))
+    )
+      priceType = priceTypeEnum.flatrate;
+    else priceType = priceTypeEnum.ppts;
+  } else {
+    priceType = priceTypeEnum.flatrate;
+  }
 
   $: if (orderName.toLowerCase().includes("fullback") && isNaN(price)) {
     suggestedPrice = " Price";
@@ -123,16 +147,22 @@
       fetchClients = getData("https://test.dev/entity/read/client");
       fetchVendors = getData("https://test.dev/entity/read/vendor");
       fetchPrices = getData("https://test.dev/client/price");
+      fetchPerStitchClients = getData(
+        "https://test.dev/client/variablePricing"
+      );
 
-      [fetchClients, fetchVendors, fetchPrices] = await Promise.all([
-        fetchClients,
-        fetchVendors,
-        fetchPrices,
-      ]);
+      [fetchClients, fetchVendors, fetchPrices, fetchPerStitchClients] =
+        await Promise.all([
+          fetchClients,
+          fetchVendors,
+          fetchPrices,
+          fetchPerStitchClients,
+        ]);
 
       $clientsStore = await fetchClients.json();
       $vendorsStore = await fetchVendors.json();
       $pricesStore = await fetchPrices.json();
+      $perStitchClientsStore = await fetchPerStitchClients.json();
     }
     fetchRevision();
   };
@@ -162,6 +192,8 @@
   onDestroy(() => {
     isMounted = false;
   });
+
+  $: console.log(priceType);
 </script>
 
 <svelte:window on:keydown="{handleKeydown}" />
@@ -177,12 +209,10 @@
     </h2>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
-    <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+    <div class="w-full md:w-2/3 px-3 mb-6 md:mb-0">
       <input
         bind:value="{orderName}"
-        class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border
-          border-black-900 dark:border-blue-600 rounded py-3 px-4 leading-tight focus:outline-none
-          focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900"
+        class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
         type="text"
         placeholder="Order Name"
         on:focus="{() => (isOrderNameDirty = true)}"
@@ -192,15 +222,15 @@
       {/if}
     </div>
     {#if title === "Edit Order"}
-      <div class="w-full md:w-1/2 px-3">
+      <div class="w-full md:w-1/3 px-3">
         <input
-          class="appearance-none block w-32 text-gray-900 dark:text-truegray-50 border border-black-900 dark:border-blue-600 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-gray-500"
+          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           bind:value="{selectedDate}" />
       </div>
     {/if}
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
-    <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+    <div class="w-full md:w-2/3 px-3 mb-6 md:mb-0">
       <Select
         items="{clientsData}"
         discouragedItemHint="Deprec"
@@ -211,15 +241,15 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
-    <div class="w-full md:w-1/2 px-3">
-      <input
-        bind:value="{price}"
-        class="appearance-none block w-32 text-gray-900 dark:text-truegray-50 border border-black-900 dark:border-blue-600
-          rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
-          focus:border-gray-500"
-        type="number"
-        placeholder="${suggestedPrice}"
-        on:focus="{() => (isPriceDirty = true)}" />
+    <div class="w-full md:w-1/3 px-3">
+      <label data-type="{priceType}">
+        <input
+          bind:value="{price}"
+          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 pl-8 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+          type="number"
+          placeholder="${suggestedPrice}"
+          on:focus="{() => (isPriceDirty = true)}" />
+      </label>
       {#if isPriceDirty && isPriceEmpty && isNaN(suggestedPrice)}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
@@ -247,9 +277,7 @@
       <div class="w-full px-3 mb-6 md:mb-0">
         <input
           bind:value="{pctAmountPaid}"
-          class="appearance-none block w-32 text-gray-900 dark:text-truegray-50 border border-black-900 dark:border-blue-600
-          rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
-          focus:border-gray-500"
+          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="number"
           placeholder="0% paid"
           on:focus="{() => (isPctAmountPaidDirty = true)}" />
@@ -310,5 +338,21 @@
   button[disabled] {
     background-color: #cccccc;
     color: #666666;
+  }
+
+  label,
+  input {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  label::after {
+    content: attr(data-type);
+    position: absolute;
+    top: 10px;
+    left: 8px;
+    display: block;
+    @apply text-truegray-600;
   }
 </style>

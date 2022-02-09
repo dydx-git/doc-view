@@ -34,6 +34,11 @@
   let postURL;
   let isFormInvalid;
 
+  let PPTPrice;
+  let isTCRequired = true;
+  let isFlatRate = true;
+  let emergencyMode;
+
   let body;
 
   let chipMessage;
@@ -66,6 +71,10 @@
       paym: selectedPaymentMethod,
       companyid: selectedCompany,
       employeeid: selectedEmployee,
+      isflatrate: isFlatRate,
+      istcrequired: isTCRequired,
+      emergencymode: emergencyMode,
+      pptprice: PPTPrice,
     };
   };
 
@@ -144,6 +153,11 @@
         selectedCompany = e.detail.row.companyid;
         selectedEmployee = e.detail.row.employeeid;
         orderNotes = e.detail.row.ordernotes;
+        isFlatRate = e.detail.row.isflatrate == 1 ? true : false;
+        isTCRequired = e.detail.row.applycharge == 1 ? true : false;
+        emergencyMode = e.detail.row.emergencymode == 1 ? true : false;
+        PPTPrice = e.detail.row.pptprice;
+
         formTitle = "Edit Client";
         showForm = true;
         postURL = "https://test.dev/client/update";
@@ -167,6 +181,8 @@
 
   const handleNewClient = () => {
     postURL = "https://test.dev/client/create";
+    clearFormInputs();
+    formTitle = "Add Client";
     showForm = true;
   };
 
@@ -241,6 +257,10 @@
         bind:selectedEmployee
         bind:isFormInvalid
         bind:orderNotes
+        bind:isFlatRate
+        bind:isTCRequired
+        bind:emergencyMode
+        bind:PPTPrice
         submit="{submit}"
         bind:showForm
         title="{formTitle}" />

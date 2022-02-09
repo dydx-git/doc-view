@@ -30,9 +30,12 @@
   let isDesignFromServer;
   let orderStatus;
   let emailBody;
+  let emergencyMode;
   let emailSubjectAddendum = "";
 
-  let uuid;
+  let isPPTPrice;
+
+  let uuid, bwdThreadId;
   let attachedFileNames = [],
     uploadedFileNames = [];
 
@@ -106,7 +109,6 @@
   $: if (uuid && uuid.split("-").length - 1 == 4) {
     isOrderFetchedFromServer = false;
   } else {
-    console.log(uuid);
     isOrderFetchedFromServer = true;
   }
 
@@ -151,12 +153,14 @@
         : emailSubjectAddendum,
       id: orderId,
       uuid: uuid,
+      bwd_threadid: bwdThreadId,
       attachmentNames: attachedFileNames,
       bwdAttachmentNames: bwdOrderAttachmentNames,
       emailSubject: bwdEmailSubject,
       clientEmails: clientEmail,
       isOrderFetchedFromServer: isOrderFetchedFromServer,
       companyid: selectedCompany,
+      isPPTPrice: isPPTPrice,
     };
   };
 
@@ -310,7 +314,9 @@
               isClientDefaulter = bwdEmailData.isClientDefaulter;
               bwdOrderAttachmentNames = bwdEmailData.attachmentNames;
               uuid = bwdEmailData.fwd_threadid;
+              bwdThreadId = bwdEmailData.bwd_threadId;
               orderName = bwdEmailData.name;
+              emergencyMode = bwdEmailData.emergencymode == 1 ? true : false;
               postURL = "https://test.dev/order/markCompleteAndEmail";
             } else {
               chipMessage =
@@ -592,14 +598,17 @@
         bind:emailBody
         bind:emailSubjectAddendum
         bind:uuid
+        bind:bwdThreadId
         bind:clientName
         bind:clientEmail
+        bind:emergencyMode
         bind:orderAttachmentNames="{bwdOrderAttachmentNames}"
         bind:attachedFileNames
         bind:uploadedFileNames
         bind:bwdEmailSubject
         bind:isClientDefaulter
         bind:isOrderFetchedFromServer
+        bind:isPPTPrice
         bind:mildError
         bind:severeError
         bind:infoMsg

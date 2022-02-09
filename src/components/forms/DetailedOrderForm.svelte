@@ -10,6 +10,7 @@
     vendorsStore,
     pricesStore,
     companiesStore,
+    perStitchClientsStore,
   } from "./stores/index2";
   import Switch from "../Switch.svelte";
 
@@ -22,7 +23,6 @@
   export let orderId;
   export let orderName;
   export let suggestedPrice;
-  export let pctAmountPaid;
   export let emailSubjectAddendum;
   export let emailBody;
   export let selectedCompany;
@@ -30,15 +30,11 @@
 
   export let disableActionButton = false;
 
-  export let uuid;
+  export let uuid, bwdThreadId;
   export let attachedFileNames, uploadedFileNames;
 
   export let chipMessage;
   export let mildError,
-    severeError,
-    infoMsg,
-    warnMsg,
-    actionSuccess,
     internalSuccess = false;
 
   let rfcMsgId;
@@ -54,7 +50,11 @@
   let price;
   let attachedFileNamesFromServer;
 
-  let fetchClients, fetchVendors, fetchPrices, fetchCompanies;
+  let fetchClients,
+    fetchVendors,
+    fetchPrices,
+    fetchCompanies,
+    fetchPerStitchClients;
   let clientEmailData,
     dataFilledFromRFC = false;
   let isMounted;
@@ -64,6 +64,7 @@
   $: vendorsData = $vendorsStore;
   $: pricesData = $pricesStore;
   $: companiesData = $companiesStore;
+  $: perStitchClientsData = $perStitchClientsStore;
 
   $: if (orderName) {
     if (orderName.toLowerCase().includes("fullback") && isNaN(price))
@@ -171,21 +172,19 @@
             rush = true;
           }
         }
-        if (clientEmailData["clientid"]) {
+        if (clientEmailData["clientid"])
           selectedClient = clientEmailData.clientid;
-        } else {
-          selectedClient = null;
-        }
-        if (clientEmailData["attachments"].length > 0) {
+        else selectedClient = null;
+
+        if (clientEmailData["attachments"].length > 0)
           attachedFileNamesFromServer = [...clientEmailData["attachments"]];
-        }
-        if (clientEmailData["bwd_threadId"]) {
-          uuid = clientEmailData["bwd_threadId"];
-        }
+        if (clientEmailData["bwd_msgId"]) uuid = clientEmailData["bwd_msgId"];
+        if (clientEmailData["bwd_threadId"])
+          bwdThreadId = clientEmailData["bwd_threadId"];
         orderInputRef.focus();
 
         const downloadAttachments = await getData(
-          `https://test.dev/email/downloadEmailAttachments/${selectedCompany}/${clientEmailData.bwd_threadId}`
+          `https://test.dev/email/downloadEmailAttachments/${selectedCompany}/${clientEmailData.bwd_msgId}`
         );
         isServerAttachmentDownloadComplete = await downloadAttachments.json();
       }
@@ -199,6 +198,8 @@
     console.log("server attachments loaded");
   }
   $: if (rfcMsgId) dataFilledFromRFC = false;
+  $: if (Object.keys(perStitchClientsData).includes(selectedClient))
+    suggestedPrice = 0;
 
   const fetchRevision = async () => {
     if (isMounted && orderId) {
@@ -223,19 +224,29 @@
       fetchVendors = getData("https://test.dev/entity/read/vendor/true");
       fetchCompanies = getData("https://test.dev/entity/read/company");
       fetchPrices = getData("https://test.dev/client/price");
+      fetchPerStitchClients = getData(
+        "https://test.dev/client/variablePricing"
+      );
 
-      [fetchClients, fetchVendors, fetchPrices, fetchCompanies] =
-        await Promise.all([
-          fetchClients,
-          fetchVendors,
-          fetchPrices,
-          fetchCompanies,
-        ]);
+      [
+        fetchClients,
+        fetchVendors,
+        fetchPrices,
+        fetchCompanies,
+        fetchPerStitchClients,
+      ] = await Promise.all([
+        fetchClients,
+        fetchVendors,
+        fetchPrices,
+        fetchCompanies,
+        fetchPerStitchClients,
+      ]);
 
       $clientsStore = await fetchClients.json();
       $vendorsStore = await fetchVendors.json();
       $pricesStore = await fetchPrices.json();
       $companiesStore = await fetchCompanies.json();
+      $perStitchClientsStore = await fetchPerStitchClients.json();
     } else {
       fetchVendors = await getData("https://test.dev/entity/read/vendor/true");
       if (fetchVendors.ok) {
@@ -360,9 +371,12 @@
           bind:value="{price}"
           class="appearance-none block w-32 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue
             rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900
-            focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+            focus:shadow-lg border-none dark:focus:text-white focus:text-black dark:disabled:bg-trugray-700 disabled:bg-trugray-300"
           type="number"
           placeholder="${suggestedPrice}"
+          disabled="{Object.keys(perStitchClientsData).includes(
+            selectedClient
+          )}"
           on:focus="{() => (isPriceDirty = true)}" />
         {#if isPriceDirty && isPriceEmpty && isNaN(suggestedPrice)}
           <p class="text-red-500 text-xs italic">Please fill out this field.</p>
