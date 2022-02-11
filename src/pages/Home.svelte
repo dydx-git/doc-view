@@ -11,7 +11,8 @@
   let fetchTopClientsLastWeek,
     fetchDesignCountPerWeek,
     fetchOrdersData,
-    fetchGoalsData;
+    fetchGoalsData,
+    fetchTotalRevenue;
   let topClients;
   let designCountPerWeek;
   let ordersData;
@@ -23,6 +24,7 @@
   let designCountPercentage = 0;
   let clientCountPercentage = 0;
   let invoiceThreshold = 0;
+  let totalClientsRevenueOfEmployee = 0;
 
   const fetchData = async () => {
     fetchTopClientsLastWeek = getData(
@@ -33,23 +35,29 @@
     );
     fetchOrdersData = getData("https://test.dev/order/employeePendingRead");
     fetchGoalsData = getData("https://test.dev/goal/read");
+    fetchTotalRevenue = getData(
+      "https://test.dev/statistics/revenueAmountOfEmployee"
+    );
 
     [
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchOrdersData,
       fetchGoalsData,
+      fetchTotalRevenue,
     ] = await Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchOrdersData,
       fetchGoalsData,
+      fetchTotalRevenue,
     ]);
 
     topClients = await fetchTopClientsLastWeek.json();
     designCountPerWeek = await fetchDesignCountPerWeek.json();
     ordersData = await fetchOrdersData.json();
     goalsData = await fetchGoalsData.json();
+    totalClientsRevenueOfEmployee = await fetchTotalRevenue.json();
     designCountDiff = goalsData.designcountDiff;
     clientCountDiff = goalsData.clientcountDiff;
     designCountGoal = goalsData.designcountGoal;
@@ -205,21 +213,27 @@
       <h2 class="text-2xl dark:text-white font-semibold leading-tight">
         Dashboard
       </h2>
+      <div class="flex">
+        <p class="mx-auto text-base dark:text-truegray-50">
+          Total revenue from all clients this month: <span
+            class="text-green-500">${totalClientsRevenueOfEmployee}</span>
+        </p>
+      </div>
       <div class="flex flex-wrap mt-6">
-        <div class="w-1/2 pr-0 lg:pr-2">
+        <div
+          class="w-5/12 mx-auto bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
-              leading-tight text-gray-500 uppercase">
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase flex justify-between">
             <h5 class="uppercase text-gray-600">Top Clients Last Week</h5>
           </div>
           <div class="p-6 bg-white dark:bg-truegray-900">
             <canvas id="topClientsLastWeek"></canvas>
           </div>
         </div>
-        <div class="w-1/2 pl-0 lg:pl-2 mt-12 lg:mt-0">
+        <div
+          class="w-5/12 mx-auto bg-white dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
           <div
-            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium
-              leading-tight text-gray-500 uppercase">
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase flex justify-between">
             <h5 class="uppercase text-gray-600">Design Count Each Week</h5>
           </div>
           <div class="p-6 bg-white dark:bg-truegray-900">
