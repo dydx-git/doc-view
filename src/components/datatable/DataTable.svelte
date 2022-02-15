@@ -567,7 +567,18 @@
                         !collect(row, column.field).toString().startsWith('<')
                           ? 'truncateText'
                           : ''} text-gray-900 dark:text-truegray-50"
-                        on:copy="{(e) => copyInvoiceNumber(e)}">
+                        on:copy="{(e) => copyInvoiceNumber(e)}"
+                        title="{column.field === 'date'
+                          ? new Date(collect(row, column.field)).toLocaleString(
+                              'en-US',
+                              {
+                                timeZone: 'Asia/Karachi',
+                                weekday: 'short',
+                                hour: 'numeric',
+                                minute: 'numeric',
+                              }
+                            )
+                          : ''}">
                         {#if column.field === "date"}
                           {capitalizeFirstLetter(
                             getRelativeTime(
