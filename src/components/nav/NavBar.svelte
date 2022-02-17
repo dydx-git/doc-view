@@ -105,8 +105,10 @@
       <!-- <NavLink to="inbox">Inbox</NavLink> -->
       {#if username == "admin"}
         <NavLink to="stats">Revenue + Stats</NavLink>
+        <NavLink to="scripts/write">Scripts</NavLink>
       {:else}
         <NavLink to="leads">Leads</NavLink>
+        <NavLink to="scripts/read">Scripts</NavLink>
       {/if}
 
       <div class="relative">
