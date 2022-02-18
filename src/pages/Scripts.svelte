@@ -99,7 +99,7 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-{#await fetchList}
+{#await fetchList && fetchScript}
   <Spinner />
 {/await}
 
