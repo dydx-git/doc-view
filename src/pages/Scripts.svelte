@@ -1,7 +1,6 @@
 <script>
   import { onMount, onDestroy } from "svelte";
-  import { Router, Link, Route } from "svelte-routing";
-  import NavLink from "../components/nav/NavLink.svelte";
+  import { Router, Link, Route, navigate } from "svelte-routing";
   import Spinner from "../components/Spinner.svelte";
   import { getData } from "../services/fetchData.js";
   import { submitData } from "../services/postData.js";
@@ -51,7 +50,7 @@
 
   const fetchScriptData = async (id) => {
     if (isMounted) {
-      console.log("I was called with parameter: " + id);
+      navigate("write");
       fetchScript = getData(`https://test.dev/script/read/${id}`);
       [fetchScript] = await Promise.all([fetchScript]);
       scriptData = await fetchScript.json();
@@ -107,7 +106,6 @@
 <Router>
   <Link to="write" />
   <Link to="read" />
-
   <Route path="read">
     <div
       class="w-full flex flex-col"
@@ -120,9 +118,9 @@
           </h2>
           <div class="flex flex-wrap -mx-3">
             {#each listData as item}
-              <NavLink
-                to="{`write/${item.id}`}"
-                externalClasses="relative shadow dark:shadow-blue md:w-5/12 m-6 bg-truegray-200 dark:bg-truegray-800 block p-8 overflow-hidden rounded-lg cursor-pointer">
+              <div
+                on:click="{() => fetchScriptData(item.id)}"
+                class="relative shadow dark:shadow-blue md:w-5/12 m-6 bg-truegray-200 dark:bg-truegray-800 block p-8 overflow-hidden rounded-lg cursor-pointer">
                 <div class="justify-between sm:flex">
                   <div>
                     <h5 class="text-xl font-bold text-gray-100">
@@ -159,20 +157,18 @@
                     </dd>
                   </div>
                 </dl>
-              </NavLink>
+              </div>
             {/each}
           </div>
         </main>
       </div>
     </div>
   </Route>
-  <Route path="write/:id" let:params>
+
+  <Route path="write">
     <div
       in:fly="{{ x: -300, easing: linear, delay: 100, duration: 300 }}"
       out:fly="{{ x: 1000, duration: 500 }}">
-      {#if params.id}
-        <p class="hidden">{fetchScriptData(params.id)}</p>
-      {/if}
       <div class="flex justify-center items-center my-4 mx-56">
         {#each listData as item}
           <!-- svelte-ignore a11y-missing-attribute -->
