@@ -169,11 +169,11 @@
     <div
       in:fly="{{ x: -300, easing: linear, delay: 100, duration: 300 }}"
       out:fly="{{ x: 1000, duration: 500 }}">
-      <div class="flex justify-center items-center my-4 mx-56">
+      <div class="flex flex-wrap justify-center my-3 items-center mx-56">
         {#each listData as item}
           <!-- svelte-ignore a11y-missing-attribute -->
           <p
-            class="leading-5 font-medium cursor-pointer text-center text-truegray-800 dark:text-truegray-200 bg-truegray-300 hover:bg-truegray-400 dark:bg-truegray-700 dark:hover:bg-truegray-600 rounded-full py-1 mx-2 px-3 items-center"
+            class="leading-5 font-medium cursor-pointer my-1 text-center text-truegray-800 dark:text-truegray-200 bg-truegray-300 hover:bg-truegray-400 dark:bg-truegray-700 dark:hover:bg-truegray-600 rounded-full py-1 mx-1 px-3 items-center"
             on:click="{() => fetchScriptData(item.id)}">
             {item.title}
           </p>
