@@ -5,6 +5,8 @@
   import Spinner from "../Spinner.svelte";
   import { getData } from "../../services/fetchData.js";
   import { submitData } from "../../services/postData";
+  import { linear } from "svelte/easing";
+  import { fly, fade } from "svelte/transition";
   import {
     clientsStore,
     vendorsStore,
@@ -18,7 +20,7 @@
   export let cancel = () => (showForm = false);
 
   export let showForm = false;
-  export let rush;
+  export let rush, superRush;
   export let title = "Form";
   export let orderId;
   export let orderName;
@@ -60,11 +62,19 @@
   let isMounted;
   let isServerAttachmentDownloadComplete = false;
 
+  let isPriceFieldDisabled = false;
+
   $: clientsData = $clientsStore;
   $: vendorsData = $vendorsStore;
   $: pricesData = $pricesStore;
   $: companiesData = $companiesStore;
   $: perStitchClientsData = $perStitchClientsStore;
+
+  $: if (Object.keys(perStitchClientsData).includes(selectedClient)) {
+    price = 0;
+    suggestedPrice = 0;
+    isPriceFieldDisabled = true;
+  }
 
   $: if (orderName) {
     if (orderName.toLowerCase().includes("fullback") && isNaN(price))
@@ -195,11 +205,8 @@
     chipMessage = "Preview ready";
     internalSuccess = true;
     isServerAttachmentDownloadComplete = false;
-    console.log("server attachments loaded");
   }
   $: if (rfcMsgId) dataFilledFromRFC = false;
-  $: if (Object.keys(perStitchClientsData).includes(selectedClient))
-    suggestedPrice = 0;
 
   const fetchRevision = async () => {
     if (isMounted && orderId) {
@@ -374,21 +381,32 @@
             focus:shadow-lg border-none dark:focus:text-white focus:text-black dark:disabled:bg-trugray-700 disabled:bg-trugray-300"
           type="number"
           placeholder="${suggestedPrice}"
-          disabled="{Object.keys(perStitchClientsData).includes(
-            selectedClient
-          )}"
+          disabled="{isPriceFieldDisabled}"
           on:focus="{() => (isPriceDirty = true)}" />
         {#if isPriceDirty && isPriceEmpty && isNaN(suggestedPrice)}
           <p class="text-red-500 text-xs italic">Please fill out this field.</p>
         {/if}
       </div>
       <div class="w-1/3 px-3 mb-6 md:mb-0">
-        <div class="my-1 mb-2">
-          <Switch
-            bind:checked="{rush}"
-            id="rushSwitch"
-            text="Rush"
-            offText="Not rush" />
+        <div class="flex flex-wrap">
+          <div class="w-1/2 my-1 mb-2">
+            <Switch
+              bind:checked="{rush}"
+              id="rushSwitch"
+              text="Rush"
+              offText="Not rush" />
+          </div>
+          {#if rush}
+            <div
+              class="w-1/2 my-1 mb-2"
+              in:fly="{{ x: -200, easing: linear, duration: 50 }}"
+              out:fly="{{ x: -200, duration: 50 }}">
+              <Switch
+                bind:checked="{superRush}"
+                id="superRushSwitch"
+                text="Super rush" />
+            </div>
+          {/if}
         </div>
       </div>
     </div>
