@@ -18,7 +18,7 @@
   export let cancel = () => (showForm = false);
 
   export let showForm = false;
-  export let rush;
+  export let rush, superRush;
   export let title = "Form";
   export let orderId;
   export let orderName;
@@ -267,8 +267,18 @@
       {/if}
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-      <div class="my-1 mb-2">
-        <Switch bind:checked="{rush}" id="rushSwitch" text="Rush?" />
+      <div class="flex flex-wrap my-1 mb-2">
+        <div class="w-1/2">
+          <Switch bind:checked="{rush}" id="rushSwitch" text="Rush" />
+        </div>
+        {#if rush}
+          <div class="w-1/2">
+            <Switch
+              bind:checked="{superRush}"
+              id="superRushSwitch"
+              text="Super" />
+          </div>
+        {/if}
       </div>
     </div>
   </div>

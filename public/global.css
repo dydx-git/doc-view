@@ -119,6 +119,37 @@
   -webkit-animation: slide-out 0.5s forwards;
   display: none;
 }
+
+.circle-1, .circle-2, .circle-3, .circle-4 {
+  animation: circles-fade 1.5s infinite;
+  animation-direction: alternate;
+  anination-timing-function: ease-in-out;
+  transform-origin: center;
+}
+
+.circle-4 {
+  animation-delay: 0;
+}
+.circle-3 {
+  animation-delay: .25s;
+}
+.circle-2 {
+  animation-delay: .5s;
+}
+.circle-1 {
+  animation-delay: .75s;
+}
+
+@keyframes circles-fade {
+  0% {
+    transform: scale(.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
   
 @keyframes slide-in {
   100% { transform: translateX(0%); }

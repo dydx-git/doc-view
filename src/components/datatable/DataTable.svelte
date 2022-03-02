@@ -472,21 +472,28 @@
                               customizedTargetColor,
                               extractContent(collect(row, column.field))
                             ).customColorCombo} rounded-full">
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 20 20"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3%"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="feather feather-bell-off mr-2">
+                            {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
                               {@html collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
                               ).icon}
-                            </svg>
+                            {:else}
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="3%"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="feather feather-bell-off mr-2">
+                                {@html collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ).icon}
+                              </svg>
+                            {/if}
                             <p class="truncateText">
                               {#if column.html}
                                 {@html collect(row, column.field)}
@@ -536,21 +543,28 @@
                               ),
                               'dark'
                             )}-300 rounded-full">
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 20 20"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3%"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="feather feather-bell-off mr-2">
+                            {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
                               {@html collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
                               ).icon}
-                            </svg>
+                            {:else}
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="3%"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="feather feather-bell-off mr-2">
+                                {@html collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ).icon}
+                              </svg>
+                            {/if}
                             <p class="truncateText">
                               {#if column.html}
                                 {@html collect(row, column.field)}

@@ -26,7 +26,7 @@
   let selectedClient;
   let selectedVendor;
   let selectedDate;
-  let rush;
+  let rush, superRush;
   let isDesignFromServer;
   let orderStatus;
   let emailBody;
@@ -118,6 +118,7 @@
       price = "";
       orderId = null;
       rush = false;
+      superRush = false;
       emailBody = "Loading";
       bwdEmailSubject = "Loading";
       clientName = "Loading";
@@ -147,6 +148,7 @@
           : null,
       pctAmountPaid: pctAmountPaid ? pctAmountPaid : null,
       rush: rush,
+      superRush: superRush,
       emailBody: emailBody === "Loading" ? "" : emailBody,
       emailSubjectAddendum: rush
         ? `${emailSubjectAddendum} - RUSH `
@@ -285,7 +287,8 @@
         selectedVendor = e.detail.row.vendorid;
         selectedDate = e.detail.row.date;
         pctAmountPaid = e.detail.row.pctpaid;
-        rush = e.detail.row.statusInfo == "Rush" ? true : false;
+        superRush = e.detail.row.statusInfo == "Super Rush" ? true : false;
+        rush = e.detail.row.statusInfo == "Rush" || superRush ? true : false;
         formTitle = "Edit Order";
         showForm = true;
         Form = SimpleOrderForm;
@@ -470,6 +473,20 @@
             c0-4.571,3.706-8.276,8.276-8.276c4.57,0,8.275,3.706,8.275,8.276C18.275,12.543,17.126,14.816,15.32,16.335z"></path>`,
           name: 'statusChangeBtn',
         },
+        'Super Rush': {
+          light: 'yellow',
+          dark: 'purple',
+          icon: `<svg xmlns="http://www.w3.org/2000/svg" height="19" width="19" class="mr-1">
+              <g fill="none" fill-rule="evenodd">
+                <g fill="#ffffff" stroke="#ff0000" stroke-width=".5">
+                    <circle class="circle-3" cx="9.68225" cy="9.64925" fill-opacity=".75" r="7.5" />
+                    <circle class="circle-4" cx="9.68225" cy="9.64925" r="5.1375" />
+                </g>
+              </g>
+          </svg>`,
+          name: 'statusChangeBtn',
+          customSvgFormat: true,
+        },
         Completed: {
           light: 'green',
           dark: 'teal',
@@ -591,6 +608,7 @@
         bind:selectedClient
         bind:selectedVendor
         bind:rush
+        bind:superRush
         bind:isFormInvalid
         bind:selectedDate
         bind:pctAmountPaid
