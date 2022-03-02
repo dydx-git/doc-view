@@ -17,12 +17,7 @@ export default [
           `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xl font-thin top-1 right-0 z-2 text-orange-500 dark:text-orange-300">⦷</span></p>`
         );
       }
-      if (data.statusDesc.includes("suggest")) {
-        return (
-          `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xs font-thin top-1 right-0 z-2"> 💡</span></p>`
-        );
-      }
-      if (data.fwdsent == -1 && data.statusDesc == "pending") {
+      if ((data.fwdsent == -1 || !data.bwd_threadid) && data.statusDesc == "pending") {
         return (
           `<p class="py-2 text-gray-900 dark:text-truegray-50">${data.name}<span class="text-xs font-thin top-1 right-0 z-2"> ❗</span></p>`
         );
