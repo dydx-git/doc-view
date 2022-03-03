@@ -208,17 +208,6 @@
   }
   $: if (rfcMsgId) dataFilledFromRFC = false;
 
-  const fetchRevision = async () => {
-    if (isMounted && orderId) {
-      const fetchRevision = await getData(
-        `https://test.dev/revision/read/${orderId}`
-      );
-      chipMessage = "Revisions loaded";
-      internalSuccess = true;
-      revisionData = await fetchRevision.json();
-    }
-  };
-
   const fetchData = async () => {
     if (
       isMounted &&
@@ -260,7 +249,6 @@
         $vendorsStore = await fetchVendors.json();
       }
     }
-    fetchRevision();
   };
 
   export let selectedClient;
