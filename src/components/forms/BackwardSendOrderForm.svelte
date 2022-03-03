@@ -72,8 +72,8 @@
     if (e.key == "F2") {
       showRenameBox = true;
       renameText = orderAttachmentNames[selectedAttachments[0]]
-        .split(".")
-        .shift();
+        .trim()
+        .replace(/\.[^/.]+$/, "");
     } else if (e.key == "Enter") {
       if (renameText && e.srcElement.id == "attachmentList") {
         for (const key of selectedAttachments) {
@@ -213,8 +213,8 @@
     {:else if Object.keys(orderAttachmentNames).length != 0}
       <ul>
         {#each [...new Set(Object.values(orderAttachmentNames).map((x) => x
-                .split(".")
-                .shift()))] as value}
+                .trim()
+                .replace(/\.[^/.]+$/, "")))] as value}
           <li class="mb-2">
             <div class="flex items-center mb-1">
               <span
