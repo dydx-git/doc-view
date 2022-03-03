@@ -130,6 +130,7 @@
     orderId = null;
     emailSubjectAddendum = "";
     uuid = "";
+    bwdThreadId = "";
     selectedCompany = null;
     uploadedFileNames = [];
     isOrderFetchedFromServer = false;
@@ -242,7 +243,13 @@
         handleResponse(response, "Design sent successfully");
         return;
       }
-      handleResponse(response);
+      let errMsg = "Successfully added/edited";
+      if (
+        Form == DetailedOrderForm &&
+        (!bwdThreadId || !uuid || !isOrderFetchedFromServer)
+      )
+        errMsg = "Design not available for backward send";
+      handleResponse(response, errMsg);
     }
   };
 

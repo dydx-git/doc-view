@@ -28,7 +28,7 @@
   export let emailSubjectAddendum;
   export let emailBody;
   export let selectedCompany;
-  export let isOrderFetchedFromServer = false;
+  export let isOrderFetchedFromServer;
 
   export let disableActionButton = false;
 
