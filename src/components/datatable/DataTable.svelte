@@ -86,6 +86,8 @@
     if (!hidden) {
       if ((!e.ctrlKey && isKeyPrintable(e.keyCode)) || e.keyCode == 8)
         searchInputRef.focus();
+
+      if (e.ctrlKey && e.key.toLowerCase() == "a") searchInputRef.select();
     }
     if (e.key === "Enter" && e.altKey) {
       allowDrag = !allowDrag;
@@ -445,170 +447,171 @@
               {/each}
             </tr>
           </thead>
-          <tbody>
-            {#each $paginated.paginatedRows as row, y}
-              <tr
-                id="{collect(row, 'designid')}"
-                class="{clickable
-                  ? 'clickable'
-                  : ''} hover:bg-gray-200 dark:hover:bg-truegray-800 dark:border-truegray-700"
-                on:click="{(e) => click({ target: e.target, row })}">
-                {#each columns as column, x}
-                  <td
-                    class="pl-5 border-b {column.numeric
-                      ? 'hidden numeric'
-                      : ''}
+          {#if Array.isArray($paginated.paginatedRows) && $paginated.paginatedRows.length > 0}
+            <tbody>
+              {#each $paginated.paginatedRows as row, y}
+                <tr
+                  id="{collect(row, 'designid')}"
+                  class="{clickable
+                    ? 'clickable'
+                    : ''} hover:bg-gray-200 dark:hover:bg-truegray-800 dark:border-truegray-700"
+                  on:click="{(e) => click({ target: e.target, row })}">
+                  {#each columns as column, x}
+                    <td
+                      class="pl-5 border-b {column.numeric
+                        ? 'hidden numeric'
+                        : ''}
                   {draggable && allowDrag ? 'sorter unselectable' : ''}
                   border-gray-200 dark:border-truegray-700 text-sm">
-                    {#if columnToCustomize && column.label.toLowerCase() == columnToCustomize.toLowerCase()}
-                      {#if customizedTargetColor}
-                        {#if collect(customizedTargetColor, extractContent(collect(row, column.field)))?.customColorCombo}
-                          <div
-                            name="{collect(
-                              customizedTargetColor,
-                              extractContent(collect(row, column.field))
-                            ).name}"
-                            class="relative text-sm inline-flex items-center font-bold leading-sm uppercase px-3 py-1 cursor-pointer {collect(
-                              customizedTargetColor,
-                              extractContent(collect(row, column.field))
-                            ).customColorCombo} rounded-full">
-                            {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
-                              {@html collect(
+                      {#if columnToCustomize && column.label.toLowerCase() == columnToCustomize.toLowerCase()}
+                        {#if customizedTargetColor}
+                          {#if collect(customizedTargetColor, extractContent(collect(row, column.field)))?.customColorCombo}
+                            <div
+                              name="{collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
-                              ).icon}
-                            {:else}
-                              <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 20 20"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="3%"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="feather feather-bell-off mr-2">
+                              ).name}"
+                              class="relative text-sm inline-flex items-center font-bold leading-sm uppercase px-3 py-1 cursor-pointer {collect(
+                                customizedTargetColor,
+                                extractContent(collect(row, column.field))
+                              ).customColorCombo} rounded-full">
+                              {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
                                 {@html collect(
                                   customizedTargetColor,
                                   extractContent(collect(row, column.field))
                                 ).icon}
-                              </svg>
-                            {/if}
-                            <p class="truncateText">
-                              {#if column.html}
-                                {@html collect(row, column.field)}
-                              {:else}{collect(row, column.field)}{/if}
-                            </p>
-                          </div>
-                        {:else}
-                          <div
-                            name="{collect(
-                              customizedTargetColor,
-                              extractContent(collect(row, column.field))
-                            ).name}"
-                            class="relative text-sm inline-flex items-center font-bold leading-sm uppercase px-3 py-1 cursor-pointer bg-{collect(
-                              collect(
+                              {:else}
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  viewBox="0 0 20 20"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="3%"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="feather feather-bell-off mr-2">
+                                  {@html collect(
+                                    customizedTargetColor,
+                                    extractContent(collect(row, column.field))
+                                  ).icon}
+                                </svg>
+                              {/if}
+                              <p class="truncateText">
+                                {#if column.html}
+                                  {@html collect(row, column.field)}
+                                {:else}{collect(row, column.field)}{/if}
+                              </p>
+                            </div>
+                          {:else}
+                            <div
+                              name="{collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
-                              ),
-                              'light'
-                            )}-200 hover:bg-{collect(
-                              collect(
-                                customizedTargetColor,
-                                extractContent(collect(row, column.field))
-                              ),
-                              'light'
-                            )}-300 text-{collect(
-                              collect(
-                                customizedTargetColor,
-                                extractContent(collect(row, column.field))
-                              ),
-                              'light'
-                            )}-900 rounded-full dark:bg-{collect(
-                              collect(
-                                customizedTargetColor,
-                                extractContent(collect(row, column.field))
-                              ),
-                              'dark'
-                            )}-700 dark:hover:bg-{collect(
-                              collect(
-                                customizedTargetColor,
-                                extractContent(collect(row, column.field))
-                              ),
-                              'dark'
-                            )}-600 dark:text-{collect(
-                              collect(
-                                customizedTargetColor,
-                                extractContent(collect(row, column.field))
-                              ),
-                              'dark'
-                            )}-300 rounded-full">
-                            {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
-                              {@html collect(
-                                customizedTargetColor,
-                                extractContent(collect(row, column.field))
-                              ).icon}
-                            {:else}
-                              <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 20 20"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="3%"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="feather feather-bell-off mr-2">
+                              ).name}"
+                              class="relative text-sm inline-flex items-center font-bold leading-sm uppercase px-3 py-1 cursor-pointer bg-{collect(
+                                collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ),
+                                'light'
+                              )}-200 hover:bg-{collect(
+                                collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ),
+                                'light'
+                              )}-300 text-{collect(
+                                collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ),
+                                'light'
+                              )}-900 rounded-full dark:bg-{collect(
+                                collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ),
+                                'dark'
+                              )}-700 dark:hover:bg-{collect(
+                                collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ),
+                                'dark'
+                              )}-600 dark:text-{collect(
+                                collect(
+                                  customizedTargetColor,
+                                  extractContent(collect(row, column.field))
+                                ),
+                                'dark'
+                              )}-300 rounded-full">
+                              {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
                                 {@html collect(
                                   customizedTargetColor,
                                   extractContent(collect(row, column.field))
                                 ).icon}
-                              </svg>
-                            {/if}
-                            <p class="truncateText">
-                              {#if column.html}
-                                {@html collect(row, column.field)}
-                              {:else}{collect(row, column.field)}{/if}
-                            </p>
-                          </div>
+                              {:else}
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  viewBox="0 0 20 20"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="3%"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="feather feather-bell-off mr-2">
+                                  {@html collect(
+                                    customizedTargetColor,
+                                    extractContent(collect(row, column.field))
+                                  ).icon}
+                                </svg>
+                              {/if}
+                              <p class="truncateText">
+                                {#if column.html}
+                                  {@html collect(row, column.field)}
+                                {:else}{collect(row, column.field)}{/if}
+                              </p>
+                            </div>
+                          {/if}
                         {/if}
-                      {/if}
-                    {:else}
-                      <p
-                        class="{column.label &&
-                        !column.html &&
-                        collect(row, column.field) &&
-                        !collect(row, column.field).toString().startsWith('<')
-                          ? 'truncateText'
-                          : ''} text-gray-900 dark:text-truegray-50"
-                        on:copy="{(e) => copyInvoiceNumber(e)}"
-                        title="{column.field === 'date'
-                          ? new Date(collect(row, column.field)).toLocaleString(
-                              'en-US',
-                              {
+                      {:else}
+                        <p
+                          class="{column.label &&
+                          !column.html &&
+                          collect(row, column.field) &&
+                          !collect(row, column.field).toString().startsWith('<')
+                            ? 'truncateText'
+                            : ''} text-gray-900 dark:text-truegray-50"
+                          on:copy="{(e) => copyInvoiceNumber(e)}"
+                          title="{column.field === 'date'
+                            ? new Date(
+                                collect(row, column.field)
+                              ).toLocaleString('en-US', {
                                 timeZone: 'Asia/Karachi',
                                 weekday: 'short',
                                 hour: 'numeric',
                                 minute: 'numeric',
-                              }
-                            )
-                          : ''}">
-                        {#if column.field === "date"}
-                          {capitalizeFirstLetter(
-                            getRelativeTime(
-                              new Date(collect(row, column.field))
-                            )
-                          )}
-                        {:else if column.html}
-                          {@html collect(row, column.field)}
-                        {:else}{collect(row, column.field)}{/if}
-                      </p>
-                    {/if}
-                  </td>
-                {/each}
-              </tr>
-            {/each}
-          </tbody>
+                              })
+                            : ''}">
+                          {#if column.field === "date"}
+                            {capitalizeFirstLetter(
+                              getRelativeTime(
+                                new Date(collect(row, column.field))
+                              )
+                            )}
+                          {:else if column.html}
+                            {@html collect(row, column.field)}
+                          {:else}{collect(row, column.field)}{/if}
+                        </p>
+                      {/if}
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          {/if}
         </table>
         <div
           class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row
