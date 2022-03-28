@@ -148,7 +148,7 @@
             {#each clientEmail.slice(2, clientEmail.length + 1) as email, i}
               <Chip
                 color="white"
-                onDelete="{() => removeChip(i)}"
+                onDelete="{() => removeChip(i + 2)}"
                 rounded="full">{email}</Chip>
             {/each}
           </div>
