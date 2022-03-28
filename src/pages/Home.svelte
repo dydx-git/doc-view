@@ -170,16 +170,31 @@
     borderGradient.addColorStop(0, "skyblue");
     borderGradient.addColorStop(1, "deepskyblue");
 
+    const invalidCallsGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
+    invalidCallsGradient.addColorStop(0, "crimson");
+    invalidCallsGradient.addColorStop(1, "azure");
+
+    const invalidBorderGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
+    invalidBorderGradient.addColorStop(0, "azure");
+    invalidBorderGradient.addColorStop(1, "crimson");
+
     new Chart(document.getElementById("callsHistoryAggregate"), {
       type: "bar",
       data: {
         labels: callsPerDay.label,
         datasets: [
           {
-            label: "Number of calls per day",
-            data: callsPerDay.data,
+            label: "Number of valid calls per day",
+            data: callsPerDay.validData,
             backgroundColor: skypeGradient,
             borderColor: borderGradient,
+            borderWidth: 1,
+          },
+          {
+            label: "Number of invalid calls per day",
+            data: callsPerDay.invalidData,
+            backgroundColor: invalidCallsGradient,
+            borderColor: invalidBorderGradient,
             borderWidth: 1,
           },
         ],
@@ -193,6 +208,7 @@
             gridLines: {
               color: "rgba(136, 136, 136, 0.5)",
             },
+            stacked: true,
           },
           xAxis: {
             ticks: {
@@ -201,6 +217,7 @@
             gridLines: {
               color: "rgba(136, 136, 136, 0.5)",
             },
+            stacked: true,
           },
         },
         legend: {
@@ -401,7 +418,7 @@
       {#if callsAggregate}
         <div class="grid grid-cols-2 gap-4 place-items-center my-4">
           <p class="text-base dark:text-truegray-50">
-            Avg. calls/day: <span class="text-blue-500 text-lg"
+            Avg. valid calls/day: <span class="text-blue-500 text-lg"
               >{callsAggregate.avgCallsPerDay.toFixed()}</span>
           </p>
           <p class="text-base dark:text-truegray-50">
