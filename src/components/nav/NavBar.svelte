@@ -2,10 +2,15 @@
   import { onMount, onDestroy } from "svelte";
   import { scale } from "svelte/transition";
   import NavLink from "./NavLink.svelte";
-  import { slide } from "svelte/transition";
   import { getData } from "../../services/fetchData";
   import ClickOutside from "svelte-click-outside";
-  import { usernameStore, avatarStore } from "../forms/stores/index";
+  import {
+    usernameStore,
+    avatarStore,
+    accentColorStore,
+    secondaryColorStore,
+    lastSuccessfulLoginStore,
+  } from "../forms/stores/index";
   import { appTheme } from "../../stores/index";
 
   // 0 means false
@@ -19,7 +24,7 @@
   let isMounted = false;
   let currentUser = {};
   let username;
-  let avatar;
+  let avatar, accentColor, secondaryColor;
   let fetchCurrentUser;
 
   if ($appTheme == "light") {
@@ -37,17 +42,28 @@
     currentUser = await fetchCurrentUser.json();
     username = currentUser.username;
     avatar = currentUser.avatar;
+    accentColor = currentUser.accent_color;
+    secondaryColor = currentUser.second_color;
     usernameStore.set(username);
     avatarStore.set(avatar);
+    accentColorStore.set(accentColor);
+    secondaryColorStore.set(secondaryColor);
   };
 
   onMount(() => {
     isMounted = true;
-    if (!$usernameStore || !$avatarStore) {
+    if (
+      !$usernameStore ||
+      !$avatarStore ||
+      !$accentColorStore ||
+      !$secondaryColorStore
+    ) {
       fetchData();
     } else {
       username = $usernameStore;
       avatar = $avatarStore;
+      accentColor = $accentColorStore;
+      secondaryColor = $secondaryColorStore;
     }
   });
 
@@ -287,6 +303,9 @@
                   href="#"
                   on:click="{() => {
                     getData('https://test.dev/user/logout');
+                    lastSuccessfulLoginStore.set(
+                      new Date('2022-01-02').toISOString()
+                    );
                     location.reload();
                     return false;
                   }}"

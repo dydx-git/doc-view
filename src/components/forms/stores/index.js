@@ -2,3 +2,6 @@ import { writable } from "../../../helpers/localStorageStore.js";
 
 export let usernameStore = writable("usernameStore", 0);
 export let avatarStore = writable("avatarStore", 0);
+export let accentColorStore = writable("accentColorStore", "");
+export let secondaryColorStore = writable("secondaryColorStore", "");
+export let lastSuccessfulLoginStore = writable("lastSuccessfulLoginStore", 0);
