@@ -3,10 +3,13 @@
   import Switch from "./Switch.svelte";
   import { getData } from "../services/fetchData";
 
+  export let showSlimView = false;
   export let uuid;
   export let attachedFileNames = [];
   export let uploadedFileNames = [];
   export let attachedFileNamesFromServer = [];
+  export let fileUploadUrl = "https://test.dev/order/upload";
+  
   // use to store pre selected files
   let attachments = {};
 
@@ -14,7 +17,6 @@
   let showAttachments = true;
 
   const chunkSize = 1000000; // ~1MB
-  const fileUploadUrl = "https://test.dev/order/upload";
 
   let isAttachmentDataServerFetched = false;
 
@@ -196,6 +198,8 @@
 
     handleFileUpload(file);
 
+    if (showSlimView) return false;
+
     const isImage = file.type.match("image.*"),
       objectURL = URL.createObjectURL(file);
 
@@ -302,7 +306,8 @@
 
     // click the hidden input of type file if the visible button is clicked
     // and capture the selected files
-    document.getElementById("uploadButton").onclick = () => hidden.click();
+    if (document.getElementById("uploadButton"))
+      document.getElementById("uploadButton").onclick = () => hidden.click();
     hidden.onchange = (e) => {
       for (const file of e.target.files) {
         addFile(gallery, file);
@@ -311,25 +316,29 @@
 
     // event delegation to caputre delete events
     // fron the waste buckets in the file preview cards
-    gallery.onclick = ({ target }) => {
-      if (target.classList.contains("delete")) {
-        const ou = target.dataset.target;
-        document.getElementById(ou).remove(ou);
-        gallery.children.length === 1 && empty.classList.remove("hidden");
-        delete attachments[ou];
-        attachments = { ...attachments };
-      }
-    };
+    if (gallery) {
+      gallery.onclick = ({ target }) => {
+        if (target.classList.contains("delete")) {
+          const ou = target.dataset.target;
+          document.getElementById(ou).remove(ou);
+          gallery.children.length === 1 && empty.classList.remove("hidden");
+          delete attachments[ou];
+          attachments = { ...attachments };
+        }
+      };
+    }
 
-    // clear entire selection
-    document.getElementById("cancel").onclick = () => {
-      while (gallery.children.length > 0) {
-        gallery.lastChild.remove();
-      }
-      attachments = {};
-      empty.classList.remove("hidden");
-      gallery.append(empty);
-    };
+    if (document.getElementById("cancel")) {
+      // clear entire selection
+      document.getElementById("cancel").onclick = () => {
+        while (gallery.children.length > 0) {
+          gallery.lastChild.remove();
+        }
+        attachments = {};
+        empty.classList.remove("hidden");
+        gallery.append(empty);
+      };
+    }
   });
 
   onDestroy(() => {
@@ -337,74 +346,101 @@
   });
 </script>
 
-<!-- file upload modal -->
-<article
-  aria-label="File Upload Modal"
-  class="relative h-full flex flex-col bg-white dark:bg-truegray-900 shadow-xl dark:shadow-blue rounded-md"
-  on:drop="{dropHandler}"
-  on:dragover="{dragOverHandler}"
-  on:dragleave="{dragLeaveHandler}"
-  on:dragenter="{dragEnterHandler}">
-  <!-- overlay -->
+{#if showSlimView}
   <div
-    id="overlay"
-    class="w-full h-full absolute top-0 left-0 pointer-events-none z-50 flex flex-col items-center justify-center rounded-md">
-    <i>
-      <svg
-        class="fill-current w-12 h-12 mb-3 text-blue-700"
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24">
-        <path
-          d="M19.479 10.092c-.212-3.951-3.473-7.092-7.479-7.092-4.005 0-7.267 3.141-7.479 7.092-2.57.463-4.521 2.706-4.521 5.408 0 3.037 2.463 5.5 5.5 5.5h13c3.037 0 5.5-2.463 5.5-5.5 0-2.702-1.951-4.945-4.521-5.408zm-7.479-1.092l4 4h-3v4h-2v-4h-3l4-4z"
-        ></path>
-      </svg>
-    </i>
-    <p class="text-lg text-blue-700">Drop files to upload</p>
+    class="mb-3 w-96"
+    on:drop="{dropHandler}"
+    on:dragover="{dragOverHandler}"
+    on:dragleave="{dragLeaveHandler}"
+    on:dragenter="{dragEnterHandler}">
+    <input
+      class="form-control
+      block
+      w-full
+      px-2
+      py-1.5
+      text-xl
+      font-normal
+      text-truegray-800 dark:text-gray-200
+      bg-truegray-200 dark:bg-truegray-800 bg-clip-padding
+      shadow dark:shadow-blue
+      rounded
+      transition
+      ease-in-out
+      m-0"
+      id="hidden-input"
+      type="file" />
   </div>
+{:else}
+  <!-- file upload modal -->
+  <article
+    aria-label="File Upload Modal"
+    class="relative h-full flex flex-col bg-white dark:bg-truegray-900 shadow-xl dark:shadow-blue rounded-md"
+    on:drop="{dropHandler}"
+    on:dragover="{dragOverHandler}"
+    on:dragleave="{dragLeaveHandler}"
+    on:dragenter="{dragEnterHandler}">
+    <!-- overlay -->
+    <div
+      id="overlay"
+      class="w-full h-full absolute top-0 left-0 pointer-events-none z-50 flex flex-col items-center justify-center rounded-md">
+      <i>
+        <svg
+          class="fill-current w-12 h-12 mb-3 text-blue-700"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24">
+          <path
+            d="M19.479 10.092c-.212-3.951-3.473-7.092-7.479-7.092-4.005 0-7.267 3.141-7.479 7.092-2.57.463-4.521 2.706-4.521 5.408 0 3.037 2.463 5.5 5.5 5.5h13c3.037 0 5.5-2.463 5.5-5.5 0-2.702-1.951-4.945-4.521-5.408zm-7.479-1.092l4 4h-3v4h-2v-4h-3l4-4z"
+          ></path>
+        </svg>
+      </i>
+      <p class="text-lg text-blue-700">Drop files to upload</p>
+    </div>
 
-  <!-- scroll area -->
-  <section class="h-full overflow-auto p-8 w-full h-full flex flex-col">
-    <header
-      class="border-dashed border-2 border-gray-400 py-12 flex flex-col justify-center items-center">
-      <p
-        class="mb-3 font-semibold dark:text-truegray-50 text-gray-900 flex flex-wrap justify-center">
-        <span>Drag and drop your</span>&nbsp;<span>files anywhere or</span>
-      </p>
-      <input id="hidden-input" type="file" multiple class="hidden" />
-      <button
-        id="uploadButton"
-        type="button"
-        class="mt-2 rounded-sm px-3 py-1 bg-gray-200 hover:bg-gray-300 focus:shadow-outline focus:outline-none">
-        Upload a file
-      </button>
-    </header>
+    <!-- scroll area -->
+    <section class="h-full overflow-auto p-8 w-full flex flex-col">
+      <header
+        class="border-dashed border-2 border-gray-400 py-12 flex flex-col justify-center items-center">
+        <p
+          class="mb-3 font-semibold dark:text-truegray-50 text-gray-900 flex flex-wrap justify-center">
+          <span>Drag and drop your</span>&nbsp;<span>files anywhere or</span>
+        </p>
+        <input id="hidden-input" type="file" multiple class="hidden" />
+        <button
+          id="uploadButton"
+          type="button"
+          class="mt-2 rounded-sm px-3 py-1 bg-gray-200 hover:bg-gray-300 focus:shadow-outline focus:outline-none">
+          Upload a file
+        </button>
+      </header>
 
-    <h1
-      class="pt-8 pb-3 font-semibold sm:text-lg text-gray-900 dark:text-truegray-50">
-      To Upload
-    </h1>
+      <h1
+        class="pt-8 pb-3 font-semibold sm:text-lg text-gray-900 dark:text-truegray-50">
+        To Upload
+      </h1>
 
-    <ul id="gallery" class="flex flex-1 flex-wrap -m-1">
-      <li
-        id="empty"
-        class="h-full w-full text-center flex flex-col justify-center items-center">
-        <img
-          class="mx-auto w-32"
-          src="https://user-images.githubusercontent.com/507615/54591670-ac0a0180-4a65-11e9-846c-e55ffce0fe7b.png"
-          alt="no data" />
-        <span class="text-small text-gray-500">No files selected</span>
-      </li>
-    </ul>
-    {#if isAttachmentDataServerFetched}
-      <Switch
-        id="attachmentPreviewSwitch"
-        text="Show preview"
-        bind:checked="{showAttachments}" />
-    {/if}
-  </section>
-</article>
+      <ul id="gallery" class="flex flex-1 flex-wrap -m-1">
+        <li
+          id="empty"
+          class="h-full w-full text-center flex flex-col justify-center items-center">
+          <img
+            class="mx-auto w-32"
+            src="https://user-images.githubusercontent.com/507615/54591670-ac0a0180-4a65-11e9-846c-e55ffce0fe7b.png"
+            alt="no data" />
+          <span class="text-small text-gray-500">No files selected</span>
+        </li>
+      </ul>
+      {#if isAttachmentDataServerFetched}
+        <Switch
+          id="attachmentPreviewSwitch"
+          text="Show preview"
+          bind:checked="{showAttachments}" />
+      {/if}
+    </section>
+  </article>
+{/if}
 
 <!-- using two similar templates for simplicity in js code -->
 <template id="file-template">
