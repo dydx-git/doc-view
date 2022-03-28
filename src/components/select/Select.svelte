@@ -66,7 +66,7 @@
   }
 
   function attachAllUniqueLabelStrings(items) {
-    if (allItemsUniqueStrings.size !== 0) return false;
+    if (allItemsUniqueStrings.size !== 0 || !items) return false;
 
     items.map((v) => {
       const words = v[labelField].split(" ");
