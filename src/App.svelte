@@ -20,7 +20,11 @@
   import ResetForm from "./components/forms/ResetPasswordForm.svelte";
   import { getData } from "./services/fetchData";
   import { submitData } from "./services/postData";
-  import { usernameStore } from "./components/forms/stores/index";
+  import {
+    usernameStore,
+    lastSuccessfulLoginStore,
+  } from "./components/forms/stores/index";
+  import { getTimeDifferenceFromNow } from "./helpers/functions";
   import { encryptedBits, passwordBits } from "./stores/index";
   import { AES } from "./helpers/aes";
 
@@ -38,6 +42,11 @@
 
   let username = $usernameStore,
     password = "";
+
+  let lastSuccessfulLogin =
+    $lastSuccessfulLoginStore == 0
+      ? new Date("2022-01-02")
+      : $lastSuccessfulLoginStore;
 
   $: title = signInType === signInTypeEnum.client ? "Login" : "Master Sign In";
 
@@ -91,7 +100,7 @@
     }
 
     if (currentStatus === 1 || currentStatus === false) showLoginForm();
-    else isLoggedIn = true;
+    else if (currentStatus === true) isLoggedIn = true;
   };
 
   const encryptCredentials = async () => {
@@ -125,8 +134,14 @@
   };
 
   const loginStatus = async () => {
-    const response = await getData("https://test.dev/user/status");
-    return response.json();
+    const diff = getTimeDifferenceFromNow(new Date(lastSuccessfulLogin));
+    if (!isNaN(diff["hours"]) && diff["hours"] < 2) return true;
+    let response = await getData("https://test.dev/user/status");
+    response = await response.json();
+    console.log(response);
+    if (response === true)
+      lastSuccessfulLoginStore.set(new Date().toISOString());
+    return response;
   };
 
   const showLoginForm = () => {
