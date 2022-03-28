@@ -4,13 +4,28 @@
   import Spinner from "../components/Spinner.svelte";
   import Select from "../components/select/Select.svelte";
   import Switch from "../components/Switch.svelte";
-  import Chart from "chart.js";
-  import { avgWeeklyJobsStore, avgJobPriceStore } from "./stores/index";
+  import Chart from "chart.js/auto";
+  import CustomLineChart from "../components/charts/CustomLineChart";
+
+  import {
+    avgWeeklyJobsStore,
+    avgJobPriceStore,
+    vendorAvgStore,
+    oneTimeClientsStore,
+    vendorStore,
+    employeeColorsStore,
+    lastWeekCompareStore,
+    mostClientsRepStore,
+    lastCachedDateStore,
+  } from "./stores/index";
   import { appTheme } from "../stores/index";
   import {
     groupBy,
     formatSalesContributionLineChartData,
     formatSalesContributionBarChartData,
+    getTimeDifferenceFromNow,
+    SortAccentColorsByEmployees,
+    hexToRgbaString,
   } from "../helpers/functions";
 
   let isMounted = false;
@@ -19,20 +34,21 @@
     fetchAvgWeeklyJobs,
     fetchAvgJobPrice,
     fetchClientsStatusInfo,
+    fetchOneTimeClients,
     fetchEmployeesJobContribution,
     fetchRevenueByCompany,
     fetchMonthlyRevenueDetails,
     fetchVendors,
     fetchRepWithMostNewClients,
-    fetchVendorAverage;
+    fetchVendorAverage,
+    fetchEmployeesColors;
 
   let revenueByCompanyChart,
     monthlyRevenueDetailsChart,
     employeeContributionChart,
     employeesJobsContributionThisMonthChart,
-    topClientsChart;
-
-  const charts = new Map();
+    topClientsChart,
+    employeesColors;
 
   const salesContributionModeEnum = { false: "count", true: "revenue" };
   Object.freeze(salesContributionModeEnum);
@@ -68,6 +84,8 @@
   let olderAvgJobPrice = $avgJobPriceStore;
 
   let currentDate = new Date();
+  let lastCachedDate =
+    $lastCachedDateStore == 0 ? new Date("2022-01-02") : $lastCachedDateStore;
 
   const monthsData = [
     { value: 1, label: "Last Month" },
@@ -109,6 +127,17 @@
     topClientsChart.destroy();
   };
 
+  const isSecondaryCacheInvalid = () => {
+    return [
+      $vendorAvgStore,
+      $oneTimeClientsStore,
+      $vendorStore,
+      $employeeColorsStore,
+      $lastWeekCompareStore,
+      $mostClientsRepStore,
+    ].some((item) => item === 0 || item === undefined);
+  };
+
   $: if (isMounted && salesContributionModeEnum[salesContributionMode]) {
     fetchContributionStats();
   }
@@ -116,14 +145,6 @@
   const fetchData = async () => {
     const dataMode = salesContributionModeEnum[salesContributionMode];
 
-    fetchLastWeekCompare = getData(
-      "https://test.dev/statistics/compareLastWeekJobs"
-    );
-    fetchAvgWeeklyJobs = getData("https://test.dev/statistics/avgWeeklyJobs");
-    fetchRepWithMostNewClients = getData(
-      "https://test.dev/statistics/repWithMostNewClients"
-    );
-    fetchAvgJobPrice = getData("https://test.dev/statistics/avgJobPrice");
     fetchClientsStatusInfo = getData(
       `https://test.dev/statistics/read/${dataMode}`
     );
@@ -136,8 +157,42 @@
     fetchMonthlyRevenueDetails = getData(
       "https://test.dev/statistics/monthlyRevenueDetails"
     );
-    fetchVendors = getData("https://test.dev/entity/read/vendor");
-    fetchVendorAverage = getData("https://test.dev/statistics/vendorAverage");
+
+    const isCacheInvalid = isSecondaryCacheInvalid();
+    const sinceLastCached = getTimeDifferenceFromNow(lastCachedDate);
+
+    if (sinceLastCached["days"] > 7 || isCacheInvalid) {
+      fetchLastWeekCompare = getData(
+        "https://test.dev/statistics/compareLastWeekJobs"
+      );
+      fetchAvgWeeklyJobs = getData("https://test.dev/statistics/avgWeeklyJobs");
+      fetchRepWithMostNewClients = getData(
+        "https://test.dev/statistics/repWithMostNewClients"
+      );
+      fetchOneTimeClients = getData(
+        "https://test.dev/statistics/oneTimeClients"
+      );
+      fetchAvgJobPrice = getData("https://test.dev/statistics/avgJobPrice");
+      fetchVendorAverage = getData("https://test.dev/statistics/vendorAverage");
+      fetchVendors = getData("https://test.dev/entity/read/vendor");
+      fetchEmployeesColors = getData("https://test.dev/user/preferredColors");
+
+      lastCachedDateStore.set(currentDate);
+    }
+
+    if (
+      (currentDate.getDay() == 5 && sinceLastCached["hours"] > 6) ||
+      isCacheInvalid
+    ) {
+      fetchLastWeekCompare = getData(
+        "https://test.dev/statistics/compareLastWeekJobs"
+      );
+      fetchRepWithMostNewClients = getData(
+        "https://test.dev/statistics/repWithMostNewClients"
+      );
+
+      lastCachedDateStore.set(currentDate);
+    }
 
     [
       fetchLastWeekCompare,
@@ -150,42 +205,67 @@
       fetchVendors,
       fetchRepWithMostNewClients,
       fetchVendorAverage,
+      fetchEmployeesColors,
+      fetchOneTimeClients,
     ] = await Promise.all([
-      fetchLastWeekCompare,
-      fetchAvgWeeklyJobs,
-      fetchAvgJobPrice,
+      fetchLastWeekCompare || null, // these are cached
+      fetchAvgWeeklyJobs || null,
+      fetchAvgJobPrice || null,
       fetchClientsStatusInfo,
       fetchEmployeesJobContribution,
       fetchRevenueByCompany,
       fetchMonthlyRevenueDetails,
-      fetchVendors,
+      fetchVendors || null,
       fetchRepWithMostNewClients,
-      fetchVendorAverage,
+      fetchVendorAverage || null,
+      fetchEmployeesColors || null,
+      fetchOneTimeClients || null,
     ]);
 
-    (async function () {
-      lastWeekCompare = await fetchLastWeekCompare.json();
-      avgWeeklyJobs = await fetchAvgWeeklyJobs.json();
-      avgJobPrice = await fetchAvgJobPrice.json();
+    await (async function () {
+      lastWeekCompare = fetchLastWeekCompare
+        ? fetchLastWeekCompare.json()
+        : await $lastWeekCompareStore;
+      avgWeeklyJobs = fetchAvgWeeklyJobs
+        ? await fetchAvgWeeklyJobs.json()
+        : $avgWeeklyJobsStore;
+      avgJobPrice = fetchAvgJobPrice
+        ? await fetchAvgJobPrice.json()
+        : $avgJobPriceStore;
 
       employeesJobsContribution = await fetchEmployeesJobContribution.json();
 
       revenueByCompany = await fetchRevenueByCompany.json();
       monthlyRevenueDetails = await fetchMonthlyRevenueDetails.json();
 
-      vendorAverage = await fetchVendorAverage.json();
-      vendorsData = await fetchVendors.json();
-      repWithMostNewClients = await fetchRepWithMostNewClients.json();
+      vendorAverage = fetchVendorAverage
+        ? await fetchVendorAverage.json()
+        : $vendorAvgStore;
+      vendorsData = fetchVendors ? await fetchVendors.json() : $vendorStore;
+      repWithMostNewClients = fetchRepWithMostNewClients
+        ? await fetchRepWithMostNewClients.json()
+        : $mostClientsRepStore;
+      employeesColors = fetchEmployeesColors
+        ? await fetchEmployeesColors.json()
+        : $employeeColorsStore;
+      fetchOneTimeClients = fetchOneTimeClients
+        ? await fetchOneTimeClients.json()
+        : $oneTimeClientsStore;
+        
+      if (repWithMostNewClients) repWithMostNewClients.sort((a, b) => b.count.localeCompare(a.count));
+
       let clientsInfo = await fetchClientsStatusInfo.json();
       topClients = clientsInfo.top;
       departedClients = groupBy(clientsInfo.departing, "salesrep");
       newClients = groupBy(clientsInfo.new, "salesrep");
       slowerClients = groupBy(clientsInfo.slow, "salesrep");
-      oneTimeClients = groupBy(clientsInfo.oneTime, "salesrep");
+      oneTimeClients = groupBy(fetchOneTimeClients, "salesrep");
     })();
   };
 
   const fetchVendorSummary = async () => {
+    if (vendorSummary && workingDays) return false;
+
     let fetchSummary = getData(
       `https://test.dev/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
@@ -201,22 +281,22 @@
   };
 
   const storeNumericalStats = async () => {
-    // this function may not need to be async. TODO
-    if (avgWeeklyJobs) {
-      if (olderAvgWeeklyJobs == 0 || currentDate.getDay() == 1)
-        avgWeeklyJobsStore.set(await avgWeeklyJobs);
-    }
+    if (avgWeeklyJobs && olderAvgWeeklyJobs == 0)
+      avgWeeklyJobsStore.set(avgWeeklyJobs);
+    if (avgJobPrice && olderAvgJobPrice == 0) avgJobPriceStore.set(avgJobPrice);
 
-    if (avgJobPrice) {
-      if (olderAvgJobPrice == 0 || currentDate.getDay() == 1)
-        avgJobPriceStore.set(await avgJobPrice);
-    }
+    oneTimeClientsStore.set(fetchOneTimeClients);
+    vendorAvgStore.set(vendorAverage);
+    vendorStore.set(vendorsData);
+    employeeColorsStore.set(employeesColors);
+    lastWeekCompareStore.set(lastWeekCompare);
+    mostClientsRepStore.set(repWithMostNewClients);
   };
 
-  onMount(() => {
+  onMount(async () => {
     isMounted = true;
-    fetchData();
-    fetchVendorSummary();
+    Chart.register(CustomLineChart);
+    await fetchData();
     storeNumericalStats();
   });
 
@@ -258,79 +338,138 @@
           ],
         },
         options: {
+          plugins: { legend: { display: false }, },
           scales: {
-            yAxes: [
-              {
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
+            yAxis: {
+              ticks: {
+                callback: function (val, index) {
+                  // Hide the label of every 2nd dataset
+                  return "";
                 },
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
               },
-            ],
-            xAxes: [
-              {
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
+              },
+            },
+            xAxis: {
+              ticks: {
+                callback: function (val, index) {
+                  // Hide the label of every 2nd dataset
+                  return "";
                 },
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
               },
-            ],
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
+              },
+            },
           },
           legend: {
             display: false,
           },
+          maintainAspectRatio: false,
         },
       }
     );
   }
 
   $: if (isMounted && monthlyRevenueDetails) {
+    let ctx = document.getElementById("monthlyRevenueChart").getContext("2d");
+
+    let gradientStrokeR = ctx.createLinearGradient(500, 0, 100, 0);
+    gradientStrokeR.addColorStop(0, "rgba(255, 255, 0, 0.6)");
+    gradientStrokeR.addColorStop(1, "rgba(255, 215, 0, 0.6)");
+
+    let gradientStrokeC = ctx.createLinearGradient(500, 0, 100, 0);
+    gradientStrokeC.addColorStop(0, "#17B169");
+    gradientStrokeC.addColorStop(1, "#018749");
+
+    let gradientFillC = ctx.createLinearGradient(500, 0, 100, 0);
+    gradientFillC.addColorStop(0, "rgba(0, 106, 78, 0.6)");
+    gradientFillC.addColorStop(1, "rgba(1, 135, 73, 0.6)");
+
     monthlyRevenueDetailsChart = new Chart(
       document.getElementById("monthlyRevenueChart"),
       {
-        type: "line",
+        type: "CustomLineChart",
         data: {
           labels: monthlyRevenueDetails.label,
           datasets: [
             {
               label: "Revenue Posted",
               data: monthlyRevenueDetails.data.revenue,
-              borderColor: "#039be6",
-              backgroundColor: "rgba(20, 174, 250, 0.2)",
+              lineTension: 0.4,
+              borderColor: gradientStrokeR,
+              pointBorderColor: gradientStrokeR,
+              pointBackgroundColor: gradientStrokeR,
+              pointHoverBackgroundColor: gradientStrokeR,
+              pointHoverBorderColor: gradientStrokeR,
+              pointBorderWidth: 2,
+              pointHoverRadius: 6,
+              pointHoverBorderWidth: 1,
+              pointRadius: 3,
+              fill: false,
+              borderWidth: 2,
             },
             {
               label: "Actual Collection",
               data: monthlyRevenueDetails.data.pending,
               borderColor: "#f05e23",
               backgroundColor: "rgba(247, 90, 64, 0.4)",
+              lineTension: 0.4,
+              borderColor: gradientStrokeC,
+              pointBorderColor: gradientStrokeC,
+              pointBackgroundColor: gradientStrokeC,
+              pointHoverBackgroundColor: gradientStrokeC,
+              pointHoverBorderColor: gradientStrokeC,
+              pointBorderWidth: 2,
+              pointHoverRadius: 6,
+              pointHoverBorderWidth: 1,
+              pointRadius: 3,
+              fill: true,
+              backgroundColor: gradientFillC,
+              borderWidth: 4,
             },
           ],
         },
         options: {
+          plugins: {
+            tooltip: {
+              mode: "index",
+              intersect: false,
+            },
+          },
           scales: {
-            yAxes: [
-              {
-                ticks: {
-                  beginAtZero: true,
-                  fontColor: $appTheme == "dark" ? "white" : "grey",
+            yAxis: {
+              ticks: {
+                beginAtZero: true,
+                callback: function (val, index) {
+                  // Hide the label of every 2nd dataset
+                  return index % 2 === 0 ? this.getLabelForValue(val) : "";
                 },
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
-                },
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
               },
-            ],
-            xAxes: [
-              {
-                ticks: {
-                  fontColor: $appTheme == "dark" ? "white" : "grey",
-                },
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
-                },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
               },
-            ],
+            },
+            xAxis: {
+              ticks: {
+                callback: function (val, index) {
+                  // Hide the label of every 2nd dataset
+                  return index % 2 === 0 ? this.getLabelForValue(val) : "";
+                },
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
+              },
+            },
           },
           legend: {
             labels: {
-              fontColor: $appTheme == "dark" ? "white" : "grey",
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
             },
           },
         },
@@ -341,6 +480,21 @@
   $: if (isMounted && topClients) {
     const getFirstName = (str) => str.split(" ").shift();
 
+    const ttColors = ["#ff8e47", "#ff8133", "#ff7119", "#ff680a", "#f55e00"];
+    const itecColors = ["#d283ff", "#bd68ee", "#ab51e3", "#8b2fc9", "#9102de"];
+    const bwwColors = ["#00a6fb", "#0582ca", "#006494", "#005066", "#006daa"];
+
+    const companyColors = { 1: itecColors, 2: bwwColors, 3: ttColors };
+    const backgroundcolors = [];
+    const bordercolors = [];
+
+    for (let i = 0; i < topClients.company.length; i++) {
+      const companyid = topClients.company[i];
+      backgroundcolors.push(
+        hexToRgbaString(companyColors[companyid][i % 5], 0.8)
+      );
+      bordercolors.push(hexToRgbaString(companyColors[companyid][i % 5], 0.9));
+    }
     topClientsChart = new Chart(document.getElementById("topClientsChart"), {
       type: "bar",
       data: {
@@ -349,52 +503,35 @@
           {
             label: "Stats",
             data: topClients.data,
-            backgroundColor: [
-              "rgba(139, 0, 255, 0.6)",
-              "rgba(254, 20, 146, 0.6)",
-              "rgba(153, 244, 161, 0.6)",
-              "rgba(255, 246, 212, 0.6)",
-              "rgba(255, 208, 199, 0.6)",
-            ],
-            borderColor: [
-              "purple",
-              "hotpink",
-              "green",
-              "yellow",
-              "red",
-              "black",
-            ],
+            backgroundColor: backgroundcolors,
+            borderColor: bordercolors,
             borderWidth: 1,
           },
         ],
       },
       options: {
         scales: {
-          yAxes: [
-            {
-              ticks: {
-                beginAtZero: true,
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+          yAxis: {
+            ticks: {
+              beginAtZero: true,
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
             },
-          ],
-          xAxes: [
-            {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
             },
-          ],
+          },
+          xAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+            },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
+            },
+          },
         },
         legend: {
           labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+            color: $appTheme == "dark" ? "Gainsboro" : "grey",
           },
         },
       },
@@ -433,95 +570,84 @@
       },
       options: {
         scales: {
-          yAxes: [
-            {
-              ticks: {
-                beginAtZero: true,
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+          yAxis: {
+            ticks: {
+              beginAtZero: true,
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
             },
-          ],
-          xAxes: [
-            {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
             },
-          ],
+          },
+          xAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+            },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
+            },
+          },
         },
         legend: {
           labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+            color: $appTheme == "dark" ? "Gainsboro" : "grey",
           },
         },
       },
     });
   }
 
-  $: if (isMounted && employeesJobsContributionThisMonth) {
+  $: if (isMounted && employeesJobsContributionThisMonth && employeesColors) {
     employeesJobsContributionThisMonthChart = new Chart(
       document.getElementById("employeeContributionThisMonthChart"),
       {
-        type: "horizontalBar",
+        type: "bar",
         data: {
           labels: employeesJobsContributionThisMonth.label,
           datasets: [
             {
               label: "Stats",
               data: employeesJobsContributionThisMonth.data,
-              backgroundColor: [
-                "rgba(247, 92, 82, 0.5)",
-                "rgba(26, 181, 24, 0.5)",
-                "rgba(255, 105, 180, 0.5)",
-                "rgba(65, 105, 225, 0.5)",
-                "rgba(62, 202, 232, 0.5)",
-                "rgba(255, 159, 64, 0.5)",
-              ],
-              borderColor: [
-                "red",
-                "green",
-                "hotpink",
-                "royalblue",
-                "azure",
-                "rgba(255, 159, 64, 1)",
-              ],
-              borderWidth: 1,
+              backgroundColor: SortAccentColorsByEmployees(
+                employeesJobsContributionThisMonth.label,
+                employeesColors,
+                "second_color",
+                0.5
+              ),
+              borderColor: SortAccentColorsByEmployees(
+                employeesJobsContributionThisMonth.label,
+                employeesColors,
+                "accent_color",
+                0.9
+              ),
+              borderWidth: 2,
             },
           ],
         },
         options: {
+          indexAxis: "y",
           scales: {
-            yAxes: [
-              {
-                ticks: {
-                  fontColor: $appTheme == "dark" ? "white" : "grey",
-                  beginAtZero: true,
-                },
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
-                },
+            yAxis: {
+              ticks: {
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
+                beginAtZero: true,
               },
-            ],
-            xAxes: [
-              {
-                ticks: {
-                  fontColor: $appTheme == "dark" ? "white" : "grey",
-                },
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
-                },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
               },
-            ],
+            },
+            xAxis: {
+              ticks: {
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
+              },
+            },
           },
           legend: {
             labels: {
-              fontColor: $appTheme == "dark" ? "white" : "grey",
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
             },
           },
         },
@@ -529,80 +655,67 @@
     );
   }
 
-  $: if (isMounted && employeesJobsContributionData) {
+  $: if (isMounted && employeesJobsContributionData && employeesColors) {
     let datasets = [];
-
-    let backgroundColor = [
-        "rgba(247, 92, 82, 0.5)",
-        "rgba(169, 169, 169, 0.5)",
-        "rgba(255, 105, 180, 0.5)",
-        "rgba(65, 105, 225, 0.5)",
-        "rgba(26, 181, 24, 0.5)",
-        "rgba(62, 202, 232, 0.5)",
-        "rgba(169, 169, 169, 0.5)",
-        "rgba(255, 159, 64, 0.5)",
-      ],
-      borderColor = [
-        "red",
-        "rgba(128, 128, 128, 0.5)",
-        "hotpink",
-        "royalblue",
-        "green",
-        "azure",
-        "rgba(128, 128, 128, 0.5)",
-        "rgba(255, 159, 64, 1)",
-      ];
-
-    let i = 0;
 
     for (const key in employeesJobsContributionData.data) {
       const element = employeesJobsContributionData.data[key];
-
       let dataObject = {
         label: key,
         data: element,
-        backgroundColor: backgroundColor[i],
-        borderColor: borderColor[i],
-        fill: false,
+        backgroundColor: employeesColors.hasOwnProperty(key)
+          ? hexToRgbaString(employeesColors[key]["second_color"], 0.05)
+          : hexToRgbaString("#000000"),
+        borderColor: employeesColors.hasOwnProperty(key)
+          ? hexToRgbaString(
+              employeesColors[key][
+                $appTheme == "dark" ? "second_color" : "accent_color"
+              ],
+              0.9
+            )
+          : hexToRgbaString("#000000"),
+        fill: true,
+        lineTension: 0.4,
       };
       datasets.push(dataObject);
-      i++;
     }
 
     employeeContributionChart = new Chart(
       document.getElementById("employeeContributionChart"),
       {
-        type: "line",
+        type: "CustomLineChart",
         data: {
           labels: employeesJobsContributionData.label,
           datasets: datasets,
         },
         options: {
+          plugins: {
+            tooltip: {
+              mode: "index",
+              intersect: false,
+            },
+          },
           scales: {
-            yAxes: [
-              {
-                ticks: {
-                  fontColor: $appTheme == "dark" ? "white" : "grey",
-                },
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
-                },
+            yAxis: {
+              ticks: {
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
               },
-            ],
-            xAxes: [
-              {
-                ticks: {
-                  fontColor: $appTheme == "dark" ? "white" : "grey",
-                },
-                gridLines: {
-                  color: "rgba(136, 136, 136, 0.25)",
-                },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
               },
-            ],
+            },
+            xAxis: {
+              ticks: {
+                color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              },
+              gridLines: {
+                color: "rgba(136, 136, 136, 0.5)",
+              },
+            },
           },
           legend: {
             labels: {
-              fontColor: $appTheme == "dark" ? "white" : "grey",
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
             },
           },
         },
@@ -780,7 +893,7 @@
               id="revenueByCompanyChart"
               class="chartjs"
               width="undefined"
-              height="116px"></canvas>
+              height="150px"></canvas>
           </div>
         </div>
       </div>

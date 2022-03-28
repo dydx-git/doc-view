@@ -4,6 +4,8 @@
   import Datatable from "../components/datatable/DataTable.svelte";
   import columns from "../components/datatable/column-data/employee-pending.js";
   import Spinner from "../components/Spinner.svelte";
+  import Uploader from "../components/ChunkedUploader.svelte";
+  import Chart from "chart.js/auto";
   import { appTheme } from "../stores/index";
 
   let isMounted = false;
@@ -12,11 +14,15 @@
     fetchDesignCountPerWeek,
     fetchOrdersData,
     fetchGoalsData,
-    fetchTotalRevenue;
+    fetchTotalRevenue,
+    fetchCallsAggregate;
   let topClients;
+  let callsAggregate;
+  let callsPerDay;
   let designCountPerWeek;
   let ordersData;
   let goalsData;
+  let uploadedFileNames = [];
   let designCountDiff = 0;
   let clientCountDiff = 0;
   let designCountGoal = 0;
@@ -25,6 +31,26 @@
   let clientCountPercentage = 0;
   let invoiceThreshold = 0;
   let totalClientsRevenueOfEmployee = 0;
+
+  let callsChart;
+
+  $: if (uploadedFileNames.length > 0) {
+    fetchCallsHistoryData();
+    uploadedFileNames = [];
+  }
+
+  const fetchCallsHistoryData = async () => {
+    fetchCallsAggregate = getData(
+      "https://test.dev/statistics/callsHistoryAggregate"
+    );
+
+    [fetchCallsAggregate] = await Promise.all([fetchCallsAggregate]);
+
+    if (callsChart) callsChart.destroy();
+
+    callsAggregate = await fetchCallsAggregate.json();
+    callsPerDay = callsAggregate.chartData;
+  };
 
   const fetchData = async () => {
     fetchTopClientsLastWeek = getData(
@@ -86,11 +112,11 @@
             label: "Design Count",
             data: topClients.data,
             backgroundColor: [
-              "rgba(139, 0, 255, 0.6)",
-              "rgba(254, 20, 146, 0.6)",
-              "rgba(153, 244, 161, 0.6)",
-              "rgba(255, 246, 212, 0.6)",
-              "rgba(255, 208, 199, 0.6)",
+              "rgba(139, 0, 255, 0.9)",
+              "rgba(254, 20, 146, 0.9)",
+              "rgba(153, 244, 161, 0.9)",
+              "rgba(255, 246, 212, 0.9)",
+              "rgba(255, 208, 199, 0.9)",
             ],
             borderColor: [
               "purple",
@@ -106,27 +132,76 @@
       },
       options: {
         scales: {
-          yAxes: [
-            {
-              ticks: {
-                beginAtZero: true,
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+          yAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
             },
-          ],
-          xAxes: [
-            {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
             },
-          ],
+          },
+          xAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+            },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
+            },
+          },
+        },
+        legend: {
+          labels: {
+            fontColor: $appTheme == "dark" ? "white" : "grey",
+          },
+        },
+      },
+    });
+  }
+
+  $: if (isMounted && callsAggregate) {
+    const chartCtx = document
+      .getElementById("callsHistoryAggregate")
+      .getContext("2d");
+    const skypeGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
+    skypeGradient.addColorStop(0, "deepskyblue");
+    skypeGradient.addColorStop(1, "skyblue");
+
+    const borderGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
+    borderGradient.addColorStop(0, "skyblue");
+    borderGradient.addColorStop(1, "deepskyblue");
+
+    new Chart(document.getElementById("callsHistoryAggregate"), {
+      type: "bar",
+      data: {
+        labels: callsPerDay.label,
+        datasets: [
+          {
+            label: "Number of calls per day",
+            data: callsPerDay.data,
+            backgroundColor: skypeGradient,
+            borderColor: borderGradient,
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          yAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+            },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
+            },
+          },
+          xAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+            },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
+            },
+          },
         },
         legend: {
           labels: {
@@ -147,11 +222,11 @@
             label: "Design Count",
             data: designCountPerWeek.data,
             backgroundColor: [
-              "rgba(139, 0, 255, 0.6)",
-              "rgba(254, 20, 146, 0.6)",
-              "rgba(153, 244, 161, 0.6)",
-              "rgba(255, 246, 212, 0.6)",
-              "rgba(255, 208, 199, 0.6)",
+              "rgba(139, 0, 255, 0.9)",
+              "rgba(254, 20, 146, 0.9)",
+              "rgba(153, 244, 161, 0.9)",
+              "rgba(255, 246, 212, 0.9)",
+              "rgba(255, 208, 199, 0.9)",
             ],
             borderColor: [
               "purple",
@@ -167,27 +242,22 @@
       },
       options: {
         scales: {
-          yAxes: [
-            {
-              ticks: {
-                beginAtZero: true,
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+          yAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
             },
-          ],
-          xAxes: [
-            {
-              ticks: {
-                fontColor: $appTheme == "dark" ? "white" : "grey",
-              },
-              gridLines: {
-                color: "rgba(136, 136, 136, 0.25)",
-              },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
             },
-          ],
+          },
+          xAxis: {
+            ticks: {
+              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+            },
+            gridLines: {
+              color: "rgba(136, 136, 136, 0.5)",
+            },
+          },
         },
         legend: {
           labels: {
@@ -277,9 +347,9 @@
           </h3>
           {#if clientCountPercentage < 100}
             <p class="text-base dark:text-truegray-50">
-              You received <span class="text-green-500"
+              You got <span class="text-green-500"
                 >{clientCountDiff}/{clientCountGoal}</span>
-              clients each with
+              new clients each with
               <span class="text-green-500">${invoiceThreshold}</span> or more to
               complete your goal
             </p>
@@ -308,7 +378,43 @@
         title="Client Pending Designs"
         rows="{ordersData}"
         columns="{columns}"
-        process="local" />
+        process="local"
+        exportable="{false}"
+        printable="{false}" />
+    </div>
+    <div class="border-t dark:border-truegray-700 w-96 container"></div>
+    <div class="flow-root px-96 py-6">
+      <div class="float-left">
+        <h2 class="text-2xl dark:text-white font-semibold leading-tight mt-2">
+          Calls History Data
+        </h2>
+      </div>
+      <div class="float-right">
+        <Uploader
+          showSlimView="{true}"
+          fileUploadUrl="https://test.dev/goal/uploadCsv"
+          bind:uploadedFileNames />
+      </div>
+    </div>
+    <div class="container w-full mx-auto">
+      <canvas id="callsHistoryAggregate"></canvas>
+      {#if callsAggregate}
+        <div class="grid grid-cols-2 gap-4 place-items-center my-4">
+          <p class="text-base dark:text-truegray-50">
+            Avg. calls/day: <span class="text-blue-500 text-lg"
+              >{callsAggregate.avgCallsPerDay.toFixed()}</span>
+          </p>
+          <p class="text-base dark:text-truegray-50">
+            Successful calls percentage: <span class="text-blue-500 text-lg"
+              >{(
+                (callsAggregate.validCallCount /
+                  (callsAggregate.validCallCount +
+                    callsAggregate.invalidCallCount)) *
+                100
+              ).toFixed(2)}%</span>
+          </p>
+        </div>
+      {/if}
     </div>
   </div>
 </div>
