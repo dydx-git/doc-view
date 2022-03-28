@@ -36,7 +36,8 @@
 
   export let disableActionButton = false;
 
-  let price;
+  let price,
+    isPriceTypeSetExplicitly = false;
 
   let fetchClients, fetchVendors, fetchPrices, fetchPerStitchClients;
   let revisionData;
@@ -55,7 +56,7 @@
 
   $: isPPTClient = Object.keys(perStitchClientsData).includes(selectedClient);
 
-  $: if (isPPTClient) {
+  $: if (isPPTClient && !isPriceTypeSetExplicitly) {
     if (suggestedPrice > 1000 || price > 1000) priceType = priceTypeEnum.ppts;
     else priceType = priceTypeEnum.flatrate;
 
@@ -172,15 +173,19 @@
   export let selectedVendor;
 
   const handleKeydown = (e) => {
-    if (e.key === "Escape") {
+    if (e.key == "Escape") {
       cancel();
-    }
-    if (e.key === "Enter" && e.ctrlKey) {
+    } else if (e.key == "Enter" && e.ctrlKey) {
       isClientSelectDirty = true;
       isPriceDirty = true;
       isOrderNameDirty = true;
       isVendorSelectDirty = true;
       submit();
+    } else if (e.key.toLowerCase() == "s" && e.altKey) {
+      if (priceType == priceTypeEnum.flatrate) priceType = priceTypeEnum.ppts;
+      else priceType = priceTypeEnum.flatrate;
+
+      isPriceTypeSetExplicitly = true;
     }
   };
 
@@ -192,8 +197,6 @@
   onDestroy(() => {
     isMounted = false;
   });
-
-  $: console.log(priceType);
 </script>
 
 <svelte:window on:keydown="{handleKeydown}" />
