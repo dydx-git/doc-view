@@ -161,8 +161,9 @@
   };
 
   let numberOfOrders = "calculating";
-  $: if (numberOfOrders == -1) {
+  $: if (numberOfOrders == -1 || numberOfOrders == false) {
     showLoggedOutScreen = true;
+    lastSuccessfulLoginStore.set(new Date("2022-01-02").toISOString());
   }
 
   // Used for SSR. A falsy value is ignored by the Router.
