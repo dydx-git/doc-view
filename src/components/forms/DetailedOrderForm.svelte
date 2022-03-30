@@ -74,6 +74,8 @@
     price = 0;
     suggestedPrice = 0;
     isPriceFieldDisabled = true;
+  } else {
+    isPriceFieldDisabled = false;
   }
 
   $: if (orderName) {
