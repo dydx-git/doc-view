@@ -66,7 +66,7 @@
     )
       priceType = priceTypeEnum.flatrate;
     else priceType = priceTypeEnum.ppts;
-  } else {
+  } else if (!isPriceTypeSetExplicitly) {
     priceType = priceTypeEnum.flatrate;
   }
 
