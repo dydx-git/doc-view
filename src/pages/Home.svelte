@@ -93,9 +93,10 @@
     invoiceThreshold = goalsData.invoicethreshold;
   };
 
-  onMount(() => {
+  onMount(async () => {
     isMounted = true;
-    fetchData();
+    await fetchData();
+    fetchCallsHistoryData();
   });
 
   onDestroy(() => {
@@ -111,22 +112,9 @@
           {
             label: "Design Count",
             data: topClients.data,
-            backgroundColor: [
-              "rgba(139, 0, 255, 0.9)",
-              "rgba(254, 20, 146, 0.9)",
-              "rgba(153, 244, 161, 0.9)",
-              "rgba(255, 246, 212, 0.9)",
-              "rgba(255, 208, 199, 0.9)",
-            ],
-            borderColor: [
-              "purple",
-              "hotpink",
-              "green",
-              "yellow",
-              "red",
-              "black",
-            ],
-            borderWidth: 1,
+            backgroundColor: "rgba(255, 219, 85, 0.9)",
+            borderColor: "yellow",
+            borderWidth: 2,
           },
         ],
       },
@@ -171,12 +159,12 @@
     borderGradient.addColorStop(1, "deepskyblue");
 
     const invalidCallsGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
-    invalidCallsGradient.addColorStop(0, "crimson");
-    invalidCallsGradient.addColorStop(1, "azure");
+    invalidCallsGradient.addColorStop(0, "azure");
+    invalidCallsGradient.addColorStop(1, "crimson");
 
     const invalidBorderGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
-    invalidBorderGradient.addColorStop(0, "azure");
-    invalidBorderGradient.addColorStop(1, "crimson");
+    invalidBorderGradient.addColorStop(0, "crimson");
+    invalidBorderGradient.addColorStop(1, "azure");
 
     new Chart(document.getElementById("callsHistoryAggregate"), {
       type: "bar",
@@ -184,17 +172,17 @@
         labels: callsPerDay.label,
         datasets: [
           {
-            label: "Number of valid calls per day",
-            data: callsPerDay.validData,
-            backgroundColor: skypeGradient,
-            borderColor: borderGradient,
-            borderWidth: 1,
-          },
-          {
             label: "Number of invalid calls per day",
             data: callsPerDay.invalidData,
             backgroundColor: invalidCallsGradient,
             borderColor: invalidBorderGradient,
+            borderWidth: 1,
+          },
+          {
+            label: "Number of valid calls per day",
+            data: callsPerDay.validData,
+            backgroundColor: skypeGradient,
+            borderColor: borderGradient,
             borderWidth: 1,
           },
         ],
@@ -238,22 +226,9 @@
           {
             label: "Design Count",
             data: designCountPerWeek.data,
-            backgroundColor: [
-              "rgba(139, 0, 255, 0.9)",
-              "rgba(254, 20, 146, 0.9)",
-              "rgba(153, 244, 161, 0.9)",
-              "rgba(255, 246, 212, 0.9)",
-              "rgba(255, 208, 199, 0.9)",
-            ],
-            borderColor: [
-              "purple",
-              "hotpink",
-              "green",
-              "yellow",
-              "red",
-              "black",
-            ],
-            borderWidth: 1,
+            backgroundColor: "rgba(153, 244, 161, 0.9)",
+            borderColor: "green",
+            borderWidth: 2,
           },
         ],
       },
@@ -303,7 +278,8 @@
       <div class="flex">
         <p class="mx-auto text-base dark:text-truegray-50">
           Total revenue from all clients this month: <span
-            class="text-green-500">${totalClientsRevenueOfEmployee}</span>
+            class="text-green-500 text-lg font-medium"
+            >${totalClientsRevenueOfEmployee}</span>
         </p>
       </div>
       <div class="flex flex-wrap mt-6">
@@ -336,14 +312,14 @@
           </h3>
           {#if designCountPercentage < 100}
             <p class="text-base dark:text-truegray-50">
-              You received <span class="text-green-500"
+              You received <span class="text-green-500 text-lg font-medium"
                 >{designCountDiff}/{designCountGoal}</span> designs to complete your
               goal
             </p>
           {:else}
             <p class="text-base dark:text-truegray-50">
-              You <span class="text-green-500">completed</span> your goal. Congratulations!
-              🎉
+              You <span class="text-green-500 text-lg font-medium"
+                >completed</span> your goal. Congratulations! 🎉
             </p>
           {/if}
           <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
@@ -364,16 +340,16 @@
           </h3>
           {#if clientCountPercentage < 100}
             <p class="text-base dark:text-truegray-50">
-              You got <span class="text-green-500"
+              You got <span class="text-green-500 text-lg font-medium"
                 >{clientCountDiff}/{clientCountGoal}</span>
               new clients each with
-              <span class="text-green-500">${invoiceThreshold}</span> or more to
-              complete your goal
+              <span class="text-green-500 text-lg font-medium"
+                >${invoiceThreshold}</span> or more to complete your goal
             </p>
           {:else}
             <p class="text-base dark:text-truegray-50">
-              You <span class="text-green-500">completed</span> your goal. Congratulations!
-              🎉
+              You <span class="text-green-500 text-lg font-medium"
+                >completed</span> your goal. Congratulations! 🎉
             </p>
           {/if}
           <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
