@@ -22,6 +22,7 @@
   export let clickable = true;
   export let printable = true;
   export let exportable = true;
+  export let searchable = true;
   export let searchInputRef = null;
   export let searchInput = "";
 
@@ -198,6 +199,14 @@
     dispatch("row-click", row);
   }
 
+  export function dblClick(row) {
+    if (!clickable) {
+      return;
+    }
+
+    dispatch("row-dblClick", row);
+  }
+
   export function sort(index) {
     if (index > -1) {
       setSortIcon(index);
@@ -362,26 +371,28 @@
           </select>
         </div>
       </div>
-      <div class="block relative">
-        <span class="h-full absolute inset-y-0 left-0 flex items-center pl-2">
-          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current text-gray-500">
-            <path
-              d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387
-              5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"></path>
-          </svg>
-        </span>
-        <input
-          placeholder="Search"
-          type="search"
-          id="search-input"
-          bind:this="{searchInputRef}"
-          bind:value="{searchInput}"
-          autofocus
-          class="appearance-none rounded-r rounded-l sm:rounded-l-none border
-          border-gray-400 dark:border-truegray-700 border-dashed block pl-8 pr-8 py-2 h-10 w-full
-          bg-white dark:bg-truegray-900 text-sm placeholder-gray-400 text-gray-700 dark:text-truegray-200 focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
-          focus:placeholder-gray-600 focus:text-gray-700 dark:text-truegray-200 focus:outline-none" />
-      </div>
+      {#if searchable}
+        <div class="block relative">
+          <span class="h-full absolute inset-y-0 left-0 flex items-center pl-2">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current text-gray-500">
+              <path
+                d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387
+                5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"></path>
+            </svg>
+          </span>
+          <input
+            placeholder="Search"
+            type="search"
+            id="search-input"
+            bind:this="{searchInputRef}"
+            bind:value="{searchInput}"
+            autofocus
+            class="appearance-none rounded-r rounded-l sm:rounded-l-none border
+            border-gray-400 dark:border-truegray-700 border-dashed block pl-8 pr-8 py-2 h-10 w-full
+            bg-white dark:bg-truegray-900 text-sm placeholder-gray-400 text-gray-700 dark:text-truegray-200 focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900
+            focus:placeholder-gray-600 focus:text-gray-700 dark:text-truegray-200 focus:outline-none" />
+        </div>
+      {/if}
       {#if printable}
         <div class="mx-2 h-10 w-10">
           <a
