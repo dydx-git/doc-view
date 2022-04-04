@@ -85,7 +85,9 @@
 
   let currentDate = new Date();
   let lastCachedDate =
-    $lastCachedDateStore == 0 ? new Date("2022-01-02") : $lastCachedDateStore;
+    $lastCachedDateStore == 0 || isNaN(Date.parse($lastCachedDateStore))
+      ? new Date("2022-01-02")
+      : new Date($lastCachedDateStore);
 
   const monthsData = [
     { value: 1, label: "Last Month" },
@@ -179,9 +181,9 @@
 
       lastCachedDateStore.set(currentDate);
     }
-
     if (
-      (currentDate.getDay() == 5 && sinceLastCached["hours"] > 6) ||
+      ((currentDate.getDay() == 5 || currentDate.getDay() == 1) &&
+        sinceLastCached["hours"] > 6) ||
       isCacheInvalid
     ) {
       fetchLastWeekCompare = getData(
@@ -224,8 +226,8 @@
 
     await (async function () {
       lastWeekCompare = fetchLastWeekCompare
-        ? fetchLastWeekCompare.json()
-        : await $lastWeekCompareStore;
+        ? await fetchLastWeekCompare.json()
+        : $lastWeekCompareStore;
       avgWeeklyJobs = fetchAvgWeeklyJobs
         ? await fetchAvgWeeklyJobs.json()
         : $avgWeeklyJobsStore;
@@ -251,8 +253,9 @@
       fetchOneTimeClients = fetchOneTimeClients
         ? await fetchOneTimeClients.json()
         : $oneTimeClientsStore;
-        
-      if (repWithMostNewClients) repWithMostNewClients.sort((a, b) => b.count.localeCompare(a.count));
+
+      if (repWithMostNewClients)
+        repWithMostNewClients.sort((a, b) => b.count.localeCompare(a.count));
 
       let clientsInfo = await fetchClientsStatusInfo.json();
       topClients = clientsInfo.top;
@@ -264,20 +267,22 @@
   };
 
   const fetchVendorSummary = async () => {
-    if (vendorSummary && workingDays) return false;
-
     let fetchSummary = getData(
       `https://test.dev/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
-    let fetchWorkingDays = getData(
-      `https://test.dev/statistics/workingDays/${monthAgoForSummary}`
-    );
+
+    let fetchWorkingDays = workingDays
+      ? workingDays
+      : getData(
+          `https://test.dev/statistics/workingDays/${monthAgoForSummary}`
+        );
+
     [fetchSummary, fetchWorkingDays] = await Promise.all([
       fetchSummary,
       fetchWorkingDays,
     ]);
     vendorSummary = await fetchSummary.json();
-    workingDays = await fetchWorkingDays.json();
+    workingDays = workingDays ? workingDays : await fetchWorkingDays.json();
   };
 
   const storeNumericalStats = async () => {
@@ -338,7 +343,7 @@
           ],
         },
         options: {
-          plugins: { legend: { display: false }, },
+          plugins: { legend: { display: false } },
           scales: {
             yAxis: {
               ticks: {
