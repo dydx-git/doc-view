@@ -166,7 +166,7 @@
     invalidBorderGradient.addColorStop(0, "crimson");
     invalidBorderGradient.addColorStop(1, "azure");
 
-    new Chart(document.getElementById("callsHistoryAggregate"), {
+    callsChart = new Chart(document.getElementById("callsHistoryAggregate"), {
       type: "bar",
       data: {
         labels: callsPerDay.label,
