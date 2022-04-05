@@ -271,9 +271,7 @@
       `https://test.dev/statistics/vendorSummary/${vendorIdForSummary}/${monthAgoForSummary}`
     );
 
-    let fetchWorkingDays = workingDays
-      ? workingDays
-      : getData(
+    let fetchWorkingDays = getData(
           `https://test.dev/statistics/workingDays/${monthAgoForSummary}`
         );
 
@@ -282,7 +280,7 @@
       fetchWorkingDays,
     ]);
     vendorSummary = await fetchSummary.json();
-    workingDays = workingDays ? workingDays : await fetchWorkingDays.json();
+    workingDays = await fetchWorkingDays.json();
   };
 
   const storeNumericalStats = async () => {
