@@ -149,8 +149,10 @@
       );
     }
 
+    const shouldEmail = confirm(`Email reorder info to vendors?`);
+
     const response = await submitData(
-      "https://test.dev/order/reorder",
+      `https://test.dev/order/reorder/${shouldEmail}`,
       currentTableStateSnapshot
     );
     if (response.status != 201) {
