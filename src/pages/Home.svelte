@@ -392,7 +392,7 @@
     <div class="container w-full mx-auto">
       <canvas id="callsHistoryAggregate"></canvas>
       {#if callsAggregate}
-        <div class="grid grid-cols-2 gap-4 place-items-center my-4">
+        <div class="grid grid-cols-3 gap-4 place-items-center my-4">
           <p class="text-base dark:text-truegray-50">
             Avg. valid calls/day: <span class="text-blue-500 text-lg"
               >{callsAggregate.avgCallsPerDay.toFixed()}</span>
@@ -405,6 +405,10 @@
                     callsAggregate.invalidCallCount)) *
                 100
               ).toFixed(2)}%</span>
+          </p>
+          <p class="text-base dark:text-truegray-50">
+            Total minutes: <span class="text-blue-500 text-lg"
+              >{callsAggregate?.totalMinutes ?? 0} mins</span>
           </p>
         </div>
       {/if}
