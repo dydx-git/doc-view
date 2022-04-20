@@ -39,13 +39,13 @@
   export let sortType = "desc";
 
   export let defaultPerPageStore = writable(`defaultPerPageStore-${title}`, 0);
-  export let currentPerPage = 15;
+  export let currentPerPage = 20;
   export let perPageOptions = [];
   export let currentPage = 1;
   export let rowCount = 0;
   export let pageCount = 0;
   export let selected = 0;
-  export let perPage = [15, 20, 30, 40, 50];
+  export let perPage = [20, 30, 40, 50, 75];
   export let paginate = { size: perPage[0], page: 1 };
   export let defaultPerPage = $defaultPerPageStore;
 
@@ -311,6 +311,7 @@
       }
       if (changed) {
         getPaged({ rows, size: currentPerPage, page: selectedPage });
+        defaultPerPageStore.set(currentPerPage);
       }
     }
     previous = $paginated;
