@@ -266,6 +266,7 @@
   };
 
   const handleKeydown = (e) => {
+    e.preventDefault();
     if (e.key === "Escape") {
       cancel();
     }
