@@ -266,7 +266,8 @@
   };
 
   const handleKeydown = (e) => {
-    if (e.key === "Enter") e.preventDefault();
+    if (e.key === "Enter" && e.srcElement.tagName.toLowerCase() == "input")
+      e.preventDefault();
     if (e.key === "Escape") cancel();
     if (e.key === "Enter" && e.ctrlKey) handleSend();
   };
