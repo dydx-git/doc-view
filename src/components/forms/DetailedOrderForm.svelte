@@ -266,13 +266,9 @@
   };
 
   const handleKeydown = (e) => {
-    e.preventDefault();
-    if (e.key === "Escape") {
-      cancel();
-    }
-    if (e.key === "Enter" && e.ctrlKey) {
-      handleSend();
-    }
+    if (e.key === "Enter") e.preventDefault();
+    if (e.key === "Escape") cancel();
+    if (e.key === "Enter" && e.ctrlKey) handleSend();
   };
 
   onMount(() => {
