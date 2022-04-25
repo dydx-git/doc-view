@@ -303,7 +303,7 @@
     </div>
   {/if}
   <div
-    class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
+    class="px-5 py-5 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
       xs:justify-between">
     <div class="mt-2 px-2 xs:mt-0 items-center">
       <button
