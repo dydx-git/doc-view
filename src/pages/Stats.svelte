@@ -181,11 +181,8 @@
 
       lastCachedDateStore.set(currentDate);
     }
-    if (
-      ((currentDate.getDay() == 5 || currentDate.getDay() == 1) &&
-        sinceLastCached["hours"] > 6) ||
-      isCacheInvalid
-    ) {
+
+    if (sinceLastCached["hours"] > 6 || isCacheInvalid) {
       fetchLastWeekCompare = getData(
         "https://test.dev/statistics/compareLastWeekJobs"
       );
@@ -272,8 +269,8 @@
     );
 
     let fetchWorkingDays = getData(
-          `https://test.dev/statistics/workingDays/${monthAgoForSummary}`
-        );
+      `https://test.dev/statistics/workingDays/${monthAgoForSummary}`
+    );
 
     [fetchSummary, fetchWorkingDays] = await Promise.all([
       fetchSummary,
@@ -341,7 +338,9 @@
           ],
         },
         options: {
-          plugins: { legend: { display: false } },
+          plugins: {
+            legend: { display: false },
+          },
           scales: {
             yAxis: {
               ticks: {
