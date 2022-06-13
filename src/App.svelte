@@ -160,6 +160,17 @@
     });
   };
 
+  const handleBackgroundSync = () => {};
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) {
+      handleBackgroundSync();
+      updateInterval = setInterval(handleBackgroundSync, 5000);
+    } else {
+      clearInterval(updateInterval);
+    }
+  });
+
   let numberOfOrders = "calculating";
   $: if (numberOfOrders == -1 || numberOfOrders === false) {
     showLoggedOutScreen = true;

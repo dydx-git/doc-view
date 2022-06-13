@@ -245,6 +245,14 @@
     }
   };
 
+  const writeGoals = async () => {
+    const response = await getData("https://test.dev/goal/write");
+    if (response.ok) {
+      chipMessage = "Goals succesfully evaluated";
+      internalSuccess = true;
+    }
+  };
+
   onMount(() => {
     isMounted = true;
     setcompany();
@@ -355,7 +363,7 @@
           <button
             class="text-xl bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 ml-2 rounded-l shadow dark:shadow-blue"
-            on:click="{generateRevenue}"
+            on:click="{() => generateRevenue() || writeGoals()}"
             type="button">
             Generate Revenue
           </button>

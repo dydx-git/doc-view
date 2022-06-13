@@ -246,7 +246,7 @@
         <ClickOutside on:clickoutside="{() => (isprofileDropdown = 0)}">
           <!-- Profile dropdown -->
           <div class="ml-3 relative">
-            <div>
+            <div class="flex -space-x-4">
               <button
                 class="flex text-sm border-2 border-black rounded-full
                 focus:outline-none focus:border-red-500 transition duration-150
@@ -261,6 +261,10 @@
                   src="/img/avatars/{avatar}.png"
                   alt="" />
               </button>
+              <p
+                id="approvalNotificationCircle"
+                class="none items-center justify-center w-8 h-8 text-xs font-medium text-white bg-gray-700 border-2 border-white rounded-full hover:bg-gray-600 dark:border-gray-800">
+              </p>
             </div>
             <!--
             Profile dropdown panel, show/hide based on dropdown state.

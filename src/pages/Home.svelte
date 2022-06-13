@@ -1,12 +1,18 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import { getData } from "../services/fetchData.js";
+  import { submitData } from "../services/postData.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import columns from "../components/datatable/column-data/employee-pending.js";
   import Spinner from "../components/Spinner.svelte";
   import Uploader from "../components/ChunkedUploader.svelte";
+  import Payslip from "../templates/payslip.svelte";
   import Chart from "chart.js/auto";
   import { appTheme } from "../stores/index";
+  import {
+    getOrdersTableStatusColumnIcons,
+    getApprovalStatusColumnIcons,
+  } from "../helpers/functions.js";
 
   let isMounted = false;
 
@@ -15,13 +21,16 @@
     fetchOrdersData,
     fetchGoalsData,
     fetchTotalRevenue,
-    fetchCallsAggregate;
+    fetchCallsAggregate,
+    fetchPayslipClientRevenue;
   let topClients;
   let callsAggregate;
   let callsPerDay;
   let designCountPerWeek;
   let ordersData;
   let goalsData;
+  let payslipClientsRevenue;
+  let payslipGoalsIncentive;
   let uploadedFileNames = [];
   let designCountDiff = 0;
   let clientCountDiff = 0;
@@ -52,6 +61,14 @@
     callsPerDay = callsAggregate.chartData;
   };
 
+  const fetchPendingEmployeeOrders = async () => {
+    fetchOrdersData = getData("https://test.dev/order/employeePendingRead");
+
+    [fetchOrdersData] = await Promise.all([fetchOrdersData]);
+
+    ordersData = await fetchOrdersData.json();
+  };
+
   const fetchData = async () => {
     fetchTopClientsLastWeek = getData(
       "https://test.dev/statistics/topClientsOfEmployee"
@@ -59,29 +76,30 @@
     fetchDesignCountPerWeek = getData(
       "https://test.dev/statistics/designCountOfEmployee"
     );
-    fetchOrdersData = getData("https://test.dev/order/employeePendingRead");
     fetchGoalsData = getData("https://test.dev/goal/read");
     fetchTotalRevenue = getData(
       "https://test.dev/statistics/revenueAmountOfEmployee"
     );
+    fetchPayslipClientRevenue = getData("https://test.dev/payroll/read");
 
     [
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
-      fetchOrdersData,
       fetchGoalsData,
       fetchTotalRevenue,
+      fetchPayslipClientRevenue,
     ] = await Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
-      fetchOrdersData,
       fetchGoalsData,
       fetchTotalRevenue,
+      fetchPayslipClientRevenue,
     ]);
+
+    let payslipEmployeeData;
 
     topClients = await fetchTopClientsLastWeek.json();
     designCountPerWeek = await fetchDesignCountPerWeek.json();
-    ordersData = await fetchOrdersData.json();
     goalsData = await fetchGoalsData.json();
     totalClientsRevenueOfEmployee = await fetchTotalRevenue.json();
     designCountDiff = goalsData.designcountDiff;
@@ -91,11 +109,42 @@
     designCountPercentage = goalsData.designcountPercentage;
     clientCountPercentage = goalsData.clientcountPercentage;
     invoiceThreshold = goalsData.invoicethreshold;
+    payslipEmployeeData = await fetchPayslipClientRevenue.json();
+
+    if (payslipEmployeeData) {
+      payslipClientsRevenue = payslipEmployeeData.invoiceRevenue;
+      payslipGoalsIncentive = payslipEmployeeData.incentives;
+    }
+  };
+
+  const handleRowClick = (e) => {
+    let elementName = e.detail.target.name;
+    if (!elementName) {
+      elementName = e.detail.target.getAttribute("name");
+    }
+    const status = e.detail.target.innerHTML;
+    if (
+      elementName == "statusChangeBtn" &&
+      ["Approval Pending", "Revision Needed", "Approved"].includes(status)
+    ) {
+      let postURL = "https://test.dev/order/toggleApproval";
+      (async () => {
+        const response = await submitData(postURL, {
+          id: e.detail.row.designid,
+          currentStatus: status,
+        });
+        if (response.ok) {
+          fetchPendingEmployeeOrders();
+        }
+      })();
+    }
   };
 
   onMount(async () => {
     isMounted = true;
+    fetchPendingEmployeeOrders();
     await fetchData();
+
     fetchCallsHistoryData();
   });
 
@@ -373,7 +422,13 @@
         columns="{columns}"
         process="local"
         exportable="{false}"
-        printable="{false}" />
+        printable="{false}"
+        on:row-click="{handleRowClick}"
+        columnToCustomize="status"
+        customizedTargetColor="{{
+          ...getOrdersTableStatusColumnIcons(),
+          ...getApprovalStatusColumnIcons(),
+        }}" />
     </div>
     <div class="border-t dark:border-truegray-700 w-96 container"></div>
     <div class="flow-root px-96 py-6">
@@ -411,6 +466,14 @@
               >{callsAggregate?.totalMinutes ?? 0} mins</span>
           </p>
         </div>
+      {/if}
+      {#if payslipClientsRevenue}
+        <Payslip
+          clientRevenue="{payslipClientsRevenue}"
+          goalIncentive="{payslipGoalsIncentive}"
+          salesData="{payslipClientsRevenue
+            .filter((x) => x.isSelected)
+            .map((x) => x.invoiceid)}" />
       {/if}
     </div>
   </div>
