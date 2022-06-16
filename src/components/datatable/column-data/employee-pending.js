@@ -36,27 +36,7 @@ export default [
         label: "Status",
         field: function(data) {
             let result = data.statusInfo;
-            const isReadyToSend = data.statusDesc == "pending" && data.ssc == 1 && data.bwd_threadId;
-            console.log(data.statusDesc);
-            console.log(data.ssc);
-            console.log(data.bwd_threadid);
-            if (isReadyToSend) {
-                switch (data.approvedBy) {
-                    case null:
-                    case "":
-                        result = "Approval Pending";
-                        break;
-
-                    case "0":
-                    case 0:
-                        result = "Revision Needed";
-                        break;
-
-                    default:
-                        result = "Approved";
-                        break;
-                }
-            }
+            if (result == "Send") result = 'Approved';
             return (
                 '<button name="statusChangeBtn" class="relative border-none">' +
                 result +

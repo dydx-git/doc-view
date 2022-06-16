@@ -416,7 +416,6 @@
 
   onDestroy(() => {
     isMounted = false;
-    document.removeEventListener("visibilitychange");
   });
 
   document.addEventListener("visibilitychange", function () {

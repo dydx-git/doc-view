@@ -27,6 +27,8 @@
   let avatar, accentColor, secondaryColor;
   let fetchCurrentUser;
 
+  export let approvalPendingCount = 0;
+
   if ($appTheme == "light") {
     document.documentElement.classList.remove("dark");
   } else {
@@ -256,15 +258,20 @@
                 aria-haspopup="true"
                 on:click="{() =>
                   (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
-                <img
-                  class="h-8 w-8 rounded-full"
-                  src="/img/avatars/{avatar}.png"
-                  alt="" />
+                <span class="relative inline-block">
+                  <img
+                    class="h-8 w-8 rounded-full"
+                    src="/img/avatars/{avatar}.png"
+                    alt="" />
+                  {#if approvalPendingCount > 0}
+                    <NavLink
+                      to="/"
+                      externalClasses="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                      {approvalPendingCount}
+                    </NavLink>
+                  {/if}
+                </span>
               </button>
-              <p
-                id="approvalNotificationCircle"
-                class="none items-center justify-center w-8 h-8 text-xs font-medium text-white bg-gray-700 border-2 border-white rounded-full hover:bg-gray-600 dark:border-gray-800">
-              </p>
             </div>
             <!--
             Profile dropdown panel, show/hide based on dropdown state.
@@ -311,6 +318,7 @@
                       new Date('2022-01-02').toISOString()
                     );
                     location.reload();
+                    $avatarStore = null;
                     return false;
                   }}"
                   class="block px-4 py-2 text-sm leading-5 text-truegray-700 dark:text-truegray-200

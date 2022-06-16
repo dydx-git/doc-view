@@ -109,7 +109,7 @@
     designCountPercentage = goalsData.designcountPercentage;
     clientCountPercentage = goalsData.clientcountPercentage;
     invoiceThreshold = goalsData.invoicethreshold;
-    payslipEmployeeData = await fetchPayslipClientRevenue.json();
+    // payslipEmployeeData = await fetchPayslipClientRevenue.json();
 
     if (payslipEmployeeData) {
       payslipClientsRevenue = payslipEmployeeData.invoiceRevenue;
