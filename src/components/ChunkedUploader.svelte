@@ -9,7 +9,7 @@
   export let uploadedFileNames = [];
   export let attachedFileNamesFromServer = [];
   export let fileUploadUrl = "https://test.dev/order/upload";
-  
+
   // use to store pre selected files
   let attachments = {};
 
@@ -256,6 +256,15 @@
     attachedFileNames = [...attachedFileNames];
   }
 
+  function deleteAll() {
+    while (gallery.children.length > 0) {
+      gallery.lastChild.remove();
+    }
+    attachments = {};
+    empty.classList.remove("hidden");
+    gallery.append(empty);
+  }
+
   // use to check if a file is being dragged
   const hasFiles = ({ dataTransfer: { types = [] } }) =>
     types.indexOf("Files") > -1;
@@ -325,18 +334,6 @@
           delete attachments[ou];
           attachments = { ...attachments };
         }
-      };
-    }
-
-    if (document.getElementById("cancel")) {
-      // clear entire selection
-      document.getElementById("cancel").onclick = () => {
-        while (gallery.children.length > 0) {
-          gallery.lastChild.remove();
-        }
-        attachments = {};
-        empty.classList.remove("hidden");
-        gallery.append(empty);
       };
     }
   });
@@ -416,12 +413,20 @@
         </button>
       </header>
 
-      <h1
-        class="pt-8 pb-3 font-semibold sm:text-lg text-gray-900 dark:text-truegray-50">
-        To Upload
-      </h1>
+      <div class="relative pt-8 pb-3">
+        <h1
+          class="font-semibold sm:text-lg text-gray-900 dark:text-truegray-50 absolute left-0">
+          To Upload
+        </h1>
 
-      <ul id="gallery" class="flex flex-1 flex-wrap -m-1">
+        <h1
+          class="font-semibold sm:text-lg cursor-pointer text-gray-900 dark:text-truegray-50 absolute right-0"
+          on:click="{deleteAll}">
+          🗑️
+        </h1>
+      </div>
+
+      <ul id="gallery" class="flex flex-1 flex-wrap -m-1 mt-8">
         <li
           id="empty"
           class="h-full w-full text-center flex flex-col justify-center items-center">
@@ -454,9 +459,11 @@
 
       <section
         class="flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3">
-        <h1 class="flex-1 group-hover:text-blue-800" contenteditable="false">
+        <h1
+          class="flex-1 line-clamp group-hover:text-blue-800"
+          contenteditable="false">
         </h1>
-        <div class="flex">
+        <div class="flex -ml-2">
           <span class="p-1 text-blue-800">
             <i>
               <svg
@@ -504,7 +511,7 @@
 
       <section
         class="flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3">
-        <h1 class="flex-1"></h1>
+        <h1 class="flex-1 line-clamp"></h1>
         <div class="flex">
           <span class="p-1">
             <i>
@@ -581,6 +588,12 @@
 
   .editor {
     @apply h-auto shadow dark:shadow-blue rounded border-dashed;
+  }
+
+  .line-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
   }
 
   progress {

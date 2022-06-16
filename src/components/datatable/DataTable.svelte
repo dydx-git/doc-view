@@ -484,16 +484,16 @@
                               name="{collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
-                              ).name}"
+                              )?.name}"
                               class="relative text-sm inline-flex items-center font-bold leading-sm uppercase px-3 py-1 cursor-pointer {collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
                               ).customColorCombo} rounded-full">
-                              {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
+                              {#if collect(customizedTargetColor, extractContent(collect(row, column.field)))?.customSvgFormat}
                                 {@html collect(
                                   customizedTargetColor,
                                   extractContent(collect(row, column.field))
-                                ).icon}
+                                )?.icon}
                               {:else}
                                 <svg
                                   width="16"
@@ -508,7 +508,7 @@
                                   {@html collect(
                                     customizedTargetColor,
                                     extractContent(collect(row, column.field))
-                                  ).icon}
+                                  )?.icon}
                                 </svg>
                               {/if}
                               <p class="truncateText">
@@ -522,7 +522,7 @@
                               name="{collect(
                                 customizedTargetColor,
                                 extractContent(collect(row, column.field))
-                              ).name}"
+                              )?.name}"
                               class="relative text-sm inline-flex items-center font-bold leading-sm uppercase px-3 py-1 cursor-pointer bg-{collect(
                                 collect(
                                   customizedTargetColor,
@@ -560,11 +560,11 @@
                                 ),
                                 'dark'
                               )}-300 rounded-full">
-                              {#if collect(customizedTargetColor, extractContent(collect(row, column.field))).customSvgFormat}
+                              {#if collect(customizedTargetColor, extractContent(collect(row, column.field)))?.customSvgFormat}
                                 {@html collect(
                                   customizedTargetColor,
                                   extractContent(collect(row, column.field))
-                                ).icon}
+                                )?.icon}
                               {:else}
                                 <svg
                                   width="16"
@@ -579,7 +579,7 @@
                                   {@html collect(
                                     customizedTargetColor,
                                     extractContent(collect(row, column.field))
-                                  ).icon}
+                                  )?.icon}
                                 </svg>
                               {/if}
                               <p class="truncateText">

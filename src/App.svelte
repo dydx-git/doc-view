@@ -30,6 +30,11 @@
 
   let isLoggedIn = false;
   let showLoggedOutScreen = false;
+  let lastFetchedBackgroundData,
+    approvalPendingCount = 0,
+    updateInterval;
+
+  let notificationPing;
 
   const signInTypeEnum = { master: 1, client: 0 };
   Object.freeze(signInTypeEnum);
@@ -160,6 +165,28 @@
     });
   };
 
+  const updateLastFetchedBackgroundData = () => {
+    const now = new Date();
+    lastFetchedBackgroundData = `${now.getFullYear()}-${
+      now.getMonth() + 1
+    }-${now.getDate()} ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+  };
+
+  const handleBackgroundSync = async () => {
+    const fetchOrdersResponse = await submitData(
+      "https://test.dev/order/readApprovalPendingCount",
+      {
+        date: lastFetchedBackgroundData,
+      }
+    );
+
+    if (fetchOrdersResponse.status != 204) {
+      updateLastFetchedBackgroundData();
+      approvalPendingCount = await fetchOrdersResponse.json();
+      if (approvalPendingCount > 0) notificationPing.play();
+    }
+  };
+
   let numberOfOrders = "calculating";
   $: if (numberOfOrders == -1 || numberOfOrders === false) {
     showLoggedOutScreen = true;
@@ -169,12 +196,19 @@
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = "";
 
-  onMount(() => evaluateLogin());
+  onMount(() => {
+    evaluateLogin();
+    updateLastFetchedBackgroundData();
+    handleBackgroundSync();
+    updateInterval = setInterval(handleBackgroundSync, 10000);
+  });
 </script>
 
 <Tailwindcss />
 
 {#if isLoggedIn}
+  <audio src="/sounds/ping-ping.wav" bind:this="{notificationPing}"></audio>
+
   <OfflineOverlay showOverlay="{showLoggedOutScreen}">
     <h2
       class="text-6xl dark:text-white font-semibold text-center mt-96 leading-tight">
@@ -183,7 +217,7 @@
     </h2>
   </OfflineOverlay>
   <Router url="{url}">
-    <NavBar />
+    <NavBar approvalPendingCount="{approvalPendingCount}" />
 
     <div>
       <Route path="clients">
