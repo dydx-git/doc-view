@@ -1,6 +1,7 @@
 {
-  "svelteSortOrder" : "scripts-markup-styles",
-  "svelteStrictMode": true,
-  "svelteBracketNewLine": false,
-  "svelteAllowShorthand": true
+    "svelteSortOrder": "scripts-markup-styles",
+    "svelteStrictMode": true,
+    "svelteBracketNewLine": false,
+    "svelteAllowShorthand": true,
+    "singleQuote": true
 }
