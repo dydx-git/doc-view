@@ -185,7 +185,7 @@ export function getApprovalStatusColumnIcons() {
             c0-4.571,3.706-8.276,8.276-8.276c4.57,0,8.275,3.706,8.275,8.276C18.275,12.543,17.126,14.816,15.32,16.335z"></path>`,
             name: 'statusChangeBtn',
         },
-        'Revision Needed': {
+        'Revision Approval': {
             customColorCombo: 'bg-gradient-to-r from-indigo-600 to-purple-700 hover:to-indigo-800 hover:from-purple-900 text-purple-200 hover:text-truegray-50',
             icon: `<path fill="none" d="M19.305,9.61c-0.235-0.235-0.615-0.235-0.85,0l-1.339,1.339c0.045-0.311,0.073-0.626,0.073-0.949
             c0-3.812-3.09-6.901-6.901-6.901c-2.213,0-4.177,1.045-5.44,2.664l0.897,0.719c1.053-1.356,2.693-2.232,4.543-2.232

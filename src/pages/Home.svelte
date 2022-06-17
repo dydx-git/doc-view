@@ -125,7 +125,7 @@
     const status = e.detail.target.innerHTML;
     if (
       elementName == "statusChangeBtn" &&
-      ["Approval Pending", "Revision Needed", "Approved"].includes(status)
+      ["Approval Pending", "Revision Approval", "Approved"].includes(status)
     ) {
       let postURL = "https://test.dev/order/toggleApproval";
       (async () => {

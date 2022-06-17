@@ -312,13 +312,14 @@
 
       case "statusChangeBtn":
         if (
-          ["Send", "Approval Pending", "Revision Needed"].includes(
+          ["Send", "Approval Pending", "Revision Approval"].includes(
             e.detail.row.statusInfo
           )
         ) {
-          setApprovalWarning = ["Approval Pending", "Revision Needed"].includes(
-            e.detail.row.statusInfo
-          );
+          setApprovalWarning = [
+            "Approval Pending",
+            "Revision Approval",
+          ].includes(e.detail.row.statusInfo);
           Form = SendForm;
           clearFormInputs();
           showForm = true;
