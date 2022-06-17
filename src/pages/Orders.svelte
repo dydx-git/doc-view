@@ -1,21 +1,21 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import Datatable from "../components/datatable/DataTable.svelte";
-  import Spinner from "../components/Spinner.svelte";
-  import Chip from "../components/Chip.svelte";
-  import SimpleOrderForm from "../components/forms/OrderForm.svelte";
-  import DetailedOrderForm from "../components/forms/DetailedOrderForm.svelte";
-  import SendForm from "../components/forms/BackwardSendOrderForm.svelte";
-  import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
-  import { appTheme } from "../stores/index";
-  import columns from "../components/datatable/column-data/orders.js";
+  import { onMount, onDestroy } from 'svelte';
+  import Datatable from '../components/datatable/DataTable.svelte';
+  import Spinner from '../components/Spinner.svelte';
+  import Chip from '../components/Chip.svelte';
+  import SimpleOrderForm from '../components/forms/OrderForm.svelte';
+  import DetailedOrderForm from '../components/forms/DetailedOrderForm.svelte';
+  import SendForm from '../components/forms/BackwardSendOrderForm.svelte';
+  import { getData } from '../services/fetchData.js';
+  import { submitData } from '../services/postData.js';
+  import { appTheme } from '../stores/index';
+  import columns from '../components/datatable/column-data/orders.js';
   import {
     generateUuid,
     getApprovalStatusColumnIcons,
     getOrdersTableStatusColumnIcons,
-  } from "../helpers/functions";
-  import BackwardSendOrderForm from "../components/forms/BackwardSendOrderForm.svelte";
+  } from '../helpers/functions';
+  import BackwardSendOrderForm from '../components/forms/BackwardSendOrderForm.svelte';
 
   let showForm = false;
   let Form;
@@ -35,7 +35,7 @@
   let orderStatus;
   let emailBody;
   let emergencyMode;
-  let emailSubjectAddendum = "";
+  let emailSubjectAddendum = '';
   let setApprovalWarning = false;
 
   let isPPTPrice;
@@ -56,7 +56,7 @@
   let ordersData;
   let isMounted;
 
-  let formTitle = "Add Order";
+  let formTitle = 'Add Order';
   let postURL;
 
   let isFormInvalid;
@@ -96,22 +96,22 @@
   $: if (formDataOnHold.length > 0) {
     for (let i = 0; i < formDataOnHold.length; i++) {
       const data = formDataOnHold[i];
-      console.log("data is now being sent");
+      console.log('data is now being sent');
       hasPreviousAttachmentBeenUploaded = true;
       (async function () {
         const response = await submitData(data.postURL, data.body);
         if (response.ok) formDataOnHold.splice(i, 1);
-        handleResponse(response, "Upload finished and design sent");
+        handleResponse(response, 'Upload finished and design sent');
       })();
     }
   }
 
   $: if (showForm && !isFormReady) {
     chipMessage =
-      "Previous order is currently uploading. Please wait a few seconds.";
+      'Previous order is currently uploading. Please wait a few seconds.';
     warnMsg = true;
   }
-  $: if (uuid && uuid.split("-").length - 1 == 4) {
+  $: if (uuid && uuid.split('-').length - 1 == 4) {
     isOrderFetchedFromServer = false;
   } else {
     isOrderFetchedFromServer = true;
@@ -119,23 +119,23 @@
 
   const clearFormInputs = () => {
     if (!showForm) {
-      orderName = "";
-      price = "";
+      orderName = '';
+      price = '';
       orderId = null;
       rush = false;
       superRush = false;
-      emailBody = "Loading";
-      bwdEmailSubject = "Loading";
-      clientName = "Loading";
+      emailBody = 'Loading';
+      bwdEmailSubject = 'Loading';
+      clientName = 'Loading';
       clientEmail = [];
       bwdOrderAttachmentNames = {};
       selectedVendor = null;
       isClientDefaulter = false;
     }
     orderId = null;
-    emailSubjectAddendum = "";
-    uuid = "";
-    bwdThreadId = "";
+    emailSubjectAddendum = '';
+    uuid = '';
+    bwdThreadId = '';
     selectedCompany = null;
     uploadedFileNames = [];
     isOrderFetchedFromServer = false;
@@ -149,13 +149,13 @@
         Form === BackwardSendOrderForm ? bwdEmailData.clientid : selectedClient,
       vendorid: selectedVendor,
       date:
-        typeof selectedDate !== "undefined"
-          ? selectedDate.toLocaleString("en-US", { timeZone: "Asia/Karachi" })
+        typeof selectedDate !== 'undefined'
+          ? selectedDate.toLocaleString('en-US', { timeZone: 'Asia/Karachi' })
           : null,
       pctAmountPaid: pctAmountPaid ? pctAmountPaid : null,
       rush: rush,
       superRush: superRush,
-      emailBody: emailBody === "Loading" ? "" : emailBody,
+      emailBody: emailBody === 'Loading' ? '' : emailBody,
       emailSubjectAddendum: rush
         ? `${emailSubjectAddendum} - RUSH `
         : emailSubjectAddendum,
@@ -181,14 +181,14 @@
 
   const fetchData = async () => {
     if (isMounted && !allowDrag && !showForm) {
-      fetchOrdersResponse = await submitData("https://test.dev/order/read", {
+      fetchOrdersResponse = await submitData('https://test.dev/order/read', {
         date: lastFetchedOrdersDate,
         doUpdate: doUpdate,
       });
 
       if (fetchOrdersResponse.status != 204) {
         fetchNumberOfOrdersTodayResponse = getData(
-          "https://test.dev/statistics/getTotalDesignsReceivedToday"
+          'https://test.dev/statistics/getTotalDesignsReceivedToday'
         );
         doUpdate = false;
         updateLastFetchedOrdersDate();
@@ -204,17 +204,17 @@
   };
 
   const handleKeydown = (e) => {
-    if (e.key === "Escape") {
+    if (e.key === 'Escape') {
       cancel();
-    } else if ((e.key === "a" || e.key === "A" || e.key === ".") && e.altKey) {
+    } else if ((e.key === 'a' || e.key === 'A' || e.key === '.') && e.altKey) {
       handleNewOrder(DetailedOrderForm);
-    } else if (e.key === "r" && e.altKey) {
+    } else if (e.key === 'r' && e.altKey) {
       doUpdate = true;
       fetchData();
     }
   };
 
-  function handleResponse(response, msg = "Successfully added/edited") {
+  function handleResponse(response, msg = 'Successfully added/edited') {
     disableActionButton = false;
     if (response.ok) {
       fetchData();
@@ -224,7 +224,7 @@
       clearFormInputs();
     } else {
       showForm = true;
-      chipMessage = "Something went wrong. Please submit order again";
+      chipMessage = 'Something went wrong. Please submit order again';
       mildError = true;
     }
   }
@@ -245,15 +245,15 @@
     if (isMounted) {
       const response = await submitData(postURL, body);
       if (Form === BackwardSendOrderForm) {
-        handleResponse(response, "Design sent successfully");
+        handleResponse(response, 'Design sent successfully');
         return;
       }
-      let errMsg = "Successfully added/edited";
+      let errMsg = 'Successfully added/edited';
       if (
         Form == DetailedOrderForm &&
         (!bwdThreadId || !uuid || !isOrderFetchedFromServer)
       )
-        errMsg = "Design not available for backward send";
+        errMsg = 'Design not available for backward send';
       handleResponse(response, errMsg);
     }
   };
@@ -268,7 +268,7 @@
       if (response.ok) {
         showForm = false;
         clearFormInputs();
-        chipMessage = "Status updated";
+        chipMessage = 'Status updated';
         actionSuccess = true;
         fetchData();
       }
@@ -277,7 +277,7 @@
 
   function cancel() {
     showForm = false;
-    if (formTitle === "Edit Order") {
+    if (formTitle === 'Edit Order') {
       clearFormInputs();
     }
     uploadedFileNames = [];
@@ -287,10 +287,10 @@
   const handleRowClick = (e) => {
     let elementName = e.detail.target.name;
     if (!elementName) {
-      elementName = e.detail.target.getAttribute("name");
+      elementName = e.detail.target.getAttribute('name');
     }
     switch (elementName) {
-      case "editOrderBtn":
+      case 'editOrderBtn':
         disableActionButton = false;
         orderName = e.detail.row.name;
         orderId = e.detail.row.designid;
@@ -299,31 +299,31 @@
         selectedVendor = e.detail.row.vendorid;
         selectedDate = e.detail.row.date;
         pctAmountPaid = e.detail.row.pctpaid;
-        superRush = e.detail.row.statusInfo == "Super Rush" ? true : false;
-        rush = e.detail.row.statusInfo == "Rush" || superRush ? true : false;
-        formTitle = "Edit Order";
+        superRush = e.detail.row.statusInfo == 'Super Rush' ? true : false;
+        rush = e.detail.row.statusInfo == 'Rush' || superRush ? true : false;
+        formTitle = 'Edit Order';
         showForm = true;
         Form = SimpleOrderForm;
         isDesignFromServer = e.detail.row.fwdsent != -1;
         orderStatus = e.detail.row.statusDesc;
-        postURL = "https://test.dev/order/update";
+        postURL = 'https://test.dev/order/update';
         doUpdate = true;
         break;
 
-      case "statusChangeBtn":
+      case 'statusChangeBtn':
         if (
-          ["Send", "Approval Pending", "Revision Approval"].includes(
+          ['Send', 'Approval Pending', 'Revision Approval'].includes(
             e.detail.row.statusInfo
           )
         ) {
           setApprovalWarning = [
-            "Approval Pending",
-            "Revision Approval",
+            'Approval Pending',
+            'Revision Approval',
           ].includes(e.detail.row.statusInfo);
           Form = SendForm;
           clearFormInputs();
           showForm = true;
-          postURL = "https://test.dev/order/getDesignBackwardEmailContent";
+          postURL = 'https://test.dev/order/getDesignBackwardEmailContent';
           orderId = e.detail.row.designid;
           (async () => {
             const response = await getData(`${postURL}/${orderId}`);
@@ -340,10 +340,10 @@
               bwdThreadId = bwdEmailData.bwd_threadId;
               orderName = bwdEmailData.name;
               emergencyMode = bwdEmailData.emergencymode == 1 ? true : false;
-              postURL = "https://test.dev/order/markCompleteAndEmail";
+              postURL = 'https://test.dev/order/markCompleteAndEmail';
             } else {
               chipMessage =
-                "Something went wrong. Try again after cache downloads the attachments";
+                'Something went wrong. Try again after cache downloads the attachments';
               mildError = true;
               return;
             }
@@ -351,7 +351,7 @@
           break;
         }
         const statusType =
-          e.detail.row.revisionCount > 0 ? "revision" : "design";
+          e.detail.row.revisionCount > 0 ? 'revision' : 'design';
         postURL = `https://test.dev/order/toggleStatus/${statusType}`;
         doUpdate = true;
         (async () => {
@@ -359,7 +359,7 @@
             id: e.detail.row.designid,
           });
           if (response.ok) {
-            chipMessage = "Status updated";
+            chipMessage = 'Status updated';
             actionSuccess = true;
             fetchData();
           }
@@ -367,21 +367,21 @@
 
         break;
 
-      case "deleteOrderBtn":
+      case 'deleteOrderBtn':
         const shouldDelete = confirm(
           `Are you sure you want to delete: ${e.detail.row.name}`
         );
         if (!shouldDelete) {
           return false;
         }
-        postURL = "https://test.dev/order/delete";
+        postURL = 'https://test.dev/order/delete';
         doUpdate = true;
         (async () => {
           const response = await submitData(postURL, {
             id: e.detail.row.designid,
           });
           if (response.ok) {
-            chipMessage = "Successfully deleted";
+            chipMessage = 'Successfully deleted';
             warnMsg = true;
             fetchData();
           }
@@ -395,13 +395,13 @@
   };
 
   const handleNewOrder = (selectedForm) => {
-    formTitle = "Add Order";
+    formTitle = 'Add Order';
     Form = selectedForm;
     showForm = true;
     postURL =
       Form === SimpleOrderForm
-        ? "https://test.dev/order/create"
-        : "https://test.dev/order/createAndEmail";
+        ? 'https://test.dev/order/create'
+        : 'https://test.dev/order/createAndEmail';
     disableActionButton = false;
     uuid = generateUuid();
   };
@@ -412,14 +412,15 @@
     updateLastFetchedOrdersDate();
     fetchData();
     clearFormInputs();
-    updateInterval = setInterval(fetchData, 5000);
+    if ('process.env' != 'dev') updateInterval = setInterval(fetchData, 5000);
   });
 
   onDestroy(() => {
     isMounted = false;
   });
 
-  document.addEventListener("visibilitychange", function () {
+  document.addEventListener('visibilitychange', function () {
+    if ('process.env' == 'dev') return false;
     if (!document.hidden) {
       fetchData();
       updateInterval = setInterval(fetchData, 5000);

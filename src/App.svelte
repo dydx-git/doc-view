@@ -173,6 +173,8 @@
   };
 
   const handleBackgroundSync = async () => {
+    if (!isLoggedIn || 'process.env' == 'dev') return false;
+
     const fetchOrdersResponse = await submitData(
       "https://test.dev/order/readApprovalPendingCount",
       {
