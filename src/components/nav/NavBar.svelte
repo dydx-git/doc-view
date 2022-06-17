@@ -10,6 +10,7 @@
     accentColorStore,
     secondaryColorStore,
     lastSuccessfulLoginStore,
+isUserAdminStore,
   } from "../forms/stores/index";
   import { appTheme } from "../../stores/index";
 
@@ -24,6 +25,7 @@
   let isMounted = false;
   let currentUser = {};
   let username;
+  let isUserAdmin = false;
   let avatar, accentColor, secondaryColor;
   let fetchCurrentUser;
 
@@ -45,11 +47,13 @@
     username = currentUser.username;
     avatar = currentUser.avatar;
     accentColor = currentUser.accent_color;
+    isUserAdmin = currentUser.isUserAdmin;
     secondaryColor = currentUser.second_color;
     usernameStore.set(username);
     avatarStore.set(avatar);
     accentColorStore.set(accentColor);
     secondaryColorStore.set(secondaryColor);
+    isUserAdminStore.set(isUserAdmin);
   };
 
   onMount(() => {
@@ -58,7 +62,8 @@
       !$usernameStore ||
       !$avatarStore ||
       !$accentColorStore ||
-      !$secondaryColorStore
+      !$secondaryColorStore ||
+      !isUserAdminStore
     ) {
       fetchData();
     } else {
@@ -66,6 +71,7 @@
       avatar = $avatarStore;
       accentColor = $accentColorStore;
       secondaryColor = $secondaryColorStore;
+      isUserAdmin = $isUserAdminStore;
     }
   });
 
@@ -121,7 +127,7 @@
       <NavLink to="clients">Clients</NavLink>
 
       <!-- <NavLink to="inbox">Inbox</NavLink> -->
-      {#if username == "admin"}
+      {#if isUserAdmin}
         <NavLink to="stats">Revenue + Stats</NavLink>
         <NavLink to="scripts/write">Scripts</NavLink>
       {:else}
@@ -188,7 +194,7 @@
           {/if}
         </ClickOutside>
       </div>
-      {#if username == "admin"}
+      {#if isUserAdmin}
         <div class="relative">
           <ClickOutside
             on:clickoutside="{() => {

@@ -23,6 +23,7 @@
   import {
     usernameStore,
     lastSuccessfulLoginStore,
+    isUserAdminStore,
   } from "./components/forms/stores/index";
   import { getTimeDifferenceFromNow } from "./helpers/functions";
   import { encryptedBits, passwordBits } from "./stores/index";
@@ -31,8 +32,7 @@
   let isLoggedIn = false;
   let showLoggedOutScreen = false;
   let lastFetchedBackgroundData,
-    approvalPendingCount = 0,
-    updateInterval;
+    approvalPendingCount = 0;
 
   let notificationPing;
 
@@ -200,7 +200,7 @@
     evaluateLogin();
     updateLastFetchedBackgroundData();
     handleBackgroundSync();
-    updateInterval = setInterval(handleBackgroundSync, 10000);
+    setInterval(handleBackgroundSync, 10000);
   });
 </script>
 
@@ -232,13 +232,21 @@
         </Page>
       </Route>
 
-      {#if username == "admin"}
+      {#if username.toLowerCase() == "mhzr"}
         <Route path="/">
           <Page>
             <Orders bind:numberOfOrders />
           </Page>
         </Route>
+      {:else}
+        <Route path="/">
+          <Page>
+            <Home />
+          </Page>
+        </Route>
+      {/if}
 
+      {#if $isUserAdminStore}
         <Route path="orders">
           <Page>
             <Orders />
@@ -263,12 +271,6 @@
           </Page>
         </Route>
       {:else}
-        <Route path="/">
-          <Page>
-            <Home />
-          </Page>
-        </Route>
-
         <Route path="orders">
           <Page>
             <Orders />
