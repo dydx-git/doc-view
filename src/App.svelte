@@ -189,7 +189,19 @@
       isFirstLoad = false;
       updateLastFetchedBackgroundData();
       approvalPendingCount = await fetchOrdersResponse.json();
-      if (approvalPendingCount > 0) notificationPing.play();
+      if (approvalPendingCount > 0) {
+        let timesPlayed = 0;
+        let timeOut = 2000;
+        function wait() {
+          if (timesPlayed < 10) {
+            notificationPing.play();
+            timesPlayed++;
+            timeOut -= 100;
+            setTimeout(wait, timeOut);
+          }
+        }
+        wait();
+      }
     }
   };
 
@@ -207,14 +219,14 @@
     evaluateLogin();
     updateLastFetchedBackgroundData();
     handleBackgroundSync();
-    setInterval(handleBackgroundSync, 10000);
+    setInterval(handleBackgroundSync, 20000);
   });
 </script>
 
 <Tailwindcss />
 
 {#if isLoggedIn}
-  <audio src="/sounds/ping-ping.wav" bind:this="{notificationPing}"></audio>
+  <audio src="/sounds/soft-ping.wav" bind:this="{notificationPing}"></audio>
 
   <OfflineOverlay showOverlay="{showLoggedOutScreen}">
     <h2
