@@ -1,36 +1,37 @@
 <script>
-  import { Router, Route } from "svelte-routing";
-  import { onMount } from "svelte";
-  import Tailwindcss from "./components/Tailwindcss.svelte";
-  import NavBar from "./components/nav/NavBar.svelte";
-  import OfflineOverlay from "./components/OfflineOverlay.svelte";
-  import Page from "./Page.svelte";
-  import Home from "./pages/Home.svelte";
-  import Script from "./pages/Scripts.svelte";
-  import Clients from "./pages/Clients.svelte";
-  import Collections from "./pages/Collections.svelte";
-  import Scripts from "./pages/Scripts.svelte";
-  import Orders from "./pages/Orders.svelte";
-  import AllOrders from "./pages/AllOrders.svelte";
-  import Leads from "./pages/Leads.svelte";
-  import Stats from "./pages/Stats.svelte";
-  import DesignVerification from "./pages/DesignVerification.svelte";
-  import VendorVerification from "./pages/VendorVerification.svelte";
-  import Form from "./components/forms/LoginForm.svelte";
-  import ResetForm from "./components/forms/ResetPasswordForm.svelte";
-  import { getData } from "./services/fetchData";
-  import { submitData } from "./services/postData";
+  import { Router, Route } from 'svelte-routing';
+  import { onMount } from 'svelte';
+  import Tailwindcss from './components/Tailwindcss.svelte';
+  import NavBar from './components/nav/NavBar.svelte';
+  import OfflineOverlay from './components/OfflineOverlay.svelte';
+  import Page from './Page.svelte';
+  import Home from './pages/Home.svelte';
+  import Script from './pages/Scripts.svelte';
+  import Clients from './pages/Clients.svelte';
+  import Collections from './pages/Collections.svelte';
+  import Scripts from './pages/Scripts.svelte';
+  import Orders from './pages/Orders.svelte';
+  import AllOrders from './pages/AllOrders.svelte';
+  import Leads from './pages/Leads.svelte';
+  import Stats from './pages/Stats.svelte';
+  import DesignVerification from './pages/DesignVerification.svelte';
+  import VendorVerification from './pages/VendorVerification.svelte';
+  import Form from './components/forms/LoginForm.svelte';
+  import ResetForm from './components/forms/ResetPasswordForm.svelte';
+  import { getData } from './services/fetchData';
+  import { submitData } from './services/postData';
   import {
     usernameStore,
     lastSuccessfulLoginStore,
     isUserAdminStore,
-  } from "./components/forms/stores/index";
-  import { getTimeDifferenceFromNow } from "./helpers/functions";
-  import { encryptedBits, passwordBits } from "./stores/index";
-  import { AES } from "./helpers/aes";
+  } from './components/forms/stores/index';
+  import { getTimeDifferenceFromNow } from './helpers/functions';
+  import { encryptedBits, passwordBits } from './stores/index';
+  import { AES } from './helpers/aes';
 
   let isLoggedIn = false;
   let showLoggedOutScreen = false;
+  let isFirstLoad = true;
   let lastFetchedBackgroundData,
     approvalPendingCount = 0;
 
@@ -46,29 +47,29 @@
   let isUsernameEmpty;
 
   let username = $usernameStore,
-    password = "";
+    password = '';
 
   let lastSuccessfulLogin =
     $lastSuccessfulLoginStore == 0
-      ? new Date("2022-01-02")
+      ? new Date('2022-01-02')
       : $lastSuccessfulLoginStore;
 
-  $: title = signInType === signInTypeEnum.client ? "Login" : "Master Sign In";
+  $: title = signInType === signInTypeEnum.client ? 'Login' : 'Master Sign In';
 
   let currentURL = new URL(window.location.href);
-  let showResetForm = currentURL.pathname === "/resetPassword";
+  let showResetForm = currentURL.pathname === '/resetPassword';
 
   const login = async () => {
     if (isFormInvalid) return false;
 
-    const response = await submitData("https://test.dev/user/login", {
+    const response = await submitData('https://test.dev/user/login', {
       username: username,
       password: password,
     });
     const isDataSubmitted = await response.json();
     if (
       !isUsernameEmpty &&
-      typeof username === "string" &&
+      typeof username === 'string' &&
       signInType !== signInTypeEnum.master &&
       isDataSubmitted === true
     ) {
@@ -131,7 +132,7 @@
         null,
         Object.values(randompassCode[0])
       );
-      const credentials = decrypted.split(":");
+      const credentials = decrypted.split(':');
       return credentials;
     } catch (error) {
       console.log(error);
@@ -140,8 +141,8 @@
 
   const loginStatus = async () => {
     const diff = getTimeDifferenceFromNow(new Date(lastSuccessfulLogin));
-    if (!isNaN(diff["hours"]) && diff["hours"] < 2) return true;
-    let response = await getData("https://test.dev/user/status");
+    if (!isNaN(diff['hours']) && diff['hours'] < 2) return true;
+    let response = await getData('https://test.dev/user/status');
     response = await response.json();
     console.log(response);
     if (response === true)
@@ -153,20 +154,22 @@
     signInType = signInTypeEnum.client;
     isLoggedIn = false;
     username = $usernameStore;
-    password = "";
+    password = '';
   };
 
   const forgotPassword = () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
-    submitData("https://test.dev/user/forgotPassword", {
+    submitData('https://test.dev/user/forgotPassword', {
       username: username,
       password: password,
     });
   };
 
   const updateLastFetchedBackgroundData = () => {
-    const now = new Date();
+    let now;
+    if (isFirstLoad) now = new Date('2022-01-02');
+    else now = new Date();
     lastFetchedBackgroundData = `${now.getFullYear()}-${
       now.getMonth() + 1
     }-${now.getDate()} ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
@@ -176,29 +179,31 @@
     if (!isLoggedIn || 'process.env' == 'dev') return false;
 
     const fetchOrdersResponse = await submitData(
-      "https://test.dev/order/readApprovalPendingCount",
+      'https://test.dev/order/readApprovalPendingCount',
       {
         date: lastFetchedBackgroundData,
       }
     );
 
     if (fetchOrdersResponse.status != 204) {
+      isFirstLoad = false;
       updateLastFetchedBackgroundData();
       approvalPendingCount = await fetchOrdersResponse.json();
       if (approvalPendingCount > 0) notificationPing.play();
     }
   };
 
-  let numberOfOrders = "calculating";
+  let numberOfOrders = 'calculating';
   $: if (numberOfOrders == -1 || numberOfOrders === false) {
     showLoggedOutScreen = true;
-    lastSuccessfulLoginStore.set(new Date("2022-01-02").toISOString());
+    lastSuccessfulLoginStore.set(new Date('2022-01-02').toISOString());
   }
 
   // Used for SSR. A falsy value is ignored by the Router.
-  export let url = "";
+  export let url = '';
 
   onMount(() => {
+    isFirstLoad = true;
     evaluateLogin();
     updateLastFetchedBackgroundData();
     handleBackgroundSync();
@@ -234,7 +239,7 @@
         </Page>
       </Route>
 
-      {#if username.toLowerCase() == "mhzr"}
+      {#if username.toLowerCase() == 'mhzr'}
         <Route path="/">
           <Page>
             <Orders bind:numberOfOrders />
