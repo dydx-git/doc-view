@@ -2,6 +2,7 @@
   export let id = "";
   export let text = "";
   export let offText = "";
+  export let value = "";
   export let checked = false;
   export let disabled = false;
   export let useAlternateColors = false;
@@ -15,6 +16,7 @@
       type="checkbox"
       class="sr-only"
       disabled="{disabled}"
+      {value}
       bind:checked />
     <div class="{useAlternateColors ? 'trackAlt' : 'track'}"></div>
     <div class="{useAlternateColors ? 'thumbAlt' : 'thumb'}"></div>

@@ -1,12 +1,17 @@
 <script>
-  import { onMount } from "svelte";
-  import { getData } from "../../services/fetchData.js";
-  import Switch from "../Switch.svelte";
-  import Chip from "@fouita/chip";
-  import { fly } from "svelte/transition";
-  import { emergencyPasswordHashStore } from "./stores/index2";
-  import { generateAvatar, getTailwindColors } from "../../helpers/functions";
-  import { AES } from "../../helpers/aes";
+  import { onMount } from 'svelte';
+  import { getData } from '../../services/fetchData.js';
+  import Switch from '../Switch.svelte';
+  import Chip from '@fouita/chip';
+  import { fly } from 'svelte/transition';
+  import { emergencyPasswordHashStore } from './stores/index2';
+  import {
+    generateAvatar,
+    getTailwindColors,
+    getDateFromHexId,
+  } from '../../helpers/functions';
+  import { getRelativeTime } from '../../helpers/relativeTime';
+  import { AES } from '../../helpers/aes';
 
   const removeChip = (position) => {
     if (clientEmail.length == 1) {
@@ -16,11 +21,11 @@
     clientEmail = [...clientEmail];
   };
 
-  export let clientName = "Loading";
+  export let clientName = 'Loading';
   export let orderAttachmentNames = {};
   export let clientEmail = [];
-  export let emailBody = "Loading";
-  export let bwdEmailSubject = "Loading";
+  export let emailBody = 'Loading';
+  export let bwdEmailSubject = 'Loading';
   export let isClientDefaulter = false;
   export let emergencyMode = false;
   export let markDesignCompleted;
@@ -30,16 +35,21 @@
 
   const decryptionSequence = [23, 45, 58, 96, 89];
 
+  let attachmentSelect = [];
+  let selectedAttachmentGroups = [];
+
   let isMounted = false;
 
   let emergencyModePassInput, emergencyModePassword;
   let fetchEmergencyPasswordHash;
 
+  $: keys = Object.keys(orderAttachmentNames);
+
   $: emergencyPasswordHash = $emergencyPasswordHashStore;
 
   const fetchData = async () => {
     if (isMounted && $emergencyPasswordHashStore.length === 0) {
-      fetchEmergencyPasswordHash = getData("https://test.dev/user/read/0");
+      fetchEmergencyPasswordHash = getData('https://test.dev/user/read/0');
 
       [fetchEmergencyPasswordHash] = await Promise.all([
         fetchEmergencyPasswordHash,
@@ -51,46 +61,60 @@
 
   let allowBulkRename = false,
     showRenameBox = false,
-    renameText = "";
+    renameText = '';
   let selectedAttachments = [];
 
-  let showAttachments = false;
-  const emailColors = { true: "green", false: "white" };
+  let showAttachments = [];
+  const emailColors = { true: 'green', false: 'white' };
   const colors = getTailwindColors();
 
-  const handleAttachments = (key) => {
-    orderAttachmentNames[key] = orderAttachmentNames[key];
+  const handleAttachments = (key, id) => {
+    const attachment = orderAttachmentNames[key][id];
+    if (!attachment) delete orderAttachmentNames[key][id];
+    orderAttachmentNames[key][id] = orderAttachmentNames[key][id];
     orderAttachmentNames = { ...orderAttachmentNames };
   };
 
-  const handleAttachmentSelect = (e, key) => {
+  const handleAttachmentSelect = (e, id) => {
     if (e.ctrlKey) {
-      selectedAttachments.push(key);
-      e.target.classList.add("dark:bg-truegray-200");
-      e.target.classList.add("bg-truegray-900");
+      selectedAttachments.push(id);
+      e.target.classList.add('dark:bg-truegray-200');
+      e.target.classList.add('bg-truegray-900');
     }
   };
 
   const handleKeydown = (e) => {
-    if (e.key == "F2") {
+    if (e.key == 'F2') {
       showRenameBox = true;
-      renameText = orderAttachmentNames[selectedAttachments[0]]
+      const firstAttachmentId = selectedAttachments[0];
+      const key = firstAttachmentId.substring(
+        0,
+        firstAttachmentId.indexOf('~')
+      );
+
+      renameText = orderAttachmentNames[key][firstAttachmentId]
         .trim()
-        .replace(/\.[^/.]+$/, "");
-    } else if (e.key == "Enter") {
-      if (renameText && e.srcElement.id == "attachmentList") {
-        for (const key of selectedAttachments) {
-          if (orderAttachmentNames[key]) {
-            const ext = orderAttachmentNames[key].split(".").pop();
-            if (renameText.toUpperCase() == "*DEL") {
-              orderAttachmentNames[key] = "";
+        .replace(/\.[^/.]+$/, '');
+    } else if (e.key == 'Enter') {
+      const firstAttachmentId = selectedAttachments[0];
+      const key = firstAttachmentId.substring(
+        0,
+        firstAttachmentId.indexOf('~')
+      );
+
+      if (renameText && e.srcElement.id == 'attachmentList') {
+        for (const id of selectedAttachments) {
+          if (orderAttachmentNames[key][id]) {
+            const ext = orderAttachmentNames[key][id].split('.').pop();
+            if (renameText.toUpperCase() == '*DEL') {
+              orderAttachmentNames[key][id] = '';
             } else {
-              orderAttachmentNames[key] = renameText + "." + ext;
+              orderAttachmentNames[key][id] = renameText + '.' + ext;
             }
           }
         }
         selectedAttachments = [];
-      } else if (e.srcElement.id == "emergencyModePassInput" && emergencyMode) {
+      } else if (e.srcElement.id == 'emergencyModePassInput' && emergencyMode) {
         toggleEmergencyMode();
       }
       showRenameBox = false;
@@ -112,12 +136,57 @@
       emergencyModePassword = decrypted;
       emergencyMode = false;
     }
-    emergencyModePassInput = "";
+    emergencyModePassInput = '';
   };
+
+  function formatMsgIdToDate(uuid) {
+    const msgDate = getDateFromHexId(uuid);
+    return `${getRelativeTime(msgDate)} at ${msgDate.toLocaleString('en-US', {
+      hour12: true,
+      timeZone: 'Asia/Karachi',
+      hour: 'numeric',
+      minute: 'numeric',
+    })}`;
+  }
+
+  function handleAttachmentGroupSelect(orderAttachments) {
+    selectedAttachmentGroups = Object.keys(orderAttachments).filter(
+      (o, i) => attachmentSelect[i]
+    );
+    for (const key in orderAttachments) {
+      if (!selectedAttachmentGroups.includes(key)) {
+        Object.entries(orderAttachments[key]).forEach(([id, attachment]) => {
+          if (!id.includes('~Removed')) {
+            orderAttachments[key][id + '~Removed'] = attachment;
+            delete orderAttachments[key][id];
+          }
+        });
+      } else {
+        Object.entries(orderAttachments[key]).forEach(([id, attachment]) => {
+          if (id.includes('~Removed')) {
+            orderAttachments[key][id.replaceAll('~Removed', '')] = attachment;
+            delete orderAttachments[key][id];
+          }
+        });
+      }
+    }
+  }
 
   onMount(() => {
     isMounted = true;
   });
+
+  if (keys) {
+    attachmentSelect = keys.map(() => false);
+    showAttachments = { ...attachmentSelect };
+  }
+
+  $: if (attachmentSelect) {
+    console.log(orderAttachmentNames);
+   
+      // this if basically prevents this from running twice
+      handleAttachmentGroupSelect(orderAttachmentNames);
+  }
 
   $: if (!setApprovalWarning || bypassApproval) fetchData();
 </script>
@@ -187,57 +256,15 @@
         contenteditable="true"
         bind:innerHTML="{emailBody}">
       </article>
-      {#if showAttachments}
-        {#if !showRenameBox}
-          <ul in:fly="{{ y: 100, duration: 500 }}">
-            {#each Object.entries(orderAttachmentNames) as [key, value]}
-              {#if orderAttachmentNames[key]}
-                <li class="mb-2">
-                  <div class="flex items-center mb-1">
-                    <!-- svelte-ignore a11y-mouse-events-have-key-events -->
-                    <div
-                      class="bg-{colors[
-                        (Math.random() * colors.length) | 0
-                      ]}-300 rounded-full text-sm font-semibold h-8 w-8 items-center justify-center flex z-10"
-                      class:cursor-pointer="{allowBulkRename}"
-                      on:click="{(e) => handleAttachmentSelect(e, key)}"
-                      on:mouseover="{(e) =>
-                        (allowBulkRename = e.ctrlKey ? true : false)}"
-                      on:mouseleave="{(e) => (allowBulkRename = false)}">
-                      {value.split(".").pop().toUpperCase()}
-                    </div>
-                    <div
-                      class="flex-1 ml-4 text-lg text-gray-900 dark:text-truegray-50 flex flex-col xs:flex-row xs:justify-between"
-                      contenteditable="true"
-                      on:blur="{() => handleAttachments(key)}"
-                      bind:textContent="{orderAttachmentNames[key]}">
-                    </div>
-                  </div>
-                </li>
-              {/if}
-            {/each}
-          </ul>
-        {:else}
-          <input
-            bind:value="{renameText}"
-            class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
-            border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
-            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-            type="text"
-            id="attachmentList"
-            placeholder="Rename design here"
-            autofocus />
-        {/if}
-      {:else if Object.keys(orderAttachmentNames).length != 0}
+      {#if !showRenameBox}
         <ul>
-          {#each [...new Set(Object.values(orderAttachmentNames).map((x) => x
-                  .trim()
-                  .replace(/\.[^/.]+$/, "")))] as value}
+          {#each keys as key, index}
             <li class="mb-2">
               <div class="flex items-center mb-1">
                 <span
-                  class="h-6 w-6 dark:text-truegray-50 text-truegray-900 cursor-pointer"
-                  on:click="{() => (showAttachments = !showAttachments)}">
+                  class="h-6 w-6 text-truegray-400"
+                  class:text-truegray-900="{attachmentSelect[index]}"
+                  class:dark:text-truegray-50="{attachmentSelect[index]}">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -253,12 +280,59 @@
                 </span>
                 <div
                   class="flex-1 ml-4 text-lg text-gray-900 dark:text-truegray-50 flex flex-col xs:flex-row xs:justify-between">
-                  {value}
+                  {formatMsgIdToDate(key) +
+                    ` (${Object.keys(orderAttachmentNames[key]).length} files)`}
+                </div>
+                <div class="flex items-center justify-end p-2">
+                  <Switch
+                    bind:checked="{attachmentSelect[index]}"
+                    value="{key}"
+                    id="{`${key}~Switch`}" />
                 </div>
               </div>
+              {#if attachmentSelect[index]}
+                <ul in:fly="{{ y: 100, duration: 500 }}" class="ml-2">
+                  {#each Object.entries(orderAttachmentNames[key]) as [id, value]}
+                    {#if orderAttachmentNames[key][id]}
+                      <li class="mb-2">
+                        <div class="flex items-center mb-1">
+                          <!-- svelte-ignore a11y-mouse-events-have-key-events -->
+                          <div
+                            class="bg-{colors[
+                              (Math.random() * colors.length) | 0
+                            ]}-300 rounded-full text-sm font-semibold h-8 w-8 items-center justify-center flex z-10"
+                            class:cursor-pointer="{allowBulkRename}"
+                            on:click="{(e) => handleAttachmentSelect(e, id)}"
+                            on:mouseover="{(e) =>
+                              (allowBulkRename = e.ctrlKey ? true : false)}"
+                            on:mouseleave="{(e) => (allowBulkRename = false)}">
+                            {value.split('.').pop().toUpperCase()}
+                          </div>
+                          <div
+                            class="flex-1 ml-4 text-lg text-gray-900 dark:text-truegray-50 flex flex-col xs:flex-row xs:justify-between"
+                            contenteditable="true"
+                            on:blur="{() => handleAttachments(key, id)}"
+                            bind:textContent="{orderAttachmentNames[key][id]}">
+                          </div>
+                        </div>
+                      </li>
+                    {/if}
+                  {/each}
+                </ul>
+              {/if}
             </li>
           {/each}
         </ul>
+      {:else}
+        <input
+          bind:value="{renameText}"
+          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
+            border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
+            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+          type="text"
+          id="attachmentList"
+          placeholder="Rename design here"
+          autofocus />
       {/if}
       <!-- <ul class="flex space-x-4 mt-12">
       <li
