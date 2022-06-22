@@ -1,18 +1,18 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
-  import Datatable from "../components/datatable/DataTable.svelte";
-  import columns from "../components/datatable/column-data/employee-pending.js";
-  import Spinner from "../components/Spinner.svelte";
-  import Uploader from "../components/ChunkedUploader.svelte";
-  import Payslip from "../templates/payslip.svelte";
-  import Chart from "chart.js/auto";
-  import { appTheme } from "../stores/index";
+  import { onMount, onDestroy } from 'svelte';
+  import { getData } from '../services/fetchData.js';
+  import { submitData } from '../services/postData.js';
+  import Datatable from '../components/datatable/DataTable.svelte';
+  import columns from '../components/datatable/column-data/employee-pending.js';
+  import Spinner from '../components/Spinner.svelte';
+  import Uploader from '../components/ChunkedUploader.svelte';
+  import Payslip from '../templates/payslip.svelte';
+  import Chart from 'chart.js/auto';
+  import { appTheme } from '../stores/index';
   import {
     getOrdersTableStatusColumnIcons,
     getApprovalStatusColumnIcons,
-  } from "../helpers/functions.js";
+  } from '../helpers/functions.js';
 
   let isMounted = false;
 
@@ -50,7 +50,7 @@
 
   const fetchCallsHistoryData = async () => {
     fetchCallsAggregate = getData(
-      "https://test.dev/statistics/callsHistoryAggregate"
+      'https://test.dev/statistics/callsHistoryAggregate'
     );
 
     [fetchCallsAggregate] = await Promise.all([fetchCallsAggregate]);
@@ -62,7 +62,7 @@
   };
 
   const fetchPendingEmployeeOrders = async () => {
-    fetchOrdersData = getData("https://test.dev/order/employeePendingRead");
+    fetchOrdersData = getData('https://test.dev/order/employeePendingRead');
 
     [fetchOrdersData] = await Promise.all([fetchOrdersData]);
 
@@ -71,16 +71,16 @@
 
   const fetchData = async () => {
     fetchTopClientsLastWeek = getData(
-      "https://test.dev/statistics/topClientsOfEmployee"
+      'https://test.dev/statistics/topClientsOfEmployee'
     );
     fetchDesignCountPerWeek = getData(
-      "https://test.dev/statistics/designCountOfEmployee"
+      'https://test.dev/statistics/designCountOfEmployee'
     );
-    fetchGoalsData = getData("https://test.dev/goal/read");
+    fetchGoalsData = getData('https://test.dev/goal/read');
     fetchTotalRevenue = getData(
-      "https://test.dev/statistics/revenueAmountOfEmployee"
+      'https://test.dev/statistics/revenueAmountOfEmployee'
     );
-    fetchPayslipClientRevenue = getData("https://test.dev/payroll/read");
+    // fetchPayslipClientRevenue = getData("https://test.dev/payroll/read");
 
     [
       fetchDesignCountPerWeek,
@@ -120,14 +120,14 @@
   const handleRowClick = (e) => {
     let elementName = e.detail.target.name;
     if (!elementName) {
-      elementName = e.detail.target.getAttribute("name");
+      elementName = e.detail.target.getAttribute('name');
     }
     const status = e.detail.target.innerHTML;
     if (
-      elementName == "statusChangeBtn" &&
-      ["Approval Pending", "Revision Approval", "Approved"].includes(status)
+      elementName == 'statusChangeBtn' &&
+      ['Approval Pending', 'Revision Approval', 'Approved'].includes(status)
     ) {
-      let postURL = "https://test.dev/order/toggleApproval";
+      let postURL = 'https://test.dev/order/toggleApproval';
       (async () => {
         const response = await submitData(postURL, {
           id: e.detail.row.designid,
@@ -153,16 +153,16 @@
   });
 
   $: if (isMounted && topClients) {
-    new Chart(document.getElementById("topClientsLastWeek"), {
-      type: "bar",
+    new Chart(document.getElementById('topClientsLastWeek'), {
+      type: 'bar',
       data: {
         labels: topClients.label,
         datasets: [
           {
-            label: "Design Count",
+            label: 'Design Count',
             data: topClients.data,
-            backgroundColor: "rgba(255, 219, 85, 0.9)",
-            borderColor: "yellow",
+            backgroundColor: 'rgba(255, 219, 85, 0.9)',
+            borderColor: 'yellow',
             borderWidth: 2,
           },
         ],
@@ -171,24 +171,24 @@
         scales: {
           yAxis: {
             ticks: {
-              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              color: $appTheme == 'dark' ? 'Gainsboro' : 'grey',
             },
             gridLines: {
-              color: "rgba(136, 136, 136, 0.5)",
+              color: 'rgba(136, 136, 136, 0.5)',
             },
           },
           xAxis: {
             ticks: {
-              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              color: $appTheme == 'dark' ? 'Gainsboro' : 'grey',
             },
             gridLines: {
-              color: "rgba(136, 136, 136, 0.5)",
+              color: 'rgba(136, 136, 136, 0.5)',
             },
           },
         },
         legend: {
           labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+            fontColor: $appTheme == 'dark' ? 'white' : 'grey',
           },
         },
       },
@@ -197,38 +197,38 @@
 
   $: if (isMounted && callsAggregate) {
     const chartCtx = document
-      .getElementById("callsHistoryAggregate")
-      .getContext("2d");
+      .getElementById('callsHistoryAggregate')
+      .getContext('2d');
     const skypeGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
-    skypeGradient.addColorStop(0, "deepskyblue");
-    skypeGradient.addColorStop(1, "skyblue");
+    skypeGradient.addColorStop(0, 'deepskyblue');
+    skypeGradient.addColorStop(1, 'skyblue');
 
     const borderGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
-    borderGradient.addColorStop(0, "skyblue");
-    borderGradient.addColorStop(1, "deepskyblue");
+    borderGradient.addColorStop(0, 'skyblue');
+    borderGradient.addColorStop(1, 'deepskyblue');
 
     const invalidCallsGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
-    invalidCallsGradient.addColorStop(0, "azure");
-    invalidCallsGradient.addColorStop(1, "crimson");
+    invalidCallsGradient.addColorStop(0, 'azure');
+    invalidCallsGradient.addColorStop(1, 'crimson');
 
     const invalidBorderGradient = chartCtx.createLinearGradient(0, 0, 0, 600);
-    invalidBorderGradient.addColorStop(0, "crimson");
-    invalidBorderGradient.addColorStop(1, "azure");
+    invalidBorderGradient.addColorStop(0, 'crimson');
+    invalidBorderGradient.addColorStop(1, 'azure');
 
-    callsChart = new Chart(document.getElementById("callsHistoryAggregate"), {
-      type: "bar",
+    callsChart = new Chart(document.getElementById('callsHistoryAggregate'), {
+      type: 'bar',
       data: {
         labels: callsPerDay.label,
         datasets: [
           {
-            label: "Number of invalid calls per day",
+            label: 'Number of invalid calls per day',
             data: callsPerDay.invalidData,
             backgroundColor: invalidCallsGradient,
             borderColor: invalidBorderGradient,
             borderWidth: 1,
           },
           {
-            label: "Number of valid calls per day",
+            label: 'Number of valid calls per day',
             data: callsPerDay.validData,
             backgroundColor: skypeGradient,
             borderColor: borderGradient,
@@ -240,26 +240,26 @@
         scales: {
           yAxis: {
             ticks: {
-              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              color: $appTheme == 'dark' ? 'Gainsboro' : 'grey',
             },
             gridLines: {
-              color: "rgba(136, 136, 136, 0.5)",
+              color: 'rgba(136, 136, 136, 0.5)',
             },
             stacked: true,
           },
           xAxis: {
             ticks: {
-              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              color: $appTheme == 'dark' ? 'Gainsboro' : 'grey',
             },
             gridLines: {
-              color: "rgba(136, 136, 136, 0.5)",
+              color: 'rgba(136, 136, 136, 0.5)',
             },
             stacked: true,
           },
         },
         legend: {
           labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+            fontColor: $appTheme == 'dark' ? 'white' : 'grey',
           },
         },
       },
@@ -267,16 +267,16 @@
   }
 
   $: if (isMounted && designCountPerWeek) {
-    new Chart(document.getElementById("designCount"), {
-      type: "bar",
+    new Chart(document.getElementById('designCount'), {
+      type: 'bar',
       data: {
         labels: designCountPerWeek.label,
         datasets: [
           {
-            label: "Design Count",
+            label: 'Design Count',
             data: designCountPerWeek.data,
-            backgroundColor: "rgba(153, 244, 161, 0.9)",
-            borderColor: "green",
+            backgroundColor: 'rgba(153, 244, 161, 0.9)',
+            borderColor: 'green',
             borderWidth: 2,
           },
         ],
@@ -285,24 +285,24 @@
         scales: {
           yAxis: {
             ticks: {
-              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              color: $appTheme == 'dark' ? 'Gainsboro' : 'grey',
             },
             gridLines: {
-              color: "rgba(136, 136, 136, 0.5)",
+              color: 'rgba(136, 136, 136, 0.5)',
             },
           },
           xAxis: {
             ticks: {
-              color: $appTheme == "dark" ? "Gainsboro" : "grey",
+              color: $appTheme == 'dark' ? 'Gainsboro' : 'grey',
             },
             gridLines: {
-              color: "rgba(136, 136, 136, 0.5)",
+              color: 'rgba(136, 136, 136, 0.5)',
             },
           },
         },
         legend: {
           labels: {
-            fontColor: $appTheme == "dark" ? "white" : "grey",
+            fontColor: $appTheme == 'dark' ? 'white' : 'grey',
           },
         },
       },
@@ -498,7 +498,7 @@
       rgba(233, 233, 233, 0.8) 100%
     );
     animation: shimmer 2s ease-out infinite;
-    content: "";
+    content: '';
   }
 
   @keyframes shimmer {
