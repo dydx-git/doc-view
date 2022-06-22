@@ -183,9 +183,9 @@
 
   $: if (attachmentSelect) {
     console.log(orderAttachmentNames);
-   
-      // this if basically prevents this from running twice
-      handleAttachmentGroupSelect(orderAttachmentNames);
+
+    // this if basically prevents this from running twice
+    handleAttachmentGroupSelect(orderAttachmentNames);
   }
 
   $: if (!setApprovalWarning || bypassApproval) fetchData();
@@ -263,8 +263,8 @@
               <div class="flex items-center mb-1">
                 <span
                   class="h-6 w-6 text-truegray-400"
-                  class:text-truegray-900="{attachmentSelect[index]}"
-                  class:dark:text-truegray-50="{attachmentSelect[index]}">
+                  class:enabled="{attachmentSelect[index]}"
+                  class:disabled="{!attachmentSelect[index]}">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -279,7 +279,9 @@
                   </svg>
                 </span>
                 <div
-                  class="flex-1 ml-4 text-lg text-gray-900 dark:text-truegray-50 flex flex-col xs:flex-row xs:justify-between">
+                  class="flex-1 ml-4 text-lg flex flex-col xs:flex-row xs:justify-between"
+                  class:enabled="{attachmentSelect[index]}"
+                  class:disabled="{!attachmentSelect[index]}">
                   {formatMsgIdToDate(key) +
                     ` (${Object.keys(orderAttachmentNames[key]).length} files)`}
                 </div>
@@ -398,3 +400,12 @@
     </section>
   {/if}
 </section>
+
+<style>
+  .disabled {
+    @apply text-truegray-500;
+  }
+  .enabled {
+    @apply text-green-600;
+  }
+</style>
