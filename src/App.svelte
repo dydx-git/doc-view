@@ -251,7 +251,7 @@
         </Page>
       </Route>
 
-      {#if username.toLowerCase() == 'mhzr'}
+      {#if typeof username === 'string' && username.toLowerCase() == 'mhzr'}
         <Route path="/">
           <Page>
             <Orders bind:numberOfOrders />
