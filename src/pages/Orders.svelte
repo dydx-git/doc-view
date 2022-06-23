@@ -40,7 +40,7 @@
 
   let isPPTPrice;
 
-  let uuid, bwdThreadId;
+  let uuid, bwdThreadId, revFwdMsgId;
   let attachedFileNames = [],
     uploadedFileNames = [];
 
@@ -338,6 +338,7 @@
               bwdOrderAttachmentNames = bwdEmailData.attachmentNames;
               uuid = bwdEmailData.fwd_threadid;
               bwdThreadId = bwdEmailData.bwd_threadId;
+              revFwdMsgId = bwdEmailData.revFwdMsgId;
               orderName = bwdEmailData.name;
               emergencyMode = bwdEmailData.emergencymode == 1 ? true : false;
               postURL = 'https://test.dev/order/markCompleteAndEmail';
@@ -556,6 +557,7 @@
         bind:emailBody
         bind:emailSubjectAddendum
         setApprovalWarning="{setApprovalWarning}"
+        bind:revFwdMsgId
         bind:uuid
         bind:bwdThreadId
         bind:clientName

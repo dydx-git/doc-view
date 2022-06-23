@@ -26,6 +26,7 @@
   export let clientEmail = [];
   export let emailBody = 'Loading';
   export let bwdEmailSubject = 'Loading';
+  export let revFwdMsgId;
   export let isClientDefaulter = false;
   export let emergencyMode = false;
   export let markDesignCompleted;
@@ -36,6 +37,7 @@
   const decryptionSequence = [23, 45, 58, 96, 89];
 
   let attachmentSelect = [];
+  let revisionAttachments = [];
   let selectedAttachmentGroups = [];
 
   let isMounted = false;
@@ -64,7 +66,6 @@
     renameText = '';
   let selectedAttachments = [];
 
-  let showAttachments = [];
   const emailColors = { true: 'green', false: 'white' };
   const colors = getTailwindColors();
 
@@ -176,17 +177,15 @@
     isMounted = true;
   });
 
-  if (keys) {
-    attachmentSelect = keys.map(() => false);
-    showAttachments = { ...attachmentSelect };
+  $: if (keys) {
+    keys.forEach((key, index) => {
+      isMsgAfterRev = getDateFromHexId(key) > getDateFromHexId(revFwdMsgId);
+      attachmentSelect[index] = isMsgAfterRev;
+      if (isMsgAfterRev) revisionAttachments.push(key); 
+    });
   }
 
-  $: if (attachmentSelect) {
-    console.log(orderAttachmentNames);
-   
-      // this if basically prevents this from running twice
-      handleAttachmentGroupSelect(orderAttachmentNames);
-  }
+  $: if (attachmentSelect) handleAttachmentGroupSelect(orderAttachmentNames);
 
   $: if (!setApprovalWarning || bypassApproval) fetchData();
 </script>
