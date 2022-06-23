@@ -9,6 +9,7 @@
     generateAvatar,
     getTailwindColors,
     getDateFromHexId,
+    capitalizeFirstLetter,
   } from '../../helpers/functions';
   import { getRelativeTime } from '../../helpers/relativeTime';
   import { AES } from '../../helpers/aes';
@@ -143,7 +144,9 @@
 
   function formatMsgIdToDate(uuid) {
     const msgDate = getDateFromHexId(uuid);
-    return `${getRelativeTime(msgDate)} at ${msgDate.toLocaleString('en-US', {
+    return `${capitalizeFirstLetter(
+      getRelativeTime(msgDate)
+    )} at ${msgDate.toLocaleString('en-US', {
       hour12: true,
       timeZone: 'Asia/Karachi',
       hour: 'numeric',
@@ -187,6 +190,7 @@
       attachmentSelect[index] = isMsgAfterRev;
       if (isMsgAfterRev) revisionAttachments.push(key);
     });
+    if (attachmentSelect.length == 1) attachmentSelect[0] = true;
     isFirstLoad = false;
   }
 

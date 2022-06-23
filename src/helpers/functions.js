@@ -17,7 +17,8 @@ export function groupBy(array, group) {
 }
 
 function hexToDec(s) {
-    var i, j, digits = [0], carry;
+    var i, j, digits = [0],
+        carry;
     for (i = 0; i < s.length; i += 1) {
         carry = parseInt(s.charAt(i), 16);
         for (j = 0; j < digits.length; j += 1) {
@@ -33,8 +34,7 @@ function hexToDec(s) {
     return digits.reverse().join('');
 }
 
-export function getDateFromHexId(hex) 
-{
+export function getDateFromHexId(hex) {
     const timeHex = hex.slice(0, -5);
     const ms = hexToDec(timeHex);
     return new Date(parseInt(ms));
@@ -252,8 +252,10 @@ export function getMonthName(monthNumber) {
     return months[monthNumber];
 }
 
-export function capitalizeFirstLetter(string) {
-    return string.charAt(0).toUpperCase() + string.slice(1);
+export function capitalizeFirstLetter(str) {
+    if (!str) return str;
+
+    return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
 export function getKeyWithMostValues(rawData) {
