@@ -40,7 +40,8 @@
   let revisionAttachments = [];
   let selectedAttachmentGroups = [];
 
-  let isMounted = false;
+  let isMounted = false,
+    isFirstLoad = false;
 
   let emergencyModePassInput, emergencyModePassword;
   let fetchEmergencyPasswordHash;
@@ -175,14 +176,18 @@
 
   onMount(() => {
     isMounted = true;
+    isFirstLoad = true;
   });
 
-  $: if (keys) {
+  $: if (keys.length > 0 && isFirstLoad) {
     keys.forEach((key, index) => {
-      isMsgAfterRev = getDateFromHexId(key) > getDateFromHexId(revFwdMsgId);
+      const isMsgAfterRev = revFwdMsgId
+        ? getDateFromHexId(key) > getDateFromHexId(revFwdMsgId)
+        : false;
       attachmentSelect[index] = isMsgAfterRev;
-      if (isMsgAfterRev) revisionAttachments.push(key); 
+      if (isMsgAfterRev) revisionAttachments.push(key);
     });
+    isFirstLoad = false;
   }
 
   $: if (attachmentSelect) handleAttachmentGroupSelect(orderAttachmentNames);
@@ -263,7 +268,8 @@
                 <span
                   class="h-6 w-6 text-truegray-400"
                   class:enabled="{attachmentSelect[index]}"
-                  class:disabled="{!attachmentSelect[index]}">
+                  class:disabled="{!attachmentSelect[index]}"
+                  class:revision="{revisionAttachments.includes(key)}">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -280,7 +286,8 @@
                 <div
                   class="flex-1 ml-4 text-lg flex flex-col xs:flex-row xs:justify-between"
                   class:enabled="{attachmentSelect[index]}"
-                  class:disabled="{!attachmentSelect[index]}">
+                  class:disabled="{!attachmentSelect[index]}"
+                  class:revision="{revisionAttachments.includes(key)}">
                   {formatMsgIdToDate(key) +
                     ` (${Object.keys(orderAttachmentNames[key]).length} files)`}
                 </div>
@@ -406,5 +413,8 @@
   }
   .enabled {
     @apply text-green-600;
+  }
+  .revision {
+    @apply text-purple-500;
   }
 </style>
