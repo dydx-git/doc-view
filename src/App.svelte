@@ -193,7 +193,7 @@
         let timesPlayed = 0;
         let timeOut = 2000;
         function wait() {
-          if (timesPlayed < 10) {
+          if (timesPlayed < 4) {
             notificationPing.play();
             timesPlayed++;
             timeOut -= 100;
