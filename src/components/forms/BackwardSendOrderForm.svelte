@@ -99,6 +99,11 @@
         .trim()
         .replace(/\.[^/.]+$/, '');
     } else if (e.key == 'Enter') {
+      if (e.srcElement.id == 'emergencyModePassInput' && emergencyMode) {
+        toggleEmergencyMode();
+        return;
+      }
+
       const firstAttachmentId = selectedAttachments[0];
       const key = firstAttachmentId.substring(
         0,
@@ -117,8 +122,6 @@
           }
         }
         selectedAttachments = [];
-      } else if (e.srcElement.id == 'emergencyModePassInput' && emergencyMode) {
-        toggleEmergencyMode();
       }
       showRenameBox = false;
     }
