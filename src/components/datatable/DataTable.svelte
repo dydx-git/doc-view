@@ -1,30 +1,30 @@
 <script>
-  import { beforeUpdate, createEventDispatcher, onMount } from "svelte";
-  import Paginate from "./Paginate.svelte";
-  import { debounce } from "./debounce";
-  import * as local from "./local";
-  import { getRelativeTime } from "../../helpers/relativeTime";
-  import { collect, exportExcel, print, extractContent } from "./data-grid";
-  import { immerStore } from "./stores";
-  import { appTheme } from "../../stores/index";
-  import { writable } from "../../helpers/localStorageStore.js";
-  import { capitalizeFirstLetter, range } from "../../helpers/functions.js";
-  import RowSorter from "./rowsorter.min.js";
-  import { submitData } from "../../services/postData";
-  import Chip from "../Chip.svelte";
+  import { beforeUpdate, createEventDispatcher, onMount } from 'svelte';
+  import Paginate from './Paginate.svelte';
+  import { debounce } from './debounce';
+  import * as local from './local';
+  import { getRelativeTime } from '../../helpers/relativeTime';
+  import { collect, exportExcel, print, extractContent } from './data-grid';
+  import { immerStore } from './stores';
+  import { appTheme } from '../../stores/index';
+  import { writable } from '../../helpers/localStorageStore.js';
+  import { capitalizeFirstLetter, range } from '../../helpers/functions.js';
+  import RowSorter from './rowsorter.min.js';
+  import { submitData } from '../../services/postData';
+  import Chip from '../Chip.svelte';
 
   let chipMessage;
   let mildError,
     actionSuccess,
     internalSuccess = false;
 
-  export let title = "";
+  export let title = '';
   export let clickable = true;
   export let printable = true;
   export let exportable = true;
   export let searchable = true;
   export let searchInputRef = null;
-  export let searchInput = "";
+  export let searchInput = '';
 
   export let hidden = false;
 
@@ -36,7 +36,7 @@
 
   export let sortable = true;
   export let sortColumn = -1;
-  export let sortType = "desc";
+  export let sortType = 'desc';
 
   export let defaultPerPageStore = writable(`defaultPerPageStore-${title}`, 0);
   export let currentPerPage = 20;
@@ -50,7 +50,7 @@
   export let defaultPerPage = $defaultPerPageStore;
 
   export let columns = [];
-  export let process = "server";
+  export let process = 'server';
   // local
   export let rows = [];
   export let paginatedRows = [];
@@ -71,7 +71,7 @@
   };
 
   const dispatch = createEventDispatcher();
-  const isServerProcess = process === "server";
+  const isServerProcess = process === 'server';
 
   let table;
 
@@ -84,13 +84,13 @@
   });
 
   export const handleKeydown = (e) => {
-    if (!hidden) {
+    if (!hidden && searchable) {
       if ((!e.ctrlKey && isKeyPrintable(e.keyCode)) || e.keyCode == 8)
         searchInputRef.focus();
 
-      if (e.ctrlKey && e.key.toLowerCase() == "a") searchInputRef.select();
+      if (e.ctrlKey && e.key.toLowerCase() == 'a') searchInputRef.select();
     }
-    if (e.key === "Enter" && e.altKey) {
+    if (e.key === 'Enter' && e.altKey) {
       allowDrag = !allowDrag;
     }
   };
@@ -98,12 +98,12 @@
   export function setSortIcon(index) {
     if (!sortable) return;
     if (sortColumn === index) {
-      sortType = sortType === "asc" ? "desc" : "asc";
+      sortType = sortType === 'asc' ? 'desc' : 'asc';
     } else {
-      sortType = "asc";
+      sortType = 'asc';
       sortColumn = index;
     }
-    (sortType = "desc"), (sortColumn = sortColumn);
+    (sortType = 'desc'), (sortColumn = sortColumn);
   }
 
   export function setPerPageOptions() {
@@ -122,13 +122,13 @@
   }
 
   $: if (draggable && allowDrag) {
-    new RowSorter("#datatable", {
+    new RowSorter('#datatable', {
       onDrop: function (tbody, row, new_index, old_index) {
-        table = tbody.nodeName === "TBODY" ? tbody.parentNode : tbody;
+        table = tbody.nodeName === 'TBODY' ? tbody.parentNode : tbody;
       },
     });
   } else {
-    RowSorter.destroy("#datatable");
+    RowSorter.destroy('#datatable');
   }
 
   $: if (!!(draggable && !allowDrag && table)) {
@@ -157,12 +157,12 @@
     );
     if (response.status != 201) {
       calculateRowReorder(currentTableStateSnapshot);
-      chipMessage = "Something went wrong. Please refresh this page.";
+      chipMessage = 'Something went wrong. Please refresh this page.';
       mildError = true;
     } else {
       table = undefined;
       rows = [];
-      chipMessage = "Successfully reordered";
+      chipMessage = 'Successfully reordered';
       actionSuccess = true;
     }
   };
@@ -170,7 +170,7 @@
   function copyInvoiceNumber(event) {
     let selectedText = window.getSelection().toString();
 
-    if (selectedText.includes("#") && !isNaN(selectedText.replace("#", ""))) {
+    if (selectedText.includes('#') && !isNaN(selectedText.replace('#', ''))) {
       event.preventDefault();
 
       let clipboardData =
@@ -180,14 +180,14 @@
 
       const today = new Date();
       today.setDate(0);
-      const currentMonth = today.toLocaleString("default", { month: "long" });
+      const currentMonth = today.toLocaleString('default', { month: 'long' });
       clipboardData.setData(
-        "Text",
-        "Invoice " +
+        'Text',
+        'Invoice ' +
           selectedText +
-          " for the month of " +
+          ' for the month of ' +
           currentMonth +
-          " " +
+          ' ' +
           today.getFullYear()
       );
     }
@@ -198,7 +198,7 @@
       return;
     }
 
-    dispatch("row-click", row);
+    dispatch('row-click', row);
   }
 
   export function dblClick(row) {
@@ -206,7 +206,7 @@
       return;
     }
 
-    dispatch("row-dblClick", row);
+    dispatch('row-dblClick', row);
   }
 
   export function sort(index) {
@@ -337,7 +337,7 @@
     }
   }
 
-  let prevSearchInput = "";
+  let prevSearchInput = '';
   beforeUpdate(() => {
     if (searchInput != prevSearchInput) {
       debounce(() => {
@@ -609,7 +609,7 @@
                                 minute: 'numeric',
                               })
                             : ''}">
-                          {#if column.field === "date"}
+                          {#if column.field === 'date'}
                             {capitalizeFirstLetter(
                               getRelativeTime(
                                 new Date(collect(row, column.field))
