@@ -1,21 +1,25 @@
 <script>
-  import { submitData } from "../services/postData.js";
-  import { getRelativeTime } from "../helpers/relativeTime";
+  import Uploader from '../components/ChunkedUploader.svelte';
+
+  import { submitData } from '../services/postData.js';
+  import { getRelativeTime } from '../helpers/relativeTime';
 
   export let revisionData = [];
   export let orderId;
 
   let editable = false;
 
-  let desc = "Enter revision notes";
+  let desc = 'Enter revision notes';
 
-  let statusEmoji = "";
+  let statusEmoji = '';
 
   let postUrl;
 
-  $: if (desc && desc !== "Enter revision notes") {
-    statusEmoji = "✏";
+  $: if (desc && desc !== 'Enter revision notes') {
+    statusEmoji = '✏';
   }
+
+  $: uuid = `${orderId}-r${revisionData.length + 1}`;
 
   const handleNewRevision = async (index) => {
     const node = document.getElementById(`revField${index}`);
@@ -27,10 +31,10 @@
       if (description == revisionData[index].desc) return;
     }
     postUrl = revId
-      ? "https://test.dev/revision/update"
-      : "https://test.dev/revision/create";
+      ? 'https://test.dev/revision/update'
+      : 'https://test.dev/revision/create';
 
-    if (!revId && description == "Enter revision notes") {
+    if (!revId && description == 'Enter revision notes') {
       return;
     }
 
@@ -38,10 +42,11 @@
       desc: description,
       designid: orderId,
       id: revId,
+      uuid: uuid,
     });
 
     if (response.ok) {
-      statusEmoji = "✔";
+      statusEmoji = '✔';
     }
   };
 </script>
@@ -60,7 +65,13 @@
           ➕
         </div>
         <div class="flex-1 ml-4 text-xl dark:text-truegray-50">
-          Add new revision <span class="ml-20">{statusEmoji}</span>
+          Add new revision {statusEmoji}
+        </div>
+        <div class="float-right">
+          <Uploader
+            fileUploadUrl="https://test.dev/revision/upload"
+            iconOnly="{true}"
+            uuid="{uuid}" />
         </div>
       </div>
       <div
