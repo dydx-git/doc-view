@@ -1,3 +1,6 @@
+import { appTheme } from "../../../stores/index";
+import {get } from "svelte/store";
+
 export default [
     // Array of objects
     {
@@ -41,6 +44,26 @@ export default [
                 '<button name="statusChangeBtn" class="relative border-none">' +
                 result +
                 "</button>"
+            );
+        },
+        numeric: false,
+        html: true,
+    },
+    {
+        label: "Notes",
+        field: function(data) {
+            const isDisabled = data.ssc != 1;
+            let iconName = "note";
+
+            if (data.notes) iconName += "-filled";
+            else if (isDisabled) iconName += "-disabled";
+
+            return (
+                `<div>
+                    <button class="border-none ${isDisabled ? 'cursor-not-allowed' : ''}" disabled=${isDisabled}>
+                        <img class="h-10 w-10" name="orderNotesBtn" src="/img/icons/${get(appTheme)}/${iconName}.png"/>
+                    </button>
+                </div>`
             );
         },
         numeric: false,

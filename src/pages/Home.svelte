@@ -24,6 +24,7 @@
     fetchCallsAggregate,
     fetchPayslipClientRevenue;
   let topClients;
+  let workingDays;
   let callsAggregate;
   let callsPerDay;
   let designCountPerWeek;
@@ -31,6 +32,7 @@
   let goalsData;
   let payslipClientsRevenue;
   let payslipGoalsIncentive;
+  let basicPay;
   let uploadedFileNames = [];
   let designCountDiff = 0;
   let clientCountDiff = 0;
@@ -80,7 +82,8 @@
     fetchTotalRevenue = getData(
       'https://test.dev/statistics/revenueAmountOfEmployee'
     );
-    // fetchPayslipClientRevenue = getData("https://test.dev/payroll/read");
+    let fetchWorkingDays = getData(`https://test.dev/statistics/workingDays/1`);
+    fetchPayslipClientRevenue = getData('https://test.dev/payroll/read');
 
     [
       fetchDesignCountPerWeek,
@@ -88,12 +91,14 @@
       fetchGoalsData,
       fetchTotalRevenue,
       fetchPayslipClientRevenue,
+      fetchWorkingDays,
     ] = await Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
       fetchGoalsData,
       fetchTotalRevenue,
       fetchPayslipClientRevenue,
+      fetchWorkingDays,
     ]);
 
     let payslipEmployeeData;
@@ -109,11 +114,13 @@
     designCountPercentage = goalsData.designcountPercentage;
     clientCountPercentage = goalsData.clientcountPercentage;
     invoiceThreshold = goalsData.invoicethreshold;
-    // payslipEmployeeData = await fetchPayslipClientRevenue.json();
+    payslipEmployeeData = await fetchPayslipClientRevenue.json();
+    workingDays = await fetchWorkingDays.json();
 
     if (payslipEmployeeData) {
       payslipClientsRevenue = payslipEmployeeData.invoiceRevenue;
       payslipGoalsIncentive = payslipEmployeeData.incentives;
+      basicPay = payslipEmployeeData.basicPay;
     }
   };
 
@@ -123,20 +130,52 @@
       elementName = e.detail.target.getAttribute('name');
     }
     const status = e.detail.target.innerHTML;
-    if (
-      elementName == 'statusChangeBtn' &&
-      ['Approval Pending', 'Revision Approval', 'Approved'].includes(status)
-    ) {
-      let postURL = 'https://test.dev/order/toggleApproval';
-      (async () => {
-        const response = await submitData(postURL, {
-          id: e.detail.row.designid,
-          currentStatus: status,
-        });
-        if (response.ok) {
-          fetchPendingEmployeeOrders();
+    switch (elementName) {
+      case 'statusChangeBtn':
+        if (
+          ['Approval Pending', 'Revision Approval', 'Approved'].includes(status)
+        ) {
+          let postURL = 'https://test.dev/order/toggleApproval';
+          (async () => {
+            const response = await submitData(postURL, {
+              id: e.detail.row.designid,
+              currentStatus: status,
+            });
+            if (response.ok) {
+              fetchPendingEmployeeOrders();
+            }
+          })();
         }
-      })();
+        break;
+
+      case 'orderNotesBtn':
+        if (
+          String(
+            e.detail.target.parentNode.getAttribute('disabled')
+          ).toLowerCase() == 'true'
+        )
+          return false;
+
+        const notes = prompt(
+          'Please add/edit notes to send with order email to client',
+          e.detail.row.notes
+        );
+        if (notes) {
+          let postURL = 'https://test.dev/order/handleOrderNotes';
+          (async () => {
+            const response = await submitData(postURL, {
+              id: e.detail.row.designid,
+              notes: notes,
+            });
+            if (response.ok) {
+              fetchPendingEmployeeOrders();
+            }
+          })();
+        }
+        break;
+
+      default:
+        break;
     }
   };
 
@@ -423,6 +462,7 @@
         process="local"
         exportable="{false}"
         printable="{false}"
+        searchable="{false}"
         on:row-click="{handleRowClick}"
         columnToCustomize="status"
         customizedTargetColor="{{
@@ -471,6 +511,8 @@
         <Payslip
           clientRevenue="{payslipClientsRevenue}"
           goalIncentive="{payslipGoalsIncentive}"
+          basicPay="{basicPay}"
+          workingDays="{workingDays}"
           salesData="{payslipClientsRevenue
             .filter((x) => x.isSelected)
             .map((x) => x.invoiceid)}" />
