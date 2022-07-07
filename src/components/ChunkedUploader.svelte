@@ -1,14 +1,15 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import Switch from "./Switch.svelte";
-  import { getData } from "../services/fetchData";
+  import { onMount, onDestroy } from 'svelte';
+  import Switch from './Switch.svelte';
+  import { getData } from '../services/fetchData';
 
   export let showSlimView = false;
+  export let iconOnly = false;
   export let uuid;
   export let attachedFileNames = [];
   export let uploadedFileNames = [];
   export let attachedFileNamesFromServer = [];
-  export let fileUploadUrl = "https://test.dev/order/upload";
+  export let fileUploadUrl = 'https://test.dev/order/upload';
 
   // use to store pre selected files
   let attachments = {};
@@ -42,8 +43,8 @@
       if (response.ok) {
         const previews = await response.json();
         for (const preview of previews) {
-          const attachmentName = preview.name.replace("_thumb_", "");
-          document.getElementById(attachmentName).innerHTML = "";
+          const attachmentName = preview.name.replace('_thumb_', '');
+          document.getElementById(attachmentName).innerHTML = '';
           document.getElementById(attachmentName).innerHTML = `
           <article
             tabindex="0"
@@ -98,13 +99,13 @@
   const maxUpload = 10;
 
   const progressBarColors = [
-    "blue",
-    "coffee",
-    "ectoplasm",
-    "light",
-    "midnight",
-    "ocean",
-    "sunrise",
+    'blue',
+    'coffee',
+    'ectoplasm',
+    'light',
+    'midnight',
+    'ocean',
+    'sunrise',
   ];
 
   const handleFileUpload = (file) => {
@@ -119,11 +120,11 @@
     const chunk = file.slice(start, chunkEnd);
 
     const chunkForm = new FormData();
-    chunkForm.append("guid", uuid);
-    chunkForm.append("file", chunk, file.name);
-    chunkForm.append("totalParts", numberofChunks);
-    chunkForm.append("fileSize", file.size);
-    chunkForm.append("partIndex", chunkCounter);
+    chunkForm.append('guid', uuid);
+    chunkForm.append('file', chunk, file.name);
+    chunkForm.append('totalParts', numberofChunks);
+    chunkForm.append('fileSize', file.size);
+    chunkForm.append('partIndex', chunkCounter);
 
     uploadChunk(chunkForm, start, chunkEnd, file, chunkCounter, numberofChunks);
   }
@@ -138,14 +139,14 @@
   ) {
     const xhr = new XMLHttpRequest();
     xhr.withCredentials = true;
-    xhr.upload.addEventListener("progress", function (e) {
+    xhr.upload.addEventListener('progress', function (e) {
       updateProgress(e, file, chunkCounter, numberofChunks);
     });
-    xhr.open("POST", fileUploadUrl, true);
+    xhr.open('POST', fileUploadUrl, true);
 
     const blobEnd = chunkEnd - 1;
     const contentRange = `bytes ${start}-${blobEnd}/${file.size}`;
-    xhr.setRequestHeader("Content-Range", contentRange);
+    xhr.setRequestHeader('Content-Range', contentRange);
 
     xhr.onload = (e) => {
       const resp = JSON.parse(xhr.response);
@@ -159,7 +160,7 @@
           uploadedFileNames = uploadedFileNames;
           const progressBar = document.getElementById(`${file.name}-progress`);
           if (progressBar) {
-            progressBar.classList.add("hidden");
+            progressBar.classList.add('hidden');
           }
         }
       }
@@ -180,7 +181,7 @@
         progressBar.value += totalPercentComplete;
       }
     } else {
-      console.log("not computable");
+      console.log('not computable');
     }
   }
 
@@ -198,40 +199,40 @@
 
     handleFileUpload(file);
 
-    if (showSlimView) return false;
+    if (showSlimView || iconOnly) return false;
 
-    const isImage = file.type.match("image.*"),
+    const isImage = file.type.match('image.*'),
       objectURL = URL.createObjectURL(file);
 
     const clone = isImage
       ? imageTempl.content.cloneNode(true)
       : fileTempl.content.cloneNode(true);
 
-    clone.querySelector("h1").textContent = file.name;
-    clone.querySelector("li").id = objectURL;
-    clone.querySelector(".delete").dataset.target = objectURL;
+    clone.querySelector('h1').textContent = file.name;
+    clone.querySelector('li').id = objectURL;
+    clone.querySelector('.delete').dataset.target = objectURL;
     clone
-      .querySelector("progress")
+      .querySelector('progress')
       .classList.add(
         progressBarColors[
           Object.keys(attachments).length % (progressBarColors.length + 1)
         ]
       );
-    clone.querySelector("progress").setAttribute("id", `${file.name}-progress`);
-    clone.querySelector(".size").textContent =
+    clone.querySelector('progress').setAttribute('id', `${file.name}-progress`);
+    clone.querySelector('.size').textContent =
       file.size > 1024
         ? file.size > 1048576
-          ? Math.round(file.size / 1048576) + "mb"
-          : Math.round(file.size / 1024) + "kb"
-        : file.size + "b";
+          ? Math.round(file.size / 1048576) + 'mb'
+          : Math.round(file.size / 1024) + 'kb'
+        : file.size + 'b';
 
     isImage &&
-      Object.assign(clone.querySelector("img"), {
+      Object.assign(clone.querySelector('img'), {
         src: objectURL,
         alt: file.name,
       });
 
-    empty.classList.add("hidden");
+    empty.classList.add('hidden');
     target.prepend(clone);
 
     attachments[objectURL] = file;
@@ -240,14 +241,14 @@
   function addFileName(target, fileName) {
     const clone = fileTempl.content.cloneNode(true);
 
-    clone.querySelector("h1").textContent = fileName.slice(0, 25) + "...";
-    clone.querySelector("li").id = fileName;
-    clone.querySelector(".delete").dataset.target = fileName;
-    clone.querySelector(".size").textContent = "";
-    clone.querySelector("progress").classList.add("hidden");
-    clone.querySelector("img").id = "img_" + fileName;
+    clone.querySelector('h1').textContent = fileName.slice(0, 25) + '...';
+    clone.querySelector('li').id = fileName;
+    clone.querySelector('.delete').dataset.target = fileName;
+    clone.querySelector('.size').textContent = '';
+    clone.querySelector('progress').classList.add('hidden');
+    clone.querySelector('img').id = 'img_' + fileName;
 
-    empty.classList.add("hidden");
+    empty.classList.add('hidden');
     target.prepend(clone);
 
     attachments[fileName] = { name: fileName };
@@ -261,13 +262,13 @@
       gallery.lastChild.remove();
     }
     attachments = {};
-    empty.classList.remove("hidden");
+    empty.classList.remove('hidden');
     gallery.append(empty);
   }
 
   // use to check if a file is being dragged
   const hasFiles = ({ dataTransfer: { types = [] } }) =>
-    types.indexOf("Files") > -1;
+    types.indexOf('Files') > -1;
 
   // use to drag dragenter and dragleave events.
   // this is to know if the outermost parent is dragged over
@@ -279,7 +280,7 @@
     ev.preventDefault();
     for (const file of ev.dataTransfer.files) {
       addFile(gallery, file);
-      overlay.classList.remove("draggedover");
+      overlay.classList.remove('draggedover');
       counter = 0;
     }
   }
@@ -290,11 +291,11 @@
     if (!hasFiles(e)) {
       return;
     }
-    ++counter && overlay.classList.add("draggedover");
+    ++counter && overlay.classList.add('draggedover');
   }
 
   function dragLeaveHandler(e) {
-    1 > --counter && overlay.classList.remove("draggedover");
+    1 > --counter && overlay.classList.remove('draggedover');
   }
 
   function dragOverHandler(e) {
@@ -306,17 +307,17 @@
   onMount(() => {
     isMounted = true;
 
-    fileTempl = document.getElementById("file-template");
-    imageTempl = document.getElementById("image-template");
-    empty = document.getElementById("empty");
-    gallery = document.getElementById("gallery");
-    overlay = document.getElementById("overlay");
-    hidden = document.getElementById("hidden-input");
+    fileTempl = document.getElementById('file-template');
+    imageTempl = document.getElementById('image-template');
+    empty = document.getElementById('empty');
+    gallery = document.getElementById('gallery');
+    overlay = document.getElementById('overlay');
+    hidden = document.getElementById('hidden-input');
 
     // click the hidden input of type file if the visible button is clicked
     // and capture the selected files
-    if (document.getElementById("uploadButton"))
-      document.getElementById("uploadButton").onclick = () => hidden.click();
+    if (document.getElementById('uploadButton'))
+      document.getElementById('uploadButton').onclick = () => hidden.click();
     hidden.onchange = (e) => {
       for (const file of e.target.files) {
         addFile(gallery, file);
@@ -327,10 +328,10 @@
     // fron the waste buckets in the file preview cards
     if (gallery) {
       gallery.onclick = ({ target }) => {
-        if (target.classList.contains("delete")) {
+        if (target.classList.contains('delete')) {
           const ou = target.dataset.target;
           document.getElementById(ou).remove(ou);
-          gallery.children.length === 1 && empty.classList.remove("hidden");
+          gallery.children.length === 1 && empty.classList.remove('hidden');
           delete attachments[ou];
           attachments = { ...attachments };
         }
@@ -367,6 +368,29 @@
       m-0"
       id="hidden-input"
       type="file" />
+  </div>
+{:else if iconOnly}
+  <div
+    class="h-6 w-6 text-truegray-400 cursor-pointer"
+    on:drop="{dropHandler}"
+    on:dragover="{dragOverHandler}"
+    on:dragleave="{dragLeaveHandler}"
+    on:dragenter="{dragEnterHandler}">
+    <label>
+      <input id="hidden-input" class="hidden" type="file" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+        ></path>
+      </svg>
+    </label>
   </div>
 {:else}
   <!-- file upload modal -->
