@@ -48,6 +48,11 @@
   let fetchEmergencyPasswordHash;
 
   $: keys = Object.keys(orderAttachmentNames);
+  $: if (
+    revisionAttachments.length > 0 &&
+    !bwdEmailSubject.toLowerCase().includes('(rev')
+  )
+    bwdEmailSubject += ' (Rev.)';
 
   $: emergencyPasswordHash = $emergencyPasswordHashStore;
 
@@ -193,7 +198,7 @@
       attachmentSelect[index] = isMsgAfterRev;
       if (isMsgAfterRev) revisionAttachments.push(key);
     });
-    if (attachmentSelect.length == 1) attachmentSelect[0] = true;
+    attachmentSelect[attachmentSelect.length - 1] = true;
     isFirstLoad = false;
   }
 
