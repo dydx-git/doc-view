@@ -22,8 +22,9 @@
   import { submitData } from './services/postData';
   import {
     usernameStore,
-    lastSuccessfulLoginStore,
+    lastLoginStatusCheckStore,
     isUserAdminStore,
+    loginStatusStore,
   } from './components/forms/stores/index';
   import { getTimeDifferenceFromNow } from './helpers/functions';
   import { encryptedBits, passwordBits } from './stores/index';
@@ -49,10 +50,10 @@
   let username = $usernameStore,
     password = '';
 
-  let lastSuccessfulLogin =
-    $lastSuccessfulLoginStore == 0
+  let lastLoginStatusCheck =
+    $lastLoginStatusCheckStore == 0
       ? new Date('2022-01-02')
-      : $lastSuccessfulLoginStore;
+      : $lastLoginStatusCheckStore;
 
   $: title = signInType === signInTypeEnum.client ? 'Login' : 'Master Sign In';
 
@@ -140,13 +141,12 @@
   };
 
   const loginStatus = async () => {
-    const diff = getTimeDifferenceFromNow(new Date(lastSuccessfulLogin));
-    if (!isNaN(diff['hours']) && diff['hours'] < 2) return true;
+    const diff = getTimeDifferenceFromNow(new Date(lastLoginStatusCheck));
+    if (!isNaN(diff['hours']) && diff['hours'] < 2) return $loginStatusStore;
     let response = await getData('https://test.dev/user/status');
     response = await response.json();
-    console.log(response);
-    if (response === true)
-      lastSuccessfulLoginStore.set(new Date().toISOString());
+    lastLoginStatusCheckStore.set(new Date().toISOString());
+    $loginStatusStore = response;
     return response;
   };
 
@@ -178,12 +178,29 @@
   const handleBackgroundSync = async () => {
     if (!isLoggedIn || 'process.env' == 'dev') return false;
 
-    const fetchOrdersResponse = await submitData(
+    const fetchOrdersResponse = submitData(
       'https://test.dev/order/readApprovalPendingCount',
       {
         date: lastFetchedBackgroundData,
       }
     );
+    const fetchLoginStatusResponse = getData('https://test.dev/user/status');
+
+    [fetchOrdersResponse, fetchLoginStatusResponse] = await Promise.all([
+      fetchOrdersResponse,
+      fetchLoginStatusResponse,
+    ]);
+
+    if (fetchLoginStatusResponse.ok) {
+      const loginResponse = await fetchLoginStatusResponse.json();
+      $loginStatusStore = loginResponse;
+      $lastLoginStatusCheckStore = new Date().toISOString();
+
+      if (loginResponse == -1 || loginResponse === false) {
+        showLoggedOutScreen = true;
+        lastLoginStatusCheckStore.set(new Date('2022-01-02').toISOString());
+      }
+    }
 
     if (fetchOrdersResponse.status != 204) {
       isFirstLoad = false;
@@ -204,12 +221,6 @@
       }
     }
   };
-
-  let numberOfOrders = 'calculating';
-  $: if (numberOfOrders == -1 || numberOfOrders === false) {
-    showLoggedOutScreen = true;
-    lastSuccessfulLoginStore.set(new Date('2022-01-02').toISOString());
-  }
 
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = '';
@@ -254,7 +265,7 @@
       {#if typeof username === 'string' && username.toLowerCase() == 'mhzr'}
         <Route path="/">
           <Page>
-            <Orders bind:numberOfOrders />
+            <Orders />
           </Page>
         </Route>
       {:else}
