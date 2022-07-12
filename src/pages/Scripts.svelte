@@ -200,15 +200,15 @@
         <input
           bind:value="{articleHeading}"
           bind:this="{articleHeadingInputRef}"
-          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
+          class="appearance-none block w-full border
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none my-2
-            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+            focus:shadow-lg border-none"
           type="text"
           placeholder="Script Name" />
         <div
           bind:this="{articleBodyInputRef}"
           bind:innerHTML="{articleBody}"
-          class="overflow-auto appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black h-screen"
+          class="overflow-auto appearance-none block w-full bg-white text-truegray-900 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:shadow-lg border-none h-screen"
           contenteditable="true"
           placeholder="Script Content">
         </div>
