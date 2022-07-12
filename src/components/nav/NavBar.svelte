@@ -1,18 +1,18 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import { scale } from "svelte/transition";
-  import NavLink from "./NavLink.svelte";
-  import { getData } from "../../services/fetchData";
-  import ClickOutside from "svelte-click-outside";
+  import { onMount, onDestroy } from 'svelte';
+  import { scale } from 'svelte/transition';
+  import NavLink from './NavLink.svelte';
+  import { getData } from '../../services/fetchData';
+  import ClickOutside from 'svelte-click-outside';
   import {
     usernameStore,
     avatarStore,
     accentColorStore,
     secondaryColorStore,
-    lastSuccessfulLoginStore,
-isUserAdminStore,
-  } from "../forms/stores/index";
-  import { appTheme } from "../../stores/index";
+    lastLoginStatusCheckStore,
+    isUserAdminStore,
+  } from '../forms/stores/index';
+  import { appTheme } from '../../stores/index';
 
   // 0 means false
   let isprofileDropdown = 0;
@@ -20,7 +20,7 @@ isUserAdminStore,
 
   let dropdown = { button1: 0, button2: 0, button3: 0 };
 
-  let toggleDisplay = { 0: "hidden", 1: "block" };
+  let toggleDisplay = { 0: 'hidden', 1: 'block' };
 
   let isMounted = false;
   let currentUser = {};
@@ -31,17 +31,17 @@ isUserAdminStore,
 
   export let approvalPendingCount = 0;
 
-  if ($appTheme == "light") {
-    document.documentElement.classList.remove("dark");
+  if ($appTheme == 'light') {
+    document.documentElement.classList.remove('dark');
   } else {
-    document.documentElement.classList.add("dark");
+    document.documentElement.classList.add('dark');
   }
 
   const fetchData = async () => {
     if (!isMounted) {
       return false;
     }
-    fetchCurrentUser = getData("https://test.dev/user/read");
+    fetchCurrentUser = getData('https://test.dev/user/read');
     [fetchCurrentUser] = await Promise.all([fetchCurrentUser]);
     currentUser = await fetchCurrentUser.json();
     username = currentUser.username;
@@ -320,7 +320,7 @@ isUserAdminStore,
                   href="#"
                   on:click="{() => {
                     getData('https://test.dev/user/logout');
-                    lastSuccessfulLoginStore.set(
+                    lastLoginStatusCheckStore.set(
                       new Date('2022-01-02').toISOString()
                     );
                     location.reload();
