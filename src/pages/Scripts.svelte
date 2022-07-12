@@ -1,13 +1,13 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import { Router, Link, Route, navigate } from "svelte-routing";
-  import Spinner from "../components/Spinner.svelte";
-  import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
-  import { calculateReadingTime } from "../helpers/functions";
-  import { usernameStore } from "../components/forms/stores/index";
-  import { linear } from "svelte/easing";
-  import { fly } from "svelte/transition";
+  import { onMount, onDestroy } from 'svelte';
+  import { Router, Link, Route, navigate } from 'svelte-routing';
+  import Spinner from '../components/Spinner.svelte';
+  import { getData } from '../services/fetchData.js';
+  import { submitData } from '../services/postData.js';
+  import { calculateReadingTime } from '../helpers/functions';
+  import { isUserAdminStore } from '../components/forms/stores/index';
+  import { linear } from 'svelte/easing';
+  import { fly } from 'svelte/transition';
 
   let isMounted;
 
@@ -25,7 +25,7 @@
     scriptData,
     scriptId;
 
-  $: isWriteAllowed = $usernameStore == "admin";
+  $: isWriteAllowed = $isUserAdminStore;
 
   let showSaveBtn = false,
     showAddBtn = true;
@@ -33,11 +33,11 @@
   let articleBodyInputRef, articleBody;
   let articleHeadingInputRef, articleHeading;
 
-  let pageTitle = "Generate Invoice";
+  let pageTitle = 'Scripts';
 
   const fetchScriptsList = async () => {
     if (isMounted) {
-      fetchList = getData("https://test.dev/script/read");
+      fetchList = getData('https://test.dev/script/read');
       [fetchList] = await Promise.all([fetchList]);
       listData = await fetchList.json();
     }
@@ -50,7 +50,7 @@
 
   const fetchScriptData = async (id) => {
     if (isMounted) {
-      navigate("write");
+      navigate('write');
       fetchScript = getData(`https://test.dev/script/read/${id}`);
       [fetchScript] = await Promise.all([fetchScript]);
       scriptData = await fetchScript.json();
@@ -61,8 +61,8 @@
   };
 
   const createScript = () => {
-    articleHeading = "";
-    articleBody = "";
+    articleHeading = '';
+    articleBody = '';
     scriptId = null;
     showSaveBtn = true;
     showAddBtn = false;
@@ -70,8 +70,8 @@
 
   const handleSave = async () => {
     const postURL = scriptId
-      ? "https://test.dev/script/update"
-      : "https://test.dev/script/create";
+      ? 'https://test.dev/script/update'
+      : 'https://test.dev/script/create';
     submitData(postURL, {
       id: scriptId,
       title: articleHeading,
@@ -82,7 +82,7 @@
   };
 
   const handleKeydown = (e) => {
-    if (e.key === "Escape") {
+    if (e.key === 'Escape') {
       createScript();
     }
   };
