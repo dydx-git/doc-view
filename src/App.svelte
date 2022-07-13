@@ -178,13 +178,13 @@
   const handleBackgroundSync = async () => {
     if (!isLoggedIn || 'process.env' == 'dev') return false;
 
-    const fetchOrdersResponse = submitData(
+    let fetchOrdersResponse = submitData(
       'https://test.dev/order/readApprovalPendingCount',
       {
         date: lastFetchedBackgroundData,
       }
     );
-    const fetchLoginStatusResponse = getData('https://test.dev/user/status');
+    let fetchLoginStatusResponse = getData('https://test.dev/user/status');
 
     [fetchOrdersResponse, fetchLoginStatusResponse] = await Promise.all([
       fetchOrdersResponse,
