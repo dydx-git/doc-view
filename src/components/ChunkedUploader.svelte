@@ -110,6 +110,12 @@
 
   const handleFileUpload = (file) => {
     let [start, chunkCounter] = [0, 0];
+    if (iconOnly) {
+      const uploadIcon = document.getElementById('uploadIcon');
+      uploadIcon.classList.add('text-truegray-400');
+      uploadIcon.classList.remove('text-green-400');
+      uploadIcon.classList.remove('animate-bounce');
+    }
     createChunk(file, start, chunkCounter);
   };
 
@@ -158,6 +164,12 @@
         if (resp.uploadName) {
           uploadedFileNames.push(file.name);
           uploadedFileNames = uploadedFileNames;
+          if (iconOnly) {
+            const uploadIcon = document.getElementById('uploadIcon');
+            uploadIcon.classList.remove('text-truegray-400');
+            uploadIcon.classList.add('text-green-400');
+            uploadIcon.classList.add('animate-bounce');
+          }
           const progressBar = document.getElementById(`${file.name}-progress`);
           if (progressBar) {
             progressBar.classList.add('hidden');
@@ -371,6 +383,7 @@
   </div>
 {:else if iconOnly}
   <div
+    id="uploadIcon"
     class="h-6 w-6 text-truegray-400 cursor-pointer"
     on:drop="{dropHandler}"
     on:dragover="{dragOverHandler}"
