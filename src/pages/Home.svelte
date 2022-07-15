@@ -257,18 +257,18 @@
     callsChart = new Chart(document.getElementById('callsHistoryAggregate'), {
       type: 'bar',
       data: {
-        labels: callsPerDay.label,
+        labels: callsPerDay?.label,
         datasets: [
           {
             label: 'Number of invalid calls per day',
-            data: callsPerDay.invalidData,
+            data: callsPerDay?.invalidData,
             backgroundColor: invalidCallsGradient,
             borderColor: invalidBorderGradient,
             borderWidth: 1,
           },
           {
             label: 'Number of valid calls per day',
-            data: callsPerDay.validData,
+            data: callsPerDay?.validData,
             backgroundColor: skypeGradient,
             borderColor: borderGradient,
             borderWidth: 1,
@@ -490,14 +490,14 @@
         <div class="grid grid-cols-3 gap-4 place-items-center my-4">
           <p class="text-base dark:text-truegray-50">
             Avg. valid calls/day: <span class="text-blue-500 text-lg"
-              >{callsAggregate.avgCallsPerDay.toFixed()}</span>
+              >{(callsAggregate?.avgCallsPerDay ?? 0).toFixed()}</span>
           </p>
           <p class="text-base dark:text-truegray-50">
             Successful calls percentage: <span class="text-blue-500 text-lg"
               >{(
-                (callsAggregate.validCallCount /
-                  (callsAggregate.validCallCount +
-                    callsAggregate.invalidCallCount)) *
+                (callsAggregate?.validCallCount /
+                  (callsAggregate?.validCallCount +
+                    callsAggregate?.invalidCallCount)) *
                 100
               ).toFixed(2)}%</span>
           </p>

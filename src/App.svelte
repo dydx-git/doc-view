@@ -191,15 +191,13 @@
       fetchLoginStatusResponse,
     ]);
 
-    if (fetchLoginStatusResponse.ok) {
-      const loginResponse = await fetchLoginStatusResponse.json();
-      $loginStatusStore = loginResponse;
-      $lastLoginStatusCheckStore = new Date().toISOString();
+    const loginResponse = await fetchLoginStatusResponse.json();
+    $loginStatusStore = loginResponse;
+    $lastLoginStatusCheckStore = new Date().toISOString();
 
-      if (loginResponse == -1 || loginResponse === false) {
-        showLoggedOutScreen = true;
-        lastLoginStatusCheckStore.set(new Date('2022-01-02').toISOString());
-      }
+    if (loginResponse == -1 || loginResponse === false) {
+      showLoggedOutScreen = true;
+      lastLoginStatusCheckStore.set(new Date('2022-01-02').toISOString());
     }
 
     if (fetchOrdersResponse.status != 204) {
