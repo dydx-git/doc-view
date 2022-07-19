@@ -9,10 +9,17 @@
   import Payslip from '../templates/payslip.svelte';
   import Chart from 'chart.js/auto';
   import { appTheme } from '../stores/index';
+  import GoalForm from '../components/forms/GoalForm.svelte';
   import {
     getOrdersTableStatusColumnIcons,
     getApprovalStatusColumnIcons,
   } from '../helpers/functions.js';
+
+  const thresholdCallMinutesPerDay = 27;
+  let callMinuteGoals = 0;
+
+  $: if (workingDays)
+    callMinuteGoals = Math.round(thresholdCallMinutesPerDay * workingDays);
 
   let isMounted = false;
 
@@ -20,6 +27,7 @@
     fetchDesignCountPerWeek,
     fetchOrdersData,
     fetchGoalsData,
+    fetchSuggestedGoalsData,
     fetchTotalRevenue,
     fetchCallsAggregate,
     fetchPayslipClientRevenue;
@@ -42,6 +50,18 @@
   let clientCountPercentage = 0;
   let invoiceThreshold = 0;
   let totalClientsRevenueOfEmployee = 0;
+  let suggestedGoalsData;
+  let showGoalsForm = false;
+  let suggestedDesignCount = 0,
+    suggestedClientCount = 0,
+    designCount,
+    clientCount,
+    reward,
+    goalsFormErrorMsg;
+  let goalFormTitle;
+  let isFormInvalid;
+
+  let postBody;
 
   let callsChart;
 
@@ -105,15 +125,23 @@
 
     topClients = await fetchTopClientsLastWeek.json();
     designCountPerWeek = await fetchDesignCountPerWeek.json();
-    goalsData = await fetchGoalsData.json();
     totalClientsRevenueOfEmployee = await fetchTotalRevenue.json();
-    designCountDiff = goalsData.designcountDiff;
-    clientCountDiff = goalsData.clientcountDiff;
-    designCountGoal = goalsData.designcountGoal;
-    clientCountGoal = goalsData.clientcountGoal;
-    designCountPercentage = goalsData.designcountPercentage;
-    clientCountPercentage = goalsData.clientcountPercentage;
-    invoiceThreshold = goalsData.invoicethreshold;
+
+    if (!fetchGoalsData.ok && fetchGoalsData.status == 404) {
+      getGoal();
+    } else {
+      goalsData = await fetchGoalsData.json();
+      if (goalsData) {
+        designCountDiff = goalsData.designcountDiff;
+        clientCountDiff = goalsData.clientcountDiff;
+        designCountGoal = goalsData.designcountGoal;
+        clientCountGoal = goalsData.clientcountGoal;
+        designCountPercentage = goalsData.designcountPercentage;
+        clientCountPercentage = goalsData.clientcountPercentage;
+        invoiceThreshold = goalsData.invoicethreshold;
+      }
+    }
+
     payslipEmployeeData = await fetchPayslipClientRevenue.json();
     workingDays = await fetchWorkingDays.json();
 
@@ -122,6 +150,43 @@
       payslipGoalsIncentive = payslipEmployeeData.incentives;
       basicPay = payslipEmployeeData.basicPay;
     }
+  };
+
+  const getGoal = async () => {
+    fetchSuggestedGoalsData = await getData(
+      'https://test.dev/goal/createOrUpdate'
+    );
+    showGoalsForm = true;
+    suggestedGoalsData = await fetchSuggestedGoalsData.json();
+    if (fetchSuggestedGoalsData.status == 406) {
+      goalsFormErrorMsg =
+        'Goals can only be set up until the 10th of each month.';
+    } else if (suggestedGoalsData) {
+      if (suggestedGoalsData['action'] == 'Create') {
+        suggestedDesignCount = suggestedGoalsData.designcount;
+        suggestedClientCount = suggestedGoalsData.clientcount;
+      } else {
+        designCount = suggestedGoalsData.designcount;
+        clientCount = suggestedGoalsData.clientcount;
+      }
+      goalFormTitle = `${suggestedGoalsData.action} Goals`;
+      reward = suggestedGoalsData.reward;
+    }
+  };
+
+  const submitGoal = async () => {
+    const postUrl =
+      suggestedGoalsData['action'] == 'Create'
+        ? 'https://test.dev/goal/create'
+        : 'https://test.dev/goal/update';
+    const response = await submitData(postUrl, {
+      designcount: designCount,
+      clientcount: clientCount,
+      reward: suggestedGoalsData.reward,
+      id: suggestedGoalsData?.id,
+    });
+    console.log(response.ok);
+    if (response.ok) getGoal();
   };
 
   const handleRowClick = (e) => {
@@ -234,7 +299,7 @@
     });
   }
 
-  $: if (isMounted && callsAggregate) {
+  $: if (isMounted && callsAggregate && callsAggregate.length > 0) {
     const chartCtx = document
       .getElementById('callsHistoryAggregate')
       .getContext('2d');
@@ -393,66 +458,83 @@
         </div>
       </div>
 
-      <div class="flex space-x-4 ... mt-4">
-        <div class="flex-1 ...">
-          <h3 class="text-xl dark:text-truegray-50 font-semibold leading-tight">
-            Designs Goal
-          </h3>
-          {#if designCountPercentage < 100}
-            <p class="text-base dark:text-truegray-50">
-              You received <span class="text-green-500 text-lg font-medium"
-                >{designCountDiff}/{designCountGoal}</span> designs to complete your
-              goal
-            </p>
-          {:else}
-            <p class="text-base dark:text-truegray-50">
-              You <span class="text-green-500 text-lg font-medium"
-                >completed</span> your goal. Congratulations! 🎉
-            </p>
-          {/if}
-          <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
-            <div
-              class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
+      {#if !showGoalsForm}
+        <div class="flex space-x-4 ... mt-4">
+          <div class="flex-1 ...">
+            <h3
+              class="text-xl dark:text-truegray-50 font-semibold leading-tight">
+              Designs Goal
+            </h3>
+            {#if designCountPercentage < 100}
+              <p class="text-base dark:text-truegray-50">
+                You received <span class="text-green-500 text-lg font-medium"
+                  >{designCountDiff}/{designCountGoal}</span> designs to complete
+                your goal
+              </p>
+            {:else}
+              <p class="text-base dark:text-truegray-50">
+                You <span class="text-green-500 text-lg font-medium"
+                  >completed</span> your goal. Congratulations! 🎉
+              </p>
+            {/if}
+            <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
+              <div
+                class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
+              </div>
+              <div
+                id="bar"
+                class="h-full bg-green-500 relative rounded-full"
+                class:shim="{designCountPercentage < 100}"
+                style="width: {designCountPercentage}%; transition: width 1s;">
+              </div>
             </div>
-            <div
-              id="bar"
-              class="h-full bg-green-500 relative rounded-full"
-              class:shim="{designCountPercentage < 100}"
-              style="width: {designCountPercentage}%; transition: width 1s;">
+          </div>
+          <div class="flex-1 ...">
+            <h3
+              class="text-xl dark:text-truegray-50 font-semibold leading-tight">
+              Clients Goal
+            </h3>
+            {#if clientCountPercentage < 100}
+              <p class="text-base dark:text-truegray-50">
+                You got <span class="text-green-500 text-lg font-medium"
+                  >{clientCountDiff}/{clientCountGoal}</span>
+                new clients each with
+                <span class="text-green-500 text-lg font-medium"
+                  >${invoiceThreshold}</span> or more to complete your goal
+              </p>
+            {:else}
+              <p class="text-base dark:text-truegray-50">
+                You <span class="text-green-500 text-lg font-medium"
+                  >completed</span> your goal. Congratulations! 🎉
+              </p>
+            {/if}
+            <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
+              <div
+                class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
+              </div>
+              <div
+                id="bar"
+                class="h-full bg-green-500 relative rounded-full"
+                class:shim="{clientCountPercentage < 100}"
+                style="width: {clientCountPercentage}%; transition: width 1s;">
+              </div>
             </div>
           </div>
         </div>
-        <div class="flex-1 ...">
-          <h3 class="text-xl dark:text-truegray-50 font-semibold leading-tight">
-            Clients Goal
-          </h3>
-          {#if clientCountPercentage < 100}
-            <p class="text-base dark:text-truegray-50">
-              You got <span class="text-green-500 text-lg font-medium"
-                >{clientCountDiff}/{clientCountGoal}</span>
-              new clients each with
-              <span class="text-green-500 text-lg font-medium"
-                >${invoiceThreshold}</span> or more to complete your goal
-            </p>
-          {:else}
-            <p class="text-base dark:text-truegray-50">
-              You <span class="text-green-500 text-lg font-medium"
-                >completed</span> your goal. Congratulations! 🎉
-            </p>
-          {/if}
-          <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
-            <div
-              class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
-            </div>
-            <div
-              id="bar"
-              class="h-full bg-green-500 relative rounded-full"
-              class:shim="{clientCountPercentage < 100}"
-              style="width: {clientCountPercentage}%; transition: width 1s;">
-            </div>
-          </div>
-        </div>
-      </div>
+      {:else}
+        <GoalForm
+          bind:showForm="{showGoalsForm}"
+          bind:suggestedDesignCount
+          bind:suggestedClientCount
+          bind:designCount
+          bind:clientCount
+          reward="{reward}"
+          title="{goalFormTitle}"
+          bind:isFormInvalid
+          bind:callGoal="{callMinuteGoals}"
+          error="{goalsFormErrorMsg}"
+          submit="{submitGoal}" />
+      {/if}
     </main>
     <div class="w-full">
       <Datatable
@@ -486,7 +568,7 @@
     </div>
     <div class="container w-full mx-auto">
       <canvas id="callsHistoryAggregate"></canvas>
-      {#if callsAggregate}
+      {#if callsAggregate && callsAggregate.length > 0}
         <div class="grid grid-cols-3 gap-4 place-items-center my-4">
           <p class="text-base dark:text-truegray-50">
             Avg. valid calls/day: <span class="text-blue-500 text-lg"
