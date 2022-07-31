@@ -44,7 +44,7 @@
   const thresholdCallMinutesPerDay = 27;
   $: callMinuteGoals = workingDays * thresholdCallMinutesPerDay;
 
-  $: numOfDaysCalled = callsAggregate?.chartData.label.length ?? 1;
+  $: numOfDaysCalled = callsAggregate?.chartData?.label?.length ?? 1;
 
   let isMounted = false;
 
@@ -90,6 +90,8 @@
   let callsChart;
 
   let employeeData;
+  let payslipEmployeeData;
+  $: callMinutes = payslipEmployeeData?.incentives?.callMinutes ?? payslipEmployeeData?.callMinutes ?? 0;
 
   $: if (uploadedFileNames.length > 0) {
     fetchCallsHistoryData();
@@ -165,8 +167,6 @@
   };
 
   const fetchPayslipData = async () => {
-    let payslipEmployeeData;
-
     fetchPayslipClientRevenue = getData('https://test.dev/payroll/read');
     fetchEmployeeData = getData('https://test.dev/user/read');
 
@@ -180,7 +180,7 @@
 
     if (payslipEmployeeData) {
       payslipClientsRevenue = payslipEmployeeData.invoiceRevenue;
-      payslipGoalsIncentive = payslipEmployeeData.incentives;
+      payslipGoalsIncentive = payslipEmployeeData?.incentives ?? payslipEmployeeData?.totalIncentives;
       basicPay = payslipEmployeeData.basicPay;
     }
   };
@@ -616,7 +616,7 @@
         }}" />
     </div>
     <div class="border-t dark:border-truegray-700 w-96 container"></div>
-    {#if callsAggregate && Object.keys(callsAggregate).length && now.getDate() <= 10 && !(showPayslip && payslipClientsRevenue?.callMinutes)}
+    {#if callsAggregate && Object.keys(callsAggregate).length && now.getDate() <= 10 && !(showPayslip && callMinutes)}
       <div class="container pt-4">
         <div>
           <span class="text-xl pt-2 text-blue-500">
@@ -645,7 +645,7 @@
         </div>
       </div>
     {/if}
-    <div class="flow-root px-96 pt-6">
+    <div class="flow-root px-96 md:px-10 pt-6">
       <div class="float-left">
         <h2 class="text-2xl dark:text-white font-semibold leading-tight mt-2">
           Calls History Data
@@ -701,12 +701,15 @@
           goalIncentive="{payslipGoalsIncentive}"
           basicPay="{basicPay}"
           workingDays="{workingDays}"
+          leaves={payslipEmployeeData?.leaves ?? 0}
           numOfDaysCalled="{numOfDaysCalled}"
           salesData="{payslipClientsRevenue
             .filter((x) => x.isSelected)
             .map((x) => x.invoiceid)}"
           employeeData="{employeeData}"
-          callMinutes="{callsAggregate?.totalMinutes}" />
+          totalIncentives={payslipEmployeeData?.totalIncentives}
+          isPayslipSaved={payslipEmployeeData.saved}
+          callMinutes="{callMinutes}" />
       {/if}
     </div>
   </div>

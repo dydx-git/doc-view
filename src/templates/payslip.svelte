@@ -16,17 +16,20 @@
 
   export let salesData = [];
 
+  export let totalIncentives = 0;
+  export let isPayslipSaved = false;
   export let employeeData;
 
   let chipMessage;
   let severeError,
     actionSuccess = false;
 
-  export let callMinutes;
+  export let callMinutes = 0;
 
-  $: callMinuteTarget = thresholdCallMinutesPerDay * numOfDaysCalled;
-  $: callsIncentive =
-    (((callMinutes / callMinuteTarget) * 100 - 100) * adjustedBasicPay) / 100;
+  $: callMinutesTarget = thresholdCallMinutesPerDay * numOfDaysCalled;
+  $: callsIncentive = callMinutes
+    ? (((callMinutes / callMinutesTarget) * 100 - 100) * adjustedBasicPay) / 100
+    : 0;
 
   $: subTotal =
     clientRevenue
@@ -35,22 +38,18 @@
       10 +
     incentivesTotal;
 
-  $: console.log({
-    designGoal,
-    clientGoal,
-    goalIncentive: goalIncentive.revenue,
-    callsIncentive,
-  });
+  $: console.log(subTotal);
 
-  $: incentivesTotal =
-    designGoal + clientGoal + goalIncentive.revenue + callsIncentive;
+  $: incentivesTotal = totalIncentives
+    ? +totalIncentives
+    : designGoal + clientGoal + goalIncentive.revenue + callsIncentive;
 
   $: designGoal = goalIncentive?.goal?.designCountGoal ?? 0;
   $: clientGoal = goalIncentive?.goal?.clientCountGoal ?? 0;
 
   $: payPeriod = clientRevenue.find(
     (client) => !client.isDisabled && client.isSelected
-  ).date;
+  )?.date;
 
   $: adjustedBasicPay = basicPay - (basicPay / workingDays) * leaves;
 
@@ -62,12 +61,12 @@
       commission: subTotal - incentivesTotal,
       salary: subTotal + adjustedBasicPay,
       callMinutes: callMinutes,
-      callMinutesTarget: callMinuteTarget,
+      callMinutesTarget: callMinutesTarget,
     };
   };
 
   const submit = async () => {
-    const response = submitData(
+    const response = await submitData(
       'https://test.dev/payroll/write',
       prepareBody()
     );
@@ -83,29 +82,30 @@
 
 <Chip
   actionSuccess="{actionSuccess}"
-  severeError="{severeError}"
-  chipMessage="{chipMessage}" />
+  severeError="{severeError}">{chipMessage}</Chip>
 
 <div id="printPayslip" out:fly="{{ y: 100, duration: 200 }}">
   <div id="payslip">
     <div id="title">
       Payslip
-      <span
-        class="inline-block text-blue-600 h-8 w-8 cursor-pointer"
-        class:text-green-600="{actionSuccess}"
-        on:click="{submit}"
-        ><svg
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="5%"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="feather feather-bell-off mr-2">
-          <path
-            d="M17.064,4.656l-2.05-2.035C14.936,2.544,14.831,2.5,14.721,2.5H3.854c-0.229,0-0.417,0.188-0.417,0.417v14.167c0,0.229,0.188,0.417,0.417,0.417h12.917c0.229,0,0.416-0.188,0.416-0.417V4.952C17.188,4.84,17.144,4.733,17.064,4.656M6.354,3.333h7.917V10H6.354V3.333z M16.354,16.667H4.271V3.333h1.25v7.083c0,0.229,0.188,0.417,0.417,0.417h8.75c0.229,0,0.416-0.188,0.416-0.417V3.886l1.25,1.239V16.667z M13.402,4.688v3.958c0,0.229-0.186,0.417-0.417,0.417c-0.229,0-0.417-0.188-0.417-0.417V4.688c0-0.229,0.188-0.417,0.417-0.417C13.217,4.271,13.402,4.458,13.402,4.688"
-          ></path>
-        </svg></span>
+      {#if !isPayslipSaved}
+        <span
+          class="inline-block text-blue-600 h-8 w-8 cursor-pointer"
+          class:text-green-600="{actionSuccess}"
+          on:click="{submit}"
+          ><svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="5%"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="feather feather-bell-off mr-2">
+            <path
+              d="M17.064,4.656l-2.05-2.035C14.936,2.544,14.831,2.5,14.721,2.5H3.854c-0.229,0-0.417,0.188-0.417,0.417v14.167c0,0.229,0.188,0.417,0.417,0.417h12.917c0.229,0,0.416-0.188,0.416-0.417V4.952C17.188,4.84,17.144,4.733,17.064,4.656M6.354,3.333h7.917V10H6.354V3.333z M16.354,16.667H4.271V3.333h1.25v7.083c0,0.229,0.188,0.417,0.417,0.417h8.75c0.229,0,0.416-0.188,0.416-0.417V3.886l1.25,1.239V16.667z M13.402,4.688v3.958c0,0.229-0.186,0.417-0.417,0.417c-0.229,0-0.417-0.188-0.417-0.417V4.688c0-0.229,0.188-0.417,0.417-0.417C13.217,4.271,13.402,4.458,13.402,4.688"
+            ></path>
+          </svg></span>
+      {/if}
     </div>
     <div id="scope">
       <div class="scope-entry">
@@ -231,49 +231,71 @@
               <div class="rate"></div>
               <div class="amount"></div>
             </div>
+            {#if goalIncentive?.revenue}
             <div class="entry">
               <div class="label"></div>
               <div class="detail text-green-600 underline">1D2R Incentive</div>
               <div class="rate"></div>
               <div class="amount">
-                {pkrFormatter().format(goalIncentive.revenue)}
+                {pkrFormatter().format(goalIncentive?.revenue)}
               </div>
             </div>
-            <div class="entry">
-              <div class="label"></div>
-              <div class="detail" class:text-green-600="{designGoal > 0}">
-                Design Count Goal
+            {/if}
+            {#if designGoal}
+              <div class="entry">
+                <div class="label"></div>
+                <div class="detail" class:text-green-600="{designGoal > 0}">
+                  Design Count Goal
+                </div>
+                <div class="rate"></div>
+                <div class="amount">
+                  {pkrFormatter().format(Math.round(designGoal))}
+                </div>
               </div>
-              <div class="rate"></div>
-              <div class="amount">
-                {pkrFormatter().format(Math.round(designGoal))}
+            {/if}
+            {#if clientGoal}
+              <div class="entry">
+                <div class="label"></div>
+                <div class="detail" class:text-green-600="{clientGoal > 0}">
+                  Client Count Goal
+                </div>
+                <div class="rate"></div>
+                <div class="amount">
+                  {pkrFormatter().format(Math.round(clientGoal))}
+                </div>
               </div>
-            </div>
-            <div class="entry">
-              <div class="label"></div>
-              <div class="detail" class:text-green-600="{clientGoal > 0}">
-                Client Count Goal
+            {/if}
+            {#if callMinutes}
+              <div class="entry">
+                <div class="label"></div>
+                <div class="detail" class:text-green-600="{clientGoal > 0}">
+                  Call Minutes Goal
+                </div>
+                <div
+                  class="rate text-blue-600"
+                  class:text-green-600="{callMinutes > callMinutesTarget}"
+                  class:text-red-600="{callMinutes < callMinutesTarget}">
+                  {callMinutes}/{callMinutesTarget}
+                </div>
+                <div class="amount">
+                  { !totalIncentives ? pkrFormatter().format(Math.round(callsIncentive)) : "" }
+                </div>
               </div>
-              <div class="rate"></div>
-              <div class="amount">
-                {pkrFormatter().format(Math.round(clientGoal))}
+            {/if}
+            {#if totalIncentives}
+              <div class="entry">
+                <div class="label"></div>
+                <div
+                  class="detail"
+                  class:text-green-600="{totalIncentives > 0}">
+                  Total Incentives
+                </div>
+                <div class="rate"></div>
+                <div class="amount">
+                  {pkrFormatter().format(Math.round(totalIncentives))}
+                </div>
               </div>
-            </div>
-            <div class="entry">
-              <div class="label"></div>
-              <div class="detail" class:text-green-600="{clientGoal > 0}">
-                Call Minutes Goal
-              </div>
-              <div
-                class="rate text-blue-600"
-                class:text-green-600="{callMinutes > callMinuteTarget}"
-                class:text-red-600="{callMinutes < callMinuteTarget}">
-                {callMinutes}/{callMinuteTarget}
-              </div>
-              <div class="amount">
-                {pkrFormatter().format(Math.round(callsIncentive))}
-              </div>
-            </div>
+            {/if}
             <div class="entry">
               <div class="label">Subtotal</div>
               <div class="detail">
@@ -329,7 +351,7 @@
 <style>
   #payslip {
     background: #fff;
-    padding: 30px 40px;
+    border: #ccc;
   }
 
   @media print {
