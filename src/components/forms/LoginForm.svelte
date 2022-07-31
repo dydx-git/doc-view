@@ -1,7 +1,4 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import Spinner from "../Spinner.svelte";
-
   export let login;
   export let forgotPassword;
 
@@ -12,6 +9,8 @@
   export let isFormInvalid;
 
   export let title = "Login";
+
+  export let clearUserStore;
 
   let isUsernameDirty,
     isPasswordDirty = false;
@@ -77,5 +76,6 @@
         Forgot Password
       </button>
     </div>
+    <button on:click="{clearUserStore}" class="text-blue-500 no-underline hover:underline hover:text-blue-700 pt-4">Please click here if unable to login</button>
   </div>
 </form>

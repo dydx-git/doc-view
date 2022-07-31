@@ -142,7 +142,7 @@
 
   const loginStatus = async () => {
     const diff = getTimeDifferenceFromNow(new Date(lastLoginStatusCheck));
-    if (!isNaN(diff['hours']) && diff['hours'] < 2) return $loginStatusStore;
+    if (!isNaN(diff['hours']) && diff['hours'] < 2 && $loginStatusStore) return $loginStatusStore;
     let response = await getData('https://test.dev/user/status');
     response = await response.json();
     lastLoginStatusCheckStore.set(new Date().toISOString());
@@ -164,6 +164,11 @@
       username: username,
       password: password,
     });
+  };
+
+  const clearUserStore = () => {
+    $usernameStore = 0;
+    lastLoginStatusCheckStore.set(new Date('2022-01-02').toISOString());
   };
 
   const updateLastFetchedBackgroundData = () => {
@@ -195,7 +200,7 @@
     $loginStatusStore = loginResponse;
     $lastLoginStatusCheckStore = new Date().toISOString();
 
-    console.log("sign in status response: " + loginResponse);
+    console.log('sign in status response: ' + loginResponse);
 
     if (loginResponse == -1 || loginResponse === false) {
       showLoggedOutScreen = true;
@@ -338,6 +343,7 @@
     title="{title}"
     login="{login}"
     forgotPassword="{forgotPassword}"
+    clearUserStore="{clearUserStore}"
     bind:username
     bind:password
     isFormInvalid="{isFormInvalid}"

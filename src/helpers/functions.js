@@ -101,8 +101,8 @@ export function getTimeDifferenceFromNow(date) {
     const results = {};
     results['ms'] = (now - date);
     results['days'] = Math.floor(results['ms'] / 86400000); // days
-    results['hours'] = Math.floor((results['ms'] % 86400000) / 3600000); // hours
-    results['minutes'] = Math.round(((results['ms'] % 86400000) % 3600000) / 60000); // minutes
+    results['hours'] = Math.floor((results['ms'] % 86400000) / 3600000) + results['days']*24; // hours
+    results['minutes'] = Math.round(((results['ms'] % 86400000) % 3600000) / 60000) + results['hours']*60; // minutes
 
     return results;
 }
