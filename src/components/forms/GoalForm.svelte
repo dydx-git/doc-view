@@ -29,8 +29,10 @@
 {:else}
   <form class="container mx-auto w-full max-w-lg">
     <div>
-      <h2 class="text-2xl dark:text-white my-6 font-semibold leading-tight">
+      <h2 class="text-2xl dark:text-white mb-6 font-semibold leading-tight">
         {title}
+        <span class="text-base text-truegray-500"
+          >{title.includes('Edit') ? ' (Unapproved)' : ''}</span>
       </h2>
     </div>
     <div class="flex flex-wrap -mx-3 mb-6">
@@ -60,7 +62,7 @@
     <div class="flex flex-wrap -mx-3 mb-6">
       <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
         <input
-          class="appearance-none block italic w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+          class="appearance-none block cursor-not-allowed italic w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="number"
           placeholder="Reward: Rs. {reward}"
           disabled="true" />

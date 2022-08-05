@@ -1,447 +1,304 @@
 <script>
+  import { pkrFormatter } from '../helpers/functions';
+  import { submitData } from '../services/postData';
+  import { fly } from 'svelte/transition';
+  import Chip from '../components/Chip.svelte';
+
   export let basicPay;
+  export let leaves = 0;
+  export let workingDays;
+
+  export let thresholdCallMinutesPerDay;
+
   export let clientRevenue = [{}];
   export let goalIncentive = [{}];
 
-  let name, grossIncome;
-
-  $: console.log(goalIncentive?.goal?.designCountGoal);
-
   export let salesData = [];
 
-  let checked = false;
+  export let employeeData;
+
+  let chipMessage;
+  let severeError,
+    actionSuccess = false;
+
+  $: callMinuteTarget = thresholdCallMinutesPerDay * (workingDays - leaves);
+
+  $: subTotal =
+    clientRevenue
+      .filter((revenue) => salesData.includes(revenue?.invoiceid))
+      .reduce((sum, record) => +sum + +record?.amount, 0) *
+      10 +
+    incentivesTotal;
+
+  $: incentivesTotal = designGoal + clientGoal + goalIncentive.revenue;
+
+  $: designGoal = goalIncentive?.goal?.designCountGoal ?? 0;
+  $: clientGoal = goalIncentive?.goal?.clientCountGoal ?? 0;
+
+  $: payPeriod = clientRevenue.find(
+    (client) => !client.isDisabled && client.isSelected
+  ).date;
+
+  $: adjustedBasicPay = basicPay - (basicPay / workingDays) * leaves;
+
+  const prepareBody = () => {
+    return {
+      selectedClientPayments: salesData,
+      leaves: leaves,
+      incentives: incentivesTotal,
+      commission: subTotal - incentivesTotal,
+      salary: subTotal + adjustedBasicPay,
+    };
+  };
+
+  const submit = async () => {
+    const response = submitData(
+      'https://test.dev/payroll/write',
+      prepareBody()
+    );
+    if (response.ok) {
+      chipMessage = 'Successfully saved payslip';
+      actionSuccess = true;
+    } else {
+      chipMessage = 'Failed to save payslip';
+      severeError = true;
+    }
+  };
 </script>
 
-<div id="payslip">
-  <div id="title">Payslip</div>
-  <div id="scope">
-    <div class="scope-entry">
-      <div class="title">PAY RUN</div>
-      <div class="value">Mar 15, 2015</div>
+<Chip
+  actionSuccess="{actionSuccess}"
+  severeError="{severeError}"
+  chipMessage="{chipMessage}" />
+
+<div id="printPayslip" out:fly="{{ y: 100, duration: 200 }}">
+  <div id="payslip">
+    <div id="title">
+      Payslip
+      <span
+        class="inline-block text-blue-600 h-8 w-8 cursor-pointer"
+        class:text-green-600="{actionSuccess}"
+        on:click="{submit}"
+        ><svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="5%"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="feather feather-bell-off mr-2">
+          <path
+            d="M17.064,4.656l-2.05-2.035C14.936,2.544,14.831,2.5,14.721,2.5H3.854c-0.229,0-0.417,0.188-0.417,0.417v14.167c0,0.229,0.188,0.417,0.417,0.417h12.917c0.229,0,0.416-0.188,0.416-0.417V4.952C17.188,4.84,17.144,4.733,17.064,4.656M6.354,3.333h7.917V10H6.354V3.333z M16.354,16.667H4.271V3.333h1.25v7.083c0,0.229,0.188,0.417,0.417,0.417h8.75c0.229,0,0.416-0.188,0.416-0.417V3.886l1.25,1.239V16.667z M13.402,4.688v3.958c0,0.229-0.186,0.417-0.417,0.417c-0.229,0-0.417-0.188-0.417-0.417V4.688c0-0.229,0.188-0.417,0.417-0.417C13.217,4.271,13.402,4.458,13.402,4.688"
+          ></path>
+        </svg></span>
     </div>
-    <div class="scope-entry">
-      <div class="title">PAY PERIOD</div>
-      <div class="value">Mar 1 - Mar 15, 2015</div>
-    </div>
-  </div>
-  <div class="content">
-    <div class="left-panel">
-      <div id="employee">
-        <div id="name">Piven El'Sync</div>
-        <div id="email">mary.ann+Regr06@salarium.com</div>
+    <div id="scope">
+      <div class="scope-entry">
+        <div class="title">PAY RUN</div>
+        <div class="value">{payPeriod}</div>
       </div>
-      <div class="details">
-        <div class="entry">
-          <div class="label">Employee ID</div>
-          <div class="value">Reg-006</div>
-        </div>
-        <div class="entry">
-          <div class="label">Tax Status</div>
-          <div class="value">Married - 2 Dependents</div>
-        </div>
-        <div class="entry">
-          <div class="label">Hourly Rate</div>
-          <div class="value">1,023.68</div>
-        </div>
-        <div class="entry">
-          <div class="label">Company Name</div>
-          <div class="value">Not a Shady One</div>
-        </div>
-        <div class="entry">
-          <div class="label">Date Hired</div>
-          <div class="value">Dec 1, 1862</div>
-        </div>
-        <div class="entry">
-          <div class="label">Position</div>
-          <div class="value">Point Guard</div>
-        </div>
-        <div class="entry">
-          <div class="label">Department</div>
-          <div class="value">1st String</div>
-        </div>
-        <div class="entry">
-          <div class="label">Rank</div>
-          <div class="value">MVP</div>
-        </div>
-        <div class="entry">
-          <div class="label">Payroll Cycle</div>
-          <div class="value">Semi-Monthly</div>
-        </div>
-        <div class="entry">
-          <div class="label">Cost Center</div>
-          <div class="value">Under the Table Funds</div>
-        </div>
-        <div class="entry">
-          <div class="label">TIN</div>
-          <div class="value">123-123-123-123</div>
-        </div>
-        <div class="entry">
-          <div class="label">SSS</div>
-          <div class="value">12-3123123-1</div>
-        </div>
-        <div class="entry">
-          <div class="label">HDMF</div>
-          <div class="value">1231-2312-3123</div>
-        </div>
-        <div class="entry">
-          <div class="label">Philhealth</div>
-          <div class="value">12-312312312-3</div>
-        </div>
-        <div class="entry">
-          <div class="label">Prepared by</div>
-          <div class="value">Piven Himself</div>
-        </div>
-      </div>
-      <div class="gross">
-        <div class="title">Gross Income</div>
-        <div class="entry">
-          <div class="label"></div>
-          <div class="value">92,823.86</div>
-        </div>
-      </div>
-      <div class="contributions">
-        <div class="title">Employer Contribution</div>
-        <div class="entry">
-          <div class="label">SSS</div>
-          <div class="value">1,178.70</div>
-        </div>
-        <div class="entry">
-          <div class="label">SSS EC</div>
-          <div class="value">30.00</div>
-        </div>
-        <div class="entry">
-          <div class="label">HDMF</div>
-          <div class="value">100.00</div>
-        </div>
-        <div class="entry">
-          <div class="label">PhilHealth</div>
-          <div class="value">437.50</div>
-        </div>
-      </div>
-      <div class="ytd">
-        <div class="title">Year To Date Figures</div>
-        <div class="entry">
-          <div class="label">Gross Income</div>
-          <div class="value">92,823.86</div>
-        </div>
-        <div class="entry">
-          <div class="label">Taxable Income</div>
-          <div class="value">82,705.06</div>
-        </div>
-        <div class="entry">
-          <div class="label">Withholding Tax</div>
-          <div class="value">21,548.85</div>
-        </div>
-        <div class="entry">
-          <div class="label">Net Pay</div>
-          <div class="value">69,656.21</div>
-        </div>
-        <div class="entry">
-          <div class="label">Allowance</div>
-          <div class="value">2,500.00</div>
-        </div>
-        <div class="entry">
-          <div class="label">Bonus</div>
-          <div class="value">21,409.34</div>
-        </div>
-        <div class="entry">
-          <div class="label">Commission</div>
-          <div class="value">5,500.00</div>
-        </div>
-        <div class="entry">
-          <div class="label">Deduction</div>
-          <div class="value">500.00</div>
-        </div>
-        <div class="entry">
-          <div class="label">SSS Employer</div>
-          <div class="value">1,178.70</div>
-        </div>
-        <div class="entry">
-          <div class="label">SSS EC Employer</div>
-          <div class="value">30.00</div>
-        </div>
-        <div class="entry">
-          <div class="label">PhilHealth Employer</div>
-          <div class="value">437.50</div>
-        </div>
-        <div class="entry">
-          <div class="label">Pag-ibig Employer</div>
-          <div class="value">100.00</div>
-        </div>
+      <div class="scope-entry">
+        <div class="title">PAY PERIOD</div>
+        <div class="value">[01 - 30], {payPeriod}</div>
       </div>
     </div>
-    <div class="right-panel">
-      <div class="details">
-        <div class="basic-pay">
+    <div class="content">
+      <div class="left-panel">
+        <div id="employee">
+          <div id="name">{employeeData?.name}</div>
+          <!-- <div id="email">mary.ann+Regr06@salarium.com</div> -->
+        </div>
+        <div class="details">
           <div class="entry">
-            <div class="label">Basic Pay</div>
-            <div class="detail"></div>
-            <div class="rate">45,000.00/Month</div>
-            <div class="amount">45,000.00</div>
+            <div class="label">Employee ID</div>
+            <div class="value">Reg-{employeeData.id}</div>
+          </div>
+          <div class="entry">
+            <div class="label">Company Name</div>
+            <div class="value">Thread Tapes</div>
+          </div>
+          <div class="entry">
+            <div class="label">Department</div>
+            <div class="value">Sales</div>
+          </div>
+          <div class="entry">
+            <div class="label">Payroll Cycle</div>
+            <div class="value">Monthly</div>
+          </div>
+          <div class="">
+            <div class="text-center font-mono">[auto-generated]</div>
           </div>
         </div>
-        <div class="salary">
+        <div class="gross">
+          <div class="title">Gross Income</div>
           <div class="entry">
-            <div class="label">Salary</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
+            <div class="text-left font-mono loading text-sm">
+              [accumulating]
+            </div>
           </div>
-          {#each clientRevenue as client}
+        </div>
+        <div class="ytd">
+          <div class="title">Year To Date Figures</div>
+          <div class="entry">
+            <div class="label">Gross Income</div>
+            <div class="value font-mono text-sm">[unavailable]</div>
+          </div>
+          <div class="entry">
+            <div class="label">Incentives</div>
+            <div class="value font-mono text-sm">[unavailable]</div>
+          </div>
+          <div class="entry">
+            <div class="label">Commission</div>
+            <div class="value font-mono text-sm">[unavailable]</div>
+          </div>
+          <div class="entry">
+            <div class="label">Deduction</div>
+            <div class="value font-mono text-sm">[unavailable]</div>
+          </div>
+        </div>
+      </div>
+      <div class="right-panel">
+        <div class="details">
+          <div class="basic-pay">
             <div class="entry">
-              <div class="label"></div>
+              <div class="label">Basic Pay</div>
               <div class="detail">
                 <label
-                  for="{client.invoiceid}~checkbox"
-                  class="cursor-pointer"
-                  class:text-red-600="{client.isDisabled}">
-                  <input
-                    type="checkbox"
-                    class="form-check-input h-4 w-4"
-                    bind:group="{salesData}"
-                    checked="{client.isSelected}"
-                    disabled="{client.isDisabled}"
-                    value="{client.invoiceid}"
-                    id="{client.invoiceid}~checkbox" />
-                  {client.name}
-                </label>
+                  >( <input
+                    type="text"
+                    class="border border-truegray-600 rounded-md py-1 px-1 w-1/12 shadow-sm focus:outline-none focus:border-sky-500 focus:ring-sky-500 focus:ring-1 sm:text-sm"
+                    bind:value="{leaves}" />
+                  leaves/{workingDays} working days)</label>
               </div>
-              <div class="rate">{client.date}</div>
-              <div class="amount">Rs. {client.amount * 10}</div>
-            </div>
-          {/each}
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail text-green-600 underline">1D2R Incentive</div>
-            <div class="rate"></div>
-            <div class="amount">Rs. {goalIncentive.revenue}</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div
-              class="detail"
-              class:text-green-600="{goalIncentive?.goal?.designCountGoal > 0}">
-              Design Count Goal
-            </div>
-            <div class="rate"></div>
-            <div class="amount">
-              Rs. {Math.round(goalIncentive?.goal?.designCountGoal)}
+              <div class="rate">{pkrFormatter().format(basicPay)}/Month</div>
+              <div class="amount">
+                {pkrFormatter().format(adjustedBasicPay)}
+              </div>
             </div>
           </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div
-              class="detail"
-              class:text-green-600="{goalIncentive?.goal?.clientCountGoal > 0}">
-              Client Count Goal
+          <div class="salary">
+            <div class="entry">
+              <div class="label">Commission</div>
+              <div class="detail"></div>
+              <div class="rate"></div>
+              <div class="amount"></div>
             </div>
-            <div class="rate"></div>
-            <div class="amount">
-              Rs. {Math.round(goalIncentive?.goal?.clientCountGoal)}
+            {#each clientRevenue as client}
+              <div
+                class="entry"
+                class:line-through="{!salesData.includes(client?.invoiceid)}">
+                <div class="label"></div>
+                <div class="detail">
+                  <label
+                    for="{client.invoiceid}~checkbox"
+                    class="cursor-pointer"
+                    class:text-red-600="{client.isDisabled}">
+                    <input
+                      type="checkbox"
+                      class="form-check-input h-4 w-4"
+                      bind:group="{salesData}"
+                      checked="{client.isSelected}"
+                      disabled="{client.isDisabled}"
+                      value="{client.invoiceid}"
+                      id="{client.invoiceid}~checkbox" />
+                    {client.name}
+                  </label>
+                </div>
+                <div class="rate">{client.date}</div>
+                <div class="amount">
+                  {pkrFormatter().format(client.amount * 10)}
+                </div>
+              </div>
+            {/each}
+            <div class="entry">
+              <div class="label">Incentives</div>
+              <div class="detail"></div>
+              <div class="rate"></div>
+              <div class="amount"></div>
             </div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Night</div>
-            <div class="rate">56hrs@285.582/hr</div>
-            <div class="amount">15,992.59</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Regular Holiday</div>
-            <div class="rate">9hrs@519.23/hr</div>
-            <div class="amount">4,673.07</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Regular Holiday Night</div>
-            <div class="rate">7hrs@571.15/hr</div>
-            <div class="amount">3,998.05</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Regular Holiday Night Overtime</div>
-            <div class="rate">2hrs@742.50/hr</div>
-            <div class="amount">1,485.00</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Special Holiday</div>
-            <div class="rate">9hrs@337.50/hr</div>
-            <div class="amount">3,037.50</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Special Holiday Night</div>
-            <div class="rate">7hrs@371.25/hr</div>
-            <div class="amount">2,598.75</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Rest Day</div>
-            <div class="rate">8hrs@337.50/hr</div>
-            <div class="amount">2,700.00</div>
-          </div>
-        </div>
-        <div class="leaves">
-          <div class="entry">
-            <div class="label">Leaves</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry paid">
-            <div class="label"></div>
-            <div class="detail">Paid Leave</div>
-            <div class="rate">8hrs@259.62/hr</div>
-            <div class="amount">2,076.92</div>
-          </div>
-          <div class="entry unpaid">
-            <div class="label"></div>
-            <div class="detail">Unpaid Leave</div>
-            <div class="rate">8hrs@259.62/hr</div>
-            <div class="amount">(2076.96)</div>
-          </div>
-        </div>
-        <div class="taxable_allowance">
-          <div class="entry">
-            <div class="label">Taxable Allowance</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Allowance Name</div>
-            <div class="rate"></div>
-            <div class="amount">1,000.00</div>
-          </div>
-        </div>
-        <div class="taxable_bonus">
-          <div class="entry">
-            <div class="label">Taxable Bonus</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Bonus Name</div>
-            <div class="rate"></div>
-            <div class="amount">19,409.34</div>
-          </div>
-        </div>
-        <div class="taxable_commission"></div>
-        <div class="contributions">
-          <div class="entry">
-            <div class="label">Contributions</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">SSS</div>
-            <div class="rate"></div>
-            <div class="amount">(581.30)</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">HDMF</div>
-            <div class="rate"></div>
-            <div class="amount">(100.00)</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">PhilHealth</div>
-            <div class="rate"></div>
-            <div class="amount">(437.50)</div>
-          </div>
-        </div>
-        <div class="nti">
-          <div class="entry">
-            <div class="label">TAXABLE INCOME</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount">82,705.06</div>
-          </div>
-        </div>
-        <div class="withholding_tax">
-          <div class="entry">
-            <div class="label">Withholding Tax</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount">(21,548.85)</div>
-          </div>
-        </div>
-        <div class="non_taxable_allowance">
-          <div class="entry">
-            <div class="label">Non-Taxable Allowance</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Allowance Name</div>
-            <div class="rate"></div>
-            <div class="amount">1,500.00</div>
-          </div>
-        </div>
-        <div class="non_taxable_bonus">
-          <div class="entry">
-            <div class="label">Non-Taxable Bonus</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Bonus Name</div>
-            <div class="rate"></div>
-            <div class="amount">2,000.00</div>
-          </div>
-        </div>
-        <div class="non_taxable_commission">
-          <div class="entry">
-            <div class="label">Non-Taxable Commission</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Commission Name 1</div>
-            <div class="rate"></div>
-            <div class="amount">3,000.00</div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">Commission Name 2</div>
-            <div class="rate"></div>
-            <div class="amount">2,500.00</div>
-          </div>
-        </div>
-        <div class="deductions">
-          <div class="entry">
-            <div class="label">Deductions</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount"></div>
-          </div>
-          <div class="entry">
-            <div class="label"></div>
-            <div class="detail">HMO</div>
-            <div class="rate"></div>
-            <div class="amount">(500.00)</div>
-          </div>
-        </div>
-        <div class="net_pay">
-          <div class="entry">
-            <div class="label">NET PAY</div>
-            <div class="detail"></div>
-            <div class="rate"></div>
-            <div class="amount">69,656.21</div>
+            <div class="entry">
+              <div class="label"></div>
+              <div class="detail text-green-600 underline">1D2R Incentive</div>
+              <div class="rate"></div>
+              <div class="amount">
+                {pkrFormatter().format(goalIncentive.revenue)}
+              </div>
+            </div>
+            <div class="entry">
+              <div class="label"></div>
+              <div class="detail" class:text-green-600="{designGoal > 0}">
+                Design Count Goal
+              </div>
+              <div class="rate"></div>
+              <div class="amount">
+                {pkrFormatter().format(Math.round(designGoal))}
+              </div>
+            </div>
+            <div class="entry">
+              <div class="label"></div>
+              <div class="detail" class:text-green-600="{clientGoal > 0}">
+                Client Count Goal
+              </div>
+              <div class="rate"></div>
+              <div class="amount">
+                {pkrFormatter().format(Math.round(clientGoal))}
+              </div>
+            </div>
+            <div class="entry">
+              <div class="label"></div>
+              <div class="detail" class:text-green-600="{clientGoal > 0}">
+                Call Minutes Goal
+              </div>
+              <div class="rate text-blue-600">457/{callMinuteTarget}</div>
+              <div class="amount">
+                {pkrFormatter().format(Math.round(clientGoal))}
+              </div>
+            </div>
+            <div class="entry">
+              <div class="label">Subtotal</div>
+              <div class="detail">
+                <span class="underline italic">{salesData.length}</span> clients
+                + incentives
+              </div>
+              <div class="rate"></div>
+              <div
+                class="amount leading-normal hover:font-bold hover:text-lg text-base underline">
+                {pkrFormatter().format(subTotal)}
+              </div>
+            </div>
+
+            <div class="taxable_allowance">
+              <div class="entry">
+                <div class="label">Grand Total</div>
+                <div class="detail"></div>
+                <div class="rate"></div>
+                <div class="amount"></div>
+              </div>
+              <div class="entry">
+                <div class="label"></div>
+                <div class="detail">Basic Pay</div>
+                <div class="rate"></div>
+                <div class="amount">{pkrFormatter().format(basicPay)}</div>
+              </div>
+              <div class="entry">
+                <div class="label"></div>
+                <div class="detail">Leaves</div>
+                <div class="rate"></div>
+                <div class="amount">
+                  ({pkrFormatter().format(basicPay - adjustedBasicPay)})
+                </div>
+              </div>
+            </div>
+            <div class="net_pay">
+              <div class="entry">
+                <div class="label">NET PAY</div>
+                <div class="detail"></div>
+                <div class="rate"></div>
+                <div class="text-xl font-normal underline text-green-600">
+                  {pkrFormatter().format(subTotal + adjustedBasicPay)}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -453,6 +310,21 @@
   #payslip {
     background: #fff;
     padding: 30px 40px;
+  }
+
+  @media print {
+    #printPayslip {
+      background-color: white;
+      height: 100%;
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: -25px;
+      margin: 0;
+      padding: 0px;
+      font-size: 17px;
+      line-height: 18px;
+    }
   }
 
   #title {
@@ -481,7 +353,6 @@
   .content {
     display: flex;
     border-bottom: 1px solid #ccc;
-    height: 880px;
   }
 
   .content .left-panel {
@@ -580,12 +451,6 @@
     text-align: right;
     font-weight: 700;
     width: 90px;
-  }
-
-  .content .right-panel .details .net_pay div,
-  .content .right-panel .details .nti div {
-    font-weight: 600;
-    font-size: 12px;
   }
 
   .content .right-panel .details .net_pay,

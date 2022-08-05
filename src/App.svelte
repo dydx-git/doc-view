@@ -195,6 +195,8 @@
     $loginStatusStore = loginResponse;
     $lastLoginStatusCheckStore = new Date().toISOString();
 
+    console.log("sign in status response: " + loginResponse);
+
     if (loginResponse == -1 || loginResponse === false) {
       showLoggedOutScreen = true;
       lastLoginStatusCheckStore.set(new Date('2022-01-02').toISOString());

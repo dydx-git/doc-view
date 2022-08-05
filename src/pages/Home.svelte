@@ -6,14 +6,40 @@
   import columns from '../components/datatable/column-data/employee-pending.js';
   import Spinner from '../components/Spinner.svelte';
   import Uploader from '../components/ChunkedUploader.svelte';
+  import Select from '../components/select/Select.svelte';
   import Payslip from '../templates/payslip.svelte';
   import Chart from 'chart.js/auto';
   import { appTheme } from '../stores/index';
+  import { getMonthName } from '../helpers/functions.js';
   import GoalForm from '../components/forms/GoalForm.svelte';
   import {
     getOrdersTableStatusColumnIcons,
     getApprovalStatusColumnIcons,
   } from '../helpers/functions.js';
+  import Switch from '../components/Switch.svelte';
+
+  let showPayslip = false;
+
+  const monthsData = [
+    { value: 0, label: 'This Month' },
+    { value: 1, label: 'Last Month' },
+    { value: 2, label: '2 months ago' },
+    { value: 3, label: '3 months ago' },
+    { value: 4, label: '4 months ago' },
+    { value: 5, label: '5 months ago' },
+  ];
+  let monthAgoForGoals;
+
+  let goalColor = 'green';
+
+  const now = new Date();
+
+  if (now.getDate() < 5) monthAgoForGoals = 1;
+  else monthAgoForGoals = 0;
+
+  $: getGoals(monthAgoForGoals);
+  $: if (monthAgoForGoals != 0) goalColor = 'truegray';
+  else goalColor = 'green';
 
   const thresholdCallMinutesPerDay = 27;
   let callMinuteGoals = 0;
@@ -30,7 +56,8 @@
     fetchSuggestedGoalsData,
     fetchTotalRevenue,
     fetchCallsAggregate,
-    fetchPayslipClientRevenue;
+    fetchPayslipClientRevenue,
+    fetchEmployeeData;
   let topClients;
   let workingDays;
   let callsAggregate;
@@ -61,9 +88,9 @@
   let goalFormTitle;
   let isFormInvalid;
 
-  let postBody;
-
   let callsChart;
+
+  let employeeData;
 
   $: if (uploadedFileNames.length > 0) {
     fetchCallsHistoryData();
@@ -91,6 +118,18 @@
     ordersData = await fetchOrdersData.json();
   };
 
+  const setGoalsData = () => {
+    designCountDiff = goalsData?.designcountDiff ?? designCountDiff;
+    clientCountDiff = goalsData?.clientcountDiff ?? clientCountDiff;
+    designCountGoal = goalsData?.designcountGoal ?? designCountGoal;
+    clientCountGoal = goalsData?.clientcountGoal ?? clientCountGoal;
+    designCountPercentage =
+      goalsData?.designcountPercentage ?? designCountPercentage;
+    clientCountPercentage =
+      goalsData?.clientcountPercentage ?? clientCountPercentage;
+    invoiceThreshold = goalsData?.invoicethreshold ?? invoiceThreshold;
+  };
+
   const fetchData = async () => {
     fetchTopClientsLastWeek = getData(
       'https://test.dev/statistics/topClientsOfEmployee'
@@ -98,52 +137,47 @@
     fetchDesignCountPerWeek = getData(
       'https://test.dev/statistics/designCountOfEmployee'
     );
-    fetchGoalsData = getData('https://test.dev/goal/read');
     fetchTotalRevenue = getData(
       'https://test.dev/statistics/revenueAmountOfEmployee'
     );
     let fetchWorkingDays = getData(`https://test.dev/statistics/workingDays/1`);
-    fetchPayslipClientRevenue = getData('https://test.dev/payroll/read');
 
     [
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
-      fetchGoalsData,
       fetchTotalRevenue,
       fetchPayslipClientRevenue,
       fetchWorkingDays,
+      fetchEmployeeData,
     ] = await Promise.all([
       fetchDesignCountPerWeek,
       fetchTopClientsLastWeek,
-      fetchGoalsData,
       fetchTotalRevenue,
       fetchPayslipClientRevenue,
       fetchWorkingDays,
+      fetchEmployeeData,
     ]);
-
-    let payslipEmployeeData;
 
     topClients = await fetchTopClientsLastWeek.json();
     designCountPerWeek = await fetchDesignCountPerWeek.json();
     totalClientsRevenueOfEmployee = await fetchTotalRevenue.json();
 
-    if (!fetchGoalsData.ok && fetchGoalsData.status == 404) {
-      getGoal();
-    } else {
-      goalsData = await fetchGoalsData.json();
-      if (goalsData) {
-        designCountDiff = goalsData.designcountDiff;
-        clientCountDiff = goalsData.clientcountDiff;
-        designCountGoal = goalsData.designcountGoal;
-        clientCountGoal = goalsData.clientcountGoal;
-        designCountPercentage = goalsData.designcountPercentage;
-        clientCountPercentage = goalsData.clientcountPercentage;
-        invoiceThreshold = goalsData.invoicethreshold;
-      }
-    }
+    workingDays = await fetchWorkingDays.json();
+  };
+
+  const fetchPayslipData = async () => {
+    let payslipEmployeeData;
+
+    fetchPayslipClientRevenue = getData('https://test.dev/payroll/read');
+    fetchEmployeeData = getData('https://test.dev/user/read');
+
+    [fetchPayslipClientRevenue, fetchEmployeeData] = await Promise.all([
+      fetchPayslipClientRevenue,
+      fetchEmployeeData,
+    ]);
 
     payslipEmployeeData = await fetchPayslipClientRevenue.json();
-    workingDays = await fetchWorkingDays.json();
+    employeeData = await fetchEmployeeData.json();
 
     if (payslipEmployeeData) {
       payslipClientsRevenue = payslipEmployeeData.invoiceRevenue;
@@ -152,11 +186,26 @@
     }
   };
 
-  const getGoal = async () => {
+  $: if (showPayslip) fetchPayslipData();
+
+  const getGoals = async (monthAgo) => {
+    if (typeof monthAgo == 'undefined') return;
+    fetchGoalsData = await getData(`https://test.dev/goal/read/0/${monthAgo}`);
+
+    if (!fetchGoalsData.ok && fetchGoalsData.status == 404) {
+      showGoalsForm = true;
+      getGoalSuggestions();
+    } else {
+      showGoalsForm = false;
+      goalsData = await fetchGoalsData.json();
+      if (goalsData) setGoalsData();
+    }
+  };
+
+  const getGoalSuggestions = async () => {
     fetchSuggestedGoalsData = await getData(
-      'https://test.dev/goal/createOrUpdate'
+      `https://test.dev/goal/createOrUpdate/${monthAgoForGoals}`
     );
-    showGoalsForm = true;
     suggestedGoalsData = await fetchSuggestedGoalsData.json();
     if (fetchSuggestedGoalsData.status == 406) {
       goalsFormErrorMsg =
@@ -180,13 +229,13 @@
         ? 'https://test.dev/goal/create'
         : 'https://test.dev/goal/update';
     const response = await submitData(postUrl, {
-      designcount: designCount,
-      clientcount: clientCount,
+      designcount: designCount ?? suggestedDesignCount,
+      clientcount: clientCount ?? suggestedClientCount,
       reward: suggestedGoalsData.reward,
       id: suggestedGoalsData?.id,
     });
-    console.log(response.ok);
-    if (response.ok) getGoal();
+
+    if (response.ok) getGoalSuggestion();
   };
 
   const handleRowClick = (e) => {
@@ -299,7 +348,7 @@
     });
   }
 
-  $: if (isMounted && callsAggregate && callsAggregate.length > 0) {
+  $: if (isMounted && callsAggregate && Object.keys(callsAggregate).length) {
     const chartCtx = document
       .getElementById('callsHistoryAggregate')
       .getContext('2d');
@@ -412,13 +461,19 @@
       },
     });
   }
+
+  const markFileAsFinal = () => {
+    submitData('https://test.dev/goal/markFileAsFinal', {
+      filePath: callsAggregate?.filePath ?? '',
+    });
+  };
 </script>
 
 <svelte:head>
   <title>Dashboard</title>
 </svelte:head>
 
-{#await fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek && goalsData}
+{#await fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek && goalsData && fetchEmployeeData && fetchPayslipClientRevenue}
   <Spinner />
 {/await}
 
@@ -458,8 +513,14 @@
         </div>
       </div>
 
+      <div class="ml-auto w-1/6 mt-8 mr-12">
+        <Select
+          items="{monthsData}"
+          bind:selectedItemId="{monthAgoForGoals}"
+          placeholder="This month" />
+      </div>
       {#if !showGoalsForm}
-        <div class="flex space-x-4 ... mt-4">
+        <div class="flex space-x-4 ... -mt-4">
           <div class="flex-1 ...">
             <h3
               class="text-xl dark:text-truegray-50 font-semibold leading-tight">
@@ -467,13 +528,14 @@
             </h3>
             {#if designCountPercentage < 100}
               <p class="text-base dark:text-truegray-50">
-                You received <span class="text-green-500 text-lg font-medium"
+                You received <span
+                  class="text-{goalColor}-500 text-lg font-medium"
                   >{designCountDiff}/{designCountGoal}</span> designs to complete
                 your goal
               </p>
             {:else}
               <p class="text-base dark:text-truegray-50">
-                You <span class="text-green-500 text-lg font-medium"
+                You <span class="text-{goalColor}-500 text-lg font-medium"
                   >completed</span> your goal. Congratulations! 🎉
               </p>
             {/if}
@@ -483,7 +545,7 @@
               </div>
               <div
                 id="bar"
-                class="h-full bg-green-500 relative rounded-full"
+                class="h-full bg-{goalColor}-500 relative rounded-full"
                 class:shim="{designCountPercentage < 100}"
                 style="width: {designCountPercentage}%; transition: width 1s;">
               </div>
@@ -496,15 +558,15 @@
             </h3>
             {#if clientCountPercentage < 100}
               <p class="text-base dark:text-truegray-50">
-                You got <span class="text-green-500 text-lg font-medium"
+                You got <span class="text-{goalColor}-500 text-lg font-medium"
                   >{clientCountDiff}/{clientCountGoal}</span>
                 new clients each with
-                <span class="text-green-500 text-lg font-medium"
+                <span class="text-{goalColor}-500 text-lg font-medium"
                   >${invoiceThreshold}</span> or more to complete your goal
               </p>
             {:else}
               <p class="text-base dark:text-truegray-50">
-                You <span class="text-green-500 text-lg font-medium"
+                You <span class="text-{goalColor}-500 text-lg font-medium"
                   >completed</span> your goal. Congratulations! 🎉
               </p>
             {/if}
@@ -514,7 +576,7 @@
               </div>
               <div
                 id="bar"
-                class="h-full bg-green-500 relative rounded-full"
+                class="h-full bg-{goalColor}-500 relative rounded-full"
                 class:shim="{clientCountPercentage < 100}"
                 style="width: {clientCountPercentage}%; transition: width 1s;">
               </div>
@@ -530,6 +592,7 @@
           bind:clientCount
           reward="{reward}"
           title="{goalFormTitle}"
+          thresholdCallMinutesPerDay="{thresholdCallMinutesPerDay}"
           bind:isFormInvalid
           bind:callGoal="{callMinuteGoals}"
           error="{goalsFormErrorMsg}"
@@ -553,7 +616,36 @@
         }}" />
     </div>
     <div class="border-t dark:border-truegray-700 w-96 container"></div>
-    <div class="flow-root px-96 py-6">
+    {#if callsAggregate && Object.keys(callsAggregate).length}
+      <div class="container pt-4">
+        <div>
+          <span class="text-xl pt-2 text-blue-500">
+            Are these calls stats final for {getMonthName(now.getMonth() - 1)}
+            {now.getFullYear()}?
+          </span>
+          <span class="cursor-pointer text-red-500 float-right">
+            <svg viewBox="0 0 20 20" class="h-7 w-7">
+              <path
+                fill="currentColor"
+                d="M15.898,4.045c-0.271-0.272-0.713-0.272-0.986,0l-4.71,4.711L5.493,4.045c-0.272-0.272-0.714-0.272-0.986,0s-0.272,0.714,0,0.986l4.709,4.711l-4.71,4.711c-0.272,0.271-0.272,0.713,0,0.986c0.136,0.136,0.314,0.203,0.492,0.203c0.179,0,0.357-0.067,0.493-0.203l4.711-4.711l4.71,4.711c0.137,0.136,0.314,0.203,0.494,0.203c0.178,0,0.355-0.067,0.492-0.203c0.273-0.273,0.273-0.715,0-0.986l-4.711-4.711l4.711-4.711C16.172,4.759,16.172,4.317,15.898,4.045z"
+              ></path>
+            </svg>
+          </span>
+          <span
+            class="cursor-pointer text-green-500 pl-4 px-2 float-right"
+            on:click="{markFileAsFinal}">
+            <svg viewBox="0 0 20 20" class="h-7 w-7">
+              <path
+                fill="currentColor"
+                d="M7.629,14.566c0.125,0.125,0.291,0.188,0.456,0.188c0.164,0,0.329-0.062,0.456-0.188l8.219-8.221c0.252-0.252,0.252-0.659,0-0.911c-0.252-0.252-0.659-0.252-0.911,0l-7.764,7.763L4.152,9.267c-0.252-0.251-0.66-0.251-0.911,0c-0.252,0.252-0.252,0.66,0,0.911L7.629,14.566z"
+              ></path>
+            </svg>
+          </span>
+          <span></span>
+        </div>
+      </div>
+    {/if}
+    <div class="flow-root px-96 pt-6">
       <div class="float-left">
         <h2 class="text-2xl dark:text-white font-semibold leading-tight mt-2">
           Calls History Data
@@ -568,7 +660,7 @@
     </div>
     <div class="container w-full mx-auto">
       <canvas id="callsHistoryAggregate"></canvas>
-      {#if callsAggregate && callsAggregate.length > 0}
+      {#if callsAggregate && Object.keys(callsAggregate).length}
         <div class="grid grid-cols-3 gap-4 place-items-center my-4">
           <p class="text-base dark:text-truegray-50">
             Avg. valid calls/day: <span class="text-blue-500 text-lg"
@@ -589,7 +681,21 @@
           </p>
         </div>
       {/if}
-      {#if payslipClientsRevenue}
+      <div class="grid place-items-center py-2">
+        <div>
+          <h2
+            class="text-2xl dark:text-white font-semibold leading-tight float-left">
+            Show payslip
+          </h2>
+          <div class="inline px-4">
+            <Switch
+              id="showPayslipSwitch"
+              text=""
+              bind:checked="{showPayslip}" />
+          </div>
+        </div>
+      </div>
+      {#if payslipClientsRevenue && showPayslip}
         <Payslip
           clientRevenue="{payslipClientsRevenue}"
           goalIncentive="{payslipGoalsIncentive}"
@@ -597,13 +703,31 @@
           workingDays="{workingDays}"
           salesData="{payslipClientsRevenue
             .filter((x) => x.isSelected)
-            .map((x) => x.invoiceid)}" />
+            .map((x) => x.invoiceid)}"
+          employeeData="{employeeData}" />
       {/if}
     </div>
   </div>
 </div>
 
 <style>
+  @media print {
+    html * {
+      visibility: hidden;
+    }
+    #printPayslip * {
+      visibility: visible;
+    }
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
   .shim {
     position: relative;
     overflow: hidden;

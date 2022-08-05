@@ -252,6 +252,17 @@ export function getMonthName(monthNumber) {
     return months[monthNumber];
 }
 
+export function pkrFormatter() {
+    // Create our number formatter.
+    return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'PKR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+        currencyDisplay: 'narrowSymbol'
+    });
+}
+
 export function capitalizeFirstLetter(str) {
     if (!str) return str;
 

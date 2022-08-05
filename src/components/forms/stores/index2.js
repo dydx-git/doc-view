@@ -1,6 +1,5 @@
 import { writable } from "svelte/store";
 
-
 export const employeesStore = writable([]);
 export const companiesStore = writable([]);
 export const payMethodsStore = writable([]);
@@ -10,4 +9,6 @@ export const perStitchClientsStore = writable({});
 export const vendorsStore = writable([]);
 export const pricesStore = writable([]);
 
-export const emergencyPasswordHashStore = writable("");
+export let sendMailonVendorChangeStore = writable(0);
+
+export let emergencyPasswordHashStore = writable("");

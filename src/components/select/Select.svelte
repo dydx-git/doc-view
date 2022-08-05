@@ -1,31 +1,37 @@
 <script>
-  import VirtualList from "./VirtualList.svelte";
-  import { clickOutside } from "./clickOutside.js";
-  import { tick } from "svelte";
-  import { createPopper } from "@popperjs/core";
-  import { fuzzy } from "../../helpers/fuzzy";
+  import VirtualList from './VirtualList.svelte';
+  import { clickOutside } from './clickOutside.js';
+  import { tick } from 'svelte';
+  import { createPopper } from '@popperjs/core';
+  import { fuzzy } from '../../helpers/fuzzy';
+  import { appTheme } from '../../stores/index';
 
-  import { createEventDispatcher } from "svelte";
+  import { createEventDispatcher } from 'svelte';
   const dispatch = createEventDispatcher();
 
   export let items = [];
   export let listIsOpen = false;
-  export let labelField = "label";
-  export let valueField = "value";
-  export let badgeField = "badge";
-  export let placeholder = "Select item";
+  export let labelField = 'label';
+  export let valueField = 'value';
+  export let badgeField = 'badge';
+  export let placeholder = 'Select item';
   export let openOnFocus = true;
-  export let height = "12rem";
-  export let width = "100%";
+  export let height = '12rem';
+  export let width = '100%';
   export let itemHeight = undefined;
-  export let discouragedItemHint = "A really long string to not match";
-  export let discouragedItemBadgeHint = "Another long string to not match";
-  export let warnItemBadgeHint = "Another long string to not match";
-  export let warnItemHint = "Another long string to not match";
+  export let discouragedItemHint = 'A really long string to not match';
+  export let discouragedItemBadgeHint = 'Another long string to not match';
+  export let warnItemBadgeHint = 'Another long string to not match';
+  export let warnItemHint = 'Another long string to not match';
+  export let customIconSvgEmbed = '';
+  export let customIconClickHandler = (customIconToggle) => {
+    console.log(customIconToggle);
+  };
+  export let customIconToggle = 0;
 
   const allItemsUniqueStrings = new Set();
 
-  let search = "";
+  let search = '';
   let search_element;
   let ulElement;
   $: filteredItems = items;
@@ -69,7 +75,7 @@
     if (allItemsUniqueStrings.size !== 0 || !items) return false;
 
     items.map((v) => {
-      const words = v[labelField].split(" ");
+      const words = v[labelField].split(' ');
       words.forEach((word) => {
         allItemsUniqueStrings.add(word);
       });
@@ -86,18 +92,18 @@
 
   async function openList(e) {
     //console.log('openList()', e)
-    if (e.type == "keydown" && e.ctrlKey) {
+    if (e.type == 'keydown' && e.ctrlKey) {
       return;
     }
-    if (e.type != "keydown") search_element.select();
+    if (e.type != 'keydown') search_element.select();
     if (!listIsOpen) {
       listIsOpen = true;
       await tick();
-      window.process = { env: { NODE_ENV: "production" } }; // Kretenizam, use https://github.com/rollup/plugins/tree/master/packages/replace
-      ulElement.style.width = search_element.offsetWidth + "px" || "20em";
+      window.process = { env: { NODE_ENV: 'production' } }; // Kretenizam, use https://github.com/rollup/plugins/tree/master/packages/replace
+      ulElement.style.width = search_element.offsetWidth + 'px' || '20em';
       popper = createPopper(search_element, ulElement, {
-        placement: "bottom-start",
-        strategy: "fixed",
+        placement: 'bottom-start',
+        strategy: 'fixed',
       });
       await tick();
       popper.update();
@@ -173,7 +179,7 @@
 
   function onFocus(event) {
     if (openOnFocus) openList(event);
-    dispatch("focus", event.detail);
+    dispatch('focus', event.detail);
   }
 </script>
 
@@ -205,6 +211,16 @@
       <div
         class="text-gray-900 dark:text-truegray-50 mb-2 ml-4 padding-top-2125 truncate">
         {(selectedItemObj && selectedItemObj[labelField]) || placeholder}
+        <span
+          class="font-medium float-right h-6 w-6 mr-1 cursor-pointer"
+          class:text-green-500="{Boolean(customIconToggle)}"
+          class:animate-pulse="{!Boolean(customIconToggle)}"
+          on:click="{() => {
+            customIconToggle = +!customIconToggle;
+            customIconClickHandler(customIconToggle);
+          }}">
+          {@html customIconSvgEmbed}
+        </span>
       </div>
     {/if}
 

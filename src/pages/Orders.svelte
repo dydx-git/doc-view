@@ -31,6 +31,7 @@
   let selectedVendor;
   let selectedDate;
   let rush, superRush;
+  let sendMailToVendor;
   let isDesignFromServer;
   let orderStatus;
   let emailBody;
@@ -169,6 +170,7 @@
       isOrderFetchedFromServer: isOrderFetchedFromServer,
       companyid: selectedCompany,
       isPPTPrice: isPPTPrice,
+      sendMailToVendor: sendMailToVendor,
     };
   };
 
@@ -549,6 +551,7 @@
         bind:selectedClient
         bind:selectedVendor
         bind:rush
+        bind:sendMailToVendor
         bind:superRush
         bind:isFormInvalid
         bind:selectedDate

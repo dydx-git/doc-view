@@ -1,25 +1,43 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import Select from "../select/Select.svelte";
-  import Spinner from "../Spinner.svelte";
-  import Timeline from "../Timeline.svelte";
-  import { fly } from "svelte/transition";
-  import { getData } from "../../services/fetchData.js";
+  import { onMount, onDestroy } from 'svelte';
+  import Select from '../select/Select.svelte';
+  import Spinner from '../Spinner.svelte';
+  import Timeline from '../Timeline.svelte';
+  import { fly } from 'svelte/transition';
+  import { getData } from '../../services/fetchData.js';
   import {
     clientsStore,
     vendorsStore,
     pricesStore,
     perStitchClientsStore,
-  } from "./stores/index2";
-  import { getTimeDifferenceFromNow } from "../../helpers/functions";
-  import Switch from "../Switch.svelte";
+    sendMailonVendorChangeStore,
+  } from './stores/index2';
+  import { getTimeDifferenceFromNow } from '../../helpers/functions';
+  import Switch from '../Switch.svelte';
 
   export let submit;
   export let cancel = () => (showForm = false);
 
+  export let sendMailToVendor = $sendMailonVendorChangeStore;
+  const vendorSelectCustomIconClickHandler = (sendToggle) => {
+    $sendMailonVendorChangeStore = sendToggle;
+    console.log(sendToggle);
+  };
+
+  const mailSendSvgEmbed = `
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    stroke="black"
+    fill="currentColor"
+    viewBox="0 0 48 48">
+      <path
+        d="M24 25.29L4.02 14.5C4.28 11.42 6.86 9 10 9h28c3.14 0 5.72 2.42 5.98 5.5L24 25.29zM23.76 28.48C22.64 30.4 22 32.62 22 35c0 2.16.53 4.2 1.47 6H10c-3.31 0-6-2.69-6-6V17.89l19.29 10.43C23.44 28.4 23.6 28.46 23.76 28.48zM44 17.89v7.74c-2.04-1.97-4.73-3.28-7.72-3.56L44 17.89zM46 35c0 6.075-4.925 11-11 11s-11-4.925-11-11 4.925-11 11-11S46 28.925 46 35zM42.707 35.293l-3-3c-.391-.391-1.023-.391-1.414 0s-.391 1.023 0 1.414L39.586 35H31.17c-1.14 0-2.112-.849-2.167-1.892-.029-.556.165-1.083.546-1.484C29.931 31.222 30.446 31 31 31c1.103 0 2 .897 2 2 0 .553.448 1 1 1s1-.447 1-1c0-2.206-1.794-4-4-4-1.092 0-2.15.454-2.902 1.247-.763.804-1.15 1.857-1.092 2.967C27.117 35.337 28.946 37 31.17 37h8.416l-1.293 1.293c-.391.391-.391 1.023 0 1.414C38.488 39.902 38.744 40 39 40s.512-.098.707-.293l3-3C43.098 36.316 43.098 35.684 42.707 35.293z">
+      </path>
+  </svg>`;
+
   export let showForm = false;
   export let rush, superRush;
-  export let title = "Form";
+  export let title = 'Form';
   export let orderId;
   export let orderName;
   export let suggestedPrice;
@@ -43,7 +61,7 @@
   let revisionData;
   let isMounted;
 
-  const priceTypeEnum = { flatrate: "💲", ppts: "🧵" };
+  const priceTypeEnum = { flatrate: '💲', ppts: '🧵' };
   Object.freeze(priceTypeEnum);
   let priceType;
 
@@ -61,8 +79,8 @@
     else priceType = priceTypeEnum.flatrate;
 
     if (
-      (suggestedPrice && suggestedPrice.toString().includes(".")) ||
-      (price && price.toString().includes("."))
+      (suggestedPrice && suggestedPrice.toString().includes('.')) ||
+      (price && price.toString().includes('.'))
     )
       priceType = priceTypeEnum.flatrate;
     else priceType = priceTypeEnum.ppts;
@@ -70,8 +88,8 @@
     priceType = priceTypeEnum.flatrate;
   }
 
-  $: if (orderName.toLowerCase().includes("fullback") && isNaN(price)) {
-    suggestedPrice = " Price";
+  $: if (orderName.toLowerCase().includes('fullback') && isNaN(price)) {
+    suggestedPrice = ' Price';
   }
 
   $: if (!isPriceEmpty) {
@@ -80,15 +98,15 @@
     !isClientEmpty &&
     pricesData &&
     selectedClient in pricesData &&
-    !orderName.toLowerCase().includes("fullback") &&
-    title !== "Edit Order"
+    !orderName.toLowerCase().includes('fullback') &&
+    title !== 'Edit Order'
   ) {
     suggestedPrice = pricesData[selectedClient];
-  } else if (title !== "Edit Order") {
-    suggestedPrice = " Price";
+  } else if (title !== 'Edit Order') {
+    suggestedPrice = ' Price';
   }
 
-  if (title === "Edit Order") {
+  if (title === 'Edit Order') {
     price = suggestedPrice;
   }
 
@@ -117,7 +135,7 @@
     isPriceDirty = true;
   }
 
-  $: isPatch = title === "Edit Order" && /patch|piece|pcs/i.test(orderName);
+  $: isPatch = title === 'Edit Order' && /patch|piece|pcs/i.test(orderName);
 
   // validation portion complete
 
@@ -133,7 +151,7 @@
 
   const forceSuggest = async () => {
     getData(`https://test.dev/order/forceSuggest/${orderId}`);
-    chipMessage = "Design will be available for Send in a bit.";
+    chipMessage = 'Design will be available for Send in a bit.';
     actionSuccess = true;
     cancel();
   };
@@ -145,11 +163,11 @@
       $vendorsStore.length === 0 &&
       $pricesStore.length === 0
     ) {
-      fetchClients = getData("https://test.dev/entity/read/client");
-      fetchVendors = getData("https://test.dev/entity/read/vendor");
-      fetchPrices = getData("https://test.dev/client/price");
+      fetchClients = getData('https://test.dev/entity/read/client');
+      fetchVendors = getData('https://test.dev/entity/read/vendor');
+      fetchPrices = getData('https://test.dev/client/price');
       fetchPerStitchClients = getData(
-        "https://test.dev/client/variablePricing"
+        'https://test.dev/client/variablePricing'
       );
 
       [fetchClients, fetchVendors, fetchPrices, fetchPerStitchClients] =
@@ -173,15 +191,15 @@
   export let selectedVendor;
 
   const handleKeydown = (e) => {
-    if (e.key == "Escape") {
+    if (e.key == 'Escape') {
       cancel();
-    } else if (e.key == "Enter" && e.ctrlKey) {
+    } else if (e.key == 'Enter' && e.ctrlKey) {
       isClientSelectDirty = true;
       isPriceDirty = true;
       isOrderNameDirty = true;
       isVendorSelectDirty = true;
       submit();
-    } else if (e.key.toLowerCase() == "s" && e.altKey) {
+    } else if (e.key.toLowerCase() == 's' && e.altKey) {
       if (priceType == priceTypeEnum.flatrate) priceType = priceTypeEnum.ppts;
       else priceType = priceTypeEnum.flatrate;
 
@@ -224,7 +242,7 @@
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
       {/if}
     </div>
-    {#if title === "Edit Order"}
+    {#if title === 'Edit Order'}
       <div class="w-full md:w-1/3 px-3">
         <input
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
@@ -264,6 +282,9 @@
         items="{vendorsData}"
         bind:selectedItemId="{selectedVendor}"
         on:focus="{() => (isVendorSelectDirty = true)}"
+        customIconSvgEmbed="{mailSendSvgEmbed}"
+        bind:customIconToggle="{sendMailToVendor}"
+        customIconClickHandler="{vendorSelectCustomIconClickHandler}"
         placeholder="Select Vendor" />
       {#if isVendorSelectDirty && isVendorEmpty}
         <p class="text-red-500 text-xs italic">Please fill out this field.</p>
@@ -285,7 +306,7 @@
       </div>
     </div>
   </div>
-  {#if title === "Edit Order" && isPatch}
+  {#if title === 'Edit Order' && isPatch}
     <div class="flex flex-wrap -mx-3 mb-2">
       <div class="w-full px-3 mb-6 md:mb-0">
         <input
@@ -316,7 +337,7 @@
         }}"
         disabled="{disableActionButton}"
         type="button">
-        {title.split(" ")[0]}
+        {title.split(' ')[0]}
       </button>
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
@@ -325,7 +346,7 @@
         type="button">
         Cancel
       </button>
-      {#if title == "Edit Order" && isDesignFromServer && orderStatus.includes("pending") && getTimeDifferenceFromNow(new Date(Date.parse(selectedDate)))["ms"] > 1800000}
+      {#if title == 'Edit Order' && isDesignFromServer && orderStatus.includes('pending') && getTimeDifferenceFromNow(new Date(Date.parse(selectedDate)))['ms'] > 1800000}
         <button
           class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 rounded-r shadow dark:shadow-blue"
@@ -337,7 +358,7 @@
     </div>
   </div>
 
-  {#if revisionData && title == "Edit Order"}
+  {#if revisionData && title == 'Edit Order'}
     <div class="flex mb-6" in:fly>
       <div class="w-full">
         <Timeline revisionData="{revisionData}" orderId="{orderId}" />

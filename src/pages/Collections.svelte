@@ -1,53 +1,52 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import { Router, Link, Route } from "svelte-routing";
-  import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
-  import Chip from "../components/Chip.svelte";
-  import columns from "../components/datatable/column-data/invoice.js";
-  import Datatable from "../components/datatable/DataTable.svelte";
-  import Spinner from "../components/Spinner.svelte";
-  import { appTheme } from "../stores/index";
-  import { linear } from "svelte/easing";
-  import { fly, fade } from "svelte/transition";
-  import Select from "../components/select/Select.svelte";
-  import Switch from "../components/Switch.svelte";
-  import { downloadPDF, getMonthName } from "../helpers/functions";
+  import { onMount, onDestroy } from 'svelte';
+  import { Router, Link, Route } from 'svelte-routing';
+  import { getData } from '../services/fetchData.js';
+  import { submitData } from '../services/postData.js';
+  import Chip from '../components/Chip.svelte';
+  import columns from '../components/datatable/column-data/invoice.js';
+  import Datatable from '../components/datatable/DataTable.svelte';
+  import Spinner from '../components/Spinner.svelte';
+  import { linear } from 'svelte/easing';
+  import { fly, fade } from 'svelte/transition';
+  import Select from '../components/select/Select.svelte';
+  import Switch from '../components/Switch.svelte';
+  import { downloadPDF, getMonthName } from '../helpers/functions';
 
   let isMounted;
 
   let invoiceMode = false;
   let invoiceMnemonic = {};
-  (invoiceMnemonic[false] = "D"), (invoiceMnemonic[true] = "S");
+  (invoiceMnemonic[false] = 'D'), (invoiceMnemonic[true] = 'S');
   let invoiceToAll = false;
-  $: sendInvoiceToAll = invoiceMnemonic[invoiceMode] === "S" && invoiceToAll;
+  $: sendInvoiceToAll = invoiceMnemonic[invoiceMode] === 'S' && invoiceToAll;
   $: invoiceModeSwitchText =
-    invoiceMnemonic[invoiceMode] === "S" ? "Email Invoice" : "Download Invoice";
+    invoiceMnemonic[invoiceMode] === 'S' ? 'Email Invoice' : 'Download Invoice';
   $: invoiceToAllSwitchText = sendInvoiceToAll
-    ? "Email invoices to everyone"
-    : "Email Invoice to: ";
+    ? 'Email invoices to everyone'
+    : 'Email Invoice to: ';
 
   const now = new Date();
 
   let selectedMonth = now.getMonth();
   let selectedYear = now.getFullYear();
   const months = [
-    { value: 1, label: "January" },
-    { value: 2, label: "February" },
-    { value: 3, label: "March" },
-    { value: 4, label: "April" },
-    { value: 5, label: "May" },
-    { value: 6, label: "June" },
-    { value: 7, label: "July" },
-    { value: 8, label: "August" },
-    { value: 9, label: "September" },
-    { value: 10, label: "October" },
-    { value: 11, label: "November" },
-    { value: 12, label: "December" },
+    { value: 1, label: 'January' },
+    { value: 2, label: 'February' },
+    { value: 3, label: 'March' },
+    { value: 4, label: 'April' },
+    { value: 5, label: 'May' },
+    { value: 6, label: 'June' },
+    { value: 7, label: 'July' },
+    { value: 8, label: 'August' },
+    { value: 9, label: 'September' },
+    { value: 10, label: 'October' },
+    { value: 11, label: 'November' },
+    { value: 12, label: 'December' },
   ];
   const thisYear = new Date().getUTCFullYear();
   const yearsArray = Array(thisYear - (thisYear - 3))
-    .fill("")
+    .fill('')
     .map((v, idx) => thisYear - idx)
     .sort();
   const years = [];
@@ -58,7 +57,7 @@
   $: showGenRevenueBtn =
     (now.getDate() <= 8 || now.getDate() > 25) &&
     selectedClient == null &&
-    invoiceMnemonic[invoiceMode] != "S";
+    invoiceMnemonic[invoiceMode] != 'S';
   $: selectedMonth = selectedMonth == 0 ? 12 : selectedMonth;
 
   let selectedClient;
@@ -69,8 +68,8 @@
   $: isClientEmpty = selectedClient == null ? true : false;
   $: selectedClientName =
     selectedClient == null
-      ? "a specific client"
-      : clientsData.filter((item) => item.value == selectedClient)[0]["label"];
+      ? 'a specific client'
+      : clientsData.filter((item) => item.value == selectedClient)[0]['label'];
 
   let chipMessage;
   let mildError,
@@ -80,7 +79,7 @@
     actionSuccess,
     internalSuccess = false;
 
-  let title = "Generate Invoice";
+  let title = 'Generate Invoice';
   let invoicesData;
   let fetchInvoices;
   let company;
@@ -88,17 +87,17 @@
   let sortable = false;
 
   let companyToName = {
-    bww: "Buffalo",
-    itec: "iTec",
-    thread: "Thread",
+    bww: 'Buffalo',
+    itec: 'iTec',
+    thread: 'Thread',
   };
 
   $: pageTitle = `Collections: ${companyToName[company]}`;
 
   const setcompany = () => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       let url = window.location.href.toString();
-      company = url.substring(url.lastIndexOf("/") + 1);
+      company = url.substring(url.lastIndexOf('/') + 1);
       const now = new Date();
       if (company in companyToName)
         tableTitle =
@@ -106,22 +105,22 @@
           `'s Collection of ${getMonthName(
             now.getMonth() - 1
           )} ${now.getFullYear()}`;
-      else if (company === "all")
-        tableTitle = "Total Collection Across Companies";
-      else tableTitle = "Pending Collections Across Companies";
+      else if (company === 'all')
+        tableTitle = 'Total Collection Across Companies';
+      else tableTitle = 'Pending Collections Across Companies';
     }
   };
 
   const fetchInvoicesData = async () => {
     if (isMounted) {
-      fetchInvoices = getData("https://test.dev/invoice/read/" + company);
+      fetchInvoices = getData('https://test.dev/invoice/read/' + company);
       [fetchInvoices] = await Promise.all([fetchInvoices]);
       invoicesData = await fetchInvoices.json();
     }
   };
   const fetchClientsData = async () => {
     if (isMounted) {
-      fetchClients = getData("https://test.dev/entity/read/client");
+      fetchClients = getData('https://test.dev/entity/read/client');
       [fetchClients] = await Promise.all([fetchClients]);
       clientsData = await fetchClients.json();
     }
@@ -130,20 +129,20 @@
   const handleRowClick = (e) => {
     let elementName = e.detail.target.name;
     if (!elementName) {
-      elementName = e.detail.target.getAttribute("name");
+      elementName = e.detail.target.getAttribute('name');
     }
     switch (elementName) {
-      case "statusChangeBtn":
+      case 'statusChangeBtn':
         (async () => {
           const response = await submitData(
-            "https://test.dev/invoice/updateStatus",
+            'https://test.dev/invoice/updateStatus',
             {
               id: e.detail.row.id,
             }
           );
 
           if (response.ok) {
-            chipMessage = "Status updated";
+            chipMessage = 'Status updated';
             actionSuccess = true;
             fetchInvoicesData();
           }
@@ -151,22 +150,22 @@
 
         break;
 
-      case "sendThankYouEmailBtn":
+      case 'sendThankYouEmailBtn':
         (async () => {
           const response = await submitData(
-            "https://test.dev/invoice/sendThankYouForPaymentEmail",
+            'https://test.dev/invoice/sendThankYouForPaymentEmail',
             {
               id: e.detail.row.id,
             }
           );
 
           if (response.ok) {
-            const eventBtn = e.detail.target.closest("button");
-            if (eventBtn.classList.contains("slide-in")) {
-              eventBtn.classList.remove("slide-in");
-              eventBtn.classList.add("slide-out");
+            const eventBtn = e.detail.target.closest('button');
+            if (eventBtn.classList.contains('slide-in')) {
+              eventBtn.classList.remove('slide-in');
+              eventBtn.classList.add('slide-out');
             }
-            chipMessage = "Thank you email sent!";
+            chipMessage = 'Thank you email sent!';
             actionSuccess = true;
             fetchInvoicesData();
           }
@@ -174,10 +173,10 @@
 
         break;
 
-      case "sendInvoiceReminderEmailBtn":
+      case 'sendInvoiceReminderEmailBtn':
         (async () => {
           const response = await submitData(
-            "https://test.dev/invoice/sendPaymentReminder",
+            'https://test.dev/invoice/sendPaymentReminder',
             {
               id: e.detail.row.clientid,
               date: e.detail.row.date,
@@ -185,12 +184,12 @@
           );
 
           if (response.ok) {
-            const eventBtn = e.detail.target.closest("button");
-            if (eventBtn.classList.contains("slide-in")) {
-              eventBtn.classList.remove("slide-in");
-              eventBtn.classList.add("slide-out");
+            const eventBtn = e.detail.target.closest('button');
+            if (eventBtn.classList.contains('slide-in')) {
+              eventBtn.classList.remove('slide-in');
+              eventBtn.classList.add('slide-out');
             }
-            chipMessage = "Reminder email sent!";
+            chipMessage = 'Reminder email sent!';
             actionSuccess = true;
             fetchInvoicesData();
           }
@@ -200,7 +199,7 @@
     }
   };
 
-  $: showInvoiceControls = company == "gen" ? true : false;
+  $: showInvoiceControls = company == 'gen' ? true : false;
 
   const clearFields = () => {
     selectedClient = null;
@@ -217,38 +216,38 @@
 
     if (invoiceToAll) {
       response = await submitData(
-        "https://test.dev/invoice/sendAllInvoicesPDF"
+        'https://test.dev/invoice/sendAllInvoicesPDF'
       );
       if (response.ok) {
-        chipMessage = "Invoices are now being sent to clients";
+        chipMessage = 'Invoices are now being sent to clients';
         actionSuccess = true;
       } else {
-        chipMessage = "Something went wrong";
+        chipMessage = 'Something went wrong';
         severeError = true;
       }
     } else {
-      downloadPDF("https://test.dev/invoice/sendInvoicePDF", {
+      downloadPDF('https://test.dev/invoice/sendInvoicePDF', {
         client: selectedClient,
         date: monthYear,
         mode: invoiceMnemonic[invoiceMode],
       });
-      chipMessage = "The Invoice PDF should download momentarily";
+      chipMessage = 'The Invoice PDF should download momentarily';
       actionSuccess = true;
     }
   };
 
   const generateRevenue = async () => {
-    const response = await getData("https://test.dev/revenue/write");
+    const response = await getData('https://test.dev/revenue/write');
     if (response.ok) {
-      chipMessage = "Revenue succesfully generated";
+      chipMessage = 'Revenue succesfully generated';
       internalSuccess = true;
     }
   };
 
   const writeGoals = async () => {
-    const response = await getData("https://test.dev/goal/write");
+    const response = await getData('https://test.dev/goal/write');
     if (response.ok) {
-      chipMessage = "Goals succesfully evaluated";
+      chipMessage = 'Goals succesfully evaluated';
       internalSuccess = true;
     }
   };
@@ -256,7 +255,7 @@
   onMount(() => {
     isMounted = true;
     setcompany();
-    if (company !== "gen") {
+    if (company !== 'gen') {
       fetchInvoicesData();
     } else {
       fetchClientsData();
@@ -267,10 +266,10 @@
     isMounted = false;
   });
 
-  $: if (invoiceMnemonic[invoiceMode] === "S") {
-    title = "Send Invoice";
+  $: if (invoiceMnemonic[invoiceMode] === 'S') {
+    title = 'Send Invoice';
   } else {
-    title = "Download Invoice";
+    title = 'Download Invoice';
   }
 </script>
 
@@ -362,8 +361,8 @@
           or
           <button
             class="text-xl bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
-          py-2 px-4 ml-2 rounded-l shadow dark:shadow-blue"
-            on:click="{() => generateRevenue() || writeGoals()}"
+          py-2 px-4 ml-2 rounded shadow dark:shadow-blue"
+            on:click="{() => generateRevenue() && writeGoals()}"
             type="button">
             Generate Revenue
           </button>
@@ -379,7 +378,7 @@
             bind:checked="{invoiceMode}" />
         </div>
       </div>
-      {#if invoiceMnemonic[invoiceMode] === "S"}
+      {#if invoiceMnemonic[invoiceMode] === 'S'}
         <div
           class="w-full md:w-1/2 px-3 mb-6 md:mb-0"
           in:fly="{{ x: -300, easing: linear, duration: 50 }}"
@@ -439,7 +438,7 @@
           py-2 px-4 rounded-l shadow dark:shadow-blue"
           on:click="{submitInvoiceRequest}"
           type="button">
-          {title.split(" ")[0]}
+          {title.split(' ')[0]}
         </button>
         <button
           class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
