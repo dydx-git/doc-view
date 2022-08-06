@@ -7,8 +7,9 @@
   export let basicPay;
   export let leaves = 0;
   export let workingDays;
+  export let numOfDaysCalled;
 
-  export let thresholdCallMinutesPerDay;
+  export let thresholdCallMinutesPerDay = 27;
 
   export let clientRevenue = [{}];
   export let goalIncentive = [{}];
@@ -21,7 +22,11 @@
   let severeError,
     actionSuccess = false;
 
-  $: callMinuteTarget = thresholdCallMinutesPerDay * (workingDays - leaves);
+  export let callMinutes;
+
+  $: callMinuteTarget = thresholdCallMinutesPerDay * numOfDaysCalled;
+  $: callsIncentive =
+    (((callMinutes / callMinuteTarget) * 100 - 100) * adjustedBasicPay) / 100;
 
   $: subTotal =
     clientRevenue
@@ -30,7 +35,15 @@
       10 +
     incentivesTotal;
 
-  $: incentivesTotal = designGoal + clientGoal + goalIncentive.revenue;
+  $: console.log({
+    designGoal,
+    clientGoal,
+    goalIncentive: goalIncentive.revenue,
+    callsIncentive,
+  });
+
+  $: incentivesTotal =
+    designGoal + clientGoal + goalIncentive.revenue + callsIncentive;
 
   $: designGoal = goalIncentive?.goal?.designCountGoal ?? 0;
   $: clientGoal = goalIncentive?.goal?.clientCountGoal ?? 0;
@@ -48,6 +61,8 @@
       incentives: incentivesTotal,
       commission: subTotal - incentivesTotal,
       salary: subTotal + adjustedBasicPay,
+      callMinutes: callMinutes,
+      callMinutesTarget: callMinuteTarget,
     };
   };
 
@@ -249,9 +264,14 @@
               <div class="detail" class:text-green-600="{clientGoal > 0}">
                 Call Minutes Goal
               </div>
-              <div class="rate text-blue-600">457/{callMinuteTarget}</div>
+              <div
+                class="rate text-blue-600"
+                class:text-green-600="{callMinutes > callMinuteTarget}"
+                class:text-red-600="{callMinutes < callMinuteTarget}">
+                {callMinutes}/{callMinuteTarget}
+              </div>
               <div class="amount">
-                {pkrFormatter().format(Math.round(clientGoal))}
+                {pkrFormatter().format(Math.round(callsIncentive))}
               </div>
             </div>
             <div class="entry">

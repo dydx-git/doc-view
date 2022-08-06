@@ -42,10 +42,9 @@
   else goalColor = 'green';
 
   const thresholdCallMinutesPerDay = 27;
-  let callMinuteGoals = 0;
+  $: callMinuteGoals = workingDays * thresholdCallMinutesPerDay;
 
-  $: if (workingDays)
-    callMinuteGoals = Math.round(thresholdCallMinutesPerDay * workingDays);
+  $: numOfDaysCalled = callsAggregate?.chartData.label.length ?? 1;
 
   let isMounted = false;
 
@@ -232,6 +231,7 @@
       designcount: designCount ?? suggestedDesignCount,
       clientcount: clientCount ?? suggestedClientCount,
       reward: suggestedGoalsData.reward,
+      callMinutes: callMinuteGoals,
       id: suggestedGoalsData?.id,
     });
 
@@ -616,11 +616,11 @@
         }}" />
     </div>
     <div class="border-t dark:border-truegray-700 w-96 container"></div>
-    {#if callsAggregate && Object.keys(callsAggregate).length}
+    {#if callsAggregate && Object.keys(callsAggregate).length && now.getDate() <= 10 && !(showPayslip && payslipClientsRevenue?.callMinutes)}
       <div class="container pt-4">
         <div>
           <span class="text-xl pt-2 text-blue-500">
-            Are these calls stats final for {getMonthName(now.getMonth() - 1)}
+            Are these call stats final for {getMonthName(now.getMonth() - 1)}
             {now.getFullYear()}?
           </span>
           <span class="cursor-pointer text-red-500 float-right">
@@ -701,10 +701,12 @@
           goalIncentive="{payslipGoalsIncentive}"
           basicPay="{basicPay}"
           workingDays="{workingDays}"
+          numOfDaysCalled="{numOfDaysCalled}"
           salesData="{payslipClientsRevenue
             .filter((x) => x.isSelected)
             .map((x) => x.invoiceid)}"
-          employeeData="{employeeData}" />
+          employeeData="{employeeData}"
+          callMinutes="{callsAggregate?.totalMinutes}" />
       {/if}
     </div>
   </div>
