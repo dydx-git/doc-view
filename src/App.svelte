@@ -342,6 +342,7 @@
   <Form
     title="{title}"
     login="{login}"
+    signInAttempts={signInAttempts}
     forgotPassword="{forgotPassword}"
     clearUserStore="{clearUserStore}"
     bind:username

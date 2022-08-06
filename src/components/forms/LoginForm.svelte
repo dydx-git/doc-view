@@ -2,14 +2,14 @@
   export let login;
   export let forgotPassword;
 
-  export let username = "";
-  export let password = "";
+  export let username = '';
+  export let password = '';
 
   export let isUsernameEmpty;
   export let isFormInvalid;
 
-  export let title = "Login";
-
+  export let title = 'Login';
+  export let signInAttempts;
   export let clearUserStore;
 
   let isUsernameDirty,
@@ -76,6 +76,11 @@
         Forgot Password
       </button>
     </div>
-    <button on:click="{clearUserStore}" class="text-blue-500 no-underline hover:underline hover:text-blue-700 pt-4">Please click here if unable to login</button>
+    {#if signInAttempts > 1}
+      <button
+        on:click="{clearUserStore}"
+        class="text-blue-500 no-underline hover:underline hover:text-blue-700 pt-4"
+        >Please click here if unable to login</button>
+    {/if}
   </div>
 </form>
