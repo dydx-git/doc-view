@@ -1,4 +1,7 @@
 <script>
+  import { onMount } from 'svelte';
+  import { getData } from '../../services/fetchData';
+
   export let title = 'Create Goal';
 
   export let designCount;
@@ -10,13 +13,48 @@
   export let error = '';
   export let isFormInvalid = true;
 
+  let originalReward;
+  let currentMonthWorkingDays;
+
+  const thresholdCallMinutesPerDay = 34;
+  $: callGoal = thresholdCallMinutesPerDay * currentMonthWorkingDays;
+
   let isDesignCountDirty,
     isClientCountDirty = false;
 
   $: isDesignCountEmpty = !designCount;
   $: isClientCountEmpty = !clientCount;
 
+  $: if (title.includes('Edit') && !suggestedClientCount && !suggestedDesignCount) {
+    suggestedClientCount = clientCount;
+    suggestedDesignCount = designCount;
+  }
+
+  $: if (designCount && clientCount) {
+    if (reward && !originalReward) originalReward = reward;
+    if (
+      designCount == suggestedDesignCount &&
+      clientCount == suggestedClientCount
+    ) {
+      reward = originalReward;
+    } else {
+      reward =
+        originalReward *
+        (((designCount * 100) / suggestedDesignCount +
+          0.25 * ((clientCount * 100) / suggestedClientCount)) /
+          1.25);
+      reward = Math.round(reward / 100);
+    }
+  }
+
   $: isFormInvalid = isDesignCountEmpty || isClientCountEmpty;
+
+  const fetchData = async () => {
+    let response = await getData('https://test.dev/statistics/workingDays');
+    currentMonthWorkingDays = await response.json();
+  };
+
+  onMount(() => fetchData());
 
   export let submit;
   export let cancel = () => (showForm = false);
@@ -69,8 +107,8 @@
       </div>
       <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
         <p class="dark:text-truegray-50 text-truegray-900 mt-2">
-          Time on calls/month: <span class="text-blue-500 text-lg"
-            >{callGoal} mins</span>
+          <span class="text-blue-500 text-lg">{callGoal} mins</span> of calls in
+          <span class="text-blue-500 text-lg">{currentMonthWorkingDays}</span> days
         </p>
       </div>
     </div>

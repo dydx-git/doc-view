@@ -34,17 +34,14 @@
 
   const now = new Date();
 
+  let callMinuteGoals;
+
   if (now.getDate() < 5) monthAgoForGoals = 1;
   else monthAgoForGoals = 0;
 
   $: getGoals(monthAgoForGoals);
   $: if (monthAgoForGoals != 0) goalColor = 'truegray';
   else goalColor = 'green';
-
-  const thresholdCallMinutesPerDay = 27;
-  $: callMinuteGoals = workingDays * thresholdCallMinutesPerDay;
-
-  $: numOfDaysCalled = callsAggregate?.chartData?.label?.length ?? 1;
 
   let isMounted = false;
 
@@ -74,6 +71,7 @@
   let clientCountGoal = 0;
   let designCountPercentage = 0;
   let clientCountPercentage = 0;
+  let goalDate = new Date();
   let invoiceThreshold = 0;
   let totalClientsRevenueOfEmployee = 0;
   let suggestedGoalsData;
@@ -97,6 +95,8 @@
     fetchCallsHistoryData();
     uploadedFileNames = [];
   }
+
+  $: numOfDaysCalled = callsAggregate?.chartData?.label?.length ?? 1;
 
   const fetchCallsHistoryData = async () => {
     fetchCallsAggregate = getData(
@@ -126,8 +126,11 @@
     clientCountGoal = goalsData?.clientcountGoal ?? clientCountGoal;
     designCountPercentage =
       goalsData?.designcountPercentage ?? designCountPercentage;
+    designCountPercentage = designCountPercentage > 100 ? 100 : designCountPercentage;
     clientCountPercentage =
       goalsData?.clientcountPercentage ?? clientCountPercentage;
+      clientCountPercentage = clientCountPercentage > 100 ? 100 : clientCountPercentage;
+    goalDate = new Date(goalsData.date);
     invoiceThreshold = goalsData?.invoicethreshold ?? invoiceThreshold;
   };
 
@@ -192,6 +195,11 @@
     fetchGoalsData = await getData(`https://test.dev/goal/read/0/${monthAgo}`);
 
     if (!fetchGoalsData.ok && fetchGoalsData.status == 404) {
+      if (monthAgoForGoals !== 0) {
+        goalsFormErrorMsg =
+        'No goals found. Please select a different month';
+        return;
+      }
       showGoalsForm = true;
       getGoalSuggestions();
     } else {
@@ -203,7 +211,7 @@
 
   const getGoalSuggestions = async () => {
     fetchSuggestedGoalsData = await getData(
-      `https://test.dev/goal/createOrUpdate/${monthAgoForGoals}`
+      `https://test.dev/goal/createOrUpdate`
     );
     suggestedGoalsData = await fetchSuggestedGoalsData.json();
     if (fetchSuggestedGoalsData.status == 406) {
@@ -211,26 +219,28 @@
         'Goals can only be set up until the 10th of each month.';
     } else if (suggestedGoalsData) {
       if (suggestedGoalsData['action'] == 'Create') {
-        suggestedDesignCount = suggestedGoalsData.designcount;
-        suggestedClientCount = suggestedGoalsData.clientcount;
+        suggestedDesignCount = suggestedGoalsData.designcountGoal;
+        suggestedClientCount = suggestedGoalsData.clientcountGoal;
       } else {
         designCount = suggestedGoalsData.designcount;
         clientCount = suggestedGoalsData.clientcount;
       }
       goalFormTitle = `${suggestedGoalsData.action} Goals`;
-      reward = suggestedGoalsData.reward;
+      reward = Number(suggestedGoalsData?.reward);
+      goalDate = new Date(suggestedGoalsData.date);
     }
   };
 
   const submitGoal = async () => {
+    if (isFormInvalid) return;
     const postUrl =
       suggestedGoalsData['action'] == 'Create'
         ? 'https://test.dev/goal/create'
         : 'https://test.dev/goal/update';
     const response = await submitData(postUrl, {
-      designcount: designCount ?? suggestedDesignCount,
-      clientcount: clientCount ?? suggestedClientCount,
-      reward: suggestedGoalsData.reward,
+      designcount: designCount,
+      clientcount: clientCount,
+      reward: reward,
       callMinutes: callMinuteGoals,
       id: suggestedGoalsData?.id,
     });
@@ -513,7 +523,10 @@
         </div>
       </div>
 
-      <div class="ml-auto w-1/6 mt-8 mr-12">
+      <div class="flex ml-auto flex-row w-1/4 mt-8 mr-12">
+        {#if monthAgoForGoals != 0}
+          <span class="text-{goalColor}-500">{getMonthName(goalDate.getMonth()) + " " + goalDate.getFullYear()}</span>
+        {/if}
         <Select
           items="{monthsData}"
           bind:selectedItemId="{monthAgoForGoals}"
@@ -590,9 +603,8 @@
           bind:suggestedClientCount
           bind:designCount
           bind:clientCount
-          reward="{reward}"
+          bind:reward
           title="{goalFormTitle}"
-          thresholdCallMinutesPerDay="{thresholdCallMinutesPerDay}"
           bind:isFormInvalid
           bind:callGoal="{callMinuteGoals}"
           error="{goalsFormErrorMsg}"
