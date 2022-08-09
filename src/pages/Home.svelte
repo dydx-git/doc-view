@@ -68,6 +68,8 @@
   let designCountDiff = 0;
   let clientCountDiff = 0;
   let designCountGoal = 0;
+  let isDesignCountGoalComplete = false;
+  let isClientCountGoalComplete = false;
   let clientCountGoal = 0;
   let designCountPercentage = 0;
   let clientCountPercentage = 0;
@@ -89,7 +91,10 @@
 
   let employeeData;
   let payslipEmployeeData;
-  $: callMinutes = payslipEmployeeData?.incentives?.callMinutes ?? payslipEmployeeData?.callMinutes ?? 0;
+  $: callMinutes =
+    payslipEmployeeData?.incentives?.callMinutes ??
+    payslipEmployeeData?.callMinutes ??
+    0;
 
   $: if (uploadedFileNames.length > 0) {
     fetchCallsHistoryData();
@@ -124,12 +129,18 @@
     clientCountDiff = goalsData?.clientcountDiff ?? clientCountDiff;
     designCountGoal = goalsData?.designcountGoal ?? designCountGoal;
     clientCountGoal = goalsData?.clientcountGoal ?? clientCountGoal;
+    isClientCountGoalComplete =
+      goalsData?.isclientcountGoalComplete ?? isClientCountGoalComplete;
+    isDesignCountGoalComplete =
+      goalsData?.isdesigncountGoalComplete ?? isDesignCountGoalComplete;
     designCountPercentage =
       goalsData?.designcountPercentage ?? designCountPercentage;
-    designCountPercentage = designCountPercentage > 100 ? 100 : designCountPercentage;
+    designCountPercentage =
+      designCountPercentage > 100 ? 100 : designCountPercentage;
     clientCountPercentage =
       goalsData?.clientcountPercentage ?? clientCountPercentage;
-      clientCountPercentage = clientCountPercentage > 100 ? 100 : clientCountPercentage;
+    clientCountPercentage =
+      clientCountPercentage > 100 ? 100 : clientCountPercentage;
     goalDate = new Date(goalsData.date);
     invoiceThreshold = goalsData?.invoicethreshold ?? invoiceThreshold;
   };
@@ -183,7 +194,8 @@
 
     if (payslipEmployeeData) {
       payslipClientsRevenue = payslipEmployeeData.invoiceRevenue;
-      payslipGoalsIncentive = payslipEmployeeData?.incentives ?? payslipEmployeeData?.totalIncentives;
+      payslipGoalsIncentive =
+        payslipEmployeeData?.incentives ?? payslipEmployeeData?.totalIncentives;
       basicPay = payslipEmployeeData.basicPay;
     }
   };
@@ -196,8 +208,7 @@
 
     if (!fetchGoalsData.ok && fetchGoalsData.status == 404) {
       if (monthAgoForGoals !== 0) {
-        goalsFormErrorMsg =
-        'No goals found. Please select a different month';
+        goalsFormErrorMsg = 'No goals found. Please select a different month';
         return;
       }
       showGoalsForm = true;
@@ -525,7 +536,10 @@
 
       <div class="flex ml-auto flex-row w-1/4 mt-8 mr-12">
         {#if monthAgoForGoals != 0}
-          <span class="text-{goalColor}-500">{getMonthName(goalDate.getMonth()) + " " + goalDate.getFullYear()}</span>
+          <span class="text-{goalColor}-500"
+            >{getMonthName(goalDate.getMonth()) +
+              ' ' +
+              goalDate.getFullYear()}</span>
         {/if}
         <Select
           items="{monthsData}"
@@ -543,12 +557,15 @@
               <p class="text-base dark:text-truegray-50">
                 You received <span
                   class="text-{goalColor}-500 text-lg font-medium"
-                  >{designCountDiff}/{designCountGoal}</span> designs to complete
-                your goal
+                  >{designCountDiff}/{designCountGoal}</span>
+                designs for your goal {@html isDesignCountGoalComplete
+                  ? ' - ' +
+                    `<span class='text-${goalColor}-500 text-lg'>Complete</span>`
+                  : ''}
               </p>
             {:else}
               <p class="text-base dark:text-truegray-50">
-                You <span class="text-{goalColor}-500 text-lg font-medium"
+                You've <span class="text-{goalColor}-500 text-lg font-medium"
                   >completed</span> your goal. Congratulations! 🎉
               </p>
             {/if}
@@ -571,11 +588,14 @@
             </h3>
             {#if clientCountPercentage < 100}
               <p class="text-base dark:text-truegray-50">
-                You got <span class="text-{goalColor}-500 text-lg font-medium"
+                You have <span class="text-{goalColor}-500 text-lg font-medium"
                   >{clientCountDiff}/{clientCountGoal}</span>
                 new clients each with
                 <span class="text-{goalColor}-500 text-lg font-medium"
-                  >${invoiceThreshold}</span> or more to complete your goal
+                  >${invoiceThreshold}</span> or more to complete your goal {@html isClientCountGoalComplete
+                    ? ' - ' +
+                      `<span class='text-${goalColor}-500 text-lg'>Complete</span>`
+                    : ''}
               </p>
             {:else}
               <p class="text-base dark:text-truegray-50">
@@ -713,14 +733,14 @@
           goalIncentive="{payslipGoalsIncentive}"
           basicPay="{basicPay}"
           workingDays="{workingDays}"
-          leaves={payslipEmployeeData?.leaves ?? 0}
+          leaves="{payslipEmployeeData?.leaves ?? 0}"
           numOfDaysCalled="{numOfDaysCalled}"
           salesData="{payslipClientsRevenue
             .filter((x) => x.isSelected)
             .map((x) => x.invoiceid)}"
           employeeData="{employeeData}"
-          totalIncentives={payslipEmployeeData?.totalIncentives}
-          isPayslipSaved={payslipEmployeeData.saved}
+          totalIncentives="{payslipEmployeeData?.totalIncentives}"
+          isPayslipSaved="{payslipEmployeeData.saved}"
           callMinutes="{callMinutes}" />
       {/if}
     </div>
