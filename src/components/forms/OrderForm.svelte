@@ -21,7 +21,6 @@
   export let sendMailToVendor = $sendMailonVendorChangeStore;
   const vendorSelectCustomIconClickHandler = (sendToggle) => {
     $sendMailonVendorChangeStore = sendToggle;
-    console.log(sendToggle);
   };
 
   const mailSendSvgEmbed = `

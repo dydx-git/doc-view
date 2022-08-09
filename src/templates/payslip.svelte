@@ -9,7 +9,7 @@
   export let workingDays;
   export let numOfDaysCalled;
 
-  export let thresholdCallMinutesPerDay = 27;
+  export let thresholdCallMinutesPerDay;
 
   export let clientRevenue = [{}];
   export let goalIncentive = [{}];
@@ -37,8 +37,6 @@
       .reduce((sum, record) => +sum + +record?.amount, 0) *
       10 +
     incentivesTotal;
-
-  $: console.log(subTotal);
 
   $: incentivesTotal = totalIncentives
     ? +totalIncentives
