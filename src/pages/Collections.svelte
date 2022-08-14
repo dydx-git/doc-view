@@ -199,7 +199,10 @@
     }
   };
 
-  $: showInvoiceControls = company == 'gen' ? true : false;
+  $: if (company == 'gen') {
+    showInvoiceControls = true;
+    fetchClientsData();
+  }
 
   const clearFields = () => {
     selectedClient = null;
@@ -257,8 +260,6 @@
     setcompany();
     if (company !== 'gen') {
       fetchInvoicesData();
-    } else {
-      fetchClientsData();
     }
   });
 
