@@ -84,8 +84,10 @@
   $: isEmployeeEmpty =
     isEmployeeDirty && selectedEmployee == null ? true : false;
 
-  $: if (emergencyMode != emergencyModeBeforeChange)
+  $: if (emergencyMode != emergencyModeBeforeChange) {
     showEmergencyPasswordInput = true;
+    emergencyModePassInput.focus();
+  }
 
   $: isFormInvalid =
     isClientNameEmpty ||
@@ -323,7 +325,7 @@
       </div>
     {/if}
   </div>
-
+  
   {#if title == "Edit Client"}
     <div class="flex justify-center items-center -mx-3 mb-6">
       {#if !showEmergencyPasswordInput}
@@ -339,11 +341,15 @@
           id="emergencyModePassInput"
           class="appearance-none block w-1/2 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="password"
-          placeholder="Emergency Mode Password"
-          autofocus />
+          placeholder="Emergency Mode Password"/>
       {/if}
     </div>
   {/if}
+  
+  <div class="flex items-center justify-center -mx-3 mb-6">
+      <div class="px-2 py-1 bg-blue-400 h-auto rounded-l-lg text-center" style="width: 58%;">Digitizing: 60%</div> 
+      <div class="px-2 py-1 bg-orange-400 h-auto rounded-r-lg text-center" style="width: 38%;">Vector: 40%</div>
+  </div>
 
   <div
     class="px-5 py-5 bg-white dark:bg-truegray-900 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
