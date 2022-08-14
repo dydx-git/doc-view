@@ -17,6 +17,7 @@
     getApprovalStatusColumnIcons,
   } from '../helpers/functions.js';
   import Switch from '../components/Switch.svelte';
+  import ProgressBar from '../components/ProgressBar.svelte';
 
   let showPayslip = false;
 
@@ -569,17 +570,9 @@
                   >completed</span> your goal. Congratulations! 🎉
               </p>
             {/if}
-            <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
-              <div
-                class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
-              </div>
-              <div
-                id="bar"
-                class="h-full bg-{goalColor}-500 relative rounded-full"
-                class:shim="{designCountPercentage < 100}"
-                style="width: {designCountPercentage}%; transition: width 1s;">
-              </div>
-            </div>
+            <ProgressBar
+              color="{goalColor}"
+              percentage="{designCountPercentage}" size="1/8" />
           </div>
           <div class="flex-1 ...">
             <h3
@@ -592,10 +585,11 @@
                   >{clientCountDiff}/{clientCountGoal}</span>
                 new clients each with
                 <span class="text-{goalColor}-500 text-lg font-medium"
-                  >${invoiceThreshold}</span> or more to complete your goal {@html isClientCountGoalComplete
-                    ? ' - ' +
-                      `<span class='text-${goalColor}-500 text-lg'>Complete</span>`
-                    : ''}
+                  >${invoiceThreshold}</span>
+                or more to complete your goal {@html isClientCountGoalComplete
+                  ? ' - ' +
+                    `<span class='text-${goalColor}-500 text-lg'>Complete</span>`
+                  : ''}
               </p>
             {:else}
               <p class="text-base dark:text-truegray-50">
@@ -603,17 +597,9 @@
                   >completed</span> your goal. Congratulations! 🎉
               </p>
             {/if}
-            <div class="h-3 relative max-w-xl rounded-full overflow-hidden">
-              <div
-                class="w-full h-full bg-gray-200 dark:bg-truegray-800 absolute">
-              </div>
-              <div
-                id="bar"
-                class="h-full bg-{goalColor}-500 relative rounded-full"
-                class:shim="{clientCountPercentage < 100}"
-                style="width: {clientCountPercentage}%; transition: width 1s;">
-              </div>
-            </div>
+            <ProgressBar
+              color="{goalColor}"
+              percentage="{clientCountPercentage}" />
           </div>
         </div>
       {:else}
