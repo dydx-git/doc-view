@@ -61,7 +61,7 @@
   $: selectedMonth = selectedMonth == 0 ? 12 : selectedMonth;
 
   let selectedClient;
-  let clientsData;
+  let clientsData = [];
   let fetchClients;
   let isClientSelectDirty = false;
 
@@ -85,6 +85,7 @@
   let company;
   let tableTitle;
   let sortable = false;
+  let showInvoiceControls = false;
 
   let companyToName = {
     bww: 'Buffalo',
@@ -92,7 +93,7 @@
     thread: 'Thread',
   };
 
-  $: pageTitle = `Collections: ${companyToName[company]}`;
+  $: pageTitle = `Collections: ${companyToName[company] ?? 'Generate'}`;
 
   const setcompany = () => {
     if (typeof window !== 'undefined') {
@@ -119,11 +120,11 @@
     }
   };
   const fetchClientsData = async () => {
-    if (isMounted) {
-      fetchClients = getData('https://test.dev/entity/read/client');
-      [fetchClients] = await Promise.all([fetchClients]);
-      clientsData = await fetchClients.json();
-    }
+    if (clientsData.length) return;
+
+    fetchClients = getData('https://test.dev/entity/read/client');
+    [fetchClients] = await Promise.all([fetchClients]);
+    clientsData = await fetchClients.json();
   };
 
   const handleRowClick = (e) => {
@@ -202,6 +203,8 @@
   $: if (company == 'gen') {
     showInvoiceControls = true;
     fetchClientsData();
+  } else {
+    showInvoiceControls = false;
   }
 
   const clearFields = () => {
