@@ -5,9 +5,7 @@
   import { getData } from '../services/fetchData.js';
   import { submitData } from '../services/postData.js';
   import { calculateReadingTime } from '../helpers/functions';
-  import { isUserAdminStore } from '../components/forms/stores/index';
-  import { linear } from 'svelte/easing';
-  import { fly } from 'svelte/transition';
+  import Document from '../components/Document.svelte';
 
   let isMounted;
 
@@ -25,13 +23,11 @@
     scriptData,
     scriptId;
 
-  $: isWriteAllowed = $isUserAdminStore;
-
   let showSaveBtn = false,
     showAddBtn = true;
 
-  let articleBodyInputRef, articleBody;
-  let articleHeadingInputRef, articleHeading;
+  let articleBody;
+  let articleHeading;
 
   let pageTitle = 'Scripts';
 
@@ -42,11 +38,6 @@
       listData = await fetchList.json();
     }
   };
-
-  $: if (articleBodyInputRef)
-    articleBodyInputRef.contentEditable = isWriteAllowed;
-  $: if (articleHeadingInputRef)
-    articleHeadingInputRef.contentEditable = isWriteAllowed;
 
   const fetchScriptData = async (id) => {
     if (isMounted) {
@@ -166,53 +157,14 @@
   </Route>
 
   <Route path="write">
-    <div
-      in:fly="{{ x: -300, easing: linear, delay: 100, duration: 300 }}"
-      out:fly="{{ x: 1000, duration: 500 }}">
-      <div class="flex flex-wrap justify-center my-3 items-center mx-56">
-        {#each listData as item}
-          <!-- svelte-ignore a11y-missing-attribute -->
-          <p
-            class="leading-5 font-medium cursor-pointer my-1 text-center text-truegray-800 dark:text-truegray-200 bg-truegray-300 hover:bg-truegray-400 dark:bg-truegray-700 dark:hover:bg-truegray-600 rounded-full py-1 mx-1 px-3 items-center"
-            on:click="{() => fetchScriptData(item.id)}">
-            {item.title}
-          </p>
-        {/each}
-      </div>
-      <div
-        class="container mx-auto max-w-screen-lg border-t dark:border-truegray-700">
-        {#if isWriteAllowed}
-          {#if showAddBtn}
-            <p
-              class="leading-5 font-medium cursor-pointer text-center text-blue-100 transition-colors duration-150 bg-blue-600 focus:shadow-outline shadow dark:shadow-blue hover:bg-blue-700 rounded-full my-2 py-1 px-3 float-right"
-              on:click="{createScript}">
-              Add new
-            </p>
-          {/if}
-          {#if (showSaveBtn && articleHeading) || (articleHeading && articleBody)}
-            <p
-              class="leading-5 font-medium cursor-pointer text-center text-blue-100 transition-colors duration-150 bg-green-600 focus:shadow-outline shadow dark:shadow-blue hover:bg-green-700 rounded-full my-2 mx-2 py-1 px-3 float-right"
-              on:click="{handleSave}">
-              Save
-            </p>
-          {/if}
-        {/if}
-        <input
-          bind:value="{articleHeading}"
-          bind:this="{articleHeadingInputRef}"
-          class="appearance-none block w-full border
-            border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none my-2
-            focus:shadow-lg border-none"
-          type="text"
-          placeholder="Script Name" />
-        <div
-          bind:this="{articleBodyInputRef}"
-          bind:innerHTML="{articleBody}"
-          class="overflow-auto appearance-none block w-full bg-white text-truegray-900 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:shadow-lg border-none h-screen"
-          contenteditable="true"
-          placeholder="Script Content">
-        </div>
-      </div>
-    </div>
+    <Document
+      listData="{listData}"
+      handleSave="{handleSave}"
+      create="{createScript}"
+      fetchData="{fetchScriptData}"
+      showAddBtn="{showAddBtn}"
+      showSaveBtn="{showSaveBtn}"
+      bind:articleBody
+      bind:articleHeading />
   </Route>
 </Router>
