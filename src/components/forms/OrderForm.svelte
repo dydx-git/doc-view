@@ -3,6 +3,7 @@
   import Select from '../select/Select.svelte';
   import Spinner from '../Spinner.svelte';
   import Timeline from '../Timeline.svelte';
+  import Textbox from './components/Textbox.svelte';
   import { fly } from 'svelte/transition';
   import { getData } from '../../services/fetchData.js';
   import {
@@ -230,16 +231,7 @@
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-2/3 px-3 mb-6 md:mb-0">
-      <input
-        bind:value="{orderName}"
-        class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-        type="text"
-        placeholder="Order Name"
-        on:focus="{() => (isOrderNameDirty = true)}"
-        autofocus />
-      {#if isOrderNameDirty && isOrderNameEmpty}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
+      <Textbox bind:text={orderName} bind:isTextboxDirty={isOrderNameDirty} bind:showError={isOrderNameEmpty} isAutoFocus={true} placeholder="Order Name" />
     </div>
     {#if title === 'Edit Order'}
       <div class="w-full md:w-1/3 px-3">
@@ -263,16 +255,7 @@
     </div>
     <div class="w-full md:w-1/3 px-3">
       <label data-type="{priceType}">
-        <input
-          bind:value="{price}"
-          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 pl-8 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-          type="number"
-          placeholder="${suggestedPrice}"
-          on:focus="{() => (isPriceDirty = true)}" />
-      </label>
-      {#if isPriceDirty && isPriceEmpty && isNaN(suggestedPrice)}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
+   <Textbox bind:text={price} bind:isTextboxDirty={isPriceDirty} showError={isPriceEmpty && isNaN(suggestedPrice)} placeholder="${suggestedPrice}" additionalClasses="pl-8" />
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">

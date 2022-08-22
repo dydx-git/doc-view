@@ -3,6 +3,7 @@
   import { getData } from "../../services/fetchData.js";
   import { fly } from "svelte/transition";
   import Spinner from "../Spinner.svelte";
+  import Textbox from "./components/Textbox.svelte";
   import Switch from "../Switch.svelte";
   import Select from "../select/Select.svelte";
   import {
@@ -13,16 +14,17 @@
   } from "./stores/index2";
   import { AES } from "../../helpers/aes";
 
+
   export let submit;
   export let cancel = () => (showForm = false);
 
   export let showForm = false;
   export let title = "Client Form";
 
-  export let clientName = "";
-  export let email = "";
-  export let phone = "";
-  export let address = "";
+  export let text1 = "";
+  export let emails2 = "";
+  export let phone1 = "";
+  export let address1 = "";
   export let orderNotes = "";
   export let selectedPaymentMethod;
   export let selectedCompany;
@@ -197,43 +199,19 @@
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-2/5 px-3 mb-6 md:mb-0">
-      <input
-        bind:value="{clientName}"
-        class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-        type="text"
-        placeholder="Client Name"
-        on:focus="{() => (isClientNameDirty = true)}"
-        autofocus />
-      {#if isClientNameDirty && isClientNameEmpty}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
+      <Textbox bind:text1={clientName} bind:isTextboxDirty={isClientNameDirty} bind:showError={isClientNameEmpty} isAutoFocus={true}/>
+    </div> 
+     
     </div>
     <div class="w-full md:w-3/5 px-3 mb-6 md:mb-0">
-      <input
-        bind:value="{email}"
-        class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-        type="text"
-        placeholder="Email Address"
-        on:focus="{() => (isEmailDirty = true)}" />
-      {#if isEmailDirty && isEmailInvalid}
-        <p class="text-red-500 text-xs italic">
-          Please enter a correct email address.
-        </p>
-      {/if}
+      <Textbox bind:emails2={email} bind:isTextboxDirty={isEmailDirty} bind:showError={isEmailInvalid} placeholder="Email Address"/>
+     
     </div>
-  </div>
 
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-3/5 px-3 mb-6 md:mb-0">
-      <input
-        bind:value="{phone}"
-        class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-        type="text"
-        placeholder="(XXX) XXX-XXXX"
-        on:focus="{() => (isPhoneDirty = true)}" />
-      {#if isPhoneDirty && isPhoneEmpty}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
+      <Textbox bind:phone1={phone} bind:isTextboxDirty={isPhoneDirty} bind:showError={isPhoneEmpty} placeholder="(XXX) XXX-XXXX"/> 
+      
     </div>
     <div class="w-full md:w-2/5 px-3 mb-6 md:mb-0">
       <Select
@@ -249,16 +227,7 @@
 
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full px-3 mb-6 md:mb-0">
-      <input
-        bind:value="{address}"
-        class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-        type="text"
-        placeholder="Street Address, City, Zipcode, State"
-        on:focus="{() => (isAddressDirty = true)}" />
-      {#if isAddressDirty && isAddressEmpty}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
-    </div>
+      <Textbox bind:address1={address} bind:isTextboxDirty={isAddressDirty} bind:showError={isAddressEmpty} placeholder="Street Address, City, Zipcode, State"/>   
   </div>
 
   <div class="flex flex-wrap -mx-3 mb-6">

@@ -12,6 +12,7 @@
   import Scripts from './pages/Scripts.svelte';
   import Orders from './pages/Orders.svelte';
   import AllOrders from './pages/AllOrders.svelte';
+  import Emails from './pages/Emails.svelte';
   import Leads from './pages/Leads.svelte';
   import Stats from './pages/Stats.svelte';
   import DesignVerification from './pages/DesignVerification.svelte';
@@ -317,12 +318,20 @@
             <Leads />
           </Page>
         </Route>
+
       {/if}
       <Route path="scripts/*">
         <Page>
           <Script />
         </Page>
       </Route>
+      
+      <Route path="emails/*">
+        <Page>
+          <Emails />
+        </Page>
+      </Route>
+
       <Route path="all-orders">
         <Page>
           <AllOrders />
