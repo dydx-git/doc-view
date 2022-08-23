@@ -231,7 +231,7 @@
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-2/3 px-3 mb-6 md:mb-0">
-      <Textbox bind:text={orderName} bind:isTextboxDirty={isOrderNameDirty} bind:showError={isOrderNameEmpty} isAutoFocus={true} placeholder="Order Name" />
+      <Textbox bind:text={orderName} bind:isTextboxDirty={isOrderNameDirty} showError={isOrderNameEmpty} isAutoFocus={true} placeholder="Order Name" />
     </div>
     {#if title === 'Edit Order'}
       <div class="w-full md:w-1/3 px-3">

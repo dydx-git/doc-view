@@ -21,10 +21,10 @@
   export let showForm = false;
   export let title = "Client Form";
 
-  export let text1 = "";
-  export let emails2 = "";
-  export let phone1 = "";
-  export let address1 = "";
+  export let clientName = "";
+  export let email = "";
+  export let phone = "";
+  export let address = "";
   export let orderNotes = "";
   export let selectedPaymentMethod;
   export let selectedCompany;
@@ -199,19 +199,17 @@
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-2/5 px-3 mb-6 md:mb-0">
-      <Textbox bind:text1={clientName} bind:isTextboxDirty={isClientNameDirty} bind:showError={isClientNameEmpty} isAutoFocus={true}/>
-    </div> 
-     
+      <Textbox bind:text={clientName} bind:isTextboxDirty={isClientNameDirty} showError={isClientNameEmpty} isAutoFocus={true} placeholder="Client Name" />
+      
     </div>
     <div class="w-full md:w-3/5 px-3 mb-6 md:mb-0">
-      <Textbox bind:emails2={email} bind:isTextboxDirty={isEmailDirty} bind:showError={isEmailInvalid} placeholder="Email Address"/>
-     
+      <Textbox bind:text={email} bind:isTextboxDirty={isEmailDirty} showError={isEmailInvalid} placeholder="Email Address"/>  
     </div>
+  </div>
 
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-3/5 px-3 mb-6 md:mb-0">
-      <Textbox bind:phone1={phone} bind:isTextboxDirty={isPhoneDirty} bind:showError={isPhoneEmpty} placeholder="(XXX) XXX-XXXX"/> 
-      
+      <Textbox bind:text={phone} bind:isTextboxDirty={isPhoneDirty} showError={isPhoneEmpty} placeholder="(XXX) XXX-XXXX"/>
     </div>
     <div class="w-full md:w-2/5 px-3 mb-6 md:mb-0">
       <Select
@@ -227,7 +225,8 @@
 
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full px-3 mb-6 md:mb-0">
-      <Textbox bind:address1={address} bind:isTextboxDirty={isAddressDirty} bind:showError={isAddressEmpty} placeholder="Street Address, City, Zipcode, State"/>   
+      <Textbox bind:text={address} bind:isTextboxDirty={isAddressDirty} showError={isAddressEmpty} placeholder="Street Address, City, Zipcode, State"/>
+    </div>
   </div>
 
   <div class="flex flex-wrap -mx-3 mb-6">
