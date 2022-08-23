@@ -1,13 +1,13 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import Datatable from "../components/datatable/DataTable.svelte";
-  import Spinner from "../components/Spinner.svelte";
-  import Form from "../components/forms/ClientForm.svelte";
-  import Chip from "../components/Chip.svelte";
-  import { appTheme } from "../stores/index";
-  import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
-  import columns from "../components/datatable/column-data/clients.js";
+  import { onMount, onDestroy } from 'svelte';
+  import Datatable from '../components/datatable/DataTable.svelte';
+  import Spinner from '../components/Spinner.svelte';
+  import Form from '../components/forms/ClientForm.svelte';
+  import Chip from '../components/Chip.svelte';
+  import { appTheme } from '../stores/index';
+  import { getData } from '../services/fetchData.js';
+  import { submitData } from '../services/postData.js';
+  import columns from '../components/datatable/column-data/clients.js';
 
   let printable = false;
   let exportable = false;
@@ -30,7 +30,7 @@
   let clientsData;
   let isMounted;
 
-  let formTitle = "Add Client";
+  let formTitle = 'Add Client';
   let postURL;
   let isFormInvalid;
 
@@ -50,11 +50,11 @@
     internalSuccess = false;
 
   const clearFormInputs = () => {
-    clientName = "";
-    email = "";
-    phone = "";
-    address = "";
-    orderNotes = "";
+    clientName = '';
+    email = '';
+    phone = '';
+    address = '';
+    orderNotes = '';
     selectedPaymentMethod = null;
     selectedCompany = null;
     selectedEmployee = null;
@@ -80,14 +80,14 @@
 
   const fetchData = async () => {
     if (isMounted) {
-      fetchClients = getData("https://test.dev/client/read");
+      fetchClients = getData('https://test.dev/client/read');
       [fetchClients] = await Promise.all([fetchClients]);
       clientsData = await fetchClients.json();
     }
   };
 
   const handleKeydown = (e) => {
-    if (e.key === "a" && e.altKey) {
+    if (e.key === 'a' && e.altKey) {
       handleNewClient();
     }
   };
@@ -99,7 +99,7 @@
       const response = await submitData(postURL, body);
 
       if (response.ok) {
-        chipMessage = "Successfully added/edited";
+        chipMessage = 'Successfully added/edited';
         actionSuccess = true;
         fetchData();
         showForm = false;
@@ -108,13 +108,17 @@
     }
   };
 
+  const updateClientLastCalled = (id) => {
+    fetchClients = getData(`https://test.dev/client/updateLastCalled/${id}`);
+  };
+
   const getClientCurrentTime = async (address) => {
     const timeZoneKey =
-      "AtjOUCMZmj3S0tmmRlCpbbKc5EVbPcJ4Uy1ETO_ILJZeWmH47RuzXjsmVQ4puzK2";
+      'AtjOUCMZmj3S0tmmRlCpbbKc5EVbPcJ4Uy1ETO_ILJZeWmH47RuzXjsmVQ4puzK2';
     const response = await getData(
-      "https://dev.virtualearth.net/REST/v1/TimeZone/?query=" +
+      'https://dev.virtualearth.net/REST/v1/TimeZone/?query=' +
         address +
-        "&key=" +
+        '&key=' +
         timeZoneKey,
       false
     );
@@ -131,19 +135,23 @@
     if (
       selectedText.length > 5 &&
       !e.detail.target.name &&
-      !/[a-zA-Z]/g.test(selectedText) &&
-      e.detail.row.address.length > 20
+      !/[a-zA-Z]/g.test(selectedText)
     ) {
-      clientDt.time = await getClientCurrentTime(e.detail.row.address);
-      clientDt.name = e.detail.row.clientname.split(" ").shift();
-      setTimeout(() => (clientDt = { time: null, name: null }), 5000);
+      if (e.detail.row.address.length > 20) {
+        clientDt.time = await getClientCurrentTime(e.detail.row.address);
+        clientDt.name = e.detail.row.clientname.split(' ').shift();
+        setTimeout(() => (clientDt = { time: null, name: null }), 5000);
+      }
     }
     let elementName = e.detail.target.name;
-    if (!elementName) {
-      elementName = e.detail.target.getAttribute("name");
-    }
+    if (!elementName) elementName = e.detail.target.getAttribute('name');
+
     switch (elementName) {
-      case "editClientBtn":
+      case 'callClientNum':
+        updateClientLastCalled(e.detail.row.clientid);
+        break;
+
+      case 'editClientBtn':
         clientId = e.detail.row.clientid;
         clientName = e.detail.row.clientname;
         email = e.detail.row.email;
@@ -158,19 +166,19 @@
         emergencyMode = e.detail.row.emergencymode == 1 ? true : false;
         PPTPrice = e.detail.row.pptprice;
 
-        formTitle = "Edit Client";
+        formTitle = 'Edit Client';
         showForm = true;
-        postURL = "https://test.dev/client/update";
+        postURL = 'https://test.dev/client/update';
         break;
 
-      case "deleteClientBtn":
-        postURL = "https://test.dev/client/delete";
+      case 'deleteClientBtn':
+        postURL = 'https://test.dev/client/delete';
         (async () => {
           const response = await submitData(postURL, {
             id: e.detail.row.clientid,
           });
           if (response.ok) {
-            chipMessage = "Successfully deleted";
+            chipMessage = 'Successfully deleted';
             warnMsg = true;
             fetchData();
           }
@@ -180,9 +188,9 @@
   };
 
   const handleNewClient = () => {
-    postURL = "https://test.dev/client/create";
+    postURL = 'https://test.dev/client/create';
     clearFormInputs();
-    formTitle = "Add Client";
+    formTitle = 'Add Client';
     showForm = true;
   };
 
@@ -229,9 +237,9 @@
           <p class="dark:text-truegray-50 -mt-4 absolute">
             {clientDt.name}'s current time is
             <span class="text-green-500">
-              {clientDt.time.toLocaleString("en-US", {
-                hour: "numeric",
-                minute: "numeric",
+              {clientDt.time.toLocaleString('en-US', {
+                hour: 'numeric',
+                minute: 'numeric',
                 hour12: true,
               })}</span>
           </p>
