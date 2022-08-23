@@ -337,7 +337,7 @@
               clientName = bwdEmailData.clientname;
               clientEmail = bwdEmailData.email;
               isClientDefaulter = bwdEmailData.isClientDefaulter;
-              bwdOrderAttachmentNames = bwdEmailData.attachmentNames;
+              bwdOrderAttachmentNames = bwdEmailData?.attachmentNames ?? {};
               uuid = bwdEmailData.fwd_threadid;
               bwdThreadId = bwdEmailData.bwd_threadId;
               revFwdMsgId = bwdEmailData.revFwdMsgId;
