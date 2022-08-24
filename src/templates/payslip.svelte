@@ -78,9 +78,8 @@
   };
 </script>
 
-<Chip
-  actionSuccess="{actionSuccess}"
-  severeError="{severeError}">{chipMessage}</Chip>
+<Chip actionSuccess="{actionSuccess}" severeError="{severeError}"
+  >{chipMessage}</Chip>
 
 <div id="printPayslip" out:fly="{{ y: 100, duration: 200 }}">
   <div id="payslip">
@@ -208,7 +207,7 @@
                     class:text-red-600="{client.isDisabled}">
                     <input
                       type="checkbox"
-                      class="form-check-input h-4 w-4"
+                      class="checkboxComponent"
                       bind:group="{salesData}"
                       checked="{client.isSelected}"
                       disabled="{client.isDisabled}"
@@ -230,14 +229,16 @@
               <div class="amount"></div>
             </div>
             {#if goalIncentive?.revenue}
-            <div class="entry">
-              <div class="label"></div>
-              <div class="detail text-green-600 underline">1D2R Incentive</div>
-              <div class="rate"></div>
-              <div class="amount">
-                {pkrFormatter().format(goalIncentive?.revenue)}
+              <div class="entry">
+                <div class="label"></div>
+                <div class="detail text-green-600 underline">
+                  1D2R Incentive
+                </div>
+                <div class="rate"></div>
+                <div class="amount">
+                  {pkrFormatter().format(goalIncentive?.revenue)}
+                </div>
               </div>
-            </div>
             {/if}
             {#if designGoal}
               <div class="entry">
@@ -276,7 +277,9 @@
                   {callMinutes}/{callMinutesTarget}
                 </div>
                 <div class="amount">
-                  { !totalIncentives ? pkrFormatter().format(Math.round(callsIncentive)) : "" }
+                  {!totalIncentives
+                    ? pkrFormatter().format(Math.round(callsIncentive))
+                    : ''}
                 </div>
               </div>
             {/if}
