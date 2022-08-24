@@ -187,6 +187,22 @@
     }
   };
 
+  const handleMouseDown = (e) => {
+    if (e.which == 1) return;
+
+    let elementName = e.detail.target.name;
+    if (!elementName) elementName = e.detail.target.getAttribute('name');
+    console.log('Right click was called');
+    if (elementName == 'callClientNum') {
+      let clipboardData =
+        e.clipboardData ||
+        window.clipboardData ||
+        e.originalEvent.clipboardData;
+
+      clipboardData.set(e.detail.row.phone);
+    }
+  };
+
   const handleNewClient = () => {
     postURL = 'https://test.dev/client/create';
     clearFormInputs();
@@ -231,7 +247,8 @@
       printable="{printable}"
       exportable="{exportable}"
       hidden="{showForm}"
-      on:row-click="{handleRowClick}">
+      on:row-click="{handleRowClick}"
+      on:row-mousedown="{handleMouseDown}">
       <div slot="info">
         {#if clientDt.time}
           <p class="dark:text-truegray-50 -mt-4 absolute">
