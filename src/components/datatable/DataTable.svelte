@@ -197,16 +197,16 @@
     if (!clickable) {
       return;
     }
-
+    
     dispatch('row-click', row);
   }
 
-  export function dblClick(row) {
+  export function mousedown(row) {
     if (!clickable) {
       return;
     }
 
-    dispatch('row-dblClick', row);
+    dispatch('row-mousedown', row);
   }
 
   export function sort(index) {
@@ -469,7 +469,8 @@
                   class="{clickable
                     ? 'clickable'
                     : ''} hover:bg-gray-200 dark:hover:bg-truegray-800 dark:border-truegray-700"
-                  on:click="{(e) => click({ target: e.target, row })}">
+                  on:click="{(e) => click({ target: e.target, row, event: e })}"
+                  on:mousedown="{(e) => mousedown({ target: e.target, row })}">
                   {#each columns as column, x}
                     <td
                       class="pl-5 border-b {column.numeric

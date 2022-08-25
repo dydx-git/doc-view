@@ -31,7 +31,7 @@ export default [
         field: function(data) {
             const numbers = data.phone.split('/');
             let content = '';
-            numbers.map(n => content += `<a href="callto:+1${n}" class="cursor-pointer hover:bg-blue-500 px-1" name="callClientNum">${n}</a>/`);
+            numbers.map(n => content += `<span class="cursor-pointer hover:bg-blue-500 px-1" name="callClientNum">${n}</span>/`);
 
             return content.slice(0, -1);
         },

@@ -124,31 +124,49 @@
     );
     const result = await response.json();
     const clientLocationTime =
-      result.resourceSets[0].resources[0].timeZoneAtLocation[0].timeZone[0]
-        .convertedTime.localTime;
-    const dateTime = new Date(clientLocationTime);
-    return dateTime;
+      result.resourceSets[0].resources[0].timeZoneAtLocation[0]?.timeZone[0]
+        ?.convertedTime?.localTime;
+    if (clientLocationTime) {
+      const dateTime = new Date(clientLocationTime);
+      return dateTime;
+    }
+    return null;
+  };
+
+  const copyPhoneNum = (e) => {
+    navigator.clipboard.writeText(e.detail.row.phone).then(() => {
+      chipMessage = 'Phone number copied to clipboard';
+      internalSuccess = true;
+    });
+  };
+
+  const handlePhoneNumbers = async (e) => {
+    updateClientLastCalled(e.detail.row.clientid);
+    if (e.detail.event.ctrlKey)
+      window.location.href = `callto:+1${e.detail.row.phone}`;
+    else copyPhoneNum(e);
+    if (e.detail.row.address.length > 20) {
+      clientDt.time = await getClientCurrentTime(e.detail.row.address);
+      clientDt.name = e.detail.row.clientname.split(' ').shift();
+      setTimeout(() => (clientDt = { time: null, name: null }), 5000);
+    }
   };
 
   const handleRowClick = async (e) => {
+    let elementName = e.detail.target.name;
+    if (!elementName) elementName = e.detail.target.getAttribute('name');
+
     const selectedText = window.getSelection().toString().trim();
     if (
       selectedText.length > 5 &&
       !e.detail.target.name &&
       !/[a-zA-Z]/g.test(selectedText)
-    ) {
-      if (e.detail.row.address.length > 20) {
-        clientDt.time = await getClientCurrentTime(e.detail.row.address);
-        clientDt.name = e.detail.row.clientname.split(' ').shift();
-        setTimeout(() => (clientDt = { time: null, name: null }), 5000);
-      }
-    }
-    let elementName = e.detail.target.name;
-    if (!elementName) elementName = e.detail.target.getAttribute('name');
+    )
+      handlePhoneNumbers(e);
 
     switch (elementName) {
       case 'callClientNum':
-        updateClientLastCalled(e.detail.row.clientid);
+        handlePhoneNumbers(e);
         break;
 
       case 'editClientBtn':
