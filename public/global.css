@@ -233,7 +233,7 @@
     height: 21px;
     outline: none;
     display: inline-block;
-    vertical-align: top;
+    vertical-align: sub;
     position: relative;
     margin: 0;
     cursor: pointer;
