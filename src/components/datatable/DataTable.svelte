@@ -197,7 +197,7 @@
     if (!clickable) {
       return;
     }
-
+    
     dispatch('row-click', row);
   }
 
@@ -469,7 +469,7 @@
                   class="{clickable
                     ? 'clickable'
                     : ''} hover:bg-gray-200 dark:hover:bg-truegray-800 dark:border-truegray-700"
-                  on:click="{(e) => click({ target: e.target, row })}"
+                  on:click="{(e) => click({ target: e.target, row, event: e })}"
                   on:mousedown="{(e) => mousedown({ target: e.target, row })}">
                   {#each columns as column, x}
                     <td
