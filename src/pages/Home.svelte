@@ -35,6 +35,8 @@
 
   const now = new Date();
 
+  if (now.getDate() == 1) monthsData.shift();
+
   let callMinuteGoals;
 
   if (now.getDate() < 5) monthAgoForGoals = 1;
