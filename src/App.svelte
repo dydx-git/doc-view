@@ -12,7 +12,7 @@
   import Scripts from './pages/Scripts.svelte';
   import Orders from './pages/Orders.svelte';
   import AllOrders from './pages/AllOrders.svelte';
-  import Emails from './pages/Emails.svelte';
+  import CRM from './pages/Emails.svelte';
   import Leads from './pages/Leads.svelte';
   import Stats from './pages/Stats.svelte';
   import DesignVerification from './pages/DesignVerification.svelte';
@@ -143,7 +143,8 @@
 
   const loginStatus = async () => {
     const diff = getTimeDifferenceFromNow(new Date(lastLoginStatusCheck));
-    if (!isNaN(diff['hours']) && diff['hours'] < 2 && $loginStatusStore) return $loginStatusStore;
+    if (!isNaN(diff['hours']) && diff['hours'] < 2 && $loginStatusStore)
+      return $loginStatusStore;
     let response = await getData('https://test.dev/user/status');
     response = await response.json();
     lastLoginStatusCheckStore.set(new Date().toISOString());
@@ -318,17 +319,16 @@
             <Leads />
           </Page>
         </Route>
-
       {/if}
       <Route path="scripts/*">
         <Page>
           <Script />
         </Page>
       </Route>
-      
-      <Route path="emails/*">
+
+      <Route path="crm">
         <Page>
-          <Emails />
+          <CRM />
         </Page>
       </Route>
 
@@ -351,7 +351,7 @@
   <Form
     title="{title}"
     login="{login}"
-    signInAttempts={signInAttempts}
+    signInAttempts="{signInAttempts}"
     forgotPassword="{forgotPassword}"
     clearUserStore="{clearUserStore}"
     bind:username
