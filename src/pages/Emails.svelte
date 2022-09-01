@@ -16,22 +16,18 @@
           <h5 class="uppercase text-gray-600">Untracked Clients</h5>
         </div>
         <div class="px-1">
-          <li
-            class="text-left list-none text-lg dark:text-white py-2 font-semibold">
-            <ul>
-              <li class="flex flex-wrap text-base font-normal">
-                <p class="text-left w-3/4">
-                  <label class="cursor-pointer" class:text-red-600="{false}">
-                    <input type="checkbox" class="checkboxComponent" />
-                    Client A
-                  </label>
-                </p>
-                <p class="text-center w-1/4 text-base cursor-pointer">
-                  ✏
-                </p>
-              </li>
-            </ul>
-          </li>
+          <ul
+            class="text-left list-none text-lg dark:text-white py-2 font-semibold px-2">
+            <li class="flex flex-wrap text-base font-normal">
+              <p class="text-left w-3/4">
+                <label class="cursor-pointer" class:text-red-600="{false}">
+                  <input type="checkbox" class="checkboxComponent" />
+                  Client A
+                </label>
+              </p>
+              <p class="text-center w-1/4 text-base cursor-pointer">✏</p>
+            </li>
+          </ul>
         </div>
       </div>
     </div>

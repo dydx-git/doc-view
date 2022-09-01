@@ -572,7 +572,8 @@
             {/if}
             <ProgressBar
               color="{goalColor}"
-              percentage="{designCountPercentage}" size="1/8" />
+              percentage="{designCountPercentage}"
+              size="1/8" />
           </div>
           <div class="flex-1 ...">
             <h3
@@ -663,7 +664,7 @@
         </div>
       </div>
     {/if}
-    <div class="flow-root px-96 md:px-10 pt-6">
+    <div class="flow-root px-96 md:px-64 pt-6">
       <div class="float-left">
         <h2 class="text-2xl dark:text-white font-semibold leading-tight mt-2">
           Calls History Data
