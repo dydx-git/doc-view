@@ -1,10 +1,11 @@
 <script>
-  import { onMount } from "svelte";
-  import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
-  import Chip from "../components/Chip.svelte";
-  import Quill from "quill";
-  import Spinner from "../components/Spinner.svelte";
+  import { onMount } from 'svelte';
+  import { getData } from '../services/fetchData.js';
+  import { submitData } from '../services/postData.js';
+  import Chip from '../components/Chip.svelte';
+  import Quill from 'quill';
+  import Spinner from '../components/Spinner.svelte';
+  import Tab from '../components/Tab.svelte';
 
   let fetchContentsResponse;
 
@@ -24,18 +25,33 @@
   let quill;
   let change;
   const toolbarOptions = [
-    ["save", "load"],
-    ["bold", "italic", "underline", "strike"],
+    ['save', 'load'],
+    ['bold', 'italic', 'underline', 'strike'],
 
-    [{ list: "ordered" }, { list: "bullet" }],
-    [{ script: "sub" }, { script: "super" }], // superscript/subscript
+    [{ list: 'ordered' }, { list: 'bullet' }],
+    [{ script: 'sub' }, { script: 'super' }], // superscript/subscript
 
-    [{ size: ["small", false, "large", "huge"] }],
+    [{ size: ['small', false, 'large', 'huge'] }],
 
     [{ color: [] }, { background: [] }],
     [{ align: [] }],
 
-    ["clean"], // remove formatting button
+    ['clean'], // remove formatting button
+  ];
+
+  const tabsData = [
+    {
+      title: 'Leads 1',
+      id: 1,
+    },
+    {
+      title: 'Leads 2',
+      id: 2,
+    },
+    {
+      title: 'Leads 3',
+      id: 3,
+    },
   ];
 
   $: pageTitle = `Leads: Page ${openTab}`;
@@ -57,26 +73,26 @@
 
   const saveLeads = async () => {
     if (disableSave || timesChanged < 1) {
-      chipMessage = "Leads not saved. Perform some changes first.";
+      chipMessage = 'Leads not saved. Perform some changes first.';
       warnMsg = true;
       return false;
     }
     let contents = JSON.stringify(quill.getContents());
     if (!contents.trim()) {
-      chipMessage = "Leads not saved. Perform some changes first.";
+      chipMessage = 'Leads not saved. Perform some changes first.';
       warnMsg = true;
       disableSave = true;
       return false;
     }
-    const response = await submitData("https://test.dev/leads/write", {
+    const response = await submitData('https://test.dev/leads/write', {
       pageNum: openTab,
       content: contents,
     });
     if (response.ok) {
-      chipMessage = "Leads saved succesfully";
+      chipMessage = 'Leads saved succesfully';
       actionSuccess = true;
     } else {
-      chipMessage = "Something went wrong. Please save again!";
+      chipMessage = 'Something went wrong. Please save again!';
       severeError = true;
     }
   };
@@ -104,9 +120,9 @@
     if (!toolbar) return false;
 
     toolbar.parentNode.removeChild(
-      toolbar.parentNode.getElementsByClassName("ql-toolbar ql-snow")[0]
+      toolbar.parentNode.getElementsByClassName('ql-toolbar ql-snow')[0]
     );
-    toolbar.parentNode.getElementsByClassName("ql-editor")[0].remove();
+    toolbar.parentNode.getElementsByClassName('ql-editor')[0].remove();
   };
 
   const toggleTabs = async (tabNumber) => {
@@ -128,12 +144,12 @@
           },
         },
       },
-      placeholder: "Type something...",
-      theme: "snow", // or 'bubble'
-      scrollingContainer: "html, body",
+      placeholder: 'Type something...',
+      theme: 'snow', // or 'bubble'
+      scrollingContainer: 'html, body',
     });
 
-    quill.on("text-change", function (delta) {
+    quill.on('text-change', function (delta) {
       change = change.compose(delta);
       if (timesChanged > 1) {
         changes = true;
@@ -143,7 +159,7 @@
     });
 
     quill.keyboard.addBinding({
-      key: "S",
+      key: 'S',
       ctrlKey: true,
       handler: saveLeads,
     });
@@ -159,7 +175,7 @@
 
     let selectedText = window.getSelection().toString();
 
-    if (event.type == "cut") {
+    if (event.type == 'cut') {
       const selectedTextRange = quill.getSelection();
       quill.deleteText(selectedTextRange.index, selectedTextRange.length);
     }
@@ -169,19 +185,19 @@
       window.clipboardData ||
       event.originalEvent.clipboardData;
 
-    clipboardData.setData("Text", selectedText.slice(0, 100));
+    clipboardData.setData('Text', selectedText.slice(0, 100));
   };
 
   const evaluateUndo = (event) => {
     // for some reason it isn't actually preventing undo
     if (
       (event.ctrlKey || event.metaKey) &&
-      String.fromCharCode(event.which).toLowerCase() == "z" &&
+      String.fromCharCode(event.which).toLowerCase() == 'z' &&
       !changes
     ) {
       event.preventDefault();
       disableSave = true;
-      console.log("undo was prevented");
+      console.log('undo was prevented');
       // return false;
     }
   };
@@ -195,7 +211,7 @@
   // });
 
   onMount(() => {
-    const Delta = Quill.import("delta");
+    const Delta = Quill.import('delta');
     change = new Delta();
 
     toggleTabs(1);
@@ -230,38 +246,10 @@
 <div class="container mx-auto px-8 py-8">
   <div class="flex flex-wrap">
     <div class="w-full">
-      <ul class="flex mb-0 list-none flex-wrap pt-3 pb-4 flex-row">
-        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
-          <button
-            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-50 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
-            1
-              ? 'bg-gray-300 focus:outline-orange'
-              : 'hover:bg-gray-200'}"
-            on:click="{() => toggleTabs(1)}">
-            Leads 1
-          </button>
-        </li>
-        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
-          <button
-            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-50 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
-            2
-              ? 'bg-gray-300 focus:outline-orange'
-              : 'hover:bg-gray-200'}"
-            on:click="{() => toggleTabs(2)}">
-            Leads 2
-          </button>
-        </li>
-        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
-          <button
-            class="px-5 py-3 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-50 hover:bg-gray-200 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out {openTab ===
-            3
-              ? 'bg-gray-300 focus:outline-orange'
-              : 'hover:bg-gray-200'}"
-            on:click="{() => toggleTabs(3)}">
-            Leads 3
-          </button>
-        </li>
-      </ul>
+      <Tab
+        tabsData="{tabsData}"
+        toggleTabs="{toggleTabs}"
+        openTab="{openTab}" />
       <div
         class="relative flex flex-col min-w-0 break-words bg-white dark:bg-truegray-900 w-full mb-6 shadow-lg dark:shadow-blue-lg rounded">
         <div class="px-4 py-5 flex-auto">
