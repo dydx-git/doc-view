@@ -6,11 +6,12 @@
   export let listData = [];
   export let showAddBtn = false,
     showSaveBtn = false;
+  export let placeholder = 'Document Title';
   export let articleHeading;
   export let articleBody;
 
-  export let fetchData = () => {
-    console.log('fetch data was called');
+  export let fetchData = (id) => {
+    console.log('fetch data was called with id ' + id);
   };
 
   export let create = () => {
@@ -68,7 +69,7 @@
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none my-2
             focus:shadow-lg border-none"
       type="text"
-      placeholder="Script Name" />
+      placeholder="{placeholder}" />
     <div
       bind:this="{articleBodyInputRef}"
       bind:innerHTML="{articleBody}"
