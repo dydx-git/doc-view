@@ -9,7 +9,7 @@
   export let workingDays;
   export let numOfDaysCalled;
 
-  export let thresholdCallMinutesPerDay;
+  const thresholdCallMinutesPerDay = 34;
 
   export let clientRevenue = [{}];
   export let goalIncentive = [{}];
@@ -76,6 +76,8 @@
       severeError = true;
     }
   };
+
+  $: console.log({ thresholdCallMinutesPerDay }, { numOfDaysCalled });
 </script>
 
 <Chip actionSuccess="{actionSuccess}" severeError="{severeError}"
