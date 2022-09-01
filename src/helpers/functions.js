@@ -101,8 +101,8 @@ export function getTimeDifferenceFromNow(date) {
     const results = {};
     results['ms'] = (now - date);
     results['days'] = Math.floor(results['ms'] / 86400000); // days
-    results['hours'] = Math.floor((results['ms'] % 86400000) / 3600000) + results['days']*24; // hours
-    results['minutes'] = Math.round(((results['ms'] % 86400000) % 3600000) / 60000) + results['hours']*60; // minutes
+    results['hours'] = Math.floor((results['ms'] % 86400000) / 3600000) + results['days'] * 24; // hours
+    results['minutes'] = Math.round(((results['ms'] % 86400000) % 3600000) / 60000) + results['hours'] * 60; // minutes
 
     return results;
 }
@@ -324,6 +324,12 @@ export function hexToRgb(hex) {
     return hex.replace(/^#?([a-f\d])([a-f\d])([a-f\d])$/i, (m, r, g, b) => '#' + r + r + g + g + b + b)
         .substring(1).match(/.{2}/g)
         .map(x => parseInt(x, 16));
+}
+
+export function getTextboxSupportedTypes() {
+    const typeEnum = { password: 'password', text: 'text', number: 'number' };
+    Object.freeze(typeEnum);
+    return typeEnum;
 }
 
 export function rgbToHsv(r, g, b) {

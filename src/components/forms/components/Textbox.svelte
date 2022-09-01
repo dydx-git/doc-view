@@ -1,6 +1,5 @@
 <script>
-import { onMount } from "svelte";
-
+  import { onMount } from 'svelte';
 
   export let text;
   export let isTextboxDirty;
@@ -9,20 +8,42 @@ import { onMount } from "svelte";
   export let placeholder;
   export let additionalClasses = '';
 
+  export let type = 'text';
+
   let ref;
+
+  $: classes = `appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black ${additionalClasses}`;
 
   onMount(() => {
     if (isAutoFocus) ref.focus();
   });
 </script>
 
-<input
-  bind:this={ref}
-  bind:value={text}
-  class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black {additionalClasses}"
-  type="text"
-  placeholder="{placeholder}"
-  on:focus="{() => (isTextboxDirty = true)}" />
+{#if type == 'text'}
+  <input
+    bind:this="{ref}"
+    bind:value="{text}"
+    class="{classes}"
+    type="text"
+    placeholder="{placeholder}"
+    on:focus="{() => (isTextboxDirty = true)}" />
+{:else if type == 'password'}
+  <input
+    bind:this="{ref}"
+    bind:value="{text}"
+    class="{classes}"
+    type="password"
+    placeholder="{placeholder}"
+    on:focus="{() => (isTextboxDirty = true)}" />
+{:else if type == 'number'}
+  <input
+    bind:this="{ref}"
+    bind:value="{text}"
+    class="{classes}"
+    type="number"
+    placeholder="{placeholder}"
+    on:focus="{() => (isTextboxDirty = true)}" />
+{/if}
 {#if isTextboxDirty && showError}
   <p class="text-red-500 text-xs italic">Please fill out this field.</p>
 {/if}

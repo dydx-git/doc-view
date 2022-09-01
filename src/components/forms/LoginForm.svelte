@@ -1,6 +1,7 @@
 <script>
-import Textbox from "./components/Textbox.svelte";
+  import { getTextboxSupportedTypes } from '../../helpers/functions';
 
+  import Textbox from './components/Textbox.svelte';
 
   export let login;
   export let forgotPassword;
@@ -34,21 +35,20 @@ import Textbox from "./components/Textbox.svelte";
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-      <Textbox bind:text={username} bind:isTextboxDirty={isUsernameDirty} showError={isUsernameEmpty} isAutoFocus={true} placeholder="Username"/>
-      
+      <Textbox
+        bind:text="{username}"
+        bind:isTextboxDirty="{isUsernameDirty}"
+        showError="{isUsernameEmpty}"
+        isAutoFocus="{true}"
+        placeholder="Username" />
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-      <input
-        bind:value="{password}"
-        class="appearance-none block w-full text-gray-900 dark:text-truegray-50 border
-        border-black-900 dark:border-blue-600 rounded py-3 px-4 leading-tight focus:outline-none
-        focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-blue-600"
-        type="password"
-        placeholder="Password"
-        on:focus="{() => (isPasswordDirty = true)}" />
-      {#if isPasswordDirty && isPasswordEmpty}
-        <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-      {/if}
+      <Textbox
+        bind:text="{password}"
+        type="{getTextboxSupportedTypes().password}"
+        bind:isTextboxDirty="{isPasswordDirty}"
+        showError="{isPasswordEmpty}"
+        placeholder="Password" />
     </div>
   </div>
   <div

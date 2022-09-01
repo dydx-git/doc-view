@@ -13,7 +13,10 @@
     perStitchClientsStore,
     sendMailonVendorChangeStore,
   } from './stores/index2';
-  import { getTimeDifferenceFromNow } from '../../helpers/functions';
+  import {
+    getTextboxSupportedTypes,
+    getTimeDifferenceFromNow,
+  } from '../../helpers/functions';
   import Switch from '../Switch.svelte';
 
   export let submit;
@@ -231,7 +234,12 @@
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-2/3 px-3 mb-6 md:mb-0">
-      <Textbox bind:text={orderName} bind:isTextboxDirty={isOrderNameDirty} showError={isOrderNameEmpty} isAutoFocus={true} placeholder="Order Name" />
+      <Textbox
+        bind:text="{orderName}"
+        bind:isTextboxDirty="{isOrderNameDirty}"
+        showError="{isOrderNameEmpty}"
+        isAutoFocus="{true}"
+        placeholder="Order Name" />
     </div>
     {#if title === 'Edit Order'}
       <div class="w-full md:w-1/3 px-3">
@@ -255,7 +263,14 @@
     </div>
     <div class="w-full md:w-1/3 px-3">
       <label data-type="{priceType}">
-   <Textbox bind:text={price} bind:isTextboxDirty={isPriceDirty} showError={isPriceEmpty && isNaN(suggestedPrice)} placeholder="${suggestedPrice}" additionalClasses="pl-8" />
+        <Textbox
+          bind:text="{price}"
+          type="{getTextboxSupportedTypes().number}"
+          bind:isTextboxDirty="{isPriceDirty}"
+          showError="{isPriceEmpty && isNaN(suggestedPrice)}"
+          placeholder="${suggestedPrice}"
+          additionalClasses="pl-8" />
+      </label>
     </div>
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
