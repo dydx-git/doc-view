@@ -10,6 +10,7 @@
   export let numOfDaysCalled;
 
   const thresholdCallMinutesPerDay = 34;
+  $: allowedLeaves = leaves > 2 ? 2 : leaves;
 
   export let clientRevenue = [{}];
   export let goalIncentive = [{}];
@@ -27,9 +28,6 @@
   export let callMinutes = 0;
 
   $: callMinutesTarget = thresholdCallMinutesPerDay * numOfDaysCalled;
-  $: callsIncentive = callMinutes
-    ? (((callMinutes / callMinutesTarget) * 100 - 100) * adjustedBasicPay) / 100
-    : 0;
 
   $: subTotal =
     clientRevenue
@@ -49,7 +47,16 @@
     (client) => !client.isDisabled && client.isSelected
   )?.date;
 
-  $: adjustedBasicPay = basicPay - (basicPay / workingDays) * leaves;
+  $: adjustedBasicPay =
+    basicPay - (basicPay / workingDays) * (leaves - allowedLeaves);
+  $: adjustedBasicPayWithoutAllowedLeaves =
+    basicPay - (basicPay / workingDays) * leaves;
+
+  $: callsIncentive = callMinutes
+    ? (((callMinutes / callMinutesTarget) * 100 - 100) *
+        adjustedBasicPayWithoutAllowedLeaves) /
+      100
+    : 0;
 
   const prepareBody = () => {
     return {
@@ -76,8 +83,6 @@
       severeError = true;
     }
   };
-
-  $: console.log({ thresholdCallMinutesPerDay }, { numOfDaysCalled });
 </script>
 
 <Chip actionSuccess="{actionSuccess}" severeError="{severeError}"
@@ -182,7 +187,12 @@
                     type="text"
                     class="border border-truegray-600 rounded-md py-1 px-1 w-1/12 shadow-sm focus:outline-none focus:border-sky-500 focus:ring-sky-500 focus:ring-1 sm:text-sm"
                     bind:value="{leaves}" />
-                  leaves/{workingDays} working days)</label>
+                  /
+                  <input
+                    type="text"
+                    class="border border-truegray-600 rounded-md py-1 px-1 w-1/12 shadow-sm focus:outline-none focus:border-sky-500 focus:ring-sky-500 focus:ring-1 sm:text-sm"
+                    bind:value="{allowedLeaves}" />
+                  allowed leaves in {workingDays} working days)</label>
               </div>
               <div class="rate">{pkrFormatter().format(basicPay)}/Month</div>
               <div class="amount">
