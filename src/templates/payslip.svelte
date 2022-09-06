@@ -38,7 +38,7 @@
 
   $: incentivesTotal = totalIncentives
     ? +totalIncentives
-    : designGoal + clientGoal + goalIncentive.revenue + callsIncentive;
+    : +designGoal + +clientGoal + +goalIncentive.revenue + +callsIncentive;
 
   $: designGoal = goalIncentive?.goal?.designCountGoal ?? 0;
   $: clientGoal = goalIncentive?.goal?.clientCountGoal ?? 0;
