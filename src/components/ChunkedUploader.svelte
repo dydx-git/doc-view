@@ -10,6 +10,7 @@
   export let uploadedFileNames = [];
   export let attachedFileNamesFromServer = [];
   export let fileUploadUrl = 'https://test.dev/order/upload';
+  export let previewUrl = 'https://test.dev/order/getAttachmentPreview';
 
   // use to store pre selected files
   let attachments = {};
@@ -37,9 +38,8 @@
 
   $: if (showAttachments && isAttachmentDataServerFetched) {
     (async () => {
-      const response = await getData(
-        `https://test.dev/order/getAttachmentPreview/${uuid}`
-      );
+      console.log(`${previewUrl}/${uuid}`);
+      const response = await getData(`${previewUrl}/${uuid}`);
       if (response.ok) {
         const previews = await response.json();
         for (const preview of previews) {
@@ -111,7 +111,6 @@
   const handleFileUpload = (file) => {
     let [start, chunkCounter] = [0, 0];
     if (iconOnly) {
-      const uploadIcon = document.getElementById('uploadIcon');
       uploadIcon.classList.add('text-truegray-400');
       uploadIcon.classList.remove('text-green-400');
       uploadIcon.classList.remove('animate-bounce');
@@ -165,7 +164,6 @@
           uploadedFileNames.push(file.name);
           uploadedFileNames = uploadedFileNames;
           if (iconOnly) {
-            const uploadIcon = document.getElementById('uploadIcon');
             uploadIcon.classList.remove('text-truegray-400');
             uploadIcon.classList.add('text-green-400');
             uploadIcon.classList.add('animate-bounce');
@@ -197,7 +195,14 @@
     }
   }
 
-  let fileTempl, imageTempl, empty, gallery, overlay, hidden;
+  let fileTempl,
+    imageTempl,
+    empty,
+    gallery,
+    overlay,
+    hidden,
+    uploadButton,
+    uploadIcon;
 
   // check if file is of type image and prepend the initialied
   // template to the target element
@@ -319,22 +324,18 @@
   onMount(() => {
     isMounted = true;
 
-    fileTempl = document.getElementById('file-template');
-    imageTempl = document.getElementById('image-template');
-    empty = document.getElementById('empty');
-    gallery = document.getElementById('gallery');
-    overlay = document.getElementById('overlay');
-    hidden = document.getElementById('hidden-input');
-
     // click the hidden input of type file if the visible button is clicked
     // and capture the selected files
-    if (document.getElementById('uploadButton'))
-      document.getElementById('uploadButton').onclick = () => hidden.click();
-    hidden.onchange = (e) => {
-      for (const file of e.target.files) {
-        addFile(gallery, file);
-      }
-    };
+    uploadButton.disabled = false;
+    if (uploadButton) uploadButton.onclick = () => hidden.click();
+    if (hidden) {
+      hidden.onchange = (e) => {
+        console.log('I was clicked');
+        for (const file of e.target.files) {
+          addFile(gallery, file);
+        }
+      };
+    }
 
     // event delegation to caputre delete events
     // fron the waste buckets in the file preview cards
@@ -378,19 +379,19 @@
       transition
       ease-in-out
       m-0"
-      id="hidden-input"
+      bind:this="{hidden}"
       type="file" />
   </div>
 {:else if iconOnly}
   <div
-    id="uploadIcon"
+    bind:this="{uploadIcon}"
     class="h-6 w-6 text-truegray-400 cursor-pointer"
     on:drop="{dropHandler}"
     on:dragover="{dragOverHandler}"
     on:dragleave="{dragLeaveHandler}"
     on:dragenter="{dragEnterHandler}">
     <label>
-      <input id="hidden-input" class="hidden" type="file" />
+      <input bind:this="{hidden}" class="hidden" type="file" />
       <svg
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
@@ -416,7 +417,7 @@
     on:dragenter="{dragEnterHandler}">
     <!-- overlay -->
     <div
-      id="overlay"
+      bind:this="{overlay}"
       class="w-full h-full absolute top-0 left-0 pointer-events-none z-50 flex flex-col items-center justify-center rounded-md">
       <i>
         <svg
@@ -441,9 +442,9 @@
           class="mb-3 font-semibold dark:text-truegray-50 text-gray-900 flex flex-wrap justify-center">
           <span>Drag and drop your</span>&nbsp;<span>files anywhere or</span>
         </p>
-        <input id="hidden-input" type="file" multiple class="hidden" />
+        <input bind:this="{hidden}" type="file" multiple class="hidden" />
         <button
-          id="uploadButton"
+          bind:this="{uploadButton}"
           type="button"
           class="mt-2 rounded-sm px-3 py-1 bg-gray-200 hover:bg-gray-300 focus:shadow-outline focus:outline-none">
           Upload a file
@@ -463,9 +464,9 @@
         </h1>
       </div>
 
-      <ul id="gallery" class="flex flex-1 flex-wrap -m-1 mt-8">
+      <ul bind:this="{gallery}" class="flex flex-1 flex-wrap -m-1 mt-8">
         <li
-          id="empty"
+          bind:this="{empty}"
           class="h-full w-full text-center flex flex-col justify-center items-center">
           <img
             class="mx-auto w-32"
@@ -485,7 +486,7 @@
 {/if}
 
 <!-- using two similar templates for simplicity in js code -->
-<template id="file-template">
+<template bind:this="{fileTempl}">
   <li class="block p-1 w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/6 xl:w-1/8 h-24 mb-2">
     <article
       tabindex="0"
@@ -536,7 +537,7 @@
   </li>
 </template>
 
-<template id="image-template">
+<template bind:this="{imageTempl}">
   <li class="block p-1 w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/6 xl:w-1/8 h-24">
     <article
       tabindex="0"

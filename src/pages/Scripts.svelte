@@ -1,14 +1,18 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
   import { Router, Link, Route, navigate } from 'svelte-routing';
+  import { AccordionItem } from 'svelte-accessible-accordion';
   import Spinner from '../components/Spinner.svelte';
   import { getData } from '../services/fetchData.js';
   import { submitData } from '../services/postData.js';
   import { calculateReadingTime } from '../helpers/functions';
   import Document from '../components/Document.svelte';
+  import Uploader from '../components/ChunkedUploader.svelte';
   import Tab from '../components/Tab.svelte';
   import { fly } from 'svelte/transition';
   import { linear } from 'svelte/easing';
+  import Accordion from '../components/Accordion.svelte';
+  import DocumentSelector from '../components/DocumentSelector.svelte';
 
   let isMounted;
 
@@ -24,15 +28,22 @@
     listData = [],
     fetchData,
     data,
+    uploadedFileNames = [],
+    attachedFileNames = [],
+    attachedFileNamesFromServer = [],
     dataId;
 
   let openTab = 1;
+
+  let fileUploadUrl = 'https://test.dev/email/upload';
+  let previewUrl = 'https://test.dev/email/getAttachmentPreview';
 
   let showSaveBtn = false,
     showAddBtn = true;
 
   let articleBody;
   let articleHeading;
+  let emailChildrenTemplates = [];
 
   $: pageTitle = openTab == 1 ? 'Scripts' : 'Email Templates';
 
@@ -46,11 +57,9 @@
 
   const fetchEmailTemplatesList = async () => {
     if (isMounted) {
-      console.log('I was run');
       fetchList = getData('https://test.dev/email/read');
       [fetchList] = await Promise.all([fetchList]);
       listData = await fetchList.json();
-      console.log(listData);
     }
   };
 
@@ -66,21 +75,61 @@
     }
   };
 
-  const fetchEmailTemplateData = async (id) => {
+  const addChildTemplate = (id, i, attachedFiles = null) => {
+    const obj = {
+      id: id,
+      articleBody: null,
+      articleHeading: `Child template #${i + 1}`,
+      expanded: false,
+      files: {
+        uuid: id,
+        uploadedFileNames: [],
+        attachedFileNames: [],
+        attachedFileNamesFromServer: attachedFiles ?? [],
+      },
+    };
+    emailChildrenTemplates.push(obj);
+    console.log(obj);
+    emailChildrenTemplates = [...emailChildrenTemplates];
+  };
+
+  const fetchEmailTemplateData = async (id, isChild = false) => {
     if (isMounted) {
       navigate('write');
       fetchData = getData(`https://test.dev/email/read/${id}`);
       [fetchData] = await Promise.all([fetchData]);
       data = await fetchData.json();
-      articleHeading = data.title;
-      articleBody = data.content;
-      dataId = id;
+      if (isChild) {
+        emailChildrenTemplates.forEach((template, i) => {
+          if (template.id != id) return;
+
+          template.articleBody = data.content;
+          template.files.attachedFileNamesFromServer = data?.attachedFileNames;
+        });
+        emailChildrenTemplates = [...emailChildrenTemplates];
+      } else {
+        emailChildrenTemplates = [];
+        articleHeading = data.title;
+        articleBody = data.content;
+        attachedFileNamesFromServer = data?.attachedFileNames;
+        dataId = id;
+      }
+
+      if (data.childrenTemplateIds && !isChild) {
+        data.childrenTemplateIds.forEach((id, i) =>
+          addChildTemplate(id, i, data?.attachedFileNames)
+        );
+        emailChildrenTemplates = [...emailChildrenTemplates];
+      }
     }
   };
 
   const createScript = () => {
     articleHeading = '';
     articleBody = '';
+    uploadedFileNames = [];
+    attachedFileNames = [];
+    attachedFileNamesFromServer = [];
     dataId = null;
     showSaveBtn = true;
     showAddBtn = false;
@@ -99,14 +148,15 @@
     showAddBtn = true;
   };
 
-  const handleEmailTemplateSave = async () => {
-    const postURL = dataId
+  const handleEmailTemplateSave = async (templateId) => {
+    const postURL = templateId
       ? 'https://test.dev/email/update'
       : 'https://test.dev/email/write';
     submitData(postURL, {
-      id: dataId,
+      id: templateId,
       title: articleHeading,
       content: articleBody,
+      parentId: dataId == templateId ? null : dataId,
     });
     fetchEmailTemplatesList();
     showAddBtn = true;
@@ -260,11 +310,13 @@
                       <dt class="text-sm font-medium text-gray-400">
                         Published
                       </dt>
-                      <dd class="text-xs text-gray-300">
-                        {new Date(Date.parse(item?.date))
-                          .toISOString()
-                          .substring(0, 10)}
-                      </dd>
+                      {#if item.date}
+                        <dd class="text-xs text-gray-300">
+                          {new Date(Date.parse(item.date))
+                            .toISOString()
+                            .substring(0, 10)}
+                        </dd>
+                      {/if}
                     </div>
 
                     <div class="flex flex-col-reverse ml-3 sm:ml-6">
@@ -287,27 +339,76 @@
 
   <Route path="write">
     {#if openTab == 1}
-      <Document
+      <DocumentSelector
         listData="{listData}"
-        handleSave="{handleScriptSave}"
-        create="{createScript}"
-        fetchData="{fetchScriptData}"
         showAddBtn="{showAddBtn}"
+        fetchData="{fetchScriptData}"
+        create="{createScript}" />
+
+      <Document
+        handleSave="{handleScriptSave}"
         showSaveBtn="{showSaveBtn}"
         placeholder="Script Name"
         bind:articleBody
         bind:articleHeading />
     {:else if openTab == 2}
-      <Document
+      <DocumentSelector
         listData="{listData}"
-        handleSave="{handleEmailTemplateSave}"
-        create="{createScript}"
-        fetchData="{fetchEmailTemplateData}"
         showAddBtn="{showAddBtn}"
+        fetchData="{fetchEmailTemplateData}"
+        create="{createScript}" />
+
+      <Document
+        handleSave="{() => handleEmailTemplateSave(dataId)}"
+        showCustomBtn="{true}"
+        customBtnTitle="Add Child"
+        customBtnAction="{() =>
+          addChildTemplate(null, emailChildrenTemplates.length)}"
         showSaveBtn="{showSaveBtn}"
-        placeholder="Email Template Name"
+        placeholder="Email Subject"
         bind:articleBody
         bind:articleHeading />
+
+      <div class="container px-36 pt-4 pb-10">
+        <Uploader
+          uuid="{dataId}"
+          fileUploadUrl="{fileUploadUrl}"
+          bind:attachedFileNamesFromServer
+          previewUrl="{previewUrl}"
+          bind:uploadedFileNames
+          bind:attachedFileNames />
+      </div>
+      <div class="container mx-auto max-w-screen-lg">
+        <Accordion>
+          {#each emailChildrenTemplates as template}
+            <AccordionItem
+              title="{template.articleHeading}"
+              bind:expanded="{template.expanded}"
+              on:click="{() => {
+                fetchEmailTemplateData(template.id, true);
+              }}">
+              <Document
+                handleSave="{() => handleEmailTemplateSave(template.id)}"
+                showSaveBtn="{true}"
+                hideHeadingInput="{true}"
+                placeholder="Email Template Name"
+                bind:articleHeading="{template.articleHeading}"
+                bind:articleBody="{template.articleBody}" />
+              <div class="container">
+                <Uploader
+                  bind:uuid="{template.files.uuid}"
+                  bind:uploadedFileNames="{template.files.uploadedFileNames}"
+                  bind:attachedFileNames="{template.files.attachedFileNames}"
+                  bind:attachedFileNamesFromServer="{template.files
+                    .attachedFileNamesFromServer}"
+                  isAttachmentDataServerFetched="{true}"
+                  previewUrl="{previewUrl}"
+                  fileUploadUrl="{fileUploadUrl}" />
+              </div>
+            </AccordionItem>
+          {/each}
+        </Accordion>
+      </div>
     {/if}
   </Route>
 </Router>
