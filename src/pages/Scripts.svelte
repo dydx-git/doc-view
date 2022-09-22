@@ -9,8 +9,8 @@
 
   let isMounted;
 
-  let chipMessage;
-  let mildError,
+  export let chipMessage;
+  export let mildError,
     severeError,
     infoMsg,
     warnMsg,

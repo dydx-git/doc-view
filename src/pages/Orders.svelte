@@ -74,10 +74,10 @@
     Form !== DetailedOrderForm ||
     (Form === DetailedOrderForm && hasPreviousAttachmentBeenUploaded);
 
-  let chipMessage;
-  let chipDuration = 200;
-  let mildError,
-    severeError,
+   export let chipMessage;
+  export let chipDuration = 200;
+  export let mildError,
+  severeError,
     infoMsg,
     warnMsg,
     actionSuccess,
@@ -446,14 +446,6 @@
     <Spinner />
   {/await}
 
-  <Chip
-    bind:mildError
-    bind:severeError
-    bind:internalSuccess
-    bind:actionSuccess
-    bind:warnMsg
-    bind:infoMsg
-    bind:duration="{chipDuration}">{chipMessage}</Chip>
 
   <div
     class:show="{!(showForm && isFormReady)}"

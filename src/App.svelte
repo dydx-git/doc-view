@@ -18,6 +18,7 @@
   import DesignVerification from './pages/DesignVerification.svelte';
   import VendorVerification from './pages/VendorVerification.svelte';
   import Form from './components/forms/LoginForm.svelte';
+  import Chip from './components/Chip.svelte';
   import ResetForm from './components/forms/ResetPasswordForm.svelte';
   import { getData } from './services/fetchData';
   import { submitData } from './services/postData';
@@ -30,6 +31,15 @@
   import { getTimeDifferenceFromNow } from './helpers/functions';
   import { encryptedBits, passwordBits } from './stores/index';
   import { AES } from './helpers/aes';
+
+  let chipMessage;
+  let chipDuration = 200;
+  let mildError,
+    severeError,
+    infoMsg,
+    warnMsg,
+    actionSuccess,
+    internalSuccess = false;
 
   let isLoggedIn = false;
   let showLoggedOutScreen = false;
@@ -68,6 +78,19 @@
       username: username,
       password: password,
     });
+
+    if (response.ok) {
+      console.log('response was 200');
+      chipMessage = 'Successfully logged in';
+      internalSuccess = true;
+    } else if (response.status == 401) {
+      console.log('response was 401');
+      chipMessage = 'Wrong username or password';
+      mildError = true;
+    } else {
+      chipMessage = 'Something went wrong';
+      severeError = true;
+    }
     const isDataSubmitted = await response.json();
     if (
       !isUsernameEmpty &&
@@ -143,7 +166,8 @@
 
   const loginStatus = async () => {
     const diff = getTimeDifferenceFromNow(new Date(lastLoginStatusCheck));
-    if (!isNaN(diff['hours']) && diff['hours'] < 2 && $loginStatusStore) return $loginStatusStore;
+    if (!isNaN(diff['hours']) && diff['hours'] < 2 && $loginStatusStore)
+      return $loginStatusStore;
     let response = await getData('https://test.dev/user/status');
     response = await response.json();
     lastLoginStatusCheckStore.set(new Date().toISOString());
@@ -158,13 +182,17 @@
     password = '';
   };
 
-  const forgotPassword = () => {
+  const forgotPassword = async () => {
     if (isUsernameEmpty) return;
     usernameStore.set(username);
-    submitData('https://test.dev/user/forgotPassword', {
+    const response = await submitData('https://test.dev/user/forgotPassword', {
       username: username,
       password: password,
     });
+    if (response.ok) {
+      chipMessage = 'Password reset email sent succesfully';
+      internalSuccess = true;
+    }
   };
 
   const clearUserStore = () => {
@@ -200,8 +228,6 @@
     const loginResponse = await fetchLoginStatusResponse.json();
     $loginStatusStore = loginResponse;
     $lastLoginStatusCheckStore = new Date().toISOString();
-
-    console.log('sign in status response: ' + loginResponse);
 
     if (loginResponse == -1 || loginResponse === false) {
       showLoggedOutScreen = true;
@@ -242,54 +268,63 @@
 
 <Tailwindcss />
 
-{#if isLoggedIn}
-  <audio src="/sounds/soft-ping.wav" bind:this="{notificationPing}"></audio>
+<audio src="/sounds/soft-ping.wav" bind:this="{notificationPing}"></audio>
 
-  <OfflineOverlay showOverlay="{showLoggedOutScreen}">
-    <h2
-      class="text-6xl dark:text-white font-semibold text-center mt-96 leading-tight">
-      You are currently logged out. <br />
-      <a href="." class="border-dotted border-b-2">Please Refresh 🔃</a>
-    </h2>
-  </OfflineOverlay>
-  <Router url="{url}">
+<OfflineOverlay showOverlay="{showLoggedOutScreen}">
+  <h2
+    class="text-6xl dark:text-white font-semibold text-center mt-96 leading-tight">
+    You are currently logged out. <br />
+    <a href="." class="border-dotted border-b-2">Please Refresh 🔃</a>
+  </h2>
+</OfflineOverlay>
+<Router url="{url}">
+  {#if isLoggedIn}
     <NavBar approvalPendingCount="{approvalPendingCount}" />
+  {/if}
 
+  <Chip
+    bind:mildError
+    bind:severeError
+    bind:internalSuccess
+    bind:actionSuccess
+    bind:warnMsg
+    bind:infoMsg
+    bind:duration="{chipDuration}">{chipMessage}</Chip>
+
+  {#if isLoggedIn}
     <div>
       <Route path="clients">
         <Page>
-          <Clients />
+          <Clients bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
         </Page>
       </Route>
 
       <Route path="collections/*">
         <Page>
-          <Collections />
+          <Collections bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage />
         </Page>
       </Route>
 
       {#if typeof username === 'string' && username.toLowerCase() == 'mhzr'}
         <Route path="/">
           <Page>
-            <Orders />
+            <Orders bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage />
           </Page>
         </Route>
       {:else}
         <Route path="/">
           <Page>
-            <Home />
+            <Home bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage />
           </Page>
         </Route>
       {/if}
-
-      {#if $isUserAdminStore}
-        <Route path="orders">
+<Route path="orders">
           <Page>
-            <Orders />
+            <Orders bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/> />
           </Page>
         </Route>
-
-        <Route path="stats">
+      {#if $isUserAdminStore}
+      <Route path="stats">
           <Page>
             <Stats />
           </Page>
@@ -297,65 +332,55 @@
 
         <Route path="dv/*">
           <Page>
-            <DesignVerification />
+            <DesignVerification bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
           </Page>
         </Route>
 
         <Route path="vv">
           <Page>
-            <VendorVerification />
+            <VendorVerification bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
           </Page>
         </Route>
       {:else}
-        <Route path="orders">
+      <Route path="leads">
           <Page>
-            <Orders />
+            <Leads bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
           </Page>
         </Route>
-
-        <Route path="leads">
-          <Page>
-            <Leads />
-          </Page>
-        </Route>
-
       {/if}
       <Route path="scripts/*">
         <Page>
-          <Script />
+          <Script bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
         </Page>
       </Route>
-      
+
       <Route path="emails/*">
         <Page>
-          <Emails />
+          <Emails bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>/>
         </Page>
       </Route>
 
       <Route path="all-orders">
         <Page>
-          <AllOrders />
-        </Page>
-      </Route>
-
-      <Route path="scripts/*">
-        <Page>
-          <Scripts />
+          <AllOrders bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>/>
         </Page>
       </Route>
     </div>
-  </Router>
-{:else if showResetForm}
-  <ResetForm username="{username}" cancel="{() => (showResetForm = false)}" />
-{:else}
-  <Form
-    title="{title}"
-    login="{login}"
-    signInAttempts={signInAttempts}
-    forgotPassword="{forgotPassword}"
-    clearUserStore="{clearUserStore}"
-    bind:username
-    bind:password
-    isFormInvalid="{isFormInvalid}"
-    bind:isUsernameEmpty />
+  {/if}
+</Router>
+{#if !isLoggedIn}
+  {#if showResetForm}
+    <ResetForm username="{username}" cancel="{() => (showResetForm = false)}" />
+  {:else}
+    <Form
+      title="{title}"
+      login="{login}"
+      signInAttempts="{signInAttempts}"
+      forgotPassword="{forgotPassword}"
+      clearUserStore="{clearUserStore}"
+      bind:username
+      bind:password
+      isFormInvalid="{isFormInvalid}"
+      bind:isUsernameEmpty />
+  {/if}
 {/if}

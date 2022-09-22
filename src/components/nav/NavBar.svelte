@@ -13,10 +13,13 @@
     isUserAdminStore,
   } from '../forms/stores/index';
   import { appTheme } from '../../stores/index';
+    import { clickOutside } from '../select/clickOutside';
 
   // 0 means false
   let isprofileDropdown = 0;
-  let isMobileMenuOpen = 0;
+  let isMobileMenuOpen = false;
+  let isCollectiondropdownMenuOpen = false;
+  let isVerificationdropdownMenuOpen = false;
 
   let dropdown = { button1: 0, button2: 0, button3: 0 };
 
@@ -78,6 +81,7 @@
   onDestroy(() => {
     isMounted = false;
   });
+
 </script>
 
 <!-- <svelte:head>
@@ -87,10 +91,10 @@
 </svelte:head> -->
 
 <div
-  class="w-full bg-truegray-100 dark:bg-truegray-800 shadow dark:shadow-blue">
+  class="w-full h-14 text-truegray-700 bg-white dark:text-truegray-200 dark:bg-truegray-800">
   <div
-    class="flex flex-col max-w-screen-xl mx-auto md:items-center md:justify-between md:flex-row md:px-6 lg:px-8">
-    <div class="p-2 flex flex-row items-center justify-between">
+    class="flex flex-col max-w-screen-xl h-14 px-4 mx-auto md:items-center md:justify-between md:flex-row md:px-6 lg:px-8">
+    <div class="p-4 flex flex-row items-center justify-between">
       <NavLink to="/" externalClasses="-ml-4">
         <img
           class="block lg:hidden h-12 w-auto"
@@ -103,25 +107,26 @@
       </NavLink>
       <button
         class="md:hidden rounded-lg focus:outline-none focus:shadow-outline"
-        on:click="{() => (isMobileMenuOpen = +!isMobileMenuOpen)}">
+        on:click="{() => isMobileMenuOpen = !isMobileMenuOpen}">
         <svg fill="currentColor" viewBox="0 0 20 20" class="w-6 h-6">
-          <path
-            class:hidden="{isMobileMenuOpen}"
-            fill-rule="evenodd"
-            d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM9 15a1 1 0 011-1h6a1 1 0 110 2h-6a1 1 0 01-1-1z"
-            clip-rule="evenodd"></path>
-          <path
-            class:hidden="{!isMobileMenuOpen}"
-            fill-rule="evenodd"
-            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-            clip-rule="evenodd"></path>
+          {#if !isMobileMenuOpen}
+            <path
+              fill-rule="evenodd"
+              d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM9 15a1 1 0 011-1h6a1 1 0 110 2h-6a1 1 0 01-1-1z"
+              clip-rule="evenodd"></path>
+          {:else}
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"></path>
+          {/if}
         </svg>
       </button>
     </div>
     <nav
-      class="flex-col flex-grow pb-4 md:pb-0 md:flex md:justify-end md:flex-row {toggleDisplay[
-        isMobileMenuOpen
-      ]}">
+      class:flex={isMobileMenuOpen}
+      class:hidden={!isMobileMenuOpen}
+      class="flex-col flex-grow pb-4 md:pb-0 hidden md:flex md:justify-end md:flex-row">
       <NavLink to="orders">Orders</NavLink>
 
       <NavLink to="clients">Clients</NavLink>
@@ -132,34 +137,45 @@
         <NavLink to="emails/write">Emails</NavLink>
         <NavLink to="scripts/write">Scripts</NavLink>
       {:else}
-      <NavLink to="leads">Leads</NavLink>
-      <NavLink to="emails/read">Emails</NavLink>
-      <NavLink to="scripts/read">Scripts</NavLink>
+        <NavLink to="leads">Leads</NavLink>
+        <NavLink to="emails/read">Emails</NavLink>
+        <NavLink to="scripts/read">Scripts</NavLink>
+        
       {/if}
-
       <div class="relative">
         <ClickOutside
           on:clickoutside="{() => {
             dropdown.button1 = 0;
           }}">
-          <button
-            class="flex flex-row items-center w-full px-4 py-2 mt-2 text-left text-base font-medium leading-5 bg-truegray-100 dark:bg-truegray-700 rounded-lg dark:focus:text-white dark:hover:text-white dark:focus:bg-truegray-600 dark:hover:bg-truegray-600 md:w-auto md:inline md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline dark:text-truegray-300 shadow-md dark:shadow-blue-md"
-            on:click="{() => (dropdown.button1 = +!dropdown.button1)}">
-            <span>Collections</span>
-            <svg
-              fill="currentColor"
-              viewBox="0 0 20 20"
-              class="inline w-4 h-4 mt-1 ml-1 transition-transform duration-200 transform md:-mt-1 {dropdown.button1
-                ? 'rotate-180'
-                : 'rotate-0'}"
-              ><path
-                fill-rule="evenodd"
-                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                clip-rule="evenodd"></path
-              ></svg>
+        <button
+          class="flex flex-row items-center w-full px-4 py-2 mt-2 text-sm font-semibold text-left bg-transparent rounded-lg dark:bg-transparent dark:focus:text-white dark:hover:text-white dark:focus:bg-truegray-600 dark:hover:bg-truegray-600 md:w-auto md:inline md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline"
+          on:click="{() => isCollectiondropdownMenuOpen = !isCollectiondropdownMenuOpen}">
+          <span>Collections</span>
+          <svg
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            class="inline w-4 h-4 mt-1 ml-1 transition-transform duration-200 transform md:-mt-1"
+            class:rotate-180 ={isCollectiondropdownMenuOpen}
+            class:rotate-0 ={!isCollectiondropdownMenuOpen}
+            > 
+            <path
+              fill-rule="evenodd"
+              d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+              clip-rule="evenodd"></path>
+            </svg>
           </button>
+          <div
+          x-transition:enter="transition ease-out duration-100"
+          x-transition:enter-start="transform opacity-0 scale-95"
+          x-transition:enter-end="transform opacity-100 scale-100"
+          x-transition:leave="transition ease-in duration-75"
+          x-transition:leave-start="transform opacity-100 scale-100"
+          x-transition:leave-end="transform opacity-0 scale-95"
+          class:flex={isCollectiondropdownMenuOpen}
+          class:hidden={!isCollectiondropdownMenuOpen}
+          class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-lg md:w-48 z-10">
           {#if dropdown.button1}
-            <div
+          <div
               in:scale="{{ duration: 150, start: 0.6 }}"
               out:scale="{{ duration: 150, start: 0.6 }}"
               class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20">
@@ -192,66 +208,76 @@
                   externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
                   >Total</NavLink>
               </div>
-            </div>
-          {/if}
+            </div> 
+            {/if}
         </ClickOutside>
-      </div>
-      {#if isUserAdmin}
+          </div>
+        </div>
         <div class="relative">
           <ClickOutside
             on:clickoutside="{() => {
               dropdown.button2 = 0;
             }}">
-            <button
-              class="flex flex-row items-center w-full px-4 py-2 mt-2 text-left text-base font-medium leading-5 bg-truegray-100 dark:bg-truegray-700 rounded-lg dark:focus:text-white dark:hover:text-white dark:focus:bg-truegray-600 dark:hover:bg-truegray-600 md:w-auto md:inline md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline dark:text-truegray-300 shadow-md dark:shadow-blue-md"
-              on:click="{() => (dropdown.button2 = +!dropdown.button2)}">
-              <span>Verifications</span>
-              <svg
-                fill="currentColor"
-                viewBox="0 0 20 20"
-                class="inline w-4 h-4 mt-1 ml-1 transition-transform duration-200 transform md:-mt-1 {dropdown.button2
-                  ? 'rotate-180'
-                  : 'rotate-0'}"
-                ><path
-                  fill-rule="evenodd"
-                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                  clip-rule="evenodd"></path
-                ></svg>
-            </button>
-            {#if dropdown.button2}
-              <div
-                in:scale="{{ duration: 150, start: 0.6 }}"
-                out:scale="{{ duration: 150, start: 0.6 }}"
-                class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20"
-                on:click="{() =>
-                  Object.keys(dropdown).forEach((i) => (dropdown[i] = 0))}">
-                <div
-                  class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700">
-                  <NavLink
-                    to="vv"
-                    externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
-                    >Vendor</NavLink>
-                  <NavLink
-                    to="dv/bww"
-                    externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
-                    >Buffalo</NavLink>
-                  <NavLink
-                    to="dv/itec"
-                    externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
-                    >iTec</NavLink>
-                  <NavLink
-                    to="dv/thread"
-                    externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
-                    >Thread</NavLink>
-                </div>
-              </div>
-            {/if}
-          </ClickOutside>
-        </div>
-      {/if}
+          <button
+            class="flex flex-row items-center w-full px-4 py-2 mt-2 text-sm font-semibold text-left bg-transparent rounded-lg dark:bg-transparent dark:focus:text-white dark:hover:text-white dark:focus:bg-truegray-600 dark:hover:bg-truegray-600 md:w-auto md:inline md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline"
+            on:click="{() => isVerificationdropdownMenuOpen = !isVerificationdropdownMenuOpen}">
+            <span>Verification</span>
+            <svg
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              class="inline w-4 h-4 mt-1 ml-1 transition-transform duration-200 transform md:-mt-1"
+              class:rotate-180 ={isVerificationdropdownMenuOpen}
+              class:rotate-0 ={!isVerificationdropdownMenuOpen}
+              ><path
+                fill-rule="evenodd"
+                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                clip-rule="evenodd"></path>
+              </svg>
+          </button>
 
-      <div
-        class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static
+          <div
+            x-transition:enter="transition ease-out duration-100"
+            x-transition:enter-start="transform opacity-0 scale-95"
+            x-transition:enter-end="transform opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-75"
+            x-transition:leave-start="transform opacity-100 scale-100"
+            x-transition:leave-end="transform opacity-0 scale-95"
+            class:flex={isVerificationdropdownMenuOpen}
+            class:hidden={!isVerificationdropdownMenuOpen}
+            class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-lg md:w-48 z-10">
+            {#if dropdown.button2}
+            <div
+                  in:scale="{{ duration: 150, start: 0.6 }}"
+                  out:scale="{{ duration: 150, start: 0.6 }}"
+                  class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20"
+                  on:click="{() =>
+                    Object.keys(dropdown).forEach((i) => (dropdown[i] = 0))}">
+                  <div
+                    class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700">
+                    <NavLink
+                      to="vv"
+                      externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
+                      >Vendor</NavLink>
+                    <NavLink
+                      to="dv/bww"
+                      externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
+                      >Buffalo</NavLink>
+                    <NavLink
+                      to="dv/itec"
+                      externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
+                      >iTec</NavLink>
+                    <NavLink
+                      to="dv/thread"
+                      externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
+                      >Thread</NavLink>
+                  </div>
+                </div>
+              {/if}
+          </ClickOutside>
+               </div>
+             </div>    
+    <div
+        class="absolute right-0 flex items-center pr-2 sm:static
         sm:inset-auto sm:ml-6 sm:pr-0">
         <ClickOutside on:clickoutside="{() => (isprofileDropdown = 0)}">
           <!-- Profile dropdown -->
@@ -342,6 +368,7 @@
     </nav>
   </div>
 </div>
+          
 
 <style>
   .dropdown:hover .dropdown-menu {

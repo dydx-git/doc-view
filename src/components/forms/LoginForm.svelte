@@ -16,7 +16,7 @@ import Textbox from "./components/Textbox.svelte";
   export let clearUserStore;
 
   let isUsernameDirty,
-    isPasswordDirty = false;
+  isPasswordDirty = false;
 
   $: isUsernameEmpty = username.length < 1 ? true : false;
   $: isPasswordEmpty = password.length < 1 ? true : false;
@@ -24,7 +24,7 @@ import Textbox from "./components/Textbox.svelte";
   $: isFormInvalid = isUsernameEmpty || isPasswordEmpty;
 </script>
 
-<form class="container mx-auto my-48 w-full max-w-lg">
+<form class="container mx-auto py-48 w-full max-w-lg">
   <div>
     <h2
       class="text-2xl dark:text-white my-6 font-semibold leading-tight"
@@ -34,8 +34,7 @@ import Textbox from "./components/Textbox.svelte";
   </div>
   <div class="flex flex-wrap -mx-3 mb-6">
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-      <Textbox bind:text={username} bind:isTextboxDirty={isUsernameDirty} showError={isUsernameEmpty} isAutoFocus={true} placeholder="Username"/>
-      
+      <Textbox bind:text={username} bind:isTextboxDirty={isUsernameDirty} showError={isUsernameEmpty} isAutoFocus={true} placeholder="Username"/> 
     </div>
     <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
       <input

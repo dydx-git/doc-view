@@ -41,8 +41,8 @@
 
   let body;
 
-  let chipMessage;
-  let mildError,
+  export let chipMessage;
+  export let mildError,
     severeError,
     infoMsg,
     warnMsg,
@@ -232,13 +232,7 @@
     <Spinner />
   {/await}
 
-  <Chip
-    bind:mildError
-    bind:severeError
-    bind:internalSuccess
-    bind:actionSuccess
-    bind:warnMsg
-    bind:infoMsg>{chipMessage}</Chip>
+  
 
   <div class:show="{!showForm}" class:hide="{showForm}">
     <Datatable

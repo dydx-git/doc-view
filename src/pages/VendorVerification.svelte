@@ -13,8 +13,8 @@
   let selectedVendor = 2;
   let monthAgoForVerification = 2;
 
-  let chipMessage;
-  let mildError,
+  export let chipMessage;
+  export let mildError,
     severeError,
     infoMsg,
     warnMsg,
@@ -58,13 +58,6 @@
   <Spinner />
 {/await}
 
-<Chip
-  bind:mildError
-  bind:severeError
-  bind:internalSuccess
-  bind:actionSuccess
-  bind:warnMsg
-  bind:infoMsg>{chipMessage}</Chip>
 
 <div class="flex container">
   <div class="p-4 pt-10">

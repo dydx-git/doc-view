@@ -16,12 +16,12 @@
     if (isActive) {
       return {
         class:
-          "ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-900 bg-gray-300 dark:bg-truegray-100 focus:outline-orange focus:bg-gray-400 transition duration-150 ease-in-out",
+          "px-4 py-2 mt-2 text-sm font-semibold text-truegray-900 bg-truegray-200 rounded-lg dark:bg-truegray-100 dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-900 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out"
       };
     }
     return {
       class:
-        "ml-4 px-3 py-2 rounded-md text-base font-medium leading-5 text-gray-900 dark:text-truegray-300 hover:bg-gray-200 dark:hover:bg-truegray-700 focus:outline-none focus:bg-gray-400 transition duration-150 ease-in-out",
+        "px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out",
     };
   }
 </script>
