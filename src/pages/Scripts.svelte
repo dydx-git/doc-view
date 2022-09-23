@@ -89,7 +89,6 @@
       },
     };
     emailChildrenTemplates.push(obj);
-    console.log(obj);
     emailChildrenTemplates = [...emailChildrenTemplates];
   };
 
@@ -107,6 +106,7 @@
           template.files.attachedFileNamesFromServer = data?.attachedFileNames;
         });
         emailChildrenTemplates = [...emailChildrenTemplates];
+        restart();
       } else {
         emailChildrenTemplates = [];
         articleHeading = data.title;
@@ -188,6 +188,11 @@
     isMounted = true;
     fetchScriptsList();
   });
+
+  let unique = {};
+  function restart() {
+    unique = {}; // every {} is unique, {} === {} evaluates to false
+  }
 </script>
 
 <svelte:head>
@@ -395,15 +400,17 @@
                 bind:articleHeading="{template.articleHeading}"
                 bind:articleBody="{template.articleBody}" />
               <div class="container">
-                <Uploader
-                  bind:uuid="{template.files.uuid}"
-                  bind:uploadedFileNames="{template.files.uploadedFileNames}"
-                  bind:attachedFileNames="{template.files.attachedFileNames}"
-                  bind:attachedFileNamesFromServer="{template.files
-                    .attachedFileNamesFromServer}"
-                  isAttachmentDataServerFetched="{true}"
-                  previewUrl="{previewUrl}"
-                  fileUploadUrl="{fileUploadUrl}" />
+                {#key unique}
+                  <Uploader
+                    bind:uuid="{template.files.uuid}"
+                    bind:uploadedFileNames="{template.files.uploadedFileNames}"
+                    bind:attachedFileNames="{template.files.attachedFileNames}"
+                    bind:attachedFileNamesFromServer="{template.files
+                      .attachedFileNamesFromServer}"
+                    isAttachmentDataServerFetched="{true}"
+                    previewUrl="{previewUrl}"
+                    fileUploadUrl="{fileUploadUrl}" />
+                {/key}
               </div>
             </AccordionItem>
           {/each}

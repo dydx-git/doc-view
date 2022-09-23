@@ -477,7 +477,7 @@
       </ul>
       {#if isAttachmentDataServerFetched}
         <Switch
-          id="attachmentPreviewSwitch"
+          id="{`attachmentPreviewSwitch${uuid}`}"
           text="Show preview"
           bind:checked="{showAttachments}" />
       {/if}
