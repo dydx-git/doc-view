@@ -1,5 +1,7 @@
 <script>
+  import { onMount } from 'svelte';
   import { getTextboxSupportedTypes } from '../../helpers/functions';
+  import { getData } from '../../services/fetchData';
 
   import Select from '../select/Select.svelte';
   import Textbox from './components/Textbox.svelte';
@@ -18,45 +20,82 @@
     { label: 'Friday', value: 5 },
   ];
 
-  export let timeInterval = 1;
+  const partsOfDay = [
+    { label: 'Morning', value: 'm' },
+    { label: 'Afternoon', value: 'a' },
+    { label: 'Evening', value: 'e' },
+  ];
+
+  let emailTemplates = [];
+
+  export let timeInterval;
   export let repeatSchedule;
+  export let partOfDay;
   export let repeatOnDay;
+  export let selectedEmailTemplate;
+
+  const fetchData = async () => {
+    const response = await getData('https://test.dev/email/read');
+    if (!response.ok) return;
+    const data = await response.json();
+
+    data.map((x) =>
+      emailTemplates.push({
+        label: x.title,
+        value: x.id,
+      })
+    );
+  };
+
+  onMount(() => {
+    fetchData();
+  });
 </script>
 
 <p class="text-2xl dark:text-white font-semibold leading-tight px-10 pt-0">
   Client A
 </p>
-<div class="flex p-4 ">
+<div class="flex p-4">
   <div
-    class="w-1/12 text-center py-2 pt-4  text-lg text-truegray-900 dark:text-truegray-50">
+    class="text-center p-2 pt-4  text-lg text-truegray-900 dark:text-truegray-50">
     Every
   </div>
-  <div class="flex-auto w-1/12 p-2 ">
+  <div class="flex-auto w-1 p-2 ">
     <Textbox
-      placeholder="Every 𝑥"
+      placeholder="𝑥"
       bind:text="{timeInterval}"
       type="{getTextboxSupportedTypes().number}" />
   </div>
-  <div class="flex-auto w-2/12 p-2 ">
+  <div class="flex-auto w-1/12 p-2 ">
     <Select
       items="{schedules}"
       bind:selectedItemId="{repeatSchedule}"
       placeholder="Frequency" />
   </div>
   <div
-    class="w-1/12 py-2 pt-4 text-center text-lg text-truegray-900 dark:text-truegray-50">
+    class="py-2 pt-4 text-center text-lg text-truegray-900 dark:text-truegray-50">
     on
   </div>
-  <div class="flex-auto w-2/12 p-2 ">
+  <div class="flex-auto w-1/12 p-2 ">
     <Select
       items="{weekDays}"
       bind:selectedItemId="{repeatOnDay}"
       placeholder="Day of the week" />
   </div>
-  <div class="flex-auto w-3/12 p-2 ">
+  <div class="flex-auto w-1/12 p-2 ">
     <Select
-      items="{schedules}"
-      bind:selectedItemId="{repeatSchedule}"
+      items="{partsOfDay}"
+      bind:selectedItemId="{partOfDay}"
+      placeholder="Part of day" />
+  </div>
+  <div
+    class="py-2 pt-4 text-center text-lg text-truegray-900 dark:text-truegray-50">
+    send
+  </div>
+  <div class="flex-auto w-2/12 p-2 ">
+    <Select
+      items="{emailTemplates}"
+      bind:selectedItemId="{selectedEmailTemplate}"
       placeholder="Email Template" />
   </div>
 </div>
