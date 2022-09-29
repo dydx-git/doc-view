@@ -20,6 +20,9 @@
   import ProgressBar from '../components/ProgressBar.svelte';
 
   let showPayslip = false;
+  
+  export let showSpinner;
+  $: showSpinner = fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek && goalsData && fetchEmployeeData && fetchPayslipClientRevenue;
 
   const monthsData = [
     { value: 0, label: 'This Month' },
@@ -45,6 +48,7 @@
   else goalColor = 'green';
 
   let isMounted = false;
+  
 
   let fetchTopClientsLastWeek,
     fetchDesignCountPerWeek,
@@ -495,9 +499,7 @@
   <title>Dashboard</title>
 </svelte:head>
 
-{#await fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek && goalsData && fetchEmployeeData && fetchPayslipClientRevenue}
-  <Spinner />
-{/await}
+
 
 <div class="w-full flex flex-col">
   <div class="w-full border-t dark:border-truegray-700 flex flex-col">

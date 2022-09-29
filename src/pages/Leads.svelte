@@ -7,6 +7,9 @@
   import Spinner from "../components/Spinner.svelte";
 
   let fetchContentsResponse;
+  
+  export let showSpinner;
+  $: showSpinner = fetchContentsResponse;
 
   export let chipMessage;
   export let mildError,
@@ -215,9 +218,7 @@
   <title>{pageTitle}</title>
 </svelte:head>
 
-{#await fetchContentsResponse}
-  <Spinner />
-{/await}
+
 
 
 

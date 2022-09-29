@@ -11,6 +11,8 @@
   import { getMonthName } from "../helpers/functions";
 
   let isMounted;
+  export let showSpinner;
+  $: showSpinner = fetchReport;
 
  export let chipMessage;
  export let mildError,
@@ -134,9 +136,7 @@
     </Route>
   </Router>
 
-  {#await fetchReport}
-    <Spinner />
-  {/await}
+  
 
   
 

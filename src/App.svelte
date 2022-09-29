@@ -31,6 +31,9 @@
   import { getTimeDifferenceFromNow } from './helpers/functions';
   import { encryptedBits, passwordBits } from './stores/index';
   import { AES } from './helpers/aes';
+  import Spinner from './components/Spinner.svelte';
+
+  let showSpinner;
 
   let chipMessage;
   let chipDuration = 200;
@@ -254,6 +257,8 @@
     }
   };
 
+  $: console.log(showSpinner);
+
   // Used for SSR. A falsy value is ignored by the Router.
   export let url = '';
 
@@ -277,12 +282,18 @@
     <a href="." class="border-dotted border-b-2">Please Refresh 🔃</a>
   </h2>
 </OfflineOverlay>
+
+{#await showSpinner}
+  <Spinner />
+{/await}
+
 <Router url="{url}">
   {#if isLoggedIn}
     <NavBar approvalPendingCount="{approvalPendingCount}" />
   {/if}
 
   <Chip
+    
     bind:mildError
     bind:severeError
     bind:internalSuccess
@@ -295,36 +306,81 @@
     <div>
       <Route path="clients">
         <Page>
-          <Clients bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
+          <Clients
+            bind:showSpinner
+            bind:mildError
+            bind:severeError
+            bind:internalSuccess
+            bind:actionSuccess
+            bind:warnMsg
+            bind:infoMsg
+            bind:chipDuration
+            bind:chipMessage />
         </Page>
       </Route>
 
       <Route path="collections/*">
         <Page>
-          <Collections bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage />
+          <Collections
+            bind:showSpinner
+            bind:mildError
+            bind:severeError
+            bind:internalSuccess
+            bind:actionSuccess
+            bind:warnMsg
+            bind:infoMsg
+            bind:chipDuration
+            bind:chipMessage />
         </Page>
       </Route>
 
       {#if typeof username === 'string' && username.toLowerCase() == 'mhzr'}
         <Route path="/">
           <Page>
-            <Orders bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage />
+            <Orders
+              bind:showSpinner
+              bind:mildError
+              bind:severeError
+              bind:internalSuccess
+              bind:actionSuccess
+              bind:warnMsg
+              bind:infoMsg
+              bind:chipDuration
+              bind:chipMessage />
           </Page>
         </Route>
       {:else}
         <Route path="/">
           <Page>
-            <Home bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage />
+            <Home
+              bind:showSpinner
+              bind:mildError
+              bind:severeError
+              bind:internalSuccess
+              bind:actionSuccess
+              bind:warnMsg
+              bind:infoMsg
+              bind:chipDuration
+              bind:chipMessage />
           </Page>
         </Route>
       {/if}
-<Route path="orders">
-          <Page>
-            <Orders bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/> />
-          </Page>
-        </Route>
+      <Route path="orders">
+        <Page>
+          <Orders
+            bind:showSpinner
+            bind:mildError
+            bind:severeError
+            bind:internalSuccess
+            bind:actionSuccess
+            bind:warnMsg
+            bind:infoMsg
+            bind:chipDuration
+            bind:chipMessage /> />
+        </Page>
+      </Route>
       {#if $isUserAdminStore}
-      <Route path="stats">
+        <Route path="stats">
           <Page>
             <Stats />
           </Page>
@@ -332,37 +388,91 @@
 
         <Route path="dv/*">
           <Page>
-            <DesignVerification bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
+            <DesignVerification
+              bind:showSpinner
+              bind:mildError
+              bind:severeError
+              bind:internalSuccess
+              bind:actionSuccess
+              bind:warnMsg
+              bind:infoMsg
+              bind:chipDuration
+              bind:chipMessage />
           </Page>
         </Route>
 
         <Route path="vv">
           <Page>
-            <VendorVerification bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
+            <VendorVerification
+              bind:showSpinner
+              bind:mildError
+              bind:severeError
+              bind:internalSuccess
+              bind:actionSuccess
+              bind:warnMsg
+              bind:infoMsg
+              bind:chipDuration
+              bind:chipMessage />
           </Page>
         </Route>
       {:else}
-      <Route path="leads">
+        <Route path="leads">
           <Page>
-            <Leads bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
+            <Leads
+              bind:showSpinner
+              bind:mildError
+              bind:severeError
+              bind:internalSuccess
+              bind:actionSuccess
+              bind:warnMsg
+              bind:infoMsg
+              bind:chipDuration
+              bind:chipMessage />
           </Page>
         </Route>
       {/if}
       <Route path="scripts/*">
         <Page>
-          <Script bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>
+          <Script
+            bind:showSpinner
+            bind:mildError
+            bind:severeError
+            bind:internalSuccess
+            bind:actionSuccess
+            bind:warnMsg
+            bind:infoMsg
+            bind:chipDuration
+            bind:chipMessage />
         </Page>
       </Route>
 
       <Route path="emails/*">
         <Page>
-          <Emails bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>/>
+          <Emails
+            
+            bind:mildError
+            bind:severeError
+            bind:internalSuccess
+            bind:actionSuccess
+            bind:warnMsg
+            bind:infoMsg
+            bind:chipDuration
+            bind:chipMessage />/>
         </Page>
       </Route>
 
       <Route path="all-orders">
         <Page>
-          <AllOrders bind:mildError bind:severeError bind:internalSuccess bind:actionSuccess bind:warnMsg bind:infoMsg bind:chipDuration bind:chipMessage/>/>
+          <AllOrders
+            bind:showSpinner
+            bind:mildError
+            bind:severeError
+            bind:internalSuccess
+            bind:actionSuccess
+            bind:warnMsg
+            bind:infoMsg
+            bind:chipDuration
+            bind:chipMessage />/>
         </Page>
       </Route>
     </div>

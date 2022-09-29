@@ -12,6 +12,9 @@
   let fetchOrders, fetchVendors, ordersData, vendorData;
   let selectedVendor = 2;
   let monthAgoForVerification = 2;
+  
+export let showSpinner;
+$: showSpinner = fetchOrders || fetchVendors; 
 
   export let chipMessage;
   export let mildError,
@@ -54,9 +57,7 @@
   <title>Vendor Verification</title>
 </svelte:head>
 
-{#await fetchOrders || fetchVendors}
-  <Spinner />
-{/await}
+
 
 
 <div class="flex container">

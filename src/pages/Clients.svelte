@@ -40,6 +40,8 @@
   let emergencyMode;
 
   let body;
+  export let showSpinner;
+  $: showSpinner = fetchClients;
 
   export let chipMessage;
   export let mildError,
@@ -228,10 +230,7 @@
 </svelte:head>
 
 <div>
-  {#await fetchClients}
-    <Spinner />
-  {/await}
-
+ 
   
 
   <div class:show="{!showForm}" class:hide="{showForm}">

@@ -52,29 +52,35 @@
   const now = new Date().getHours();
 
   export let numberOfOrders;
+  
+  export let showSpinner;
+  $: showSpinner = fetchOrdersResponse && fetchNumberOfOrdersTodayResponse;
 
+  
   let fetchOrdersResponse, fetchNumberOfOrdersTodayResponse;
   let ordersData;
   let isMounted;
-
+  
   let formTitle = 'Add Order';
   let postURL;
-
+  
   let isFormInvalid;
   let disableActionButton = false;
-
+  
   let body;
-
+  
   let doUpdate;
   let lastFetchedOrdersDate;
-
+  
   let hasPreviousAttachmentBeenUploaded = true;
-
+  
   $: isFormReady =
-    Form !== DetailedOrderForm ||
-    (Form === DetailedOrderForm && hasPreviousAttachmentBeenUploaded);
+  Form !== DetailedOrderForm ||
+  (Form === DetailedOrderForm && hasPreviousAttachmentBeenUploaded);
+  
+  
 
-   export let chipMessage;
+  export let chipMessage;
   export let chipDuration = 200;
   export let mildError,
   severeError,
@@ -442,9 +448,7 @@
 </svelte:head>
 
 <div>
-  {#await fetchOrdersResponse && fetchNumberOfOrdersTodayResponse}
-    <Spinner />
-  {/await}
+
 
 
   <div

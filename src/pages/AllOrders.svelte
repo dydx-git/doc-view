@@ -8,6 +8,9 @@
   let fetchOrdersResponse;
   let ordersData;
   let isMounted;
+  
+  export let showSpinner;
+  $: showSpinner =fetchOrdersResponse;
 
   const perPage = [50, 1000, 3000, 5000, 7000];
 
@@ -47,9 +50,7 @@
   <title>All Orders</title>
 </svelte:head>
 
-{#await fetchOrdersResponse}
-  <Spinner />
-{/await}
+
 <div>
   <Datatable
     rows="{ordersData}"

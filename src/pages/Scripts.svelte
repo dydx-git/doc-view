@@ -9,6 +9,9 @@
 
   let isMounted;
 
+  export let showSpinner;
+  $: showSpinner = fetchList && fetchScript;
+
   export let chipMessage;
   export let mildError,
     severeError,
@@ -90,9 +93,7 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-{#await fetchList && fetchScript}
-  <Spinner />
-{/await}
+
 
 <Router>
   <Link to="write" />

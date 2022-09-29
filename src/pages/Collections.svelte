@@ -14,6 +14,8 @@
   import { downloadPDF, getMonthName } from '../helpers/functions';
 
   let isMounted;
+  export let showSpinner;
+  $: showSpinner = fetchInvoices;
 
   let invoiceMode = false;
   let invoiceMnemonic = {};
@@ -311,9 +313,7 @@
 
 {#if !showInvoiceControls}
   <div>
-    {#await fetchInvoices}
-      <Spinner />
-    {/await}
+   
 
    
 
