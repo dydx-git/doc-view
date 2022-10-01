@@ -5,6 +5,7 @@
   import Chip from '../components/Chip.svelte';
 
   export let basicPay;
+  export let usdRate;
   export let leaves = 0;
   export let workingDays;
   export let numOfDaysCalled;
@@ -32,9 +33,7 @@
   $: subTotal =
     clientRevenue
       .filter((revenue) => salesData.includes(revenue?.invoiceid))
-      .reduce((sum, record) => +sum + +record?.amount, 0) *
-      10 +
-    incentivesTotal;
+      .reduce((sum, record) => +sum + +record?.amount, 0) + incentivesTotal;
 
   $: incentivesTotal = totalIncentives
     ? +totalIncentives
@@ -144,6 +143,10 @@
             <div class="label">Payroll Cycle</div>
             <div class="value">Monthly</div>
           </div>
+          <div class="entry">
+            <div class="label">Exchange Rate</div>
+            <div class="value">Rs. {usdRate}</div>
+          </div>
           <div class="">
             <div class="text-center font-mono">[auto-generated]</div>
           </div>
@@ -191,7 +194,8 @@
                   <input
                     type="text"
                     class="border border-truegray-600 rounded-md py-1 px-1 w-1/12 shadow-sm focus:outline-none focus:border-sky-500 focus:ring-sky-500 focus:ring-1 sm:text-sm"
-                    bind:value="{allowedLeaves}" />
+                    bind:value="{allowedLeaves}"
+                    max="21" />
                   allowed leaves in {workingDays} working days)</label>
               </div>
               <div class="rate">{pkrFormatter().format(basicPay)}/Month</div>
@@ -230,7 +234,7 @@
                 </div>
                 <div class="rate">{client.date}</div>
                 <div class="amount">
-                  {pkrFormatter().format(client.amount * 10)}
+                  {pkrFormatter().format(client.amount)}
                 </div>
               </div>
             {/each}

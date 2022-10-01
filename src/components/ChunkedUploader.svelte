@@ -326,8 +326,10 @@
 
     // click the hidden input of type file if the visible button is clicked
     // and capture the selected files
-    uploadButton.disabled = false;
-    if (uploadButton) uploadButton.onclick = () => hidden.click();
+    if (uploadButton) {
+      uploadButton.onclick = () => hidden.click();
+      uploadButton.disabled = false;
+    }
     if (hidden) {
       hidden.onchange = (e) => {
         console.log('I was clicked');

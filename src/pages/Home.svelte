@@ -67,6 +67,7 @@
   let payslipClientsRevenue;
   let payslipGoalsIncentive;
   let basicPay;
+  let usdRate;
   let uploadedFileNames = [];
   let designCountDiff = 0;
   let clientCountDiff = 0;
@@ -200,6 +201,7 @@
       payslipGoalsIncentive =
         payslipEmployeeData?.incentives ?? payslipEmployeeData?.totalIncentives;
       basicPay = payslipEmployeeData.basicPay;
+      usdRate = payslipEmployeeData.usdRate;
     }
   };
 
@@ -722,6 +724,7 @@
           goalIncentive="{payslipGoalsIncentive}"
           basicPay="{basicPay}"
           workingDays="{workingDays}"
+          usdRate="{usdRate}"
           leaves="{payslipEmployeeData?.leaves ?? 0}"
           numOfDaysCalled="{numOfDaysCalled}"
           salesData="{payslipClientsRevenue
