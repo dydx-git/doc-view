@@ -6,6 +6,14 @@ export default [
         html: false // Escapes output if false.
     },
     {
+        label: "Revision", // Column name
+        field: function(data) {
+            if (data?.revisionCount > 0) return "revised";
+        }, // Field name from row, // Field name from row
+        numeric: true, // Affects sorting
+        html: false // Escapes output if false.
+    },
+    {
         label: "Price",
         field: function (data) {
             return "$" + data.price;
