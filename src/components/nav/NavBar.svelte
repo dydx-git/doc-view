@@ -16,7 +16,7 @@
   import { clickOutside } from '../select/clickOutside';
 
   // 0 means false
-  let isprofileDropdown = 0;
+  let isProfileDropdown = 0;
   let isMobileMenuOpen = false;
   let isCollectiondropdownMenuOpen = false;
   let isVerificationdropdownMenuOpen = false;
@@ -58,12 +58,6 @@
     secondaryColorStore.set(secondaryColor);
     isUserAdminStore.set(isUserAdmin);
   };
-
-  function handleClickOutside(event) {
-    isCollectiondropdownMenuOpen = false;
-    isVerificationdropdownMenuOpen = false;
-    isprofileDropdown = 0;
-  }
 
   onMount(() => {
     isMounted = true;
@@ -149,11 +143,12 @@
       <div
         class="relative"
         use:clickOutside
-        on:click_outside="{handleClickOutside}">
+        on:click_outside="{() => isCollectiondropdownMenuOpen = false}">
         <button
           class="flex flex-row items-center w-full px-4 py-2 mt-2 text-sm font-semibold text-left bg-transparent rounded-lg dark:bg-transparent dark:focus:text-white dark:hover:text-white dark:focus:bg-truegray-600 dark:hover:bg-truegray-600 md:w-auto md:inline md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline"
-          on:click="{() =>
-            (isCollectiondropdownMenuOpen = !isCollectiondropdownMenuOpen)}">
+          on:click="{() => {
+            isCollectiondropdownMenuOpen = !isCollectiondropdownMenuOpen;
+          }}">
           <span>Collections</span>
           <svg
             fill="currentColor"
@@ -216,7 +211,7 @@
       <div
         class="relative"
         use:clickOutside
-        on:click_outside="{handleClickOutside}">
+        on:click_outside="{() => isVerificationdropdownMenuOpen = false}">
         <button
           class="flex flex-row items-center w-full px-4 py-2 mt-2 text-sm font-semibold text-left bg-transparent rounded-lg dark:bg-transparent dark:focus:text-white dark:hover:text-white dark:focus:bg-truegray-600 dark:hover:bg-truegray-600 md:w-auto md:inline md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline"
           on:click="{() =>
@@ -281,7 +276,7 @@
         <div
           class="ml-3 relative"
           use:clickOutside
-          on:click_outside="{handleClickOutside}">
+          on:click_outside="{() => isProfileDropdown = 0}">
           <div class="flex -space-x-4">
             <button
               class="flex text-sm border-2 border-black rounded-full
@@ -291,7 +286,7 @@
               aria-label="User menu"
               aria-haspopup="true"
               on:click="{() =>
-                (isprofileDropdown = isprofileDropdown ? 0 : 1)}">
+                (isProfileDropdown = isProfileDropdown ? 0 : 1)}">
               <span class="relative inline-block">
                 <img
                   class="h-8 w-8 rounded-full"
@@ -319,7 +314,7 @@
           -->
           <div
             class="origin-top-right absolute right-0 mt-2 w-48 rounded-md
-              shadow-lg dark:shadow-blue-lg {toggleDisplay[isprofileDropdown]}">
+              shadow-lg dark:shadow-blue-lg {toggleDisplay[isProfileDropdown]}">
             <div
               class="py-1 rounded-md bg-white dark:bg-truegray-900 ring-1 ring-black ring-opacity-5"
               role="menu"
