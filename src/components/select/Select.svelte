@@ -9,6 +9,7 @@
   import { createEventDispatcher } from 'svelte';
   const dispatch = createEventDispatcher();
 
+  export let isDisabled;
   export let items = [];
   export let listIsOpen = false;
   export let labelField = 'label';
@@ -191,6 +192,7 @@
     <input
       bind:this="{search_element}"
       type="search"
+      disabled={isDisabled}
       style="padding-right: 2rem"
       class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
       border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none

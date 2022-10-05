@@ -1,5 +1,6 @@
 <script>
   import EmailScheduleSendForm from '../components/forms/EmailScheduleSendForm.svelte';
+  let showClientName;
 </script>
 
 <div class="container">
@@ -32,7 +33,29 @@
       </div>
     </div>
     <div class="flex-auto w-full ...">
-      <EmailScheduleSendForm />
+      <EmailScheduleSendForm showClientName="{true}" />
+      <div
+        class="appearance-none block w-70 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded m-7 h-80 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black">
+        <div>
+          <div class="flex-wrap w-11/12">
+            <EmailScheduleSendForm
+            showClientName="{false}"
+            isDisabled="{true}" />
+          </div>
+          🗑️
+        </div>
+
+        <div>
+          <div class="w-11/12 flex-wrap" >
+            <EmailScheduleSendForm
+              showClientName="{false}"
+              isDisabled="{true}" />
+              <div>
+                🗑️
+              </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

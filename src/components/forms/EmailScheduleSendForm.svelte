@@ -6,6 +6,9 @@
   import Select from '../select/Select.svelte';
   import Textbox from './components/Textbox.svelte';
 
+  export let showClientName;
+  export let isDisabled;
+
   const schedules = [
     { label: 'days', value: 'd' },
     { label: 'weeks', value: 'w' },
@@ -52,9 +55,11 @@
   });
 </script>
 
-<p class="text-2xl dark:text-white font-semibold leading-tight px-10 pt-0">
-  Client A
-</p>
+{#if showClientName}
+  <p class="text-2xl dark:text-white font-semibold leading-tight px-10 pt-0">
+    Client A
+  </p>
+{/if}
 <div class="flex p-4">
   <div
     class="text-center p-2 pt-4  text-lg text-truegray-900 dark:text-truegray-50">
@@ -64,11 +69,13 @@
     <Textbox
       placeholder="𝑥"
       bind:text="{timeInterval}"
-      type="{getTextboxSupportedTypes().number}" />
+      type="{getTextboxSupportedTypes().number}"
+      isDisabled="{isDisabled}" />
   </div>
   <div class="flex-auto w-1/12 p-2 ">
     <Select
       items="{schedules}"
+      isDisabled="{isDisabled}"
       bind:selectedItemId="{repeatSchedule}"
       placeholder="Frequency" />
   </div>
@@ -80,12 +87,14 @@
     <Select
       items="{weekDays}"
       bind:selectedItemId="{repeatOnDay}"
+      isDisabled="{isDisabled}"
       placeholder="Day of the week" />
   </div>
   <div class="flex-auto w-1/12 p-2 ">
     <Select
       items="{partsOfDay}"
       bind:selectedItemId="{partOfDay}"
+      isDisabled="{isDisabled}"
       placeholder="Part of day" />
   </div>
   <div
@@ -96,9 +105,7 @@
     <Select
       items="{emailTemplates}"
       bind:selectedItemId="{selectedEmailTemplate}"
+      isDisabled="{isDisabled}"
       placeholder="Email Template" />
   </div>
-</div>
-<div
-  class="appearance-none block w-70 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded m-6 h-80 leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black">
 </div>

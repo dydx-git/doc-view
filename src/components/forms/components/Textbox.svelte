@@ -7,7 +7,7 @@
   export let isAutoFocus = false;
   export let placeholder;
   export let additionalClasses = '';
-
+  export let isDisabled;
   export let type = 'text';
 
   let ref;
@@ -25,6 +25,7 @@
     bind:value="{text}"
     class="{classes}"
     type="text"
+    disabled="{isDisabled}"
     placeholder="{placeholder}"
     on:focus="{() => (isTextboxDirty = true)}" />
 {:else if type == 'password'}
@@ -33,6 +34,7 @@
     bind:value="{text}"
     class="{classes}"
     type="password"
+    disabled="{isDisabled}"
     placeholder="{placeholder}"
     on:focus="{() => (isTextboxDirty = true)}" />
 {:else if type == 'number'}
@@ -41,6 +43,7 @@
     bind:value="{text}"
     class="{classes}"
     type="number"
+    disabled="{isDisabled}"
     placeholder="{placeholder}"
     on:focus="{() => (isTextboxDirty = true)}" />
 {/if}
