@@ -1,9 +1,5 @@
 <script>
-  import Textbox from '../components/forms/components/Textbox.svelte';
   import EmailScheduleSendForm from '../components/forms/EmailScheduleSendForm.svelte';
-  import Select from '../components/select/Select.svelte';
-  import { getTextboxSupportedTypes } from '../helpers/functions';
-  let showClientName;
 </script>
 
 <div class="container">
