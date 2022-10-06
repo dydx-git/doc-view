@@ -60,7 +60,7 @@
     Client A
   </p>
 {/if}
-<div class="flex p-4">
+<div class="flex">
   <div
     class="text-center p-2 pt-4  text-lg text-truegray-900 dark:text-truegray-50">
     Every
