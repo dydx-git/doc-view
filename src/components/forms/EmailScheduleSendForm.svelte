@@ -2,9 +2,11 @@
   import { onMount } from 'svelte';
   import { getTextboxSupportedTypes } from '../../helpers/functions';
   import { getData } from '../../services/fetchData';
-
+  import { appTheme } from '../../stores/index';
   import Select from '../select/Select.svelte';
   import Textbox from './components/Textbox.svelte';
+
+  export let submit;
 
   export let showClientName;
   export let isDisabled;
@@ -60,7 +62,7 @@
     Client A
   </p>
 {/if}
-<div class="flex">
+<div class="flex px-8">
   <div
     class="text-center p-2 pt-4  text-lg text-truegray-900 dark:text-truegray-50">
     Every
@@ -108,4 +110,10 @@
       isDisabled="{isDisabled}"
       placeholder="Email Template" />
   </div>
+  <button on:click="{submit}" class="border-none text-2xl pl-4 -mr-16">
+    <img
+      class="h-10 w-10 cursor-pointer"
+      src="/img/icons/{$appTheme}/plus.svg"
+      alt="" />
+  </button>
 </div>
