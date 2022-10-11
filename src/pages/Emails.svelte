@@ -1,5 +1,26 @@
 <script>
   import EmailScheduleSendForm from '../components/forms/EmailScheduleSendForm.svelte';
+  import { submitData } from '../services/postData';
+
+  let timeInterval,
+    repeatSchedule,
+    partOfDay,
+    repeatOnDay,
+    selectedEmailTemplate;
+
+  let chipMessage;
+
+  const AddNewScheduledEmail = async () => {
+    const response = await submitData('https://test.dev/followup/write', {
+      timeInterval,
+      repeatSchedule,
+      partOfDay,
+      repeatOnDay,
+      selectedEmailTemplate,
+    });
+    if (!response.ok) chipMessage = 'Something went wrong';
+    else chipMessage = 'Email scheduled successfully';
+  };
 </script>
 
 <div class="container">
@@ -32,7 +53,14 @@
       </div>
     </div>
     <div class="flex-auto w-full pl-4">
-      <EmailScheduleSendForm showClientName="{true}" />
+      <EmailScheduleSendForm
+        showClientName="{true}"
+        bind:timeInterval
+        bind:repeatSchedule
+        bind:partOfDay
+        bind:repeatOnDay
+        bind:selectedEmailTemplate
+        submit="{AddNewScheduledEmail}" />
       <div
         class="appearance-none block w-70 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded m-7 h-fit leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black">
         <div class="flex flex-wrap my-6 ml-1 pb-6">
@@ -98,7 +126,8 @@
                     </li>
                   </ul>
                 </div>
-              </div>            </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

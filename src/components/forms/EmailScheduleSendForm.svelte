@@ -6,7 +6,7 @@
   import Select from '../select/Select.svelte';
   import Textbox from './components/Textbox.svelte';
 
-  export let submit;
+  export let submit = () => console.log('submit was clicked');
 
   export let showClientName;
   export let isDisabled;
