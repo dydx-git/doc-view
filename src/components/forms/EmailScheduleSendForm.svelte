@@ -31,25 +31,38 @@
     { label: 'Evening', value: 'e' },
   ];
 
-  let emailTemplates = [];
+  let emailTemplates = [{ label: 'Morning', value: 'm' }];
 
   export let timeInterval;
   export let repeatSchedule;
   export let partOfDay;
   export let repeatOnDay;
   export let selectedEmailTemplate;
+  export let email;
+  export let clientid;
+
+  let fetchEmailTemplate, fetchClientEmail;
 
   const fetchData = async () => {
-    const response = await getData('https://test.dev/email/read');
-    if (!response.ok) return;
-    const data = await response.json();
+    fetchEmailTemplate = getData('https://test.dev/email/read');
+    fetchClientEmail = getData(`https://test.dev/client/email/${clientid}`);
 
-    data.map((x) =>
+    [fetchEmailTemplate, fetchClientEmail] = await Promise.all([
+      fetchEmailTemplate,
+      fetchClientEmail,
+    ]);
+
+    const templateData = await fetchEmailTemplate.json();
+    email = await fetchClientEmail.json();
+
+    templateData.map((x) =>
       emailTemplates.push({
         label: x.title,
         value: x.id,
       })
     );
+
+    emailTemplates = [...emailTemplates];
   };
 
   onMount(() => {
@@ -110,7 +123,14 @@
       isDisabled="{isDisabled}"
       placeholder="Email Template" />
   </div>
-  <button on:click="{submit}" class="border-none text-2xl pl-4 -mr-16">
+</div>
+
+<div class="flex flex-wrap px-10">
+  <div class="pr-5 mt-2 text-truegray-800 dark:text-truegray-200">Email</div>
+  <div class="w-5/6">
+    <Textbox bind:text="{email}" placeholder="Email Address" />
+  </div>
+  <button on:click="{submit}" class="border-none text-2xl ml-6">
     <img
       class="h-10 w-10 cursor-pointer"
       src="/img/icons/{$appTheme}/plus.svg"
