@@ -12,9 +12,6 @@
   export let clickHandler = () => {};
 
   export let pages;
-  $: console.log(pageCount);
-  $: console.log(pageRange);
-  $: console.log(marginPages);
   $: pages = getPages(pageCount, selected);
 
   function getPages(pageCount, selected) {
