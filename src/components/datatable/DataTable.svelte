@@ -22,6 +22,7 @@
   export let clickable = true;
   export let printable = true;
   export let exportable = true;
+  export let showPageSizeOptions = true;
   export let searchable = true;
   export let searchInputRef = null;
   export let searchInput = '';
@@ -197,7 +198,6 @@
     if (!clickable) {
       return;
     }
-    
     dispatch('row-click', row);
   }
 
@@ -361,19 +361,21 @@
       </h2>
     </div>
     <div class="my-2 flex sm:flex-row flex-col">
-      <div class="flex flex-row mb-1 sm:mb-0">
-        <div class="relative">
-          <select
-            class="h-10 rounded-l border block w-full bg-white dark:bg-truegray-900 border-gray-400
+      {#if showPageSizeOptions}
+        <div class="flex flex-row mb-1 sm:mb-0">
+          <div class="relative">
+            <select
+              class="h-10 rounded-l border block w-full bg-white dark:bg-truegray-900 border-gray-400
             dark:border-truegray-700 border-dotted text-gray-700 dark:text-truegray-200 py-2 px-2 leading-tight
             focus:outline-none focus:bg-white dark:focus:bg-truegray-900 dark:bg-truegray-900 focus:border-gray-500"
-            bind:value="{currentPerPage}">
-            {#each perPageOptions as option, x}
-              <option value="{option}">{option}</option>
-            {/each}
-          </select>
+              bind:value="{currentPerPage}">
+              {#each perPageOptions as option, x}
+                <option value="{option}">{option}</option>
+              {/each}
+            </select>
+          </div>
         </div>
-      </div>
+      {/if}
       {#if searchable}
         <div class="block relative">
           <span class="h-full absolute inset-y-0 left-0 flex items-center pl-2">
@@ -653,8 +655,6 @@
               hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-l"
               nextClass="text-sm bg-gray-300 border-none hover:bg-gray-400
               text-gray-800 font-semibold py-2 px-4 shadow dark:shadow-blue rounded-r">
-              <button>Prev</button>
-              <button>Next</button>
             </Paginate>
           </div>
         </div>
