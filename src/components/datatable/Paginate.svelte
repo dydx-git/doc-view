@@ -1,18 +1,20 @@
 <script>
-  const splitObject = o => Object.keys(o).map(e => o[e]);
+  const splitObject = (o) => Object.keys(o).map((e) => o[e]);
 
   export let selected = 0;
   export let pageCount = 0;
   export let pageRange = 3;
   export let marginPages = 1;
-  export let containerClass = "";
-  export let prevClass = "";
-  export let disabledClass = "disabled";
-  export let nextClass = "";
+  export let containerClass = '';
+  export let prevClass = '';
+  export let disabledClass = 'disabled';
+  export let nextClass = '';
   export let clickHandler = () => {};
 
   export let pages;
-
+  $: console.log(pageCount);
+  $: console.log(pageRange);
+  $: console.log(marginPages);
   $: pages = getPages(pageCount, selected);
 
   function getPages(pageCount, selected) {
@@ -22,7 +24,7 @@
         let page = {
           index: index,
           content: index + 1,
-          selected: index === selected
+          selected: index === selected,
         };
         items[index] = page;
       }
@@ -39,11 +41,11 @@
       }
 
       // items logic extracted into this function
-      let mapItems = index => {
+      let mapItems = (index) => {
         let page = {
           index: index,
           content: index + 1,
-          selected: index === selected
+          selected: index === selected,
         };
 
         if (index <= marginPages - 1 || index >= pageCount - marginPages) {
@@ -52,8 +54,8 @@
         }
 
         let breakView = {
-          content: "...",
-          disabled: true
+          content: '...',
+          disabled: true,
         };
 
         if (
@@ -145,19 +147,19 @@
   }
 </script>
 
-<div class="{containerClass}">
-  <button
-    class="{prevClass}
+{#if pageCount > 1}
+  <div class="{containerClass}">
+    <button
+      class="{prevClass}
     {firstPageSelected(selected) ? disabledClass : ''}"
-    on:click="{prevPage}"
-  >
-    Prev
-  </button>
-  <button
-    class="{nextClass}
+      on:click="{prevPage}">
+      Prev
+    </button>
+    <button
+      class="{nextClass}
     {lastPageSelected(selected, pageCount) ? disabledClass : ''}"
-    on:click="{nextPage}"
-  >
-    Next
-  </button>
-</div>
+      on:click="{nextPage}">
+      Next
+    </button>
+  </div>
+{/if}
