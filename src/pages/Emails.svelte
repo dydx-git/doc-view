@@ -1,7 +1,9 @@
 <script>
-    import EmailScheduleSendForm from '../components/forms/EmailScheduleSendForm.svelte';
+  import EmailScheduleSendForm from '../components/forms/EmailScheduleSendForm.svelte';
+  import DataTable from '../components/datatable/DataTable.svelte';
+  import columns from '../components/datatable/column-data/email-schedule';
+  import { submitData } from '../services/postData';
     import {getData} from '../services/fetchData';
-    import {submitData} from '../services/postData';
     import {onMount} from "svelte";
 
     let interval,
@@ -16,6 +18,7 @@
 
     let fetchFollowUpSchedules, fetchContactLogs, fetchClients;
     let schedules = [], logs = [], clients = [];
+    let emailScheduleData = [];
 
     const AddNewScheduledEmail = async () => {
         const response = await submitData('https://test.dev/followup/write', {
@@ -94,16 +97,16 @@
                         bind:repeatOnDay
                         bind:selectedEmailTemplate
                         submit="{AddNewScheduledEmail}"/>
-                <div
-                        class="appearance-none block w-70 text-gray-700 dark:text-truegray-300 border border-black-900 shadow dark:shadow-blue rounded m-7 h-fit leading-tight focus:outline-none focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black">
-                    <div class="flex flex-wrap my-6 ml-1 pb-6">
-                        <!-- <div class="w-11/12 px-3 py-2 mb-6">
-                        <EmailScheduleSendForm
-                          showClientName="{false}"
-                          isDisabled="{true}" />
-                      </div> -->
-                        <div class="w-1/12 px-3 mt-6 text-2xl">
-                            <span class="cursor-pointer">🗑️</span>
+
+                        <div class="w-full">
+                    <DataTable
+                        rows="{emailScheduleData}"
+                        columns="{columns}"
+                          exportable="{false}"
+                          printable="{false}"
+                      searchable="{false}"
+                        showPageSizeOptions={false}
+                            />
                         </div>
                         <div class="border-t dark:border-truegray-700 w-full mx-8 flex flex-wrap pt-6">
                             <div class="w-1/2 px-3">
@@ -163,5 +166,3 @@
                 </div>
             </div>
         </div>
-    </div>
-</div>
