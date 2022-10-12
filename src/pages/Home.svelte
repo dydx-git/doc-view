@@ -553,7 +553,7 @@
       </div>
       {#if !showGoalsForm}
         <div class="flex space-x-4 ... -mt-4">
-          <div class="flex-1 ...">
+          <div class="flex-1">
             <h3
               class="text-xl dark:text-truegray-50 font-semibold leading-tight">
               Designs Goal
@@ -579,7 +579,7 @@
               percentage="{designCountPercentage}"
               size="1/8" />
           </div>
-          <div class="flex-1 ...">
+          <div class="flex-1">
             <h3
               class="text-xl dark:text-truegray-50 font-semibold leading-tight">
               Clients Goal
