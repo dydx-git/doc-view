@@ -11,7 +11,7 @@
   export let workingDays;
   export let numOfDaysCalled;
 
-  const thresholdCallMinutesPerDay = 34;
+  const thresholdCallMinutesPerDay = 40;
   $: allowedLeaves = leaves > 2 ? 2 : leaves;
 
   export let clientRevenue = [{}];
