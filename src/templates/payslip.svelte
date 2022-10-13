@@ -7,6 +7,7 @@
   export let basicPay;
   export let usdRate;
   export let leaves = 0;
+  export let lates = 0;
   export let workingDays;
   export let numOfDaysCalled;
 
@@ -47,7 +48,8 @@
   )?.date;
 
   $: adjustedBasicPay =
-    basicPay - (basicPay / workingDays) * (leaves - allowedLeaves);
+    basicPay -
+    (basicPay / workingDays) * (+leaves + parseInt(lates) / 3 - allowedLeaves);
   $: adjustedBasicPayWithoutAllowedLeaves =
     basicPay - (basicPay / workingDays) * leaves;
 
@@ -184,7 +186,7 @@
           <div class="basic-pay">
             <div class="entry">
               <div class="label">Basic Pay</div>
-              <div class="detail">
+              <div class="detail -ml-16" style="width: 480px">
                 <label
                   >( <input
                     type="text"
@@ -196,7 +198,13 @@
                     class="border border-truegray-600 rounded-md py-1 px-1 w-1/12 shadow-sm focus:outline-none focus:border-sky-500 focus:ring-sky-500 focus:ring-1 sm:text-sm"
                     bind:value="{allowedLeaves}"
                     max="21" />
-                  allowed leaves in {workingDays} working days)</label>
+                  allowed leaves with
+                  <input
+                    type="text"
+                    class="border border-truegray-600 rounded-md py-1 px-1 w-1/12 shadow-sm focus:outline-none focus:border-sky-500 focus:ring-sky-500 focus:ring-1 sm:text-sm"
+                    bind:value="{lates}"
+                    max="21" />
+                  lates in {workingDays} working days)</label>
               </div>
               <div class="rate">{pkrFormatter().format(basicPay)}/Month</div>
               <div class="amount">
