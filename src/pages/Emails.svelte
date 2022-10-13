@@ -65,7 +65,7 @@
     <div class="py-8">
         <div class="flex">
             <div class="flex-auto w-64">
-                <div class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+                <div class="bg-white h-full overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
                     <div class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase">
                         <h5 class="uppercase text-gray-600">Untracked Clients</h5>
                     </div>
