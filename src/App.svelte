@@ -58,7 +58,7 @@
 
   $: title = signInType === signInTypeEnum.client ? 'Login' : 'Master Sign In';
 
-  let currentURL = new URL(window.location.href);
+  let currentURL = new URL(decodeURIComponent(window.location.href));
   let showResetForm = currentURL.pathname === '/resetPassword';
 
   const login = async () => {
