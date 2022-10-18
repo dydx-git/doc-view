@@ -32,7 +32,7 @@
   const title = "Password Reset";
 
   onMount(() => {
-    let url = new URL(window.location.href);
+    let url = new URL(decodeURIComponent(window.location.href));
 
     selector = url.searchParams.get("selector");
     token = url.searchParams.get("token");
