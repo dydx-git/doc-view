@@ -9,9 +9,10 @@
   export let leaves = 0;
   export let lates = 0;
   export let workingDays;
-  export let numOfDaysCalled;
+  export let numOfDaysCalled = 23;
 
   const thresholdCallMinutesPerDay = 40;
+  const commisionPercent = 5;
   $: allowedLeaves = leaves > 2 ? 2 : leaves;
 
   export let clientRevenue = [{}];
@@ -29,12 +30,13 @@
 
   export let callMinutes = 0;
 
-  $: callMinutesTarget = thresholdCallMinutesPerDay * numOfDaysCalled;
+  $: callMinutesTarget = thresholdCallMinutesPerDay * 23;
 
-  $: subTotal =
-    clientRevenue
-      .filter((revenue) => salesData.includes(revenue?.invoiceid))
-      .reduce((sum, record) => +sum + +record?.amount, 0) + incentivesTotal;
+  $: selectedClientRevenue = clientRevenue
+    .filter((revenue) => salesData.includes(revenue?.invoiceid))
+    .reduce((sum, record) => +sum + +record?.amount, 0);
+
+  $: subTotal = selectedClientRevenue + incentivesTotal;
 
   $: incentivesTotal = totalIncentives
     ? +totalIncentives
@@ -47,6 +49,11 @@
     (client) => !client.isDisabled && client.isSelected
   )?.date;
 
+  $: clientRevenueOnePercent = selectedClientRevenue / commisionPercent;
+  $: console.log({ selectedClientRevenue });
+  $: console.log({ clientRevenueOnePercent });
+  $: console.log({ callsIncentive });
+
   $: adjustedBasicPay =
     basicPay -
     (basicPay / workingDays) * (+leaves + parseInt(lates) / 3 - allowedLeaves);
@@ -54,9 +61,11 @@
     basicPay - (basicPay / workingDays) * leaves;
 
   $: callsIncentive = callMinutes
-    ? (((callMinutes / callMinutesTarget) * 100 - 100) *
-        adjustedBasicPayWithoutAllowedLeaves) /
-      100
+    ? (((callMinutes / callMinutesTarget) * 100 -
+        100 +
+        clientRevenueOnePercent) /
+        100) *
+      selectedClientRevenue
     : 0;
 
   const prepareBody = () => {
