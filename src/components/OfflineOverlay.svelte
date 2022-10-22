@@ -7,7 +7,7 @@
   <slot />
 </div>
 
-<style>
+<style lang="postcss">
   #overlay {
     position: fixed;
     display: none;

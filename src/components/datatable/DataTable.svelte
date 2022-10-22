@@ -9,7 +9,7 @@
   import { appTheme } from '../../stores/index';
   import { writable } from '../../helpers/localStorageStore.js';
   import { capitalizeFirstLetter, range } from '../../helpers/functions.js';
-  import RowSorter from './rowsorter.min.js';
+  import { RowSorter } from './rowsorter.min.js';
   import { submitData } from '../../services/postData';
   import Chip from '../Chip.svelte';
 

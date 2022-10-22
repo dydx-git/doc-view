@@ -25,7 +25,7 @@
     >{!checked && offText ? offText : text}</span>
 </label>
 
-<style>
+<style lang="postcss">
   .switch {
     @apply relative inline-block align-middle cursor-pointer select-none bg-transparent;
   }

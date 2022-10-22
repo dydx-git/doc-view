@@ -364,7 +364,7 @@
   {/if}
 </form>
 
-<style>
+<style lang="postcss">
   button:disabled,
   button[disabled] {
     background-color: #cccccc;

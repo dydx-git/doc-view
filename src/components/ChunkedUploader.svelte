@@ -595,7 +595,7 @@
   value="0"
   max="100"></progress>
 
-<style>
+<style lang="postcss">
   button:disabled,
   button[disabled] {
     background-color: #cccccc;

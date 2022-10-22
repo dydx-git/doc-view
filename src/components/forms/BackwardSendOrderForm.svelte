@@ -419,7 +419,7 @@
   {/if}
 </section>
 
-<style>
+<style lang="postcss">
   .disabled {
     @apply text-truegray-500;
   }

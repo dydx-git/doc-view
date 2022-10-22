@@ -1,15 +1,8 @@
-const purgecss = require("@fullhuman/postcss-purgecss")({
-    content: ["./src/**/*.html", "./src/**/*.svelte"],
-
-    whitelistPatterns: [/svelte-/, /^bg-/, /^text-/, /^border-/, /^via-/, /^from-/, /^to-/],
-
-    defaultExtractor: (content) => content.match(/[A-Za-z0-9-_:/]+/g) || [],
-});
-
-const production = !process.env.ROLLUP_WATCH;
-
 module.exports = {
-    plugins: [require("tailwindcss")],
+    plugins: {
+        tailwindcss: {},
+        autoprefixer: {},
+      },
     purge: {
         content: ["./src/**/*.html", "./src/**/*.svelte"],
         options: {

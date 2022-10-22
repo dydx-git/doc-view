@@ -6,7 +6,7 @@
   <slot />
 </Accordion>
 
-<style>
+<style lang="postcss">
   [data-accordion] {
     @apply block w-11/12 my-4 mx-auto;
   }

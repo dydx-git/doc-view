@@ -288,7 +288,7 @@
   </div>
 </div>
 
-<style>
+<style lang="postcss">
   .editor {
     @apply h-screen shadow dark:shadow-blue border-none rounded;
   }
