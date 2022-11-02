@@ -56,7 +56,7 @@
     fetchTotalRevenue,
     fetchCallsAggregate,
     fetchPayslipClientRevenue,
-    fetchEmployeeData;
+    fetchEmployeeData, fetchNewClientsIdData;
   let topClients;
   let workingDays;
   let callsAggregate;
@@ -93,7 +93,7 @@
 
   let callsChart;
 
-  let employeeData;
+  let employeeData, newClientsId = [];
   let payslipEmployeeData;
   $: callMinutes =
     payslipEmployeeData?.incentives?.callMinutes ??
@@ -187,14 +187,20 @@
   const fetchPayslipData = async () => {
     fetchPayslipClientRevenue = getData('https://test.dev/payroll/read');
     fetchEmployeeData = getData('https://test.dev/user/read');
+    fetchNewClientsIdData = getData('https://test.dev/statistics/newClientByMonth');
 
-    [fetchPayslipClientRevenue, fetchEmployeeData] = await Promise.all([
+    [fetchPayslipClientRevenue, fetchEmployeeData, fetchNewClientsIdData] = await Promise.all([
       fetchPayslipClientRevenue,
       fetchEmployeeData,
+      fetchNewClientsIdData
     ]);
+
+    if (fetchPayslipClientRevenue.status == 404)
+      showPayslip = false;
 
     payslipEmployeeData = await fetchPayslipClientRevenue.json();
     employeeData = await fetchEmployeeData.json();
+    newClientsId = await fetchNewClientsIdData.json();
 
     if (payslipEmployeeData) {
       payslipClientsRevenue = payslipEmployeeData.invoiceRevenue;
@@ -723,6 +729,7 @@
           clientRevenue="{payslipClientsRevenue}"
           goalIncentive="{payslipGoalsIncentive}"
           basicPay="{basicPay}"
+          newClientsId="{newClientsId}"
           workingDays="{workingDays}"
           usdRate="{usdRate}"
           leaves="{payslipEmployeeData?.leaves ?? 0}"

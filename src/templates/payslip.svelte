@@ -12,17 +12,23 @@
   export let numOfDaysCalled = 23;
 
   const thresholdCallMinutesPerDay = 40;
-  const commisionPercent = 5;
+  $: commisionPercent = 5;
+
+  $: thresholdInvoiceAmount = 10*usdRate;
   $: allowedLeaves = leaves > 2 ? 2 : leaves;
 
   export let clientRevenue = [{}];
   export let goalIncentive = [{}];
-
+  export let newClientsId = [];
   export let salesData = [];
 
   export let totalIncentives = 0;
   export let isPayslipSaved = false;
   export let employeeData;
+
+  $: newClients = clientRevenue.filter(rev => newClientsId.includes(+rev.clientid));
+  $: nonPayingClients = newClients.filter(rev => rev.amount < thresholdInvoiceAmount);
+  $: payingClients = newClients.filter(rev => rev.amount >= thresholdInvoiceAmount);
 
   let chipMessage;
   let severeError,
@@ -56,7 +62,8 @@
     (basicPay / workingDays) * (+leaves + parseInt(lates) / 3 - allowedLeaves);
 
   $: aboveTarget = (callMinutes / callMinutesTarget) - 1;
-  $: aboveTargetRevenue = (+aboveTarget + +commisionPercent) * clientRevenueOnePercent
+  $: incentivizedCommission = +aboveTarget + +commisionPercent + payingClients.length + nonPayingClients.length*0.5
+  $: aboveTargetRevenue = incentivizedCommission * clientRevenueOnePercent
   $: callsIncentive = callMinutes
     ? aboveTargetRevenue - selectedClientRevenue
     : 0;
@@ -150,6 +157,10 @@
           <div class="entry">
             <div class="label">Exchange Rate</div>
             <div class="value">Rs. {usdRate}</div>
+          </div>
+          <div class="entry">
+            <div class="label">Incentivized Commission</div>
+            <div class="value">Rs. {(incentivizedCommission - commisionPercent).toFixed(2)}%</div>
           </div>
           <div class="">
             <div class="text-center font-mono">[auto-generated]</div>
