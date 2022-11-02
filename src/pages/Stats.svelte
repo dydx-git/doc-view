@@ -1,6 +1,6 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import { getData } from "../services/fetchData.js";
+  import {onDestroy, onMount} from "svelte";
+  import {getData} from "../services/fetchData.js";
   import Spinner from "../components/Spinner.svelte";
   import Select from "../components/select/Select.svelte";
   import Switch from "../components/Switch.svelte";
@@ -8,24 +8,24 @@
   import CustomLineChart from "../components/charts/CustomLineChart";
 
   import {
-    avgWeeklyJobsStore,
     avgJobPriceStore,
-    vendorAvgStore,
-    oneTimeClientsStore,
-    vendorStore,
+    avgWeeklyJobsStore,
     employeeColorsStore,
+    lastCachedDateStore,
     lastWeekCompareStore,
     mostClientsRepStore,
-    lastCachedDateStore,
+    oneTimeClientsStore,
+    vendorAvgStore,
+    vendorStore,
   } from "./stores/index";
-  import { appTheme } from "../stores/index";
+  import {appTheme} from "../stores/index";
   import {
-    groupBy,
-    formatSalesContributionLineChartData,
     formatSalesContributionBarChartData,
+    formatSalesContributionLineChartData,
     getTimeDifferenceFromNow,
-    SortAccentColorsByEmployees,
+    groupBy,
     hexToRgbaString,
+    SortAccentColorsByEmployees,
   } from "../helpers/functions";
 
   let isMounted = false;
@@ -1198,10 +1198,6 @@
 
 <!--/container-->
 <style>
-  .fixed-size-card {
-    overflow: scroll;
-    overflow-x: hidden;
-  }
 
   ::-webkit-scrollbar {
     width: 0px;

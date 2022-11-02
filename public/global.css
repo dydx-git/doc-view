@@ -60,6 +60,17 @@
     text-overflow: ellipsis;
 }
 
+.truncateTextWider {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.fixed-size-card {
+    overflow: scroll;
+    overflow-x: hidden;
+}
+
 .circle {
     width: var(--size);
     height: var(--size);
