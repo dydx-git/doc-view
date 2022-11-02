@@ -1,7 +1,7 @@
 <script>
-  import { pkrFormatter } from '../helpers/functions';
-  import { submitData } from '../services/postData';
-  import { fly } from 'svelte/transition';
+  import {pkrFormatter} from '../helpers/functions';
+  import {submitData} from '../services/postData';
+  import {fly} from 'svelte/transition';
   import Chip from '../components/Chip.svelte';
 
   export let basicPay;
@@ -11,7 +11,7 @@
   export let workingDays;
   export let numOfDaysCalled = 23;
 
-  const thresholdCallMinutesPerDay = 40;
+  const thresholdCallMinutesPerDay = 35;
   $: commisionPercent = 5;
 
   $: thresholdInvoiceAmount = 10*usdRate;
@@ -36,7 +36,7 @@
 
   export let callMinutes = 0;
 
-  $: callMinutesTarget = thresholdCallMinutesPerDay * 23;
+  $: callMinutesTarget = thresholdCallMinutesPerDay * numOfDaysCalled;
 
   $: selectedClientRevenue = clientRevenue
     .filter((revenue) => salesData.includes(revenue?.invoiceid))
