@@ -16,6 +16,10 @@ export function groupBy(array, group) {
     return groups;
 }
 
+export function reverse(s) {
+    return s.split("").reverse().join("");
+}
+
 function hexToDec(s) {
     var i, j, digits = [0],
         carry;
@@ -295,6 +299,12 @@ export function getKeyWithMostValues(rawData) {
     return which;
 }
 
+export function getTextboxSupportedTypes() {
+    const typeEnum = {password: 'password', text: 'text', number: 'number'};
+    Object.freeze(typeEnum);
+    return typeEnum;
+}
+
 /** Color functions start **/
 export function getMonochromeColors(hex, results = 6) {
     let hsv = hexToHsv(hex);
@@ -305,11 +315,23 @@ export function getMonochromeColors(hex, results = 6) {
     const modification = 1 / results;
 
     while (results--) {
-        ret.push(hsvToHex(... { h: h, s: s, v: v }));
+        ret.push(hsvToHex(...{h: h, s: s, v: v}));
         v = (v + modification) % 1;
     }
 
     return ret;
+}
+
+export function hashCode(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return hash;
+}
+
+export function pickColor(str) {
+    return `hsl(${hashCode(str) % 240}, 100%, 80%)`;
 }
 
 export function hexToHsv(hex) {
@@ -324,12 +346,6 @@ export function hexToRgb(hex) {
     return hex.replace(/^#?([a-f\d])([a-f\d])([a-f\d])$/i, (m, r, g, b) => '#' + r + r + g + g + b + b)
         .substring(1).match(/.{2}/g)
         .map(x => parseInt(x, 16));
-}
-
-export function getTextboxSupportedTypes() {
-    const typeEnum = { password: 'password', text: 'text', number: 'number' };
-    Object.freeze(typeEnum);
-    return typeEnum;
 }
 
 export function rgbToHsv(r, g, b) {
