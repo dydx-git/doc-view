@@ -160,7 +160,7 @@
           </div>
           <div class="entry">
             <div class="label">Incentivized Commission</div>
-            <div class="value">Rs. {(incentivizedCommission - commisionPercent).toFixed(2)}%</div>
+            <div class="value">{(incentivizedCommission - commisionPercent).toFixed(2)}%</div>
           </div>
           <div class="">
             <div class="text-center font-mono">[auto-generated]</div>
