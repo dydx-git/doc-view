@@ -12,7 +12,7 @@
     i = i % colors.length;
     color = colors[i];
     i++;
-  }, 1100);
+  }, 800);
 </script>
 
 <div class="flex flex-wrap absolute right-0">
