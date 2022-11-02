@@ -51,7 +51,7 @@
   export let defaultPerPage = $defaultPerPageStore;
 
   export let columns = [];
-  export let process = 'server';
+  export let process = 'local';
   // local
   export let rows = [];
   export let paginatedRows = [];
