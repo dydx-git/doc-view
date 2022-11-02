@@ -50,22 +50,15 @@
   )?.date;
 
   $: clientRevenueOnePercent = selectedClientRevenue / commisionPercent;
-  $: console.log({ selectedClientRevenue });
-  $: console.log({ clientRevenueOnePercent });
-  $: console.log({ callsIncentive });
 
   $: adjustedBasicPay =
     basicPay -
     (basicPay / workingDays) * (+leaves + parseInt(lates) / 3 - allowedLeaves);
-  $: adjustedBasicPayWithoutAllowedLeaves =
-    basicPay - (basicPay / workingDays) * leaves;
 
+  $: aboveTarget = (callMinutes / callMinutesTarget) - 1;
+  $: aboveTargetRevenue = (+aboveTarget + +commisionPercent) * clientRevenueOnePercent
   $: callsIncentive = callMinutes
-    ? (((callMinutes / callMinutesTarget) * 100 -
-        100 +
-        clientRevenueOnePercent) /
-        100) *
-      selectedClientRevenue
+    ? aboveTargetRevenue - selectedClientRevenue
     : 0;
 
   const prepareBody = () => {
