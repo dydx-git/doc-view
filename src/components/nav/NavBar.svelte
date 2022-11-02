@@ -273,7 +273,7 @@
         sm:inset-auto sm:ml-6 sm:pr-0">
         <!-- Profile dropdown -->
         <div
-          class="ml-3 relative"
+          class="ml-3 relative cursor-pointer"
           use:clickOutside
           on:click_outside="{() => isProfileDropdown = 0}">
           <div class="flex -space-x-4">
