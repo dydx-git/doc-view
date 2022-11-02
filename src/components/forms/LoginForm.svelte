@@ -17,7 +17,7 @@
   export let clearUserStore;
 
   let isUsernameDirty,
-    isPasswordDirty = false;
+  isPasswordDirty = false;
 
   $: isUsernameEmpty = username.length < 1 ? true : false;
   $: isPasswordEmpty = password.length < 1 ? true : false;
@@ -25,7 +25,7 @@
   $: isFormInvalid = isUsernameEmpty || isPasswordEmpty;
 </script>
 
-<form class="container mx-auto my-48 w-full max-w-lg">
+<form class="container mx-auto py-48 w-full max-w-lg">
   <div>
     <h2
       class="text-2xl dark:text-white my-6 font-semibold leading-tight"

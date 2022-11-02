@@ -8,9 +8,12 @@
   import Tab from '../components/Tab.svelte';
 
   let fetchContentsResponse;
+  
+  export let showSpinner;
+  $: showSpinner = fetchContentsResponse;
 
-  let chipMessage;
-  let mildError,
+  export let chipMessage;
+  export let mildError,
     severeError,
     infoMsg,
     warnMsg,
@@ -231,17 +234,9 @@
   <title>{pageTitle}</title>
 </svelte:head>
 
-{#await fetchContentsResponse}
-  <Spinner />
-{/await}
 
-<Chip
-  bind:mildError
-  bind:severeError
-  bind:internalSuccess
-  bind:actionSuccess
-  bind:warnMsg
-  bind:infoMsg>{chipMessage}</Chip>
+
+
 
 <div class="container mx-auto px-8 py-8">
   <div class="flex flex-wrap">

@@ -39,6 +39,9 @@
 
     const decryptionSequence = [23, 45, 58, 96, 89];
 
+  export let showSpinner;
+  $: showSpinner = fetchCompanies && fetchEmployees && fetchPayMethods;
+
     let isMounted;
     let fetchEmployees,
         fetchCompanies,
@@ -196,9 +199,6 @@
 
 <svelte:window on:keydown="{handleKeydown}"/>
 
-{#await fetchCompanies && fetchEmployees && fetchPayMethods}
-    <Spinner/>
-{/await}
 
 <form class="container mx-auto my-48 w-full max-w-lg">
     <div>

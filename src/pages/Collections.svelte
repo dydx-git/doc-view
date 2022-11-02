@@ -14,6 +14,8 @@
   import { downloadPDF, getMonthName } from '../helpers/functions';
 
   let isMounted;
+  export let showSpinner;
+  $: showSpinner = fetchInvoices;
 
   let invoiceMode = false;
   let invoiceMnemonic = {};
@@ -71,8 +73,8 @@
       ? 'a specific client'
       : clientsData.filter((item) => item.value == selectedClient)[0]['label'];
 
-  let chipMessage;
-  let mildError,
+ export let chipMessage;
+ export let mildError,
     severeError,
     infoMsg,
     warnMsg,
@@ -311,17 +313,9 @@
 
 {#if !showInvoiceControls}
   <div>
-    {#await fetchInvoices}
-      <Spinner />
-    {/await}
+   
 
-    <Chip
-      bind:mildError
-      bind:severeError
-      bind:internalSuccess
-      bind:actionSuccess
-      bind:warnMsg
-      bind:infoMsg>{chipMessage}</Chip>
+   
 
     <div>
       <Datatable

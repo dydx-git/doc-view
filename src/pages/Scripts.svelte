@@ -16,8 +16,11 @@
 
   let isMounted;
 
-  let chipMessage;
-  let mildError,
+  export let showSpinner;
+  $: showSpinner = fetchList && fetchScript;
+
+  export let chipMessage;
+  export let mildError,
     severeError,
     infoMsg,
     warnMsg,
@@ -201,9 +204,7 @@
 
 <svelte:window on:keydown="{handleKeydown}" />
 
-{#await fetchList && fetchData}
-  <Spinner />
-{/await}
+
 
 <div class="container mx-auto px-8">
   <div class="flex flex-wrap">

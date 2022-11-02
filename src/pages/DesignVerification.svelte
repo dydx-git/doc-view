@@ -11,9 +11,11 @@
   import { getMonthName } from "../helpers/functions";
 
   let isMounted;
+  export let showSpinner;
+  $: showSpinner = fetchReport;
 
-  let chipMessage;
-  let mildError,
+ export let chipMessage;
+ export let mildError,
     severeError,
     infoMsg,
     warnMsg,
@@ -134,17 +136,9 @@
     </Route>
   </Router>
 
-  {#await fetchReport}
-    <Spinner />
-  {/await}
+  
 
-  <Chip
-    bind:mildError
-    bind:severeError
-    bind:internalSuccess
-    bind:actionSuccess
-    bind:warnMsg
-    bind:infoMsg>{chipMessage}</Chip>
+  
 
   <div>
     <Datatable

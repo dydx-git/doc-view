@@ -40,9 +40,11 @@
     let emergencyMode;
 
     let body;
+  export let showSpinner;
+  $: showSpinner = fetchClients;
 
-    let chipMessage;
-    let mildError,
+  export let chipMessage;
+  export let mildError,
         severeError,
         infoMsg,
         warnMsg,
@@ -228,17 +230,8 @@
 </svelte:head>
 
 <div>
-    {#await fetchClients}
-        <Spinner/>
-    {/await}
 
-    <Chip
-            bind:actionSuccess
-            bind:infoMsg
-            bind:internalSuccess
-            bind:mildError
-            bind:severeError
-            bind:warnMsg>{chipMessage}</Chip>
+
 
     <div class:hide="{showForm}" class:show="{!showForm}">
         <Datatable
