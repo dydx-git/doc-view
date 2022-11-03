@@ -512,7 +512,7 @@
 
 
 <div class="w-full flex flex-col">
-  <div class="w-full border-t dark:border-truegray-700 flex flex-col">
+  <div class="w-full dark:border-truegray-700 flex flex-col">
     <main class="w-full flex-grow p-6 container mx-auto px-4 sm:px-8">
       <h2 class="text-2xl dark:text-white font-semibold leading-tight">
         Dashboard
