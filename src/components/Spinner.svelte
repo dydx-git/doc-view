@@ -2,7 +2,7 @@
   import {BarLoader,} from 'svelte-loading-spinners';
   import {getRandomInt} from "../helpers/functions";
 
-  let colors = ['#FA5D06', '#865BD9', '#66D06A', '#09589F', '#1E4B53', '#52CEF2'];
+  let colors = ['#912cf0', '#e67d2d', '#e11d48', '#2fdf84', '#fd6000', '#52CEF2'];
   let i = getRandomInt(6);
   let color = colors[i];
 
