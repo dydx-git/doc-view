@@ -8,7 +8,6 @@
 
     export let submit = () => console.log('submit was clicked');
 
-    export let showClientName;
     export let isDisabled;
 
     const schedules = [
@@ -76,7 +75,7 @@
     $: if (clientid) fetchClientEmailData();
 </script>
 
-{#if showClientName}
+{#if clientid}
     <p class="text-2xl dark:text-white font-semibold leading-tight px-10 pt-0">
         {getClient(clientid)?.name}
     </p>

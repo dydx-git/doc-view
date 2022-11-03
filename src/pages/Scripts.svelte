@@ -1,23 +1,22 @@
 <script>
-  import { onMount, onDestroy } from 'svelte';
-  import { Router, Link, Route, navigate } from 'svelte-routing';
-  import { AccordionItem } from 'svelte-accessible-accordion';
-  import Spinner from '../components/Spinner.svelte';
-  import { getData } from '../services/fetchData.js';
-  import { submitData } from '../services/postData.js';
-  import { calculateReadingTime } from '../helpers/functions';
+  import {onMount} from 'svelte';
+  import {Link, navigate, Route, Router} from 'svelte-routing';
+  import {AccordionItem} from 'svelte-accessible-accordion';
+  import {getData} from '../services/fetchData.js';
+  import {submitData} from '../services/postData.js';
+  import {calculateReadingTime} from '../helpers/functions';
   import Document from '../components/Document.svelte';
   import Uploader from '../components/ChunkedUploader.svelte';
   import Tab from '../components/Tab.svelte';
-  import { fly } from 'svelte/transition';
-  import { linear } from 'svelte/easing';
+  import {fly} from 'svelte/transition';
+  import {linear} from 'svelte/easing';
   import Accordion from '../components/Accordion.svelte';
   import DocumentSelector from '../components/DocumentSelector.svelte';
 
   let isMounted;
 
   export let showSpinner;
-  $: showSpinner = fetchList && fetchScript;
+  $: showSpinner = fetchList && fetchData;
 
   export let chipMessage;
   export let mildError,
@@ -255,16 +254,18 @@
                   </div>
 
                   <dl class="flex mt-6">
-                    <div class="flex flex-col-reverse">
-                      <dt class="text-sm font-medium text-gray-400">
-                        Published
-                      </dt>
-                      <dd class="text-xs text-gray-300">
-                        {new Date(Date.parse(item.date))
-                          .toISOString()
-                          .substring(0, 10)}
-                      </dd>
-                    </div>
+                    {#if item.date}
+                      <div class="flex flex-col-reverse">
+                        <dt class="text-sm font-medium text-gray-400">
+                          Published
+                        </dt>
+                        <dd class="text-xs text-gray-300">
+                          {new Date(Date.parse(item.date))
+                                  .toISOString()
+                                  .substring(0, 10)}
+                        </dd>
+                      </div>
+                    {/if}
 
                     <div class="flex flex-col-reverse ml-3 sm:ml-6">
                       <dt class="text-sm font-medium text-gray-400">
