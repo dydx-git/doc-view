@@ -322,6 +322,10 @@ export function getMonochromeColors(hex, results = 6) {
     return ret;
 }
 
+export function getRandomInt(max) {
+    return Math.floor(Math.random() * max);
+}
+
 export function hashCode(str) {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
