@@ -90,10 +90,10 @@
 </svelte:head> -->
 
 <div
-  class="w-full h-14 text-truegray-700 bg-white dark:text-truegray-200 dark:bg-truegray-800">
+  class="w-full h-14 text-truegray-700 bg-white dark:text-truegray-200 dark:bg-truegray-900 shadow dark:shadow-2xl">
   <div
     class="flex flex-col max-w-screen-xl h-14 px-4 mx-auto md:items-center md:justify-between md:flex-row md:px-6 lg:px-8">
-    <div class="p-4 flex flex-row items-center justify-between">
+    <div class="p-2 flex flex-row items-center justify-between">
       <NavLink to="/" externalClasses="-ml-4">
         <img
           class="block lg:hidden h-12 w-auto"
@@ -125,7 +125,7 @@
     <nav
       class:flex="{isMobileMenuOpen}"
       class:hidden="{!isMobileMenuOpen}"
-      class="flex-col flex-grow pb-4 md:pb-0 hidden md:flex md:justify-end md:flex-row">
+      class="dark:bg-truegray-900 text-truegray-700 dark:text-truegray-200 bg-white z-20 flex-col flex-grow pb-4 md:pb-0 md:flex md:justify-end md:flex-row flex">
       <NavLink to="orders">Orders</NavLink>
 
       <NavLink to="clients">Clients</NavLink>
@@ -177,7 +177,7 @@
             out:scale="{{ duration: 150, start: 0.6 }}"
             class="absolute right-0 w-full mt-2 origin-top-right rounded-md shadow-md dark:shadow-blue-md md:w-48 z-20">
             <div
-              class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700"
+              class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-800"
               on:click="{() =>
                 Object.keys(dropdown).forEach((i) => (dropdown[i] = 0))}">
               <NavLink
@@ -248,7 +248,7 @@
             on:click="{() =>
               Object.keys(dropdown).forEach((i) => (dropdown[i] = 0))}">
             <div
-              class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-700">
+              class="px-2 py-2 bg-white rounded-md shadow-md dark:shadow-blue-md dark:bg-truegray-800">
               <NavLink
                 to="vv"
                 externalClasses="text-base font-medium leading-5 block px-4 py-2 mt-2 text-sm font-semibold bg-transparent rounded-lg dark:bg-transparent dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-200 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-400 focus:bg-truegray-400 focus:outline-none focus:shadow-outline"
@@ -320,27 +320,24 @@
               role="menu"
               aria-orientation="vertical"
               aria-labelledby="user-menu">
-              <a
-                href="#"
+              <div
                 class="block px-4 py-2 text-sm leading-5 text-truegray-700 dark:text-truegray-200
-                  hover:bg-truegray-100 dark:hover:bg-truegray-600 dark:bg-truegray-800 focus:outline-none focus:bg-truegray-100 dark:bg-truegray-800
+                  hover:bg-truegray-100 dark:hover:bg-truegray-600  focus:outline-none focus:bg-truegray-100
                   transition duration-150 ease-in-out">
                 Your Profile
-              </a>
-              <a
-                href="#"
+              </div>
+              <div
                 on:click="{() => {
                   appTheme.set($appTheme == 'light' ? 'dark' : 'light');
                   location.reload();
                   return false;
                 }}"
                 class="block px-4 py-2 text-sm leading-5 text-truegray-700 dark:text-truegray-200
-                  hover:bg-truegray-100 dark:hover:bg-truegray-600 dark:bg-truegray-800 focus:outline-none focus:bg-truegray-100 dark:bg-truegray-800
+                  hover:bg-truegray-100 dark:hover:bg-truegray-600  focus:outline-none focus:bg-truegray-100
                   transition duration-150 ease-in-out">
                 Toggle Theme
-              </a>
-              <a
-                href="#"
+            </div>
+              <div
                 on:click="{() => {
                   getData('https://test.dev/user/logout');
                   lastLoginStatusCheckStore.set(
@@ -351,10 +348,10 @@
                   return false;
                 }}"
                 class="block px-4 py-2 text-sm leading-5 text-truegray-700 dark:text-truegray-200
-                  hover:bg-truegray-100 dark:hover:bg-truegray-600 dark:bg-truegray-800 focus:outline-none focus:bg-truegray-100 dark:bg-truegray-800
+                  hover:bg-truegray-100 dark:hover:bg-truegray-600 focus:outline-none focus:bg-truegray-100
                   transition duration-150 ease-in-out">
                 Sign out
-              </a>
+            </div>
             </div>
           </div>
         </div>
