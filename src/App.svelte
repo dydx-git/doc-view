@@ -1,15 +1,13 @@
 <script>
-  import { Router, Route } from 'svelte-routing';
-  import { onMount } from 'svelte';
+  import {Route, Router} from 'svelte-routing';
+  import {onMount} from 'svelte';
   import Tailwindcss from './components/Tailwindcss.svelte';
   import NavBar from './components/nav/NavBar.svelte';
   import OfflineOverlay from './components/OfflineOverlay.svelte';
   import Page from './Page.svelte';
   import Home from './pages/Home.svelte';
-  import Script from './pages/Scripts.svelte';
   import Clients from './pages/Clients.svelte';
   import Collections from './pages/Collections.svelte';
-  import Scripts from './pages/Scripts.svelte';
   import Orders from './pages/Orders.svelte';
   import AllOrders from './pages/AllOrders.svelte';
   import CRM from './pages/Emails.svelte';
@@ -20,17 +18,17 @@
   import Form from './components/forms/LoginForm.svelte';
   import Chip from './components/Chip.svelte';
   import ResetForm from './components/forms/ResetPasswordForm.svelte';
-  import { getData } from './services/fetchData';
-  import { submitData } from './services/postData';
+  import {getData} from './services/fetchData';
+  import {submitData} from './services/postData';
   import {
-    usernameStore,
-    lastLoginStatusCheckStore,
     isUserAdminStore,
+    lastLoginStatusCheckStore,
     loginStatusStore,
+    usernameStore,
   } from './components/forms/stores/index';
-  import { getTimeDifferenceFromNow } from './helpers/functions';
-  import { encryptedBits, passwordBits } from './stores/index';
-  import { AES } from './helpers/aes';
+  import {getTimeDifferenceFromNow} from './helpers/functions';
+  import {encryptedBits, passwordBits} from './stores/index';
+  import {AES} from './helpers/aes';
   import Spinner from './components/Spinner.svelte';
 
   let showSpinner;
@@ -38,9 +36,9 @@
   let chipMessage;
   let chipDuration = 200;
   let mildError,
-    severeError,
-    infoMsg,
-    warnMsg,
+          severeError,
+          infoMsg,
+          warnMsg,
     actionSuccess,
     internalSuccess = false;
 
@@ -445,16 +443,15 @@
 
       <Route path="crm">
         <Page>
-          <CRM
-
-            bind:mildError
-            bind:severeError
-            bind:internalSuccess
-            bind:actionSuccess
-            bind:warnMsg
-            bind:infoMsg
-            bind:chipDuration
-            bind:chipMessage />
+          <CRM bind:showSpinner
+               bind:mildError
+               bind:severeError
+               bind:internalSuccess
+               bind:actionSuccess
+               bind:warnMsg
+               bind:infoMsg
+               bind:chipDuration
+               bind:chipMessage/>
         </Page>
       </Route>
 

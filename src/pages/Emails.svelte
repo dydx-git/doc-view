@@ -5,6 +5,16 @@
     import {submitData} from '../services/postData';
     import {getData} from '../services/fetchData';
     import {onMount} from 'svelte';
+    import {linear} from "svelte/easing";
+    import {fly} from 'svelte/transition';
+
+    export let showSpinner,
+        mildError,
+        severeError,
+        internalSuccess,
+        actionSuccess;
+
+    $: showSpinner = fetchContactLogs && fetchFollowUpSchedules;
 
     let interval,
         repeatSchedule,
@@ -14,13 +24,30 @@
         email,
         clientid;
 
+    $: trackedClients = clients.filter(client => client.is_active).map(client => client.id);
+
     let chipMessage;
     let selectedCheckbox;
 
     let fetchFollowUpSchedules, fetchContactLogs;
     let schedules = [],
-        logs = [],
         clients = [];
+    let logs = {callLogs: [], emailLogs: []};
+
+    const syncTrackedClients = async () => {
+        if (!trackedClients) return;
+
+        const saveTrackedClients = await submitData('https://test.dev/followup/writeClients', {
+            clients: trackedClients
+        });
+        if (saveTrackedClients.status === 200) {
+            internalSuccess = true;
+            chipMessage = 'Clients saved successfully';
+        } else {
+            severeError = true;
+            chipMessage = 'Error saving clients';
+        }
+    }
 
     const AddNewScheduledEmail = async () => {
         const response = await submitData('https://test.dev/followup/write', {
@@ -39,7 +66,9 @@
     const fetchClients = async () => {
         const response = await getData('https://test.dev/followup/ReadClients');
         if (!response.ok) chipMessage = 'Something went wrong';
-        else clients = await response.json();
+        else {
+            clients = await response.json();
+        }
     };
 
     const getClient = id => {
@@ -49,12 +78,13 @@
 
     const fetchData = async (id) => {
         if (!id) return;
-        clientid = id;
+
         const client = getClient(id);
         if (!client?.is_active) {
             client.is_active = true;
             clients = [...clients];
         }
+
         fetchFollowUpSchedules = getData(`https://test.dev/followup/read/${id}`);
         fetchContactLogs = getData(
             `https://test.dev/followup/readClientContactLogs/${id}`
@@ -66,10 +96,9 @@
         ]);
 
         schedules = await fetchFollowUpSchedules.json();
+        clientid = id;
         logs = await fetchContactLogs.json();
     };
-
-    $: console.log(schedules);
 
     onMount(() => {
         fetchClients();
@@ -79,12 +108,14 @@
 <div class="container">
     <div class="py-8">
         <div class="flex">
-            <div class="flex-auto w-96">
+            <div class="flex-auto w-96" in:fly="{{ x: -300, easing: linear, delay: 100, duration: 300 }}"
+                 out:fly="{{ x: 1000, duration: 500 }}">
                 <div
                         class="bg-white h-screen overflow-auto dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
-                    <div
-                            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase">
-                        <h5 class="uppercase text-gray-600">Untracked Clients</h5>
+                    <div class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 flow-root font-medium rounded-md leading-tight text-gray-500 uppercase">
+                        <h5 class="uppercase text-gray-600 float-left">Track Clients</h5>
+                        <button class="float-right text-xl -my-1 cursor-pointer" on:click={syncTrackedClients}>💾
+                        </button>
                     </div>
                     <div class="px-1">
                         <ul
@@ -94,8 +125,10 @@
                                     <p class="text-left w-11/12 truncateTextWider">
                                         <label for="track client">
                                             <input
+                                                    bind:group="{trackedClients}"
                                                     type="checkbox"
                                                     class="checkboxComponent"
+                                                    value="{client.id}"
                                                     checked="{client.is_active}"/>
                                             <span class="ml-2">{client.name}</span>
                                         </label>
@@ -110,81 +143,106 @@
                     </div>
                 </div>
             </div>
-            <div class="flex-auto w-full pl-4">
-                <EmailScheduleSendForm
-                        clients="{clients}"
-                        showClientName="{true}"
-                        clientid="{clientid}"
-                        bind:email
-                        bind:timeInterval="{interval}"
-                        bind:repeatSchedule
-                        bind:partOfDay
-                        bind:repeatOnDay
-                        bind:selectedEmailTemplate
-                        submit="{AddNewScheduledEmail}"/>
+            {#if clientid}
+                <div class="flex-auto w-full pl-4" in:fly="{{ x: 300, easing: linear, delay: 100, duration: 300 }}">
+                    <EmailScheduleSendForm
+                            clients="{clients}"
+                            showClientName="{true}"
+                            clientid="{clientid}"
+                            bind:email
+                            bind:timeInterval="{interval}"
+                            bind:repeatSchedule
+                            bind:partOfDay
+                            bind:repeatOnDay
+                            bind:selectedEmailTemplate
+                            submit="{AddNewScheduledEmail}"/>
 
-                <div class="w-full">
-                    <DataTable
-                            process="local"
-                            columns="{columns}"
-                            exportable="{false}"
-                            printable="{false}"
-                            searchable="{false}"
-                            rows="{schedules}"
-                            showPageSizeOptions="{false}"/>
-                </div>
-                <div
-                        class="border-t dark:border-truegray-700 w-full flex flex-wrap pt-6">
-                    <div class="w-1/2 px-3">
-                        <div
-                                class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+                    <div class="w-full">
+                        <DataTable
+                                process="local"
+                                columns="{columns}"
+                                exportable="{false}"
+                                printable="{false}"
+                                searchable="{false}"
+                                rows="{schedules}"
+                                showPageSizeOptions="{false}"/>
+                    </div>
+                    <div
+                            class="border-t dark:border-truegray-700 w-full flex flex-wrap pt-6">
+                        <div class="w-1/2 px-3">
                             <div
-                                    class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase">
-                                <h5 class="uppercase text-gray-600">calls logs</h5>
+                                    class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+                                <div
+                                        class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase">
+                                    <h5 class="uppercase text-gray-600">calls logs</h5>
+                                </div>
+                                <div class="px-1">
+                                    {#if logs.callLogs.length}
+                                        <ul
+                                                class="text-left list-none text-lg dark:text-white py-2 font-semibold px-2">
+                                            {#each logs.callLogs as call}
+                                                <li class="flex flex-wrap text-base font-normal">
+                                                    <p class="text-left w-2/3">
+                                                        {new Date(call.datetime).toLocaleString('en-US', {
+                                                            timeZone: 'Asia/Karachi',
+                                                            year: 'numeric',
+                                                            month: 'short',
+                                                            day: 'numeric'
+                                                        })}
+                                                    </p>
+                                                    <p class="text-center w-1/3">
+                                                        {call.duration}
+                                                    </p>
+                                                </li>
+                                            {/each}
+                                        </ul>
+                                    {:else}
+                                        <div class="text-center text-gray-500 py-4">
+                                            No call logs
+                                        </div>
+                                    {/if}
+                                </div>
                             </div>
-                            <div class="px-1">
-                                <ul
-                                        class="text-left list-none text-lg dark:text-white py-2 font-semibold px-2">
-                                    <li class="flex flex-wrap text-base font-normal">
-                                        <p class="text-left w-3/4">
-                                            <label class="cursor-pointer">
-                                                <input type="checkbox" class="checkboxComponent"/>
-                                                Client A
-                                            </label>
-                                        </p>
-                                        <p class="text-center w-1/4 text-base cursor-pointer">✏</p>
-                                    </li>
-                                </ul>
+                        </div>
+                        <div class="w-1/2 px-3">
+                            <div
+                                    class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
+                                <div
+                                        class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase">
+                                    <h5 class="uppercase text-gray-600">emails logs</h5>
+                                </div>
+                                <div class="px-1">
+                                    {#if logs.emailLogs.length}
+                                        <ul
+                                                class="text-left list-none text-lg dark:text-white py-2 font-semibold px-2">
+                                            {#each logs.emailLogs as email}
+                                                <li class="flex flex-wrap text-base font-normal">
+                                                    <p class="text-left w-2/3 truncateTextWider">
+                                                        {email.subject}
+                                                    </p>
+                                                    <p class="text-center w-1/3">
+                                                        {new Date(email.datetime).toLocaleString('en-US', {
+                                                            timeZone: 'Asia/Karachi',
+                                                            month: 'short',
+                                                            day: 'numeric',
+                                                            hour: 'numeric',
+                                                            minute: 'numeric'
+                                                        })}
+                                                    </p>
+                                                </li>
+                                            {/each}
+                                        </ul>
+                                    {:else}
+                                        <div class="text-center text-gray-500 py-4">
+                                            No email logs
+                                        </div>
+                                    {/if}
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="w-1/2 px-3">
-                        <div
-                                class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
-                            <div
-                                    class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase">
-                                <h5 class="uppercase text-gray-600">emails logs</h5>
-                            </div>
-                            <div class="px-1">
-                                <ul
-                                        class="text-left list-none text-lg dark:text-white py-2 font-semibold px-2">
-                                    <li class="flex flex-wrap text-base font-normal">
-                                        <p class="text-left w-3/4">
-                                            <label
-                                                    class="cursor-pointer"
-                                                    class:text-red-600="{false}">
-                                                <input type="checkbox" class="checkboxComponent"/>
-                                                Client B
-                                            </label>
-                                        </p>
-                                        <p class="text-center w-1/4 text-base cursor-pointer">✏</p>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-            </div>
+            {/if}
         </div>
     </div>
 </div>
