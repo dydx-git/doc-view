@@ -14,7 +14,7 @@
   const thresholdCallMinutesPerDay = 35;
   $: commisionPercent = 5;
 
-  $: thresholdInvoiceAmount = 10*usdRate;
+  $: thresholdInvoiceAmount = 100;
   $: allowedLeaves = leaves > 2 ? 2 : leaves;
 
   export let clientRevenue = [{}];
@@ -62,7 +62,7 @@
     (basicPay / workingDays) * (+leaves + parseInt(lates) / 3 - allowedLeaves);
 
   $: aboveTarget = (callMinutes / callMinutesTarget) - 1;
-  $: incentivizedCommission = +aboveTarget + +commisionPercent + payingClients.length + nonPayingClients.length*0.5
+  $: incentivizedCommission = +aboveTarget + +commisionPercent + payingClients.length + nonPayingClients.length * 0.5;
   $: aboveTargetRevenue = incentivizedCommission * clientRevenueOnePercent
   $: callsIncentive = callMinutes
     ? aboveTargetRevenue - selectedClientRevenue
