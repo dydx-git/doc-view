@@ -1,10 +1,9 @@
 <script>
-  import { linear } from 'svelte/easing';
-  import { fly } from 'svelte/transition';
-  import { isUserAdminStore } from './forms/stores/index';
+  import {linear} from 'svelte/easing';
+  import {fly} from 'svelte/transition';
 
   export let showCustomBtn = false,
-    showSaveBtn = false;
+          showSaveBtn = false;
   export let customBtnTitle = '';
   export let placeholder = 'Document Title';
   export let articleHeading;
@@ -20,7 +19,8 @@
     console.log('fetch data was called');
   };
 
-  $: isWriteAllowed = $isUserAdminStore;
+  // $: isWriteAllowed = $isUserAdminStore;
+  let isWriteAllowed = true;
   let articleHeadingInputRef, articleBodyInputRef;
 
   $: if (articleBodyInputRef)
