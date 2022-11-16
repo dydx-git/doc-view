@@ -363,15 +363,15 @@
       <Route path="orders">
         <Page>
           <Orders
-            bind:showSpinner
-            bind:mildError
-            bind:severeError
-            bind:internalSuccess
-            bind:actionSuccess
-            bind:warnMsg
-            bind:infoMsg
-            bind:chipDuration
-            bind:chipMessage /> />
+                  bind:showSpinner
+                  bind:mildError
+                  bind:severeError
+                  bind:internalSuccess
+                  bind:actionSuccess
+                  bind:warnMsg
+                  bind:infoMsg
+                  bind:chipDuration
+                  bind:chipMessage/>
         </Page>
       </Route>
       {#if $isUserAdminStore}
