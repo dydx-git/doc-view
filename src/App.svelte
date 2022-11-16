@@ -30,6 +30,7 @@
   import {encryptedBits, passwordBits} from './stores/index';
   import {AES} from './helpers/aes';
   import Spinner from './components/Spinner.svelte';
+  import Scripts from "./pages/Scripts.svelte";
 
   let showSpinner;
 
@@ -428,16 +429,16 @@
       {/if}
       <Route path="scripts/*">
         <Page>
-          <Script
-            bind:showSpinner
-            bind:mildError
-            bind:severeError
-            bind:internalSuccess
-            bind:actionSuccess
-            bind:warnMsg
-            bind:infoMsg
-            bind:chipDuration
-            bind:chipMessage />
+          <Scripts
+                  bind:showSpinner
+                  bind:mildError
+                  bind:severeError
+                  bind:internalSuccess
+                  bind:actionSuccess
+                  bind:warnMsg
+                  bind:infoMsg
+                  bind:chipDuration
+                  bind:chipMessage/>
         </Page>
       </Route>
 
@@ -458,15 +459,15 @@
       <Route path="all-orders">
         <Page>
           <AllOrders
-            bind:showSpinner
-            bind:mildError
-            bind:severeError
-            bind:internalSuccess
-            bind:actionSuccess
-            bind:warnMsg
-            bind:infoMsg
-            bind:chipDuration
-            bind:chipMessage />/>
+                  bind:showSpinner
+                  bind:mildError
+                  bind:severeError
+                  bind:internalSuccess
+                  bind:actionSuccess
+                  bind:warnMsg
+                  bind:infoMsg
+                  bind:chipDuration
+                  bind:chipMessage/>
         </Page>
       </Route>
     </div>
