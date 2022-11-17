@@ -1,21 +1,15 @@
 <script>
-  import { onMount, onDestroy } from 'svelte';
+  import {onDestroy, onMount} from 'svelte';
   import Datatable from '../components/datatable/DataTable.svelte';
-  import Spinner from '../components/Spinner.svelte';
-  import Chip from '../components/Chip.svelte';
   import SimpleOrderForm from '../components/forms/OrderForm.svelte';
   import DetailedOrderForm from '../components/forms/DetailedOrderForm.svelte';
   import SendForm from '../components/forms/BackwardSendOrderForm.svelte';
-  import { getData } from '../services/fetchData.js';
-  import { submitData } from '../services/postData.js';
-  import { appTheme } from '../stores/index';
-  import columns from '../components/datatable/column-data/orders.js';
-  import {
-    generateUuid,
-    getApprovalStatusColumnIcons,
-    getOrdersTableStatusColumnIcons,
-  } from '../helpers/functions';
   import BackwardSendOrderForm from '../components/forms/BackwardSendOrderForm.svelte';
+  import {getData} from '../services/fetchData.js';
+  import {submitData} from '../services/postData.js';
+  import {appTheme} from '../stores/index';
+  import columns from '../components/datatable/column-data/orders.js';
+  import {generateUuid, getApprovalStatusColumnIcons, getOrdersTableStatusColumnIcons,} from '../helpers/functions';
 
   let showForm = false;
   let Form;
@@ -307,8 +301,8 @@
         selectedVendor = e.detail.row.vendorid;
         selectedDate = e.detail.row.date;
         pctAmountPaid = e.detail.row.pctpaid;
-        superRush = e.detail.row.statusInfo == 'Super Rush' ? true : false;
-        rush = e.detail.row.statusInfo == 'Rush' || superRush ? true : false;
+        superRush = e.detail.row.statusInfo === 'Super Rush';
+        rush = e.detail.row.statusInfo === 'Rush' || superRush;
         formTitle = 'Edit Order';
         showForm = true;
         Form = SimpleOrderForm;
