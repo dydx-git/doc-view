@@ -129,7 +129,8 @@
                                                     type="checkbox"
                                                     class="checkboxComponent"
                                                     value="{client.id}"
-                                                    checked="{client.is_active}"/>
+                                                    checked="{client.is_active}"
+                                                    on:click={client.is_active = +!client.is_active}/>
                                             <span class="ml-2">{client.name}</span>
                                         </label>
                                     </p>

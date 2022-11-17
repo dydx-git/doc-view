@@ -1,18 +1,13 @@
 <script>
-  import { onMount } from 'svelte';
-  import { getData } from '../../services/fetchData.js';
+  import {onMount} from 'svelte';
+  import {getData} from '../../services/fetchData.js';
   import Switch from '../Switch.svelte';
   import Chip from '@fouita/chip';
-  import { fly } from 'svelte/transition';
-  import { emergencyPasswordHashStore } from './stores/index2';
-  import {
-    generateAvatar,
-    getTailwindColors,
-    getDateFromHexId,
-    capitalizeFirstLetter,
-  } from '../../helpers/functions';
-  import { getRelativeTime } from '../../helpers/relativeTime';
-  import { AES } from '../../helpers/aes';
+  import {fly} from 'svelte/transition';
+  import {emergencyPasswordHashStore} from './stores/index2';
+  import {capitalizeFirstLetter, generateAvatar, getDateFromHexId, getTailwindColors,} from '../../helpers/functions';
+  import {getRelativeTime} from '../../helpers/relativeTime';
+  import {AES} from '../../helpers/aes';
 
   const removeChip = (position) => {
     if (clientEmail.length == 1) {
@@ -335,7 +330,7 @@
                             class:cursor-pointer="{allowBulkRename}"
                             on:click="{(e) => handleAttachmentSelect(e, id)}"
                             on:mouseover="{(e) =>
-                              (allowBulkRename = e.ctrlKey ? true : false)}"
+                              (allowBulkRename = e.ctrlKey)}"
                             on:mouseleave="{(e) => (allowBulkRename = false)}">
                             {value.split('.').pop().toUpperCase()}
                           </div>
