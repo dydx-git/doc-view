@@ -322,8 +322,14 @@
   {/if}
   <div
     class="px-5 py-5 border-t dark:border-truegray-700 flex flex-col xs:flex-row items-center
-      xs:justify-between">
-    <div class="mt-2 px-2 xs:mt-0 items-center">
+  xs:justify-between">
+    <div class="text-center -mt-4">
+      <a
+        href="#"
+        class="text-blue-600 underline dark:text-blue-400 hover:no-underline"
+        >Open in Gmail</a>
+    </div>
+    <div class="mt-3 px-2 xs:mt-0 items-center">
       <button
         class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
           py-2 px-4 rounded-l shadow dark:shadow-blue"
