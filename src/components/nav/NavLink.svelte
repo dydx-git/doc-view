@@ -16,7 +16,7 @@
     if (isActive) {
       return {
         class:
-          "px-4 py-2 mt-2 text-base font-semibold text-truegray-900 bg-truegray-200 rounded-lg dark:bg-truegray-100 dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-900 md:mt-0 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out"
+          "px-4 py-2 mt-2 text-base font-semibold text-truegray-900 bg-truegray-200 rounded-lg dark:bg-truegray-100 dark:hover:bg-truegray-600 dark:focus:bg-truegray-600 dark:focus:text-white dark:hover:text-white dark:text-truegray-900 md:mt-0 md:ml-4 hover:text-truegray-900 focus:text-truegray-900 hover:bg-truegray-200 focus:bg-truegray-200 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out"
       };
     }
     return {
