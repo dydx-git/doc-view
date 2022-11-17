@@ -91,44 +91,55 @@
     }
   };
 
-  const handleKeydown = (e) => {
-    if (e.key == 'F2') {
-      showRenameBox = true;
-      const firstAttachmentId = selectedAttachments[0];
-      const key = firstAttachmentId.substring(
-        0,
-        firstAttachmentId.indexOf('~')
-      );
+  const ProcessRename = () => {
+    const firstAttachmentId = selectedAttachments[0];
+    const key = firstAttachmentId.substring(0, firstAttachmentId.indexOf('~'));
 
-      renameText = orderAttachmentNames[key][firstAttachmentId]
-        .trim()
-        .replace(/\.[^/.]+$/, '');
-    } else if (e.key == 'Enter') {
-      if (e.srcElement.id == 'emergencyModePassInput' && emergencyMode) {
-        toggleEmergencyMode();
-        return;
-      }
-
-      const firstAttachmentId = selectedAttachments[0];
-      const key = firstAttachmentId.substring(
-        0,
-        firstAttachmentId.indexOf('~')
-      );
-
-      if (renameText && e.srcElement.id == 'attachmentList') {
-        for (const id of selectedAttachments) {
-          if (orderAttachmentNames[key][id]) {
-            const ext = orderAttachmentNames[key][id].split('.').pop();
-            if (renameText.toUpperCase() == '*DEL') {
-              orderAttachmentNames[key][id] = '';
-            } else {
-              orderAttachmentNames[key][id] = renameText + '.' + ext;
-            }
-          }
-        }
-        selectedAttachments = [];
-      }
+    if (!renameText || e.srcElement.id != 'attachmentList') {
       showRenameBox = false;
+      return;
+    }
+    for (const id of selectedAttachments) {
+      if (!orderAttachmentNames[key][id]) continue;
+
+      const ext = orderAttachmentNames[key][id].split('.').pop();
+      if (renameText.toUpperCase() == '*DEL')
+        orderAttachmentNames[key][id] = '';
+      else orderAttachmentNames[key][id] = renameText + '.' + ext;
+    }
+    selectedAttachments = [];
+    showRenameBox = false;
+  };
+
+  const handleKeydown = (e) => {
+    switch (e.key) {
+      case 'F2':
+        showRenameBox = true;
+        const firstAttachmentId = selectedAttachments[0];
+        const key = firstAttachmentId.substring(
+          0,
+          firstAttachmentId.indexOf('~')
+        );
+
+        renameText = orderAttachmentNames[key][firstAttachmentId]
+          .trim()
+          .replace(/\.[^/.]+$/, '');
+
+        break;
+
+      case 'Enter':
+        switch (e.ctrlKey) {
+          case true:
+            submit();
+            break;
+          case false:
+            if (e.srcElement.id == 'emergencyModePassInput' && emergencyMode) {
+              toggleEmergencyMode();
+              return;
+            }
+            ProcessRename();
+            break;
+        }
     }
   };
 
