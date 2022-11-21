@@ -86,14 +86,14 @@
     }
   };
 
-  const ProcessRename = () => {
-    const firstAttachmentId = selectedAttachments[0];
-    const key = firstAttachmentId.substring(0, firstAttachmentId.indexOf('~'));
-
-    if (!renameText || e.srcElement.id != 'attachmentList') {
+  const ProcessRename = elementId => {
+    if (!renameText || elementId != 'attachmentList' || !selectedAttachments.length) {
       showRenameBox = false;
       return;
     }
+    const firstAttachmentId = selectedAttachments[0];
+    const key = firstAttachmentId.substring(0, firstAttachmentId.indexOf('~'));
+
     for (const id of selectedAttachments) {
       if (!orderAttachmentNames[key][id]) continue;
 
@@ -109,16 +109,17 @@
   const handleKeydown = (e) => {
     switch (e.key) {
       case 'F2':
-        showRenameBox = true;
+        showRenameBox = +!showRenameBox;
+        if (!selectedAttachments.length) break;
         const firstAttachmentId = selectedAttachments[0];
         const key = firstAttachmentId.substring(
-          0,
-          firstAttachmentId.indexOf('~')
+                0,
+                firstAttachmentId.indexOf('~')
         );
 
         renameText = orderAttachmentNames[key][firstAttachmentId]
-          .trim()
-          .replace(/\.[^/.]+$/, '');
+                .trim()
+                .replace(/\.[^/.]+$/, '');
 
         break;
 
@@ -132,7 +133,7 @@
               toggleEmergencyMode();
               return;
             }
-            ProcessRename();
+            ProcessRename(e.srcElement.id);
             break;
         }
     }
