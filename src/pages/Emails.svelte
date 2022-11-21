@@ -7,6 +7,7 @@
     import {onMount} from 'svelte';
     import {linear} from "svelte/easing";
     import {fly} from 'svelte/transition';
+    import EmailTemplateSendForm from "../components/forms/EmailTemplateSendForm.svelte";
 
     export let showSpinner,
         mildError,
@@ -46,6 +47,19 @@
         } else {
             severeError = true;
             chipMessage = 'Error saving clients';
+        }
+    }
+
+    const SendEmailTemplate = async () => {
+        const sendEmail = await submitData('https://test.dev/followup/sendEmail', {
+            email
+        });
+        if (sendEmail.status === 200) {
+            internalSuccess = true;
+            chipMessage = 'Email sent successfully';
+        } else {
+            severeError = true;
+            chipMessage = 'Error sending email';
         }
     }
 
@@ -147,9 +161,7 @@
             {#if clientid}
                 <div class="flex-auto w-full pl-4" in:fly="{{ x: 300, easing: linear, delay: 100, duration: 300 }}">
                     <EmailScheduleSendForm
-                            clients="{clients}"
-                            showClientName="{true}"
-                            clientid="{clientid}"
+                            client="{getClient(clientid)}"
                             bind:email
                             bind:timeInterval="{interval}"
                             bind:repeatSchedule
@@ -243,6 +255,8 @@
                         </div>
                     </div>
                 </div>
+            {:else }
+                <EmailTemplateSendForm/>
             {/if}
         </div>
     </div>

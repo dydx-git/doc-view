@@ -5,8 +5,10 @@
     import {appTheme} from '../../stores/index';
     import Select from '../select/Select.svelte';
     import Textbox from './components/Textbox.svelte';
+    import {emailTemplatesStore} from "./stores/index2";
 
     export let submit = () => console.log('submit was clicked');
+    export let icon = 'plus.svg';
 
     export let isDisabled;
 
@@ -38,8 +40,7 @@
     export let repeatOnDay;
     export let selectedEmailTemplate;
     export let email;
-    export let clientid;
-    export let clients;
+    export let client;
 
     let fetchEmailTemplate, fetchClientEmail;
 
@@ -58,26 +59,24 @@
     };
 
     const fetchClientEmailData = async () => {
-        if (!clientid) return;
-        fetchClientEmail = await getData(`https://test.dev/client/email/${clientid}`);
+        if (!client?.id) return;
+        fetchClientEmail = await getData(`https://test.dev/client/email/${client?.id}`);
 
         email = await fetchClientEmail.json();
     };
 
-    const getClient = id => {
-        const client = clients.find(x => x.id === id);
-        return client;
-    }
-
     onMount(() => {
-        fetchTemplatesData();
+        if ($emailTemplatesStore.length === 0)
+            fetchTemplatesData();
+        else
+            emailTemplates = $emailTemplatesStore;
     });
-    $: if (clientid) fetchClientEmailData();
+    $: if (client?.id) fetchClientEmailData();
 </script>
 
-{#if clientid}
+{#if client?.id}
     <p class="text-2xl dark:text-white font-semibold leading-tight px-10 pt-0">
-        {getClient(clientid)?.name}
+        {client?.name}
     </p>
 {/if}
 <div class="flex px-8">
@@ -106,7 +105,7 @@
     <div class="flex-auto w-1/12 p-2 ">
         <Select
                 bind:selectedItemId="{repeatOnDay}"
-                isDisabled="{isDisabled}"
+                isDisabled="{repeatSchedule === 'd'}"
                 items="{weekDays}"
                 placeholder="Day of the week"/>
     </div>
@@ -139,6 +138,6 @@
         <img
                 alt=""
                 class="h-10 w-10 cursor-pointer"
-                src="/img/icons/{$appTheme}/plus.svg"/>
+                src="/img/icons/{$appTheme}/{icon}"/>
     </button>
 </div>
