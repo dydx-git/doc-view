@@ -1,19 +1,18 @@
 <script>
-  import { onMount, onDestroy } from 'svelte';
-  import { scale } from 'svelte/transition';
+  import {onDestroy, onMount} from 'svelte';
+  import {scale} from 'svelte/transition';
   import NavLink from './NavLink.svelte';
-  import { getData } from '../../services/fetchData';
-  import ClickOutside from 'svelte-click-outside';
+  import {getData} from '../../services/fetchData';
   import {
-    usernameStore,
-    avatarStore,
     accentColorStore,
-    secondaryColorStore,
-    lastLoginStatusCheckStore,
+    avatarStore,
     isUserAdminStore,
+    lastLoginStatusCheckStore,
+    secondaryColorStore,
+    usernameStore,
   } from '../forms/stores/index';
-  import { appTheme } from '../../stores/index';
-  import { clickOutside } from '../select/clickOutside';
+  import {appTheme} from '../../stores/index';
+  import {clickOutside} from '../select/clickOutside';
 
   // 0 means false
   let isProfileDropdown = 0;
@@ -21,9 +20,9 @@
   let isCollectiondropdownMenuOpen = false;
   let isVerificationdropdownMenuOpen = false;
 
-  let dropdown = { button1: 0, button2: 0, button3: 0 };
+  let dropdown = {button1: 0, button2: 0, button3: 0};
 
-  let toggleDisplay = { 0: 'hidden', 1: 'block' };
+  let toggleDisplay = {0: 'hidden', 1: 'block'};
 
   let isMounted = false;
   let currentUser = {};
@@ -133,10 +132,10 @@
       <!-- <NavLink to="inbox">Inbox</NavLink> -->
       {#if isUserAdmin}
         <NavLink to="stats">Revenue + Stats</NavLink>
-        <NavLink to="scripts/write">Scripts</NavLink>
+        <NavLink to="scripts/write">Templates</NavLink>
       {:else}
         <NavLink to="leads">Leads</NavLink>
-        <NavLink to="scripts/read">Scripts</NavLink>
+        <NavLink to="scripts/read">Templates</NavLink>
       {/if}
       <NavLink to="crm">CRM</NavLink>
       <div
