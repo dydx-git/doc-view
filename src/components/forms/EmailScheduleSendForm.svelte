@@ -52,10 +52,12 @@
             emailTemplates.push({
                 label: x.title,
                 value: x.id,
+                variables: x?.variables
             })
         );
 
         emailTemplates = [...emailTemplates];
+        $emailTemplatesStore = emailTemplates;
     };
 
     const fetchClientEmailData = async () => {
@@ -84,7 +86,7 @@
             class="text-center p-2 pt-4  text-lg text-truegray-900 dark:text-truegray-50">
         Every
     </div>
-    <div class="flex-auto w-1 p-2 ">
+    <div class="flex-auto w-1 p-2">
         <Textbox
                 bind:text="{timeInterval}"
                 isDisabled="{isDisabled}"

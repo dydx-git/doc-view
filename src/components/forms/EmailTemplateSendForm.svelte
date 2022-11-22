@@ -12,6 +12,9 @@
     let isEmailDirty = false;
     let isEmailValid = false;
     let selectedEmailTemplate;
+    let variables;
+
+    $: if (selectedEmailTemplate) variables = emailTemplates.find(temp => temp.value == selectedEmailTemplate)?.variables;
 
     const fetchTemplatesData = async () => {
         const fetchEmailTemplate = await getData('https://test.dev/email/read');
@@ -21,11 +24,15 @@
             emailTemplates.push({
                 label: x.title,
                 value: x.id,
+                variables: x?.variables
             })
         );
 
         emailTemplates = [...emailTemplates];
+        $emailTemplatesStore = emailTemplates;
     };
+
+    const isEven = i => i % 2 === 0;
 
     onMount(() => {
         if ($emailTemplatesStore.length === 0)
@@ -35,7 +42,7 @@
     });
 </script>
 
-<form class="container mx-auto py-48 w-full max-w-lg">
+<form class="px-10 w-3/4">
     <div>
         <h2
                 class="text-2xl dark:text-white my-6 font-semibold leading-tight">
@@ -58,5 +65,13 @@
                     placeholder="Email Template"/>
         </div>
     </div>
-
+    <div class="flex flex-wrap pt-6 border-t dark:border-truegray-700">
+        {#if variables}
+            {#each Object.entries(variables) as [raw, parsed], i}
+                <div class="w-1/2" class:pr-2={isEven(i)} class:pl-2={!isEven(i)}>
+                    <Textbox label="{parsed.key}" text="{parsed.value}" placeholder="{parsed.key}"/>
+                </div>
+            {/each}
+        {/if}
+    </div>
 </form>
