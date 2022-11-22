@@ -1,7 +1,8 @@
 <script>
-  import { onMount } from 'svelte';
+  import {onMount} from 'svelte';
 
   export let text;
+  export let label;
   export let isTextboxDirty;
   export let showError = false;
   export let isAutoFocus = false;
@@ -39,14 +40,17 @@
     on:focus="{() => (isTextboxDirty = true)}" />
 {:else if type == 'number'}
   <input
-    bind:this="{ref}"
-    bind:value="{text}"
-    class="{classes}"
-    type="number"
-    disabled="{isDisabled}"
-    placeholder="{placeholder}"
-    on:focus="{() => (isTextboxDirty = true)}" />
+          bind:this="{ref}"
+          bind:value="{text}"
+          class="{classes}"
+          type="number"
+          disabled="{isDisabled}"
+          placeholder="{placeholder}"
+          on:focus="{() => (isTextboxDirty = true)}"/>
 {/if}
 {#if isTextboxDirty && showError}
   <p class="text-red-500 text-xs italic">Please fill out this field.</p>
+{/if}
+{#if label}
+  <p class="text-truegray-700 px-4 dark:text-truegray-500 text-xs italic">{label}</p>
 {/if}
