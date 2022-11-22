@@ -13,6 +13,8 @@
     let isEmailValid = false;
     let selectedEmailTemplate;
     let variables;
+    let Send;
+    let Cancel;
 
     $: if (selectedEmailTemplate) variables = emailTemplates.find(temp => temp.value == selectedEmailTemplate)?.variables;
 
@@ -73,5 +75,24 @@
                 </div>
             {/each}
         {/if}
+    </div>
+    <div class="ml-96 pl-64">
+      <button
+      class=" text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
+      py-2 px-4 shadow dark:shadow-blue focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+      on:click="{Send}"
+      id="Send"
+      type="button">
+      Send
+    </button>
+
+    <button
+            class=" text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
+              py-2 px-4 shadow dark:shadow-blue focus:shadow-lg border-none dark:focus:text-white focus:text-black"
+            on:click="{Cancel}"
+            id="Cancel"
+            type="button">
+            Cancel
+          </button>
     </div>
 </form>
