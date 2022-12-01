@@ -176,7 +176,7 @@
             $pricesStore.length === 0
         ) {
             fetchClients = getData('https://test.dev/entity/read/client');
-            fetchVendors = getData('https://test.dev/entity/read/vendor');
+            fetchVendors = getData('https://test.dev/entity/read/vendor/true');
             fetchPrices = getData('https://test.dev/client/price');
             fetchPerStitchClients = getData(
                 'https://test.dev/client/variablePricing'
