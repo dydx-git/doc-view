@@ -159,7 +159,6 @@
         const rfc = await fetchRfcMsg.json();
         bwdRfc = rfc?.bwd?.replaceAll("+", "%2B");
         fwdRfc = rfc?.fwd?.replaceAll("+", "%2B");
-        console.log({bwdRfc, fwdRfc});
     };
 
     const forceSuggest = async () => {
@@ -297,7 +296,7 @@
         </div>
     </div>
     <div class="flex flex-wrap -mx-3 mb-6">
-        <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+        <div class="w-full md:w-2/3 px-3 mb-6 md:mb-0">
             <Select
                     bind:customIconToggle="{sendMailToVendor}"
                     bind:selectedItemId="{selectedVendor}"
@@ -310,7 +309,7 @@
                 <p class="text-red-500 text-xs italic">Please fill out this field.</p>
             {/if}
         </div>
-        <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+        <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
             <div class="flex flex-wrap my-1 mb-2">
                 <div class="w-1/2">
                     <Switch bind:checked="{rush}" id="rushSwitch" text="Rush"/>
@@ -393,7 +392,7 @@
             </button>
             <button
                     class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
-          py-2 px-4 shadow dark:shadow-blue"
+          py-2 px-4 rounded-r shadow dark:shadow-blue"
                     on:click="{cancel}"
                     type="button">
                 Cancel
