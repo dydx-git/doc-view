@@ -23,7 +23,14 @@
   $: isPasswordEmpty = password.length < 1 ? true : false;
 
   $: isFormInvalid = isUsernameEmpty || isPasswordEmpty;
+  function handleKeydown(e){
+    if(e.key == "Enter")
+    login()
+    
+    }
 </script>
+
+<svelte:window on:keydown="{handleKeydown}"/>
 
 <form class="container mx-auto py-48 w-full max-w-lg">
   <div>
