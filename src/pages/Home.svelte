@@ -20,9 +20,15 @@
   import ProgressBar from '../components/ProgressBar.svelte';
 
   let showPayslip = false;
-  
+
   export let showSpinner;
-  $: showSpinner = fetchDesignCountPerWeek && fetchOrdersData && fetchTopClientsLastWeek && goalsData && fetchEmployeeData && fetchPayslipClientRevenue;
+  $: showSpinner =
+    fetchDesignCountPerWeek &&
+    fetchOrdersData &&
+    fetchTopClientsLastWeek &&
+    goalsData &&
+    fetchEmployeeData &&
+    fetchPayslipClientRevenue;
 
   const monthsData = [
     { value: 0, label: 'This Month' },
@@ -50,7 +56,6 @@
   else goalColor = 'green';
 
   let isMounted = false;
-  
 
   let fetchTopClientsLastWeek,
     fetchDesignCountPerWeek,
@@ -60,7 +65,8 @@
     fetchTotalRevenue,
     fetchCallsAggregate,
     fetchPayslipClientRevenue,
-    fetchEmployeeData, fetchNewClientsIdData;
+    fetchEmployeeData,
+    fetchNewClientsIdData;
   let topClients;
   let workingDays;
   let callsAggregate;
@@ -97,7 +103,8 @@
 
   let callsChart;
 
-  let employeeData, newClientsId = [];
+  let employeeData,
+    newClientsId = [];
   let payslipEmployeeData;
   $: callMinutes =
     payslipEmployeeData?.incentives?.callMinutes ??
@@ -191,16 +198,18 @@
   const fetchPayslipData = async () => {
     fetchPayslipClientRevenue = getData('https://test.dev/payroll/read');
     fetchEmployeeData = getData('https://test.dev/user/read');
-    fetchNewClientsIdData = getData('https://test.dev/statistics/newClientByMonth');
+    fetchNewClientsIdData = getData(
+      'https://test.dev/statistics/newClientByMonth'
+    );
 
-    [fetchPayslipClientRevenue, fetchEmployeeData, fetchNewClientsIdData] = await Promise.all([
-      fetchPayslipClientRevenue,
-      fetchEmployeeData,
-      fetchNewClientsIdData
-    ]);
+    [fetchPayslipClientRevenue, fetchEmployeeData, fetchNewClientsIdData] =
+      await Promise.all([
+        fetchPayslipClientRevenue,
+        fetchEmployeeData,
+        fetchNewClientsIdData,
+      ]);
 
-    if (fetchPayslipClientRevenue.status == 404)
-      showPayslip = false;
+    if (fetchPayslipClientRevenue.status == 404) showPayslip = false;
 
     payslipEmployeeData = await fetchPayslipClientRevenue.json();
     employeeData = await fetchEmployeeData.json();
@@ -509,8 +518,6 @@
   <title>Dashboard</title>
 </svelte:head>
 
-
-
 <div class="w-full flex flex-col">
   <div class="w-full dark:border-truegray-700 flex flex-col">
     <main class="w-full flex-grow p-6 container mx-auto px-4 sm:px-8">
@@ -618,13 +625,13 @@
       {:else}
         <GoalForm
           bind:showForm="{showGoalsForm}"
-          bind:suggestedDesignCount
-          bind:suggestedClientCount
-          bind:designCount
-          bind:clientCount
-          bind:reward
+          bind:suggestedDesignCount="{suggestedDesignCount}"
+          bind:suggestedClientCount="{suggestedClientCount}"
+          bind:designCount="{designCount}"
+          bind:clientCount="{clientCount}"
+          bind:reward="{reward}"
           title="{goalFormTitle}"
-          bind:isFormInvalid
+          bind:isFormInvalid="{isFormInvalid}"
           bind:callGoal="{callMinuteGoals}"
           error="{goalsFormErrorMsg}"
           submit="{submitGoal}" />
@@ -646,6 +653,40 @@
           ...getApprovalStatusColumnIcons(),
         }}" />
     </div>
+    <div class="pl-80 flex content-center flex-wrap svelte-gbr3si">
+      <div class="w-1/4 p-2 h-20 svelte-gbr3si">
+        <div
+          class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue svelte-gbr3si">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase svelte-gbr3si">
+            <h5 class="uppercase text-gray-600 svelte-gbr3si">yearly bonus</h5>
+          </div>
+          <div class="px-2 svelte-gbr3si"></div>
+        </div>
+      </div>
+
+      <div class="w-1/4 p-2 svelte-gbr3si">
+        <div
+          class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue svelte-gbr3si">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase svelte-gbr3si">
+            <h5 class="uppercase text-gray-600 svelte-gbr3si">monthly bonus</h5>
+          </div>
+          <div class="px-2 svelte-gbr3si"></div>
+        </div>
+      </div>
+      <div class="w-1/4 p-2 svelte-gbr3si">
+        <div
+          class="bg-white h-64 overflow-auto fixed-size-card dark:bg-truegray-900 rounded-md shadow dark:shadow-blue svelte-gbr3si">
+          <div
+            class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 font-medium rounded-md leading-tight text-gray-500 uppercase svelte-gbr3si">
+            <h5 class="uppercase text-gray-600 svelte-gbr3si">bonus</h5>
+          </div>
+          <div class="px-2 svelte-gbr3si"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="border-t dark:border-truegray-700 w-96 container"></div>
     {#if callsAggregate && Object.keys(callsAggregate).length && now.getDate() <= 10 && !(showPayslip && callMinutes)}
       <div class="container pt-4">
@@ -686,7 +727,7 @@
         <Uploader
           showSlimView="{true}"
           fileUploadUrl="https://test.dev/goal/uploadCsv"
-          bind:uploadedFileNames />
+          bind:uploadedFileNames="{uploadedFileNames}" />
       </div>
     </div>
     <div class="container w-full mx-auto">
