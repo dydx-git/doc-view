@@ -48,9 +48,9 @@
           placeholder="{placeholder}"
           on:focus="{() => (isTextboxDirty = true)}"/>
 {/if}
-{#if isTextboxDirty && showError}
-  <p class="text-red-500 text-xs italic">Please fill out this field.</p>
-{/if}
 {#if label}
   <p class="text-truegray-700 px-4 dark:text-truegray-500 text-xs italic">{label}</p>
+{/if}
+{#if isTextboxDirty && showError}
+  <p class="text-red-500 text-xs italic">Please fill out this field.</p>
 {/if}
