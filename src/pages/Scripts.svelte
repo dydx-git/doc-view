@@ -165,16 +165,28 @@
         const postURL = templateId
             ? 'https://test.dev/email/update'
             : 'https://test.dev/email/write';
-        const response = await submitData(postURL, {
-            id: templateId,
-            title: articleHeading,
-            content: articleBody,
-            parentId: dataId == templateId ? null : dataId,
-        });
+        const response = await submitData(postURL, prepareBody(templateId, dataId != templateId));
         handleSaveResponse(response);
         fetchEmailTemplatesList();
         showAddBtn = true;
     };
+
+    const prepareBody = (id, isChild) => {
+        if (isChild) {
+            const template = emailChildrenTemplates.find(temp => temp.id == id);
+            return {
+                id: id,
+                title: template.articleHeading,
+                content: template.articleBody,
+                parentId: dataId,
+            };
+        }
+        return {
+            id: id,
+            title: articleHeading,
+            content: articleBody
+        }
+    }
 
     const handleKeydown = (e) => {
         if (e.key === 'Escape') {
