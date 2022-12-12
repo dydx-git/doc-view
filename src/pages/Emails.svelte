@@ -13,7 +13,8 @@
         mildError,
         severeError,
         internalSuccess,
-        actionSuccess;
+        actionSuccess,
+        chipMessage;
 
     $: showSpinner = fetchContactLogs && fetchFollowUpSchedules;
 
@@ -27,7 +28,6 @@
 
     $: trackedClients = clients.filter(client => client.is_active).map(client => client.id);
 
-    let chipMessage;
     let selectedCheckbox;
 
     let fetchFollowUpSchedules, fetchContactLogs;
@@ -42,11 +42,11 @@
             clients: trackedClients
         });
         if (saveTrackedClients.status === 200) {
-            internalSuccess = true;
             chipMessage = 'Clients saved successfully';
+            internalSuccess = true;
         } else {
-            severeError = true;
             chipMessage = 'Error saving clients';
+            severeError = true;
         }
     }
 
