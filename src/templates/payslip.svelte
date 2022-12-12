@@ -46,10 +46,11 @@
 
   $: incentivesTotal = totalIncentives
     ? +totalIncentives
-    : +designGoal + +clientGoal + +goalIncentive.revenue + +callsIncentive;
+    : +designGoal + +clientGoal + +goalIncentive.revenue + +callsIncentive + +mentorIncentive;
 
   $: designGoal = goalIncentive?.goal?.designCountGoal ?? 0;
   $: clientGoal = goalIncentive?.goal?.clientCountGoal ?? 0;
+  $: mentorIncentive = goalIncentive?.mentor ?? 0;
 
   $: payPeriod = clientRevenue.find(
     (client) => !client.isDisabled && client.isSelected
@@ -301,6 +302,23 @@
                 </div>
               </div>
             {/if}
+            {#if mentorIncentive}
+              <div class="entry">
+                <div class="label"></div>
+                <div class="detail" class:text-green-600="{mentorIncentive > 0}">
+                  Mentorship Bonus Commission
+                </div>
+                <div
+                  class="rate">
+                  2.5%
+                </div>
+                <div class="amount">
+                  {!totalIncentives
+                    ? pkrFormatter().format(Math.round(mentorIncentive))
+                    : ''}
+                </div>
+              </div>
+            {/if}
             {#if callMinutes}
               <div class="entry">
                 <div class="label"></div>
@@ -308,7 +326,7 @@
                   Call Minutes Goal
                 </div>
                 <div
-                  class="rate text-blue-600"
+                  class="rate"
                   class:text-green-600="{callMinutes > callMinutesTarget}"
                   class:text-red-600="{callMinutes < callMinutesTarget}">
                   {callMinutes}/{callMinutesTarget}
