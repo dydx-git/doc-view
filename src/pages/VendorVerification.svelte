@@ -1,19 +1,17 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import { getData } from "../services/fetchData.js";
-  import { submitData } from "../services/postData.js";
+  import {onMount} from "svelte";
+  import {getData} from "../services/fetchData.js";
+  import {submitData} from "../services/postData.js";
   import Datatable from "../components/datatable/DataTable.svelte";
   import Select from "../components/select/Select.svelte";
   import columns from "../components/datatable/column-data/vendor-verification";
-  import Spinner from "../components/Spinner.svelte";
-  import Chip from "../components/Chip.svelte";
 
   let value = "Paste a column from an excel file";
   let fetchOrders, fetchVendors, ordersData, vendorData;
   let selectedVendor = 2;
   let monthAgoForVerification = 2;
-  
-export let showSpinner;
+
+  export let showSpinner;
 $: showSpinner = fetchOrders || fetchVendors; 
 
   export let chipMessage;
@@ -62,19 +60,19 @@ $: showSpinner = fetchOrders || fetchVendors;
 
 <div class="flex container">
   <div class="p-4 pt-10">
-    <textarea bind:value class="h-96 w-96 rounded-r p-1"></textarea>
-    <br />
-    <div class="flex flex-wrap -mx-3 mb-6">
+    <textarea bind:value class="h-96 w-96 rounded p-1"></textarea>
+
+    <div class="flex flex-wrap my-6">
       <div class="w-1/3 mb-6 md:mb-0">
         <Select
-          items="{vendorData}"
-          bind:selectedItemId="{selectedVendor}"
-          placeholder="Select Vendor" />
+                items="{vendorData}"
+                bind:selectedItemId="{selectedVendor}"
+                placeholder="Select Vendor"/>
       </div>
       <div class="w-1/3 px-1">
         <Select
-          items="{monthsData}"
-          bind:selectedItemId="{monthAgoForVerification}"
+                items="{monthsData}"
+                bind:selectedItemId="{monthAgoForVerification}"
           placeholder="Select month(s) ago" />
       </div>
       <button
