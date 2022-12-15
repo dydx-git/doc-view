@@ -28,12 +28,22 @@
 
     $: trackedClients = clients.filter(client => client.is_active).map(client => client.id);
 
-    let selectedCheckbox;
-
+    let sendResponse;
     let fetchFollowUpSchedules, fetchContactLogs;
     let schedules = [],
         clients = [];
     let logs = {callLogs: [], emailLogs: []};
+
+    $: if (sendResponse) {
+        if (sendResponse.status === 200) {
+            internalSuccess = true;
+            chipMessage = 'Email sent successfully';
+        } else {
+            severeError = true;
+            chipMessage = 'Error sending email';
+        }
+    }
+
 
     const syncTrackedClients = async () => {
         if (!trackedClients) return;
@@ -47,19 +57,6 @@
         } else {
             chipMessage = 'Error saving clients';
             severeError = true;
-        }
-    }
-
-    const SendEmailTemplate = async () => {
-        const sendEmail = await submitData('https://test.dev/followup/sendEmail', {
-            email
-        });
-        if (sendEmail.status === 200) {
-            internalSuccess = true;
-            chipMessage = 'Email sent successfully';
-        } else {
-            severeError = true;
-            chipMessage = 'Error sending email';
         }
     }
 
@@ -256,7 +253,7 @@
                     </div>
                 </div>
             {:else }
-                <EmailTemplateSendForm/>
+                <EmailTemplateSendForm response={sendResponse}/>
             {/if}
         </div>
     </div>

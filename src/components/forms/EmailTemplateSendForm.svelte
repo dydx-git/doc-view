@@ -14,6 +14,7 @@
     let isEmailDirty = false;
     let selectedEmailTemplate;
     let variables = [];
+    export let response;
 
     const setVariables = () => {
         if (variables.length) return;
@@ -58,7 +59,7 @@
     export let submit = async () => {
         if (isFormInvalid) return;
 
-        const response = await submitData("https://test.dev/email/send", {
+        response = await submitData("https://test.dev/email/send", {
             templateId: selectedEmailTemplate,
             email,
             variables: variables

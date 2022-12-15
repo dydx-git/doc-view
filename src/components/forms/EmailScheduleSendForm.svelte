@@ -41,8 +41,9 @@
     export let selectedEmailTemplate;
     export let email;
     export let client;
+    export let response;
 
-    let fetchEmailTemplate, fetchClientEmail;
+    let fetchEmailTemplate;
 
     const fetchTemplatesData = async () => {
         fetchEmailTemplate = await getData('https://test.dev/email/read');
@@ -62,9 +63,8 @@
 
     const fetchClientEmailData = async () => {
         if (!client?.id) return;
-        fetchClientEmail = await getData(`https://test.dev/client/email/${client?.id}`);
-
-        email = await fetchClientEmail.json();
+        response = await getData(`https://test.dev/client/email/${client?.id}`);
+        email = await response.json();
     };
 
     onMount(() => {
