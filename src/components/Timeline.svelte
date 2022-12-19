@@ -78,7 +78,7 @@
         class="ml-12 dark:text-truegray-50"
         contenteditable="true"
         on:blur="{handleNewRevision}"
-        bind:textContent="{desc}">
+        bind:innerHTML="{desc}">
         {desc}
       </div>
     </li>
