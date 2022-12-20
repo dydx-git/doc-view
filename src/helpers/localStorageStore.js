@@ -15,16 +15,24 @@ export function writable(key, initialValue) {
     const json = localStorage.getItem(key)
 
     // use the value from localStorage if it exists
-    if (json) {
-        set(JSON.parse(json))
+    if (json && json !== 'undefined') {
+        try {
+            store.set(JSON.parse(json))
+        } catch (e) {
+            store.set(json)
+        }
     }
 
     // return an object with the same interface as svelte's writable()
     return {
         // capture set and write to localStorage
         set(value) {
-            localStorage.setItem(key, JSON.stringify(value))
-            set(value)
+            try {
+                localStorage.setItem(key, JSON.stringify(value))
+                set(value)
+            } catch (e) {
+                console.error(e)
+            }
         },
         // capture updates and write to localStore
         update(cb) {
