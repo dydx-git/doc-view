@@ -172,7 +172,8 @@
     let response = await getData('https://test.dev/user/status');
     response = await response.json();
     lastLoginStatusCheckStore.set(new Date().toISOString());
-    $loginStatusStore = response;
+    if (response)
+      $loginStatusStore = response;
     return response;
   };
 
