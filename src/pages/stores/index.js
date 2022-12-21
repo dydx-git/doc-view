@@ -9,3 +9,4 @@ export let vendorStore = writable("vendorStore", 0);
 export let employeeColorsStore = writable("employeeColorsStore", 0);
 export let lastWeekCompareStore = writable("lastWeekCompareStore", 0);
 export let lastCachedDateStore = writable("lastCachedDateStore", 0);
+export let employeeDataStore = writable("employeeDataStore", 0);
