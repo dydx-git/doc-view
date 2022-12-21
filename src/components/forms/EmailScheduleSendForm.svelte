@@ -48,7 +48,6 @@
     const fetchTemplatesData = async () => {
         fetchEmailTemplate = await getData('https://test.dev/email/read');
         const templateData = await fetchEmailTemplate.json();
-
         templateData.map((x) =>
             emailTemplates.push({
                 label: x.title,
@@ -74,6 +73,7 @@
             emailTemplates = $emailTemplatesStore;
     });
     $: if (client?.id) fetchClientEmailData();
+    $: emailTemplates = emailTemplates.filter(x => Object.keys(x.variables).length === 0);
 </script>
 
 {#if client?.id}

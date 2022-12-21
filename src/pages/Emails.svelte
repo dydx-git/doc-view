@@ -125,6 +125,8 @@
                         class="bg-white h-screen overflow-auto dark:bg-truegray-900 rounded-md shadow dark:shadow-blue">
                     <div class="px-5 py-3 border-b-2 border-gray-200 dark:border-truegray-700 bg-gray-100 dark:bg-truegray-800 flow-root font-medium rounded-md leading-tight text-gray-500 uppercase">
                         <h5 class="uppercase text-gray-600 float-left">Track Clients</h5>
+                        <button class="float-right text-xl -my-1 cursor-pointer" on:click={() => clientid = null}>❌
+                        </button>
                         <button class="float-right text-xl -my-1 cursor-pointer" on:click={syncTrackedClients}>💾
                         </button>
                     </div>
