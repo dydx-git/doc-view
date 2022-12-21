@@ -175,7 +175,6 @@
     fetchTopClientsLastWeek = await getData(
       `https://test.dev/statistics/topClientsOfEmployee/${weekAgo}`
     );
-    if (topClientsChart) topClientsChart.destroy();
     topClients = await fetchTopClientsLastWeek.json();
   };
 
@@ -374,6 +373,8 @@
   $: if (isMounted && topClients) {
     const getFirstName = (str) => str.split(" ").shift();
 
+    if (topClientsChart) topClientsChart.destroy();
+
     topClientsChart = new Chart(document.getElementById('topClientsLastWeek'), {
       type: 'bar',
       data: {
@@ -564,6 +565,7 @@
             <div>
               <Select
                 items='{weeksData}'
+                id = 'weeksData'
                 bind:selectedItemId='{weekAgo}' />
             </div>
           </div>
