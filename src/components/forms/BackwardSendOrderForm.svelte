@@ -129,7 +129,7 @@
             submit();
             break;
           case false:
-            if (e.srcElement.id == 'emergencyModePassInput' && emergencyMode) {
+            if (e.srcElement.id === 'emergencyModePassInput' && emergencyMode) {
               toggleEmergencyMode();
               return;
             }

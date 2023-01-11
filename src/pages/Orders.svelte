@@ -232,7 +232,7 @@
   }
 
   const submit = async () => {
-    if ((isFormInvalid || disableActionButton) && Form != SendForm) return;
+    if ((isFormInvalid || disableActionButton) && Form != SendForm || emergencyMode) return;
     if (Form == BackwardSendOrderForm && isClientDefaulter) {
       const shouldSend = confirm(
         `This client has previously pending invoices. Are you sure you'd like to send them their design?`
@@ -549,13 +549,13 @@
         bind:disableActionButton
         bind:emailBody
         bind:emailSubjectAddendum
+        bind:emergencyMode
         setApprovalWarning="{setApprovalWarning}"
         bind:revFwdMsgId
         bind:uuid
         bind:bwdThreadId
         bind:clientName
         bind:clientEmail
-        bind:emergencyMode
         bind:orderAttachmentNames="{bwdOrderAttachmentNames}"
         bind:attachedFileNames
         bind:uploadedFileNames
