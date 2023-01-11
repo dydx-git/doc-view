@@ -13,6 +13,7 @@
   } from '../forms/stores/index';
   import {appTheme} from '../../stores/index';
   import {clickOutside} from '../select/clickOutside';
+  import { employeeDataStore } from '../../pages/stores';
 
   // 0 means false
   let isProfileDropdown = 0;
@@ -343,6 +344,7 @@
                   );
                   location.reload();
                   $avatarStore = null;
+                  $employeeDataStore = 0;
                   return false;
                 }}"
                 class="block px-4 py-2 text-sm leading-5 text-truegray-700 dark:text-truegray-200

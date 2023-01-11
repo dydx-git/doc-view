@@ -79,7 +79,7 @@
     fetchCallsAggregate,
     fetchPayslipClientRevenue,
     fetchEmployeeData, fetchNewClientsIdData;
-  let topClients, topClientsChart;
+  let topClients;
   let workingDays;
   let callsAggregate;
   let callsPerDay;
@@ -113,7 +113,7 @@
   let goalFormTitle;
   let isFormInvalid;
 
-  let callsChart;
+  let callsChart, designCountChart, topClientsChart;
 
   let employeeData, newClientsId = [];
   let payslipEmployeeData;
@@ -136,7 +136,7 @@
 
     [fetchCallsAggregate] = await Promise.all([fetchCallsAggregate]);
 
-    if (callsChart) callsChart.destroy();
+    callsChart?.destroy();
 
     callsAggregate = await fetchCallsAggregate.json();
     callsPerDay = callsAggregate.chartData;
@@ -175,6 +175,7 @@
     fetchTopClientsLastWeek = await getData(
       `https://test.dev/statistics/topClientsOfEmployee/${weekAgo}`
     );
+    topClientsChart?.destroy();
     topClients = await fetchTopClientsLastWeek.json();
   };
 
@@ -373,7 +374,7 @@
   $: if (isMounted && topClients) {
     const getFirstName = (str) => str.split(" ").shift();
 
-    if (topClientsChart) topClientsChart.destroy();
+    topClientsChart?.destroy();
 
     topClientsChart = new Chart(document.getElementById('topClientsLastWeek'), {
       type: 'bar',
@@ -437,6 +438,8 @@
     invalidBorderGradient.addColorStop(0, 'crimson');
     invalidBorderGradient.addColorStop(1, 'azure');
 
+    callsChart?.destroy();
+
     callsChart = new Chart(document.getElementById('callsHistoryAggregate'), {
       type: 'bar',
       data: {
@@ -489,7 +492,9 @@
   }
 
   $: if (isMounted && designCountPerWeek) {
-    new Chart(document.getElementById('designCount'), {
+    designCountChart?.destroy();
+
+    designCountChart = new Chart(document.getElementById('designCount'), {
       type: 'bar',
       data: {
         labels: designCountPerWeek.label,
