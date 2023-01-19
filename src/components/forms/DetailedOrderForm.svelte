@@ -1,27 +1,28 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import Select from "../select/Select.svelte";
-  import Uploader from "../ChunkedUploader.svelte";
-  import Spinner from "../Spinner.svelte";
-  import { getData } from "../../services/fetchData.js";
-  import { submitData } from "../../services/postData";
-  import { linear } from "svelte/easing";
-  import { fly, fade } from "svelte/transition";
+  import { onMount, onDestroy } from 'svelte';
+  import Select from '../select/Select.svelte';
+  import Uploader from '../ChunkedUploader.svelte';
+  import Spinner from '../Spinner.svelte';
+  import { getData } from '../../services/fetchData.js';
+  import { submitData } from '../../services/postData';
+  import { linear } from 'svelte/easing';
+  import { fly, fade } from 'svelte/transition';
   import {
     clientsStore,
     vendorsStore,
     pricesStore,
     companiesStore,
     perStitchClientsStore,
-  } from "./stores/index2";
-  import Switch from "../Switch.svelte";
+  } from './stores/index2';
+  import Switch from '../Switch.svelte';
+  import Textbox from './components/Textbox.svelte';
 
   export let submit;
   export let cancel = () => (showForm = false);
 
   export let showForm = false;
   export let rush, superRush;
-  export let title = "Form";
+  export let title = 'Form';
   export let orderId;
   export let orderName;
   export let suggestedPrice;
@@ -44,8 +45,6 @@
   let emailBodyContentWasAttentedTo = false;
 
   let forceAllDirty = false;
-
-  let orderInputRef;
 
   let emailBodyInputRef;
 
@@ -79,17 +78,17 @@
   }
 
   $: if (orderName) {
-    if (orderName.toLowerCase().includes("fullback") && isNaN(price))
-      suggestedPrice = " Price";
+    if (orderName.toLowerCase().includes('fullback') && isNaN(price))
+      suggestedPrice = ' Price';
     if (!selectedVendor) {
       if (
-        ![" mockup", " artwork", " vector"].every(
+        ![' mockup', ' artwork', ' vector'].every(
           (x) => orderName.toLowerCase().indexOf(x) === -1
         )
       ) {
-        selectedVendor = vendorsData.find((x) => x.dept == "Vector")?.value;
-      } else if (orderName.toLowerCase().includes(" logo")) {
-        selectedVendor = vendorsData.find((x) => x.dept == "Digitizing")?.value;
+        selectedVendor = vendorsData.find((x) => x.dept == 'Vector')?.value;
+      } else if (orderName.toLowerCase().includes(' logo')) {
+        selectedVendor = vendorsData.find((x) => x.dept == 'Digitizing')?.value;
       }
     }
   }
@@ -100,15 +99,15 @@
     !isClientEmpty &&
     pricesData &&
     selectedClient in pricesData &&
-    !orderName.toLowerCase().includes("fullback") &&
-    title !== "Edit Order"
+    !orderName.toLowerCase().includes('fullback') &&
+    title !== 'Edit Order'
   ) {
     suggestedPrice = pricesData[selectedClient];
-  } else if (title !== "Edit Order") {
-    suggestedPrice = " Price";
+  } else if (title !== 'Edit Order') {
+    suggestedPrice = ' Price';
   }
 
-  if (title === "Edit Order") {
+  if (title === 'Edit Order') {
     price = suggestedPrice;
   }
 
@@ -148,52 +147,51 @@
   $: if (selectedCompany && rfcMsgId) {
     (async () => {
       if (dataFilledFromRFC) return false;
-      let response = await submitData("https://test.dev/email/rfc", {
+      let response = await submitData('https://test.dev/email/rfc', {
         id: selectedCompany,
         rfcId: encodeURIComponent(rfcMsgId),
       });
       if (response.ok) {
         clientEmailData = await response.json();
         if (Array.isArray(clientEmailData) && !clientEmailData.length) {
-          chipMessage = "RFC returned empty response";
+          chipMessage = 'RFC returned empty response';
           mildError = true;
           return false;
         }
         dataFilledFromRFC = true;
-        chipMessage = "RFC loaded";
+        chipMessage = 'RFC loaded';
         internalSuccess = true;
         emailBody = clientEmailData.body;
-        if (clientEmailData["body"] && clientEmailData["designName"]) {
+        if (clientEmailData['body'] && clientEmailData['designName']) {
           if (
             [
-              "rush",
-              "asap",
-              "soon",
-              "today",
-              "fast",
-              "quick",
-              "urgent",
-              "today",
-              "tonight",
+              'rush',
+              'asap',
+              'soon',
+              'today',
+              'fast',
+              'quick',
+              'urgent',
+              'today',
+              'tonight',
             ].some(
               (x) =>
                 clientEmailData.body.toLowerCase().includes(x) ||
-                clientEmailData.designName.join(" ").toLowerCase().includes(x)
+                clientEmailData.designName.join(' ').toLowerCase().includes(x)
             )
           ) {
             rush = true;
           }
         }
-        if (clientEmailData["clientid"])
+        if (clientEmailData['clientid'])
           selectedClient = clientEmailData.clientid;
         else selectedClient = null;
 
-        if (clientEmailData["attachments"].length > 0)
-          attachedFileNamesFromServer = [...clientEmailData["attachments"]];
-        if (clientEmailData["bwd_msgId"]) uuid = clientEmailData["bwd_msgId"];
-        if (clientEmailData["bwd_threadId"])
-          bwdThreadId = clientEmailData["bwd_threadId"];
-        orderInputRef.focus();
+        if (clientEmailData['attachments'].length > 0)
+          attachedFileNamesFromServer = [...clientEmailData['attachments']];
+        if (clientEmailData['bwd_msgId']) uuid = clientEmailData['bwd_msgId'];
+        if (clientEmailData['bwd_threadId'])
+          bwdThreadId = clientEmailData['bwd_threadId'];
 
         const downloadAttachments = await getData(
           `https://test.dev/email/downloadEmailAttachments/${selectedCompany}/${clientEmailData.bwd_msgId}`
@@ -204,7 +202,7 @@
   }
 
   $: if (isServerAttachmentDownloadComplete) {
-    chipMessage = "Preview ready";
+    chipMessage = 'Preview ready';
     internalSuccess = true;
     isServerAttachmentDownloadComplete = false;
   }
@@ -218,12 +216,12 @@
         $companiesStore.length === 0 ||
         $pricesStore.length === 0)
     ) {
-      fetchClients = getData("https://test.dev/entity/read/client/true");
-      fetchVendors = getData("https://test.dev/entity/read/vendor/true");
-      fetchCompanies = getData("https://test.dev/entity/read/company");
-      fetchPrices = getData("https://test.dev/client/price");
+      fetchClients = getData('https://test.dev/entity/read/client/true');
+      fetchVendors = getData('https://test.dev/entity/read/vendor/true');
+      fetchCompanies = getData('https://test.dev/entity/read/company');
+      fetchPrices = getData('https://test.dev/client/price');
       fetchPerStitchClients = getData(
-        "https://test.dev/client/variablePricing"
+        'https://test.dev/client/variablePricing'
       );
 
       [
@@ -246,7 +244,7 @@
       $companiesStore = await fetchCompanies.json();
       $perStitchClientsStore = await fetchPerStitchClients.json();
     } else {
-      fetchVendors = await getData("https://test.dev/entity/read/vendor/true");
+      fetchVendors = await getData('https://test.dev/entity/read/vendor/true');
       if (fetchVendors.ok) {
         $vendorsStore = await fetchVendors.json();
       }
@@ -266,16 +264,16 @@
   };
 
   const handleKeydown = (e) => {
-    if (e.key === "Enter" && e.srcElement.tagName.toLowerCase() == "input")
+    if (e.key === 'Enter' && e.srcElement.tagName.toLowerCase() == 'input')
       e.preventDefault();
-    if (e.key === "Escape") cancel();
-    if (e.key === "Enter" && e.ctrlKey) handleSend();
+    if (e.key === 'Escape') cancel();
+    if (e.key === 'Enter' && e.ctrlKey) handleSend();
   };
 
   onMount(() => {
     isMounted = true;
     emailBody = null;
-    emailBodyInputRef.addEventListener("input", function () {
+    emailBodyInputRef.addEventListener('input', function () {
       if (!isEmailBodyFirstLoad) {
         emailBodyContentWasAttentedTo = true;
       }
@@ -304,16 +302,13 @@
       </h2>
     </div>
     <div class="flex flex-wrap -mx-3 mb-6">
-      <div class="w-3/5 px-3 mb-6 md:mb-0">
-        <input
-          bind:value="{rfcMsgId}"
-          class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
-            border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
-            focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
-          type="text"
-          placeholder="RFC Message-Id" />
+      <div class="w-full md:w-3/5 px-3 mb-6 md:mb-0">
+        <Textbox
+          bind:text="{rfcMsgId}"
+          placeholder="RFC Message-Id"
+          isAutoFocus="{true}" />
       </div>
-      <div class="w-2/5 px-3 mb-6 md:mb-0">
+      <div class="w-full md:w-2/5 px-3 mb-6 md:mb-0">
         <Select
           items="{companiesData}"
           bind:selectedItemId="{selectedCompany}"
@@ -321,22 +316,20 @@
       </div>
     </div>
     <div class="flex flex-wrap -mx-3 mb-6">
-      <div class="w-1/3 px-3 mb-6 md:mb-0">
+      <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
         <input
           bind:value="{orderName}"
-          bind:this="{orderInputRef}"
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
             border-black-900 shadow dark:shadow-blue rounded py-3 px-4 leading-tight focus:outline-none
             focus:bg-white dark:focus:bg-truegray-800 dark:bg-truegray-900 focus:shadow-lg border-none dark:focus:text-white focus:text-black"
           type="text"
           placeholder="Order Name"
-          on:focus="{() => (isOrderNameDirty = true)}"
-          autofocus />
+          on:focus="{() => (isOrderNameDirty = true)}" />
         {#if isOrderNameDirty && isOrderNameEmpty}
           <p class="text-red-500 text-xs italic">Please fill out this field.</p>
         {/if}
       </div>
-      <div class="w-1/3 px-3 mb-6 md:mb-0">
+      <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
         <Select
           items="{clientsData}"
           discouragedItemHint="Deprec"
@@ -350,7 +343,7 @@
       </div>
     </div>
     <div class="flex flex-wrap -mx-3 mb-6">
-      <div class="w-1/3 px-3 mb-6 md:mb-0">
+      <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
         <Select
           items="{vendorsData}"
           bind:selectedItemId="{selectedVendor}"
@@ -375,7 +368,7 @@
           <p class="text-red-500 text-xs italic">Please fill out this field.</p>
         {/if}
       </div>
-      <div class="w-1/3 px-3 mb-6 md:mb-0">
+      <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
         <div class="flex flex-wrap">
           <div class="w-1/2 my-1 mb-2">
             <Switch
@@ -386,7 +379,7 @@
           </div>
           {#if rush}
             <div
-              class="w-1/2 my-1 mb-2"
+              class="w-full md:w-1/2 my-1 mb-2"
               in:fly="{{ x: -200, easing: linear, duration: 50 }}"
               out:fly="{{ x: -200, duration: 50 }}">
               <Switch
@@ -399,7 +392,7 @@
       </div>
     </div>
     <div class="flex flex-wrap -mx-3 mb-6">
-      <div class="w-1/3 px-3 mb-6 md:mb-0">
+      <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
         <input
           bind:value="{emailSubjectAddendum}"
           class="appearance-none block w-full text-gray-700 dark:text-truegray-300 border
@@ -422,12 +415,12 @@
           {/if}
         </div>
       </div>
-      <div class="w-2/3 px-3 mb-6 md:mb-0">
+      <div class="w-full md:w-2/3 px-3 mb-6 md:mb-0">
         <Uploader
-          bind:uuid
-          bind:uploadedFileNames
-          bind:attachedFileNames
-          bind:attachedFileNamesFromServer />
+          bind:uuid="{uuid}"
+          bind:uploadedFileNames="{uploadedFileNames}"
+          bind:attachedFileNames="{attachedFileNames}"
+          bind:attachedFileNamesFromServer="{attachedFileNamesFromServer}" />
       </div>
     </div>
     <div
@@ -442,7 +435,7 @@
           id="submit"
           disabled="{disableActionButton}"
           type="button">
-          {title.split(" ")[0]}
+          {title.split(' ')[0]}
         </button>
         <button
           class="text-sm bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold
@@ -458,7 +451,7 @@
 </div>
 
 <style>
-  [contenteditable="true"]:empty:before {
+  [contenteditable='true']:empty:before {
     content: attr(placeholder);
     pointer-events: none;
     color: lightgray;
