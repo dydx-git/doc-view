@@ -28,13 +28,14 @@
   export let markDesignCompleted;
   export let submit;
   export let setApprovalWarning,
-    bypassApproval = false;
-
+  bypassApproval = false;
+  
   const decryptionSequence = [23, 45, 58, 96, 89];
-
+  
   let attachmentSelect = [];
   let revisionAttachments = [];
   let selectedAttachmentGroups = [];
+  let emergencyModeText = "Emergency mode is on for this client. Please verify to send design.";
 
   let isMounted = false,
     isFirstLoad = false;
@@ -52,7 +53,7 @@
   $: emergencyPasswordHash = $emergencyPasswordHashStore;
 
   const fetchData = async () => {
-    if (isMounted && $emergencyPasswordHashStore.length === 0) {
+    if (!$emergencyPasswordHashStore) {
       fetchEmergencyPasswordHash = getData('https://test.dev/user/read/0');
 
       [fetchEmergencyPasswordHash] = await Promise.all([
@@ -144,11 +145,16 @@
     if (emergencyModePassword) {
       decrypted = emergencyModePassword;
     } else {
-      decrypted = await AES().decrypt(
-        emergencyPasswordHash,
-        null,
-        decryptionSequence
-      );
+      try {
+        decrypted = await AES().decrypt(
+          emergencyPasswordHash,
+          null,
+          decryptionSequence
+        );
+      } catch (error) {
+        $emergencyPasswordHashStore = null;
+        emergencyModeText += "\n An error occured while decrypting the password. Please try again."
+      }
     }
     if (decrypted == emergencyModePassInput) {
       emergencyModePassword = decrypted;
@@ -419,7 +425,7 @@
             autofocus />
         </div>
         <p class="text-red-500 text-xs mt-1 pl-10 italic">
-          Emergency mode is on for this client. Please verify to send design.
+          {emergencyModeText}
         </p>
       {/if}
     </section>

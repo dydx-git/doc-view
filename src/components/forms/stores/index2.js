@@ -12,4 +12,4 @@ export const emailTemplatesStore = writable([]);
 
 export let sendMailonVendorChangeStore = writable(0);
 
-export let emergencyPasswordHashStore = writable("");
+export let emergencyPasswordHashStore = writable(null);
