@@ -120,7 +120,7 @@
     let isPctAmountPaidDirty = false;
     $: isOrderNameEmpty = orderName.length < 1 ? true : false;
     $: isPriceEmpty = (!price || price.length < 1) && price != 0 ? true : false;
-    $: isPctValid = pctAmountPaid < 0 || pctAmountPaid >= 100 ? false : true;
+    $: isPctValid = pctAmountPaid < 0 || pctAmountPaid > 100 ? false : true;
 
     let isClientSelectDirty = false;
     let isVendorSelectDirty = false;
@@ -336,7 +336,7 @@
                         on:focus="{() => (isPctAmountPaidDirty = true)}"/>
                 {#if isPctAmountPaidDirty && !isPctValid}
                     <p class="text-red-500 text-xs italic">
-                        Please enter a percentage greater than 0 and less than 100
+                        Please enter a percentage greater than 0 and less than or equal to 100
                     </p>
                 {/if}
             </div>
