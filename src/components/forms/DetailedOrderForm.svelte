@@ -23,11 +23,11 @@
   export let showForm = false;
   export let rush, superRush;
   export let title = 'Form';
-  export let orderId;
   export let orderName;
   export let suggestedPrice;
   export let emailSubjectAddendum;
   export let emailBody;
+  export let bwdEmailSubject;
   export let selectedCompany;
   export let isOrderFetchedFromServer;
 
@@ -162,6 +162,7 @@
         chipMessage = 'RFC loaded';
         internalSuccess = true;
         emailBody = clientEmailData.body;
+        bwdEmailSubject = clientEmailData.subject;
         if (clientEmailData['body'] && clientEmailData['designName']) {
           if (
             [
