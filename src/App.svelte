@@ -316,6 +316,21 @@
         </Page>
       </Route>
 
+      <Route path="leads">
+          <Page>
+            <Leads
+              bind:showSpinner
+              bind:mildError
+              bind:severeError
+              bind:internalSuccess
+              bind:actionSuccess
+              bind:warnMsg
+              bind:infoMsg
+              bind:chipDuration
+              bind:chipMessage />
+          </Page>
+        </Route>
+
       <Route path="collections/*">
         <Page>
           <Collections
@@ -401,21 +416,6 @@
         <Route path="vv">
           <Page>
             <VendorVerification
-              bind:showSpinner
-              bind:mildError
-              bind:severeError
-              bind:internalSuccess
-              bind:actionSuccess
-              bind:warnMsg
-              bind:infoMsg
-              bind:chipDuration
-              bind:chipMessage />
-          </Page>
-        </Route>
-      {:else}
-        <Route path="leads">
-          <Page>
-            <Leads
               bind:showSpinner
               bind:mildError
               bind:severeError
