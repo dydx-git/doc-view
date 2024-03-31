@@ -310,7 +310,7 @@
                 </div>
                 <div
                   class="rate">
-                  2.5%
+                  
                 </div>
                 <div class="amount">
                   {!totalIncentives
@@ -397,6 +397,19 @@
                 </div>
               </div>
             </div>
+            <!-- add footnote, i.e small text at the bottom -->
+            <div class="nti">
+              <div class="entry">
+                <div class="label">Note</div>
+                <div class="detail">
+                  <span class="text-xs">
+                    * Contains patch orders <br />
+                    ^ Contains upsell orders
+                  </span>
+                </div>
+                <div class="rate">Variable Commission</div>
+              </div>
+              </div>
           </div>
         </div>
       </div>
